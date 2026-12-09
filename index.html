@@ -572,7 +572,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.24.0';
+const APP_VER='2.24.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2667,10 +2667,10 @@ async function gsReturn(){const p=new URLSearchParams(location.search),code=p.ge
 function hkParse(text){
  const rows=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim())).filter(c=>c.length>=2&&c[0]);
  const out={steps:{},sleep:{},weight:{},work:[],flow:{},meds:[],skipped:0};
- const D=s=>String(s||'').slice(0,10),T=s=>String(s||'').slice(11,16);
+ const D=s=>String(s||'').slice(0,10),NB=s=>{const t=Date.parse(String(s).slice(0,19)+'Z');return isNaN(t)?D(s):new Date(t+5*36e5).toISOString().slice(0,10)},T=s=>String(s||'').slice(11,16);
  rows.forEach(c=>{const ty=c[0].toLowerCase(),st=c[1]||'',en=c[2]||'',v=c[3]||'',ex=c[4]||'';
   if(ty==='steps'){const n=parseFloat(String(v).replace(/,/g,''));if(n>=0&&D(st)){out.steps[D(st)]=Math.max(out.steps[D(st)]||0,Math.round(n))}else out.skipped++}
-  else if(ty==='sleep'){if(/awake|in ?bed/i.test(v)&&!/asleep/i.test(v))return;const a=Date.parse(st),b=Date.parse(en);if(!(b>a)){out.skipped++;return}const d=D(en),g=out.sleep[d]=out.sleep[d]||{ms:0,iv:[],bed:st,wake:en};g.iv.push([a,b]);if(st<g.bed)g.bed=st;if(en>g.wake)g.wake=en}
+  else if(ty==='sleep'){if(/awake|in ?bed/i.test(v)&&!/asleep/i.test(v))return;const a=Date.parse(st),b=Date.parse(en);if(!(b>a)){out.skipped++;return}const d=NB(st),g=out.sleep[d]=out.sleep[d]||{ms:0,iv:[],bed:st,wake:en};g.iv.push([a,b]);if(st<g.bed)g.bed=st;if(en>g.wake)g.wake=en}
   else if(ty==='weight'){let n=parseFloat(String(v).replace(/,/g,''));if(!(n>0)){out.skipped++;return}const kg=/kg/i.test(v),lb=/lb|pound/i.test(v);const un=(S.set&&S.set.units)||'lb';if(kg&&un==='lb')n*=2.20462;else if(lb&&un==='kg')n/=2.20462;out.weight[D(st)]=+n.toFixed(1)}
   else if(ty==='workout'){const a=Date.parse(st),b=Date.parse(en),min=b>a?Math.round((b-a)/60000):0;if(!D(st)){out.skipped++;return}let dist=parseFloat(ex);out.work.push({date:D(st),name:(v||'Workout').replace(/^HKWorkoutActivityType/,''),min,dist:dist>0?+dist.toFixed(2):''})}
   else if(ty==='flow'||ty==='period'){if(!D(st)){out.skipped++;return}if(/none|not ?applicable|spotting/i.test(v))return;out.flow[D(st)]=/heavy/i.test(v)?'Heavy':/light/i.test(v)?'Light':'Medium'}
