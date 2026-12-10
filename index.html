@@ -536,6 +536,7 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 .mdl{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-top:6px}.mdsp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.mdsp input{width:auto}
 .mdd{display:flex;gap:6px;margin:6px 0}.mdd .d{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--sub);color:var(--mut);font-size:.8rem}.mdd .d.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .mxas{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--line);margin-top:10px;padding:10px 2px 2px;color:var(--mut);font:inherit;font-size:.85em}.mxas i{font-style:normal}.fsug{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:-2px 0 10px;overflow:hidden}.fsug[hidden]{display:none}.fsug button{display:flex;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;color:var(--txt);font:inherit;text-align:left}.fsug button:last-child{border:0}.fsug span{color:var(--mut)}
+.mty{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.mty button{flex:none;background:var(--sub);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 12px;font:inherit;font-size:.82em}.mty button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .mxg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mxt{background:var(--sub);border:1.5px solid var(--line);border-radius:12px;padding:8px 5px;text-align:center;min-height:62px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;color:var(--txt);font:inherit}
 .mxt b{font-size:.82rem;line-height:1.15;word-break:break-word}.mxt small{color:var(--mut);font-size:.7rem;margin-top:2px}.mxt.on{background:#2f9e6e;border-color:#2f9e6e;color:#fff}.mxt.on small{color:#ffffffd0}.mxt.on b{text-decoration:line-through}
@@ -1474,7 +1475,7 @@ function overloadDash(){const data=overloadData();
 
 /* ---- meals (fast calorie counting) ---- */
 DBM.meals=d=>S.meals.some(m=>m.date===d);
-A.mealQuick=(f,d)=>{const c=num(d.cal);if(!c){toast('Enter calories');return}S.meals.push({id:uid(),ts:Date.now(),date:dateOf('meals'),type:mealGuess(),name:(d.name||'').trim()||'Quick add',cal:c,serv:1,protein:''});save();render()};
+A.mealQuick=(f,d)=>{const c=num(d.cal);if(!c){toast('Enter calories');return}S.meals.push({id:uid(),ts:Date.now(),date:dateOf('meals'),type:UI.mealTy||mealGuess(),name:(d.name||'').trim()||'Quick add',cal:c,serv:1,protein:''});save();render()};
 A.mealRe=el=>{const m=S.meals.find(x=>x.id===el.dataset.id);S.meals.push(Object.assign({},m,{id:uid(),ts:Date.now(),date:dateOf('meals'),type:mealGuess()}));save();render()};
 A.calGoal=()=>sheet('Daily calorie goal',fields([{k:'g',l:'Calories per day',t:'number',d:S.set.calGoal,af:1}]),{on:d=>{S.set.calGoal=num(d.g);save()}});
 
@@ -1669,8 +1670,8 @@ function workDash(){
   return `${start}
   <div class="sct" style="margin:2px 2px 6px">Body part · tap to log</div><div class="pstrip">${pstrip}</div>
   ${all.length?`<section class="card tight"><div class="ch"><h3>${d===t?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'})}</h3><button class="btn ghost sm" data-a="rtSave">Save as routine</button></div><div class="lsum">${st.length} exercises · ${nset} sets${vol?' · '+k1(vol)+' '+u:''}${cmin?' · '+cmin+' min cardio':''}</div><div class="lgrid">${all.map(row).join('')}</div></section>`:`<p class="mut" style="text-align:center;padding:14px 0">Nothing logged ${d===t?'yet today':'this day'}.</p>`}
-  ${stepsCard(d,t)}
-  <section class="card tight"><div class="ch"><h3>Cardio tracker</h3><button class="chip" data-a="ctToggle">${open?'Hide':'Open'}</button></div>${open?ctBody():`<p class="mut" style="font-size:.85em">GPS timer for walks, runs and rides.</p>`}</section>`}
+  <section class="card tight"><div class="ch"><h3>Cardio tracker</h3><button class="chip" data-a="ctToggle">${open?'Hide':'Open'}</button></div>${open?ctBody():`<p class="mut" style="font-size:.85em">GPS timer for walks, runs and rides.</p>`}</section>
+  ${stepsCard(d,t)}`}
 A.ctToggle=()=>{S.ui.ctOpen=!S.ui.ctOpen;render()};
 A.wkDay=el=>setG(el.dataset.d);
 A.pSteps=()=>{const d=dateOf('push');sheet('Steps · '+fmtDate(d,{month:'short',day:'numeric'}),fields([{k:'steps',l:'Total steps',t:'number',af:1}],S.day[d]||{}),{on:x=>{(S.day[d]=S.day[d]||{}).steps=num(x.steps);save()}})};
@@ -1700,14 +1701,16 @@ function mealDash(){
   const d=dateOf('meals'),t=today(),ms=S.meals.filter(m=>m.date===d),cal=sum(ms,mealCal),pr=sum(ms,m=>num(m.protein)*(num(m.serv)||1)),goal=num(S.set.calGoal)||0,water=num((S.day[d]||{}).water),WG=8;
   const wk=[...Array(7)].map((_,i)=>{const x=addDays(d,i-6);return{l:parse(x).toLocaleDateString(undefined,{weekday:'short'}).slice(0,1),v:calOf(x),cur:x===d}});
   const seen=new Set(),recent=[];S.meals.slice().sort((a,b)=>b.ts-a.ts).forEach(m=>{const k=(m.name||'').toLowerCase();if(m.cal&&!seen.has(k)&&recent.length<10){seen.add(k);recent.push(m)}});
-  const mc=m=>{const im=imgsOf(m)[0];return `<div class="gc xc" data-a="edit" data-c="meal" data-id="${m.id}">${im?`<img src="${im}" alt="">`:`<div class="ph0" style="background:var(--sub)">${MEMO[m.type]||'🍽️'}</div>`}<div><b>${esc(m.name)}</b><span>${num(m.serv)>1?m.serv+' × ':''}${Math.round(mealCal(m))} cal${m.protein?' · '+Math.round(num(m.protein)*(num(m.serv)||1))+'g P':''}</span></div></div>`};
+  const MC={Breakfast:'#f5a623',Lunch:'#3fb6a8',Dinner:'#7c6cf2',Snack:'#ef6a8a'};
+  const mc=m=>{const im=imgsOf(m)[0],c=MC[m.type]||'#888';return `<div class="lgc" data-a="edit" data-c="meal" data-id="${m.id}">${im?`<img class="lgi" src="${im}" alt="">`:`<span class="lgi" style="background:${c}26">${MEMO[m.type]||'🍽️'}</span>`}<div class="g"><b>${esc(m.name)}</b><span>${num(m.serv)>1?m.serv+' × ':''}${Math.round(mealCal(m))} cal${m.protein?' · '+Math.round(num(m.protein)*(num(m.serv)||1))+'g P':''}</span><small><i class="ptag" style="--pc:${c}">${esc(m.type||'Meal')}</i>${m.ts>1e12?new Date(m.ts).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'}):''}</small></div></div>`};
   return `<div class="ringcard"><div class="ringw2">${ring(goal?cal/goal:0,goal&&cal>goal)}<div class="rt"><b>${goal?Math.abs(Math.round(goal-cal)):Math.round(cal)}</b><small>${goal?(cal>goal?'over':'left'):'eaten'}</small></div></div>
     <div class="rs"><div><small>Eaten</small><b>${Math.round(cal)}</b></div><div><small>Goal</small><button class="lnk" data-a="calGoal">${goal||'set'}</button></div><div><small>Protein</small><b>${Math.round(pr)}g</b></div></div></div>
   <form class="qa" data-s="mealQuick" style="margin-bottom:8px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences"><input name="cal" type="number" inputmode="numeric" placeholder="cal" style="width:84px;flex:none"><button aria-label="Add">＋</button></form>
   <div id="fsug" class="fsug" hidden></div>
+  <div class="mty">${['Breakfast','Lunch','Dinner','Snack'].map(x=>`<button type="button" class="${(UI.mealTy||mealGuess())===x?'on':''}" data-a="mealTy" data-v="${x}">${MEMO[x]} ${x}</button>`).join('')}</div>
   <button class="btn ghost block" style="margin-bottom:var(--gap)" data-a="add" data-c="meal" data-pre='${JSON.stringify({date:d})}'>📷 Add meal with photo</button>
   ${card('Water',`<small>${water}/${WG} glasses</small>`,`<div class="water">${[...Array(WG)].map((_,i)=>`<button class="${i<water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses">💧</button>`).join('')}</div>`)}
-  ${['Breakfast','Lunch','Dinner','Snack'].map(ty=>{const l=ms.filter(m=>m.type===ty);return l.length?card(MEMO[ty]+' '+ty,`<small>${Math.round(sum(l,mealCal))} cal</small>`,`<div class="gridc">${l.map(mc).join('')}</div>`):''}).join('')}
+  ${['Breakfast','Lunch','Dinner','Snack'].map(ty=>{const l=ms.filter(m=>m.type===ty);return l.length?card(MEMO[ty]+' '+ty,`<small>${Math.round(sum(l,mealCal))} cal</small>`,`<div class="lgrid">${l.map(mc).join('')}</div>`):''}).join('')}
   ${ms.length?'':`<div class="emptyhero"><span>🍽️</span><b>No meals logged</b><small>Quick add calories above, or snap a photo.</small></div>`}
   ${card('7 days ending '+fmtDate(d,{month:'short',day:'numeric'}),'',bars(wk,k1))}`}
 A.water=el=>{const d=dateOf('meals'),o=S.day[d]=S.day[d]||{},n=+el.dataset.n;o.water=num(o.water)===n?n-1:n;save();render()};
@@ -1716,12 +1719,13 @@ document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&
 
 /* ---- Steps card (per day + history) ---- */
 function stepsCard(d,t){
-  const n=num((S.day[d]||{}).steps),wk=[...Array(7)].map((_,i)=>{const x=addDays(d,i-6);return{l:parse(x).toLocaleDateString(undefined,{weekday:'short'}).slice(0,1),v:num((S.day[x]||{}).steps),cur:x===d}});
+  const n=num((S.day[d]||{}).steps),open=!!S.ui.stepsOpen,wk=[...Array(7)].map((_,i)=>{const x=addDays(d,i-6);return{l:parse(x).toLocaleDateString(undefined,{weekday:'short'}).slice(0,1),v:num((S.day[x]||{}).steps),cur:x===d}});
   const hist=Object.keys(S.day).filter(x=>num(S.day[x].steps)>0&&x<=t).sort().reverse().slice(0,UI.stepsAll?60:7);
   const tot=Object.keys(S.day).filter(x=>num(S.day[x].steps)>0).length;
-  return `<section class="card tight"><div class="ch"><h3>👟 Steps</h3><button class="mxc" data-a="pSteps" aria-label="Edit steps">✎</button></div>
-  <div style="font-size:1.6rem;font-weight:700">${n?n.toLocaleString():'—'}<span class="mut" style="font-size:.5em;font-weight:400"> ${d===t?'today':fmtDate(d,{month:'short',day:'numeric'})}${n?'':' · no data'}</span></div>${bars(wk,k1)}
-  ${hist.length?`<div class="mdl">History</div>${hist.map(x=>`<div class="row tap" data-a="wkDay" data-d="${x}"><div class="g"><b>${fmtDate(x,{weekday:'short',month:'short',day:'numeric'})}</b></div><div class="r">${num(S.day[x].steps).toLocaleString()}</div></div>`).join('')}${tot>7?`<button type="button" class="btn ghost block" style="margin-top:8px" data-a="stepsAll">${UI.stepsAll?'Show less':'Show all ('+tot+')'}</button>`:''}`:''}</section>`}
+  return `<section class="card tight"><div class="ch"><h3>👟 Steps · ${n?n.toLocaleString():'no data'}</h3><span style="display:flex;gap:8px;align-items:center"><button class="mxc" data-a="pSteps" aria-label="Edit steps">✎</button><button class="chip" data-a="stepsTog">${open?'Hide':'Open'}</button></span></div>
+  ${open?`<div class="mut" style="font-size:.8em;margin-bottom:2px">${d===t?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'})}</div>${bars(wk,k1)}
+  ${hist.length?`<div class="mdl" style="margin-top:14px">History</div>${hist.map(x=>`<div class="row tap" data-a="wkDay" data-d="${x}"><div class="g"><b>${fmtDate(x,{weekday:'short',month:'short',day:'numeric'})}</b></div><div class="r">${num(S.day[x].steps).toLocaleString()}</div></div>`).join('')}${tot>7?`<button type="button" class="btn ghost block" style="margin-top:8px" data-a="stepsAll">${UI.stepsAll?'Show less':'Show all ('+tot+')'}</button>`:''}`:''}`:''}</section>`}
+A.stepsTog=()=>{S.ui.stepsOpen=!S.ui.stepsOpen;save();render()};
 A.stepsAll=()=>{UI.stepsAll=!UI.stepsAll;render()};
 
 /* ---- food autocomplete from past entries ---- */
@@ -1731,6 +1735,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='qfood')ret
   const l=foodHist().filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q))).slice(0,5);
   box.innerHTML=l.map(x=>`<button type="button" data-a="foodPick" data-id="${x.id}"><b>${esc(x.name)}</b><span>${Math.round(mealCal(x))} cal</span></button>`).join('');box.hidden=!l.length});
 A.foodPick=el=>{const m=S.meals.find(x=>x.id===el.dataset.id);if(!m)return;const n=document.getElementById('qfood'),f=n&&n.form,c=f&&f.querySelector('[name=cal]');if(n)n.value=m.name;if(c)c.value=Math.round(mealCal(m));const b=document.getElementById('fsug');if(b){b.hidden=true;b.innerHTML=''}if(c)c.focus()};
+A.mealTy=el=>{UI.mealTy=el.dataset.v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))};
 
 /* ================= WELLNESS (+ Fuel: shopping & cook ideas) ================= */
 const timeList=s=>String(s||'').split(/[,\s]+/).map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0'));
@@ -2323,11 +2328,11 @@ A.aiKeyDel=async()=>{if(!await askOk('Remove the saved API key?','Remove'))retur
 const AI_PROMPT='Estimate the nutrition of the meal in this photo for ONE serving as shown. Reply with ONLY compact JSON: {"name":"short meal name","cal":number,"protein":number,"note":"one short sentence on what you assumed about portions"}. If there is no food, reply {"name":"","cal":0,"protein":0,"note":"No food found"}.';
 async function aiAsk(key,mime,b64,prompt){prompt=prompt||AI_PROMPT;
  if(aiProv()==='gemini'){let last;
-  for(const m of ['gemini-2.5-flash','gemini-2.5-flash-lite']){
+  for(const m of ['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest','gemini-flash-latest']){
    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:(mime?[{inline_data:{mime_type:mime,data:b64}}]:[]).concat([{text:prompt}])}],generationConfig:{responseMimeType:'application/json'}})});
    const j=await r.json().catch(()=>({}));
    if(r.ok)return(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');
-   last={status:r.status,msg:(j.error&&j.error.message)||''};if(r.status===404||r.status===429)continue;break}
+   last={status:r.status,msg:(j.error&&j.error.message)||''};if(r.status===404||r.status===429||r.status===503||/no longer available|not found|not supported/i.test(last.msg))continue;break}
   throw last}
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:400,messages:[{role:'user',content:(mime?[{type:'image',source:{type:'base64',media_type:mime,data:b64}}]:[]).concat([{type:'text',text:prompt}])}]})});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw{status:r.status,msg:(j.error&&j.error.message)||''};
