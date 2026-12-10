@@ -537,6 +537,7 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 .mdd{display:flex;gap:6px;margin:6px 0}.mdd .d{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--sub);color:var(--mut);font-size:.8rem}.mdd .d.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .mxas{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--line);margin-top:10px;padding:10px 2px 2px;color:var(--mut);font:inherit;font-size:.85em}.mxas i{font-style:normal}.fsug{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:-2px 0 10px;overflow:hidden}.fsug[hidden]{display:none}.fsug button{display:flex;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;color:var(--txt);font:inherit;text-align:left}.fsug button:last-child{border:0}.fsug span{color:var(--mut)}
 .mty{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.mty button{flex:none;background:var(--sub);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 12px;font:inherit;font-size:.82em}.mty button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.wcs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.wc{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}.wc.on{box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 4px var(--acc)}.wc.auto{width:auto;border-radius:99px;padding:0 12px;background:var(--sub);color:var(--txt);font:inherit;font-size:.82em;border:1px solid var(--line)}
 .mxg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mxt{background:var(--sub);border:1.5px solid var(--line);border-radius:12px;padding:8px 5px;text-align:center;min-height:62px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;color:var(--txt);font:inherit}
 .mxt b{font-size:.82rem;line-height:1.15;word-break:break-word}.mxt small{color:var(--mut);font-size:.7rem;margin-top:2px}.mxt.on{background:#2f9e6e;border-color:#2f9e6e;color:#fff}.mxt.on small{color:#ffffffd0}.mxt.on b{text-decoration:line-through}
@@ -2773,7 +2774,7 @@ function wdImgs(x,n){const o=[];if(!x)return o;(x.blocks||[]).forEach(b=>{if(b&&
 const wdTs=x=>(x.date||'')+'|'+String(x.ts||0).padStart(15,'0');
 async function wdBuild(){
  const t=today(),cfg=wdCfg(),T=async(x,n,m)=>Promise.all(wdImgs(x,n).map(v=>wdThumb(v,m||260,.6))).then(a=>a.filter(Boolean));
- const out={v:1,at:Date.now(),date:t,name:(S.set&&S.set.uname)||'',cfg,accent:(S.set&&S.set.accent)||'#ff6a3d'};
+ const out={v:1,at:Date.now(),date:t,name:(S.set&&S.set.uname)||'',cfg,accent:(S.set&&S.set.accent)||'#ff6a3d',wcolor:(S.set&&S.set.wdColor)||'',wmode:(S.set&&S.set.wdMode)||''};
  /* The Way */
  {const pct=num(S.set.tithePct)||10,pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=pay*pct/100-tithed,f=fastOn(t),op=S.prayers.filter(p=>!p.answered),st=S.studies.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   let fs='No fast';if(f){const idx=diffDays(t,f.start)+1;fs=idx>0?'Day '+idx+' of '+fastTotal(f):'Starts '+fmtDate(f.start)}
@@ -2814,6 +2815,9 @@ async function wdPush(manual){if(WD_BUSY)return;if(!gHas()){if(manual)toast('Con
  WD_BUSY=false;if(S.ui&&S.ui.tab==='settings'&&!document.querySelector('.sheet,#dlg,.dlg'))render()}
 A.wdNow=()=>wdPush(true);
 A.wdTog=el=>{const w=el.dataset.w,k=el.dataset.k;S.set.wd=S.set.wd||{};S.set.wd[w]=Object.assign({},S.set.wd[w]||{});const cur=wdCfg()[w][k];S.set.wd[w][k]=cur?0:1;save();render();WD_SAVED=0};
+const WDC={green:'#1f4d3a',blue:'#2457c5',purple:'#6b3fc4',pink:'#c2306f',red:'#c0392b',orange:'#d9680f',yellow:'#b98a00',teal:'#0f7f86',gray:'#55595e'};
+A.wdColor=el=>{S.set.wdColor=el.dataset.v;save();WD_SAVED=0;render();wdPush(false)};
+A.wdLook=el=>{S.set.wdMode=el.dataset.v;save();WD_SAVED=0;render();wdPush(false)};
 A.wdMode=el=>{const w=el.dataset.w;S.set.wd=S.set.wd||{};S.set.wd[w]=Object.assign({},S.set.wd[w]||{},{compact:el.dataset.v==='1'?1:0});save();render()};
 A.wdCode=async()=>{const k=lsg('pg_dcid'),r=lsg('pg_dref');if(!k||!r){toast('Connect Dropbox first (Sync card).');return}
  const code='PGW1:'+btoa(JSON.stringify({k,r}));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
@@ -2823,7 +2827,9 @@ function wdCard(){const c=wdCfg(),last=+lsg('pg_wdlast')||0;
  const head=`<p class="mut" style="font-size:.85em;margin:0 0 8px">Choose what each Home Screen widget shows. Widgets read a small summary kept in your Dropbox. Needs Dropbox sync and the Scriptable app.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a="wdNow">Update widgets now</button><button class="btn sm ghost" data-a="wdCode">Copy widget setup code</button><button class="btn sm ghost" data-a="wdHelp">How to set up</button></div><small class="mut">${esc(UI.wdMsg||(last?'Last update '+new Date(last).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not updated yet.'))}</small>`;
  const blocks=Object.keys(WD_LAB).map((w,i)=>{const [name,items]=WD_LAB[w],cf=c[w],hasM='compact' in cf;
   return `<details ${i===1?'open':''} style="border-top:1px solid var(--line,#eee);padding:6px 0"><summary style="font-weight:700;padding:4px 0">${i+1} · ${name}</summary>${hasM?`<div class="seg2" style="display:flex;gap:6px;margin:6px 0"><button class="btn sm ${cf.compact?'ghost':''}" data-a="wdMode" data-w="${w}" data-v="0">Full</button><button class="btn sm ${cf.compact?'':'ghost'}" data-a="wdMode" data-w="${w}" data-v="1">Compact</button></div>`:''}${items.map(([k,l])=>`<div class="setr"><span>${l}</span><input type="checkbox" ${cf[k]?'checked':''} data-ch="wdTog" data-w="${w}" data-k="${k}"></div>`).join('')}</details>`}).join('');
- return head+'<div style="margin-top:8px">'+blocks+'</div>'}
+ const wc=(S.set&&S.set.wdColor)||'',wm=(S.set&&S.set.wdMode)||'';
+ const look=`<div style="border-top:1px solid var(--line,#eee);margin-top:10px;padding-top:10px"><b>Widget look</b><p class="mut" style="font-size:.8em;margin:2px 0 8px">Applies to all widgets. A word in a widget’s Parameter (like <i>body blue</i>) overrides it for that widget.</p><div class="wcs"><button type="button" class="wc auto ${wc?'':'on'}" data-a="wdColor" data-v="" aria-label="Match app color">Auto</button>${Object.keys(WDC).map(k=>`<button type="button" class="wc ${wc===k?'on':''}" style="background:${WDC[k]}" data-a="wdColor" data-v="${k}" aria-label="${k}"></button>`).join('')}</div><div class="mty" style="margin:8px 0 0">${[['','Auto'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" class="${wm===v?'on':''}" data-a="wdLook" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+ return head+look+'<div style="margin-top:8px">'+blocks+'</div>'}
 /* push the summary shortly after anything changes, and when you leave the app */
 (function(){let seen=0,timer=0;const go=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(gHas())wdPush(false)},6000)};
  setInterval(()=>{if(S&&S.savedAt&&S.savedAt!==seen){seen=S.savedAt;go()}},8000);
