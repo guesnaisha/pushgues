@@ -527,6 +527,24 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 .usr{display:block;width:100%;text-align:left;background:var(--surf);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px;position:relative}
 .usr b{display:block;font-weight:600}.usr span{display:block;font-size:.85em;opacity:.65;margin-top:2px}.usr i{position:absolute;right:12px;top:10px;font-style:normal;font-size:.72em;opacity:.5}
 .hasr{position:relative}.verse.hasr .rfb{top:auto;bottom:12px;width:28px;height:28px;font-size:1em}.verse.hasr p{padding-right:36px}.rfb{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--sub);color:var(--txt);border:0;padding:0;display:grid;place-items:center;font-size:1.15em;line-height:1}.rfb.in{position:static}.rfb:active{background:var(--acc);color:var(--acc-t)}
+.mdc .ch{margin-bottom:2px}.mdc .ch h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600}
+.mdr{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.9rem}.mdr:last-child{border:0}
+.mdn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mdn i{font-style:normal;color:var(--mut);font-size:.9em}.mdt{color:var(--mut);font-size:.8rem;white-space:nowrap}
+.mck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;color:#fff;flex:none}.mdr.dn .mck{background:var(--acc);border-color:var(--acc)}.mdr.dn .mdn b{text-decoration:line-through;color:var(--mut)}
+.mdr:not(.dn) .mck:empty{display:grid}.mdc .mdr[data-a=edit] .mck{display:none}
+.mdch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mdch .c,.mdsp .c{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--sub);color:var(--txt);font-size:.85rem}.mdch .c.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.mdl{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-top:6px}.mdsp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.mdsp input{width:auto}
+.mdd{display:flex;gap:6px;margin:6px 0}.mdd .d{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--sub);color:var(--mut);font-size:.8rem}.mdd .d.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.mxg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mxt{background:var(--sub);border:1.5px solid var(--line);border-radius:12px;padding:8px 5px;text-align:center;min-height:62px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;color:var(--txt);font:inherit}
+.mxt b{font-size:.82rem;line-height:1.15;word-break:break-word}.mxt small{color:var(--mut);font-size:.7rem;margin-top:2px}.mxt.on{background:#2f9e6e;border-color:#2f9e6e;color:#fff}.mxt.on small{color:#ffffffd0}.mxt.on b{text-decoration:line-through}
+.mxc{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);background:transparent;font-size:18px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.mxch{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.mxc2{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--sub);color:var(--txt);font:inherit;font-size:.85rem;cursor:pointer}.mxc2.on{background:#2f9e6e;color:#fff;border-color:#2f9e6e}
+.mxin{width:100%}.mxp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--sub);border-radius:12px;padding:8px;margin-top:6px}.mxp input{width:50px;text-align:center;font-size:1.1rem;font-weight:600;padding:6px;border-radius:8px}.mxp .mxdz{display:flex;align-items:center;gap:4px}.mxp .mxdz input,.mxp .mxdn{width:70px;font-size:.95rem}
+.mxap{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.mxap button{border:0;background:var(--surf);color:var(--mut);padding:8px 10px;font:inherit;cursor:pointer}.mxap .on{background:#2f9e6e;color:#fff}
+.mxe{display:flex;align-items:center;gap:8px;background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.92rem}.mxi{margin-left:auto;display:flex;gap:4px}.mxi button{border:0;background:none;font-size:1rem;cursor:pointer;padding:2px 6px}
+.mxdays{display:flex;gap:5px;margin:6px 0}.mxdays button{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--sub);color:var(--mut);font:inherit;font-size:.75rem;padding:0;cursor:pointer}.mxdays .on{background:#2f9e6e;color:#fff;border-color:#2f9e6e}
+.t12r{display:flex;gap:6px;align-items:center}.t12r select{width:auto;min-width:64px}
 </style>
 </head>
 <body>
@@ -548,7 +566,7 @@ const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const diffDays=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 const fmtDate=(s,o={month:'short',day:'numeric'})=>s?parse(s).toLocaleDateString(undefined,o):'';
-const fmtTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const fmtTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'})};
 const money=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 const sum=(a,f)=>a.reduce((t,x)=>t+(f?f(x):x),0);
@@ -572,7 +590,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.24.3';
+const APP_VER='2.27.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -664,6 +682,7 @@ function fld(o,v){
   if(t==='sets'){const arr=Array.isArray(val)&&val.length?val:(()=>{const n=num(v.sets)||0;return n?[...Array(n)].map(()=>({w:v.w||'',r:v.reps||'',d:true})):[{w:'',r:'',d:true}]})();return `<div class="f"><span>${o.l}</span><div class="sed" data-n="${o.k}"><div class="srh"><small>SET</small><small>${(S.set.units||'lb').toUpperCase()}</small><small>REPS</small><small></small></div>${arr.map((s,i)=>sedRow(s,i)).join('')}</div><button type="button" class="btn ghost sm" data-a="sedAdd">＋ Set</button></div>`}
   if(t==='images'){const arr=Array.isArray(val)?val:[];return `<div class="f"><span>${o.l||'Pictures'}</span><div class="imgs">${arr.map(imgThumb).join('')}</div><input type="hidden" ${n} value="${esc(JSON.stringify(arr))}" class="imgsval"><input type="file" accept="image/*" multiple data-imgs></div>`}
   const opt=x=>{const [a,b]=Array.isArray(x)?x:[x,x];return [a,b]};
+  if(t==='time'){const[H,M]=/^\d{1,2}:\d{2}$/.test(val)?val.split(':').map(Number):[null,null];return `<div class="f t12"><span>${o.l||''}</span><div class="t12r"><select class="t12h"><option value="">--</option>${[...Array(12)].map((_,i)=>{const x=i+1;return `<option value="${x}" ${H!=null&&(H%12||12)===x?'selected':''}>${x}</option>`}).join('')}</select><b>:</b><select class="t12m"><option value="">--</option>${[...Array(60)].map((_,i)=>`<option value="${i}" ${M===i?'selected':''}>${String(i).padStart(2,'0')}</option>`).join('')}</select><select class="t12a"><option ${H==null||H<12?'selected':''}>AM</option><option ${H!=null&&H>=12?'selected':''}>PM</option></select><input type="hidden" ${n} value="${esc(val)}" class="t12v"></div></div>`}
   let h;
   if(t==='area')h=`<textarea ${n} rows="${o.r||3}" placeholder="${esc(o.ph||'')}">${esc(val)}</textarea>`;
   else if(t==='select'){const pl=o.add?optsFor(o,val):null;h=`<select ${n} ${pl?`data-ch="optNew" data-k="${esc(pl.key)}" data-l="${esc(o.l||'')}"`:''}>${(pl?pl.a:o.o).map(x=>{const [a,b]=opt(x);return `<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`}).join('')}${pl?'<option value="__new__">＋ New…</option>':''}</select>`}
@@ -760,7 +779,7 @@ function render(){
   $('#exlist').innerHTML=[...new Set(S.work.map(w=>w.name))].map(n=>`<option value="${esc(n)}">`).join('');
   $('#catlist').innerHTML=[...new Set(S.tasks.map(t=>t.cat).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');
   scrollTo(0,y);tick();fastTick()}
-function tick(){const n=new Date(),c=$('#clock');if(c){c.textContent=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});$('#dt').textContent=n.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function tick(){const n=new Date(),c=$('#clock');if(c){c.textContent=n.toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'});$('#dt').textContent=n.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
   if(today()!==LASTDAY){LASTDAY=today();render();return}
   $$('[data-leave]').forEach(e=>{const ms=+e.dataset.leave-Date.now(),m=Math.round(Math.abs(ms)/6e4),t=m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';e.textContent=ms>=0?'in '+t:t+' late';e.className=ms<0?'chip bad':ms<15*6e4?'chip acc':'chip'})}
 
@@ -949,8 +968,8 @@ PAGES.home=()=>{
   return `
   <div class="brand"><div><h1>Push<em>Gues</em></h1><p>Stop guessing. Start pushing.</p>
     ${greetHTML()}<div class="clock"><span id="dt"></span><b id="clock"></b></div></div>
-    <button class="ib" data-a="go" data-t="settings" aria-label="Settings">${svg(IC.gear,16)}</button></div>
-  ${rwBanner()}
+    <button class="ib" data-a="go" data-t="settings" aria-label="Settings">${svg(IC.gear,16)}</button>${pcDrop()}</div>
+  ${pcBanner()}${rwBanner()}
   ${due.map(r=>`<div class="banner"><span>⏰ <b>${esc(r.title)}</b></span><button class="btn sm ghost" data-a="ack" data-id="${r.id}">Done</button></div>`).join('')}
   ${stale&&hasData?`<div class="banner"><span>💾 ${S.lastBackup?'Backup is '+Math.floor((Date.now()-S.lastBackup)/864e5)+' days old':'No backup yet'}</span><button class="btn sm" data-a="exportBackup">Back up</button></div>`:''}
   <section class="card verse hasr"><q>${esc(v.t)}</q><cite>${esc(v.r)} · KJV</cite><hr><p>${esc(v.m)}</p><button class="rfb" data-a="freshVerse" aria-label="Fresh verse">${UI.vbusy?'…':'↻'}</button></section>
@@ -1002,7 +1021,7 @@ function jList(){const q=(UI.jq||'').toLowerCase();let l=S.journal.slice().sort(
   if(UI.jdate)l=l.filter(j=>j.date===UI.jdate);if(q)l=l.filter(j=>((j.title||'')+' '+(j.body||'')+' '+(j.tag||'')).toLowerCase().includes(q));return l}
 function feedHTML(){const all=jList(),lim=(UI.jdate||UI.jq)?all.length:(UI.jlim||10),l=all.slice(0,lim);let last='',out='';
   l.forEach(j=>{const h=j.pin?'📌 Pinned':fmtDate(j.date,{weekday:'long',month:'long',day:'numeric'});if(h!==last){out+=`<div class="dayh">${h}</div>`;last=h}
-    out+=`<article class="post" data-a="jedit" data-id="${j.id}"><div class="meta"><span>${new Date(j.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span>${j.tag?`<span class="chip acc">${esc(j.tag)}</span>`:''}</div>${j.title?`<h4>${esc(j.title)}</h4>`:''}${entryHTML(j)}</article>`});
+    out+=`<article class="post" data-a="jedit" data-id="${j.id}"><div class="meta"><span>${new Date(j.ts).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'})}</span>${j.tag?`<span class="chip acc">${esc(j.tag)}</span>`:''}</div>${j.title?`<h4>${esc(j.title)}</h4>`:''}${entryHTML(j)}</article>`});
   if(all.length>lim)out+=`<div style="display:flex;gap:8px"><button class="btn ghost block" data-a="jmore">＋ More (${all.length-lim} older)</button><button class="btn ghost block" data-a="jcal">📅 Past dates</button></div>`;
   return out||empty(UI.jdate||UI.jq?'No entries match.':'Your feed is empty. Write your first entry above.')}
 PAGES.journal=()=>`${phead('Journal',S.journal.length+' entries')}
@@ -1642,13 +1661,12 @@ function workDash(){
   const g=S.ui.gym,by={};S.wroutines.forEach(r=>{(by[r.day||'Other']=by[r.day||'Other']||[]).push(r)});
   const start=g?`<button class="gocont" data-a="gyOpen"><span>▶ Continue <b>${esc(g.name)}</b></span><small id="gyEl2">${fmtT((Date.now()-g.t0)/1000)}</small></button>`
    :pickCard();
-  const row=w=>{const c=w.kind==='c',p=w.part||'Other',im=imgsOf(w)[0],pc=PCOL[c?'Cardio':p]||PCOL.Other,tm=w.ts>1e12?new Date(w.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  const row=w=>{const c=w.kind==='c',p=w.part||'Other',im=imgsOf(w)[0],pc=PCOL[c?'Cardio':p]||PCOL.Other,tm=w.ts>1e12?new Date(w.ts).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'}):'';
     return `<div class="lgc" data-a="edit" data-c="${c?'cardio':'strength'}" data-id="${w.id}">${im?`<img class="lgi" src="${im}" alt="">`:`<span class="lgi" style="background:${pc}26">${PEMO[c?'Cardio':p]||'⭐'}</span>`}<div class="g"><b>${esc(w.name)}${!c&&isPR(w,pm)?' 🏆':''}</b><span>${c?`${w.min?w.min+' min':''}${num(w.dist)?' · '+w.dist+' '+ctUnit():''}`:esc(fmtSets(w))}</span><small><i class="ptag" style="--pc:${pc}">${esc(c?'Cardio':p)}</i>${fmtDate(w.date,{month:'short',day:'numeric'})}</small></div></div>`};
   const open=CT.run||ctSec()>0||S.ui.ctOpen;
   const pparts=[...partList().filter(x=>x!=='Other'),'Cardio'],pstrip=pparts.map(p=>{const n=all.filter(w=>p==='Cardio'?w.kind==='c':(w.kind!=='c'&&(w.part||'Other')===p)).length;return `<button class="pt2" style="--pc:${PCOL[p]}" data-a="add" data-c="${p==='Cardio'?'cardio':'strength'}" data-pre='${JSON.stringify(p==='Cardio'?{date:d}:{date:d,part:p})}'><span>${PEMO[p]}</span><small>${p==='Full body'?'Full':esc(p)}</small>${n?`<em>${n}</em>`:''}</button>`}).join('')+'<button class="pt2 plus" data-a="partAdd"><span>＋</span><small>Add</small></button>';
   return `${start}
   <div class="sct" style="margin:2px 2px 6px">Body part · tap to log</div><div class="pstrip">${pstrip}</div>
-  <div class="chips2"><button class="chip" data-a="hkSheet">❤️ Import Health</button></div>
   ${all.length?`<section class="card tight"><div class="ch"><h3>${d===t?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'})}</h3><button class="btn ghost sm" data-a="rtSave">Save as routine</button></div><div class="lsum">${st.length} exercises · ${nset} sets${vol?' · '+k1(vol)+' '+u:''}${cmin?' · '+cmin+' min cardio':''}</div><div class="lgrid">${all.map(row).join('')}</div></section>`:`<p class="mut" style="text-align:center;padding:14px 0">Nothing logged ${d===t?'yet today':'this day'}.</p>`}
   <section class="card tight"><div class="ch"><h3>Cardio tracker</h3><button class="chip" data-a="ctToggle">${open?'Hide':'Open'}</button></div>${open?ctBody():`<p class="mut" style="font-size:.85em">GPS timer for walks, runs and rides.</p>`}</section>`}
 A.ctToggle=()=>{S.ui.ctOpen=!S.ui.ctOpen;render()};
@@ -1720,16 +1738,8 @@ function weekStrip(pctFn){const d=dateOf('well'),t=today(),sun=addDays(d,-parse(
 /* ---- meds ---- */
 const medDays=m=>m.days&&m.days.length?m.days:[0,1,2,3,4,5,6];
 const medOn=(m,d)=>m.active!==false&&(!m.start||d>=m.start)&&(!m.end||d<=m.end)&&medDays(m).includes(parse(d).getDay());
-function dosesOn(d){const out=[];S.meds.forEach(m=>{if(!medOn(m,d))return;const tl=timeList(m.times);(tl.length?tl:['']).forEach(x=>out.push({m,t:x,key:m.id+'|'+x}))});return out.sort((a,b)=>a.t.localeCompare(b.t))}
-const medPct=d=>{const ds=dosesOn(d);if(!ds.length)return 0;const l=S.medlog[d]||{};return ds.filter(x=>l[x.key]).length/ds.length};
-function medsDash(){
-  const d=dateOf('well'),ds=dosesOn(d),log=S.medlog[d]||{},taken=ds.filter(x=>log[x.key]).length;
-  let ex=0,tk=0;for(let i=0;i<7;i++){const x=addDays(d,-i),l=S.medlog[x]||{};dosesOn(x).forEach(o=>{ex++;if(l[o.key])tk++})}
-  const dayTxt=m=>{const dd=medDays(m);return dd.length===7?'Daily':dd.map(i=>DN[i]).join(' ')};
-  return weekStrip(medPct)
-   +card(fmtDate(d,{weekday:'long',month:'short',day:'numeric'}),`<small>${taken}/${ds.length} taken</small>`,ds.length?`<div class="wrapf">${ds.map(o=>`<button class="ichip tk ${log[o.key]?'on':''}" data-a="dose" data-k="${o.key}" data-d="${d}">${o.t?fmtTime(o.t)+' · ':''}${esc(o.m.name)}${o.m.dose?' '+esc(o.m.dose):''}</button>`).join('')}</div>${ds.length&&taken===ds.length?'<p class="mut" style="margin-top:8px;font-size:.85em">All done for this day ✓</p>':''}`:empty('Nothing scheduled this day.'))
-   +(ex?`<div class="comp" style="margin-top:-4px"><span>📈</span><span>7-day adherence: <b>${Math.round(tk/ex*100)}%</b></span></div>`:'')
-   +card('Medications',plus('med'),S.meds.length?S.meds.map(m=>`<div class="row tap" data-a="edit" data-c="med" data-id="${m.id}" style="padding:7px 0">${th(m)}<div class="g"><b>${esc(m.name)}${m.dose?' · '+esc(m.dose):''}</b><span>${dayTxt(m)} · ${esc(m.times||'')}${m.with&&m.with!=='Anytime'?' · '+m.with:''}</span></div>${m.active===false?'<span class="chip">paused</span>':''}</div>`).join(''):empty('Add your first medication.'))}
+function dosesOn(d){const out=[];S.meds.forEach(m=>{if(!medOn(m,d))return;const tl=timeList(m.times);(tl.length?tl:['']).forEach(x=>out.push({m,t:x,key:m.id+'|'+x}))});return out.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'))}
+const medPct=d=>{const ds=dosesOn(d).filter(x=>!x.m.prn);if(!ds.length)return 0;const l=S.medlog[d]||{};return ds.filter(x=>l[x.key]).length/ds.length};
 A.dose=el=>{const d=el.dataset.d;S.medlog[d]=S.medlog[d]||{};S.medlog[d][el.dataset.k]=!S.medlog[d][el.dataset.k];save();render()};
 
 /* ---- sleep ---- */
@@ -1750,7 +1760,7 @@ function periodDash(){
   const [y,m]=sel.split('-').map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate();
   const inP=d=>S.period.some(q=>d>=q.start&&d<=(q.end||addDays(q.start,4)))||flowDay(d),isNext=d=>ci.next&&d>=ci.next&&d<=addDays(ci.next,4),ovu=ci.next?addDays(ci.next,-14):null,isF=d=>ovu&&d>=addDays(ovu,-5)&&d<=addDays(ovu,1);
   let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
-  for(let d=1;d<=dim;d++){const s=`${y}-${pad(m)}-${pad(d)}`;cells+=`<span class="${inP(s)?'p':isNext(s)?'n':isF(s)?'f':''} ${s===t?'t':''}" ${s<=t?`data-a="dbSet" data-k="well" data-d="${s}" style="cursor:pointer;${s===sel?'box-shadow:0 0 0 2px var(--txt) inset':''}"`:''}>${d}</span>`}
+  for(let d=1;d<=dim;d++){const s=`${y}-${pad(m)}-${pad(d)}`;cells+=`<span class="${inP(s)?'p':isNext(s)?'n':isF(s)?'f':''} ${s===t?'t':''}" ${s<=t?`data-a="pcDay" data-d="${s}" style="cursor:pointer;${s===sel?'box-shadow:0 0 0 2px var(--txt) inset':''}"`:''}>${d}</span>`}
   const pills=(name,opts,cur)=>`<div class="pills">${opts.map(v=>`<label><input type="radio" name="${name}" value="${v}" ${String(cur)===String(v)?'checked':''}><span>${v}</span></label>`).join('')}</div>`;
   const ckForm=card('Daily check-in · '+fmtDate(sel,{weekday:'short',month:'short',day:'numeric'}),p.date?'<span class="chip ok">saved</span>':'',`<form data-s="psSave"><input type="hidden" name="date" value="${sel}">
     <div class="f"><span>Flow</span>${pills('flow',['None','Spotting','Light','Medium','Heavy'],p.flow||'None')}</div>
@@ -1759,7 +1769,7 @@ function periodDash(){
     <label class="f"><span>Notes</span><input name="notes" value="${esc(p.notes||'')}" placeholder="Anything to remember"></label>
     <div style="display:flex;gap:8px"><button class="btn block">Save check-in</button><button type="button" class="btn ghost" data-a="psCancel">Cancel</button></div></form>`);
   const cyc=card('Cycle',`<button class="btn sm" data-a="add" data-c="period">＋ Period</button>`,`<div class="kv"><div><small>Next period (est.)</small><b>${ci.next?fmtDate(ci.next):'—'}</b></div><div><small>${dt==null?'':dt>=0?'In':'Late'}</small><b>${dt==null?'—':Math.abs(dt)+' d'}</b></div><div><small>Avg cycle</small><b>${ci.avg} d</b></div></div>
-    <div class="cal" style="margin-top:8px">${DN.map(x=>`<b>${x}</b>`).join('')}${cells}</div><small class="mut" style="display:block;margin-top:8px">Solid = period / flow logged · dashed = predicted · tint = estimated fertile window. Tap a day to check in. Predictions are estimates, not medical advice.</small>`);
+    <div class="cal" style="margin-top:8px">${DN.map(x=>`<b>${x}</b>`).join('')}${cells}</div><small class="mut" style="display:block;margin-top:8px">Solid = period / flow logged · dashed = predicted · tint = estimated fertile window. Tap a day to log or undo your period. Use the date bar above to pick a day for the check-in. Predictions are estimates, not medical advice.</small>`);
   return psPred(ci,dt,inP,ovu)+psLift(ci,dt,inP,ovu,p)+cyc+(UI.psEdit===sel?ckForm:psPreview(sel,p,inP))
    +card('Past periods','',S.period.length?S.period.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(q=>`<div class="row tap" data-a="edit" data-c="period" data-id="${q.id}">${th(q)}<div class="g"><b>${fmtDate(q.start,{month:'short',day:'numeric',year:'numeric'})}${q.end?' – '+fmtDate(q.end):''}</b><span>${esc(q.flow||'')}${q.end?' · '+(diffDays(q.end,q.start)+1)+' days':''}</span></div></div>`).join(''):empty('Log your first period to start predictions.'))}
 A.psSave=(f,d)=>{UI.psEdit=null;const o={date:d.date,flow:d.flow||'None',pain:+d.pain||0,notes:d.notes||''};SYM.forEach(([k])=>o[k]=!!d[k]);const ex=psOf(d.date);if(ex)Object.assign(ex,o);else S.psym.push(Object.assign({id:uid(),ts:Date.now()},o));save();render();toast('Check-in saved')};
@@ -1812,7 +1822,7 @@ A.psShuf=()=>{UI.psShuf=(UI.psShuf||0)+1;render()};
 
 /* ---- mood ---- */
 function moodDash(){const d=dateOf('well'),wk=[...Array(14)].map((_,i)=>{const x=addDays(d,i-13);return{l:parse(x).getDate(),v:moodOf(x),cur:x===d}}),here=S.moods.filter(m=>m.date===d);
-  return card('How are you feeling? · '+fmtDate(d,{month:'short',day:'numeric'}),'',`<div class="pills" style="justify-content:space-between">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="mq" data-a="moodQ" data-v="${v}" ${moodOf(d)===v?'checked':''}><span style="font-size:26px;padding:8px 12px">${MOODS[v]}</span></label>`).join('')}</div>${here.map(m=>`<div class="row tap" data-a="edit" data-c="mood" data-id="${m.id}">${th(m)}<div style="font-size:20px">${MOODS[m.v]}</div><div class="g"><b>${new Date(m.ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</b>${m.note?`<span>${esc(m.note)}</span>`:''}</div></div>`).join('')}<button class="btn ghost sm" style="margin-top:8px" data-a="add" data-c="mood" data-pre='${JSON.stringify({date:d})}'>＋ Add note / photo</button>`)
+  return card('How are you feeling? · '+fmtDate(d,{month:'short',day:'numeric'}),'',`<div class="pills" style="justify-content:space-between">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="mq" data-a="moodQ" data-v="${v}" ${moodOf(d)===v?'checked':''}><span style="font-size:26px;padding:8px 12px">${MOODS[v]}</span></label>`).join('')}</div>${here.map(m=>`<div class="row tap" data-a="edit" data-c="mood" data-id="${m.id}">${th(m)}<div style="font-size:20px">${MOODS[m.v]}</div><div class="g"><b>${new Date(m.ts).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'})}</b>${m.note?`<span>${esc(m.note)}</span>`:''}</div></div>`).join('')}<button class="btn ghost sm" style="margin-top:8px" data-a="add" data-c="mood" data-pre='${JSON.stringify({date:d})}'>＋ Add note / photo</button>`)
    +card('14 days · mood','',bars(wk))
    +card('Recent','',S.moods.length?S.moods.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,15).map(m=>`<div class="row tap" data-a="edit" data-c="mood" data-id="${m.id}"><div style="font-size:20px">${MOODS[m.v]}</div><div class="g"><b>${fmtDate(m.date,{weekday:'short',month:'short',day:'numeric'})}</b>${m.note?`<span>${esc(m.note)}</span>`:''}</div></div>`).join(''):empty('Nothing logged yet.'))}
 A.moodQ=el=>{S.moods.push({id:uid(),ts:Date.now(),date:dateOf('well'),v:+el.dataset.v,note:''});save();render()};
@@ -1925,7 +1935,7 @@ A.whereView=el=>{const w=S.where.find(x=>x.id===el.dataset.id);viewSheet(w.item,
 /* ---- leave by ---- */
 const leaveTs=l=>{const [h,m]=(l.arrive||'00:00').split(':').map(Number),d=parse(l.date);d.setHours(h,m,0,0);return d.getTime()-(num(l.travel)+num(l.buffer))*6e4};
 function leaveDash(){const l=S.leave.slice().sort((a,b)=>leaveTs(a)-leaveTs(b));
-  return card('Leave by',plus('leave'),l.length?l.map(x=>`<div class="row tap" data-a="edit" data-c="leave" data-id="${x.id}">${th(x)}<div class="g"><b>${esc(x.name)}</b><span>Arrive ${fmtTime(x.arrive)} · ${fmtDate(x.date)} · ${num(x.travel)}m + ${num(x.buffer)}m</span></div><div class="r"><b>${new Date(leaveTs(x)).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</b><br><span class="chip" data-leave="${leaveTs(x)}"></span></div></div>`).join(''):empty('Add an appointment and see when to walk out the door.'))}
+  return card('Leave by',plus('leave'),l.length?l.map(x=>`<div class="row tap" data-a="edit" data-c="leave" data-id="${x.id}">${th(x)}<div class="g"><b>${esc(x.name)}</b><span>Arrive ${fmtTime(x.arrive)} · ${fmtDate(x.date)} · ${num(x.travel)}m + ${num(x.buffer)}m</span></div><div class="r"><b>${new Date(leaveTs(x)).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'})}</b><br><span class="chip" data-leave="${leaveTs(x)}"></span></div></div>`).join(''):empty('Add an appointment and see when to walk out the door.'))}
 
 /* ---- reminders ---- */
 function remindDash(){const l=S.remind.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -2167,6 +2177,7 @@ function setG(d){const t=today();UI.gd=d===t?null:d;GKEYS.forEach(k=>UI.dates[k]
 function topBar(tab){
   if(tab==='push'&&S.ui.gym&&!S.ui.gym.min)return '';
   if(tab==='finance'&&finLocked())return '';
+  if(tab==='wellness'&&['meds','sleep'].includes((S.ui.seg&&S.ui.seg.well)||'meds'))return '';
   const d=gDate(tab),t=today(),jr=tab==='journal',lab=d?((d===t?'Today · ':'')+fmtDate(d,{weekday:'short',month:'short',day:'numeric'})):'All dates';
   return `<div class="tbar"><div class="dbar tb1"><button data-a="gStep" data-n="-1" aria-label="Previous day">‹</button><button class="dbl" data-a="gCal">${lab} ▾</button><button data-a="gStep" data-n="1" ${(d||t)>=t?'disabled':''} aria-label="Next day">›</button>${d&&d!==t?`<button class="chip acc" data-a="gToday">${jr?'All':'Today'}</button>`:''}<button class="chip hist" data-a="gLog" data-p="${tab}">🕘 History</button></div></div>`}
 A.gStep=el=>{const t=today();let d=addDays(gDate(S.ui.tab)||t,+el.dataset.n);if(d>t)d=t;setG(d)};
@@ -2237,8 +2248,9 @@ PAGES.settings=()=>{const s=S.set,ago=S.lastBackup?Math.floor((Date.now()-S.last
   +card('Apple Health','',hkCard())
   +card('Sync (Dropbox)','',syncCard())
   +card('Widgets','',wdCard())
+  +card('Period countdown','',pcCard())
   +card('Meal photo AI','',`<p class="mut" style="font-size:.85em;margin:0 0 8px">Estimate calories from a meal photo. Keys stay on this device only (not in backups). The photo is sent to the provider you pick.</p><div class="setr"><span>Provider</span><select data-ch="aiProv"><option value="gemini" ${aiProv()==='gemini'?'selected':''}>Google Gemini (free tier)</option><option value="claude" ${aiProv()==='claude'?'selected':''}>Claude (paid, per photo)</option></select></div><div class="setr"><span>${aiProv()==='gemini'?'Gemini':'Claude'} API key</span><b>${aiKey()?'Saved ✓':'Not set'}</b></div>${aiProv()==='gemini'&&!aiKey()?'<p class="mut" style="font-size:.82em;margin:6px 0">Get a free key at aistudio.google.com (Get API key), then paste it here. Free-tier limits and data terms are set by Google. On the free tier, Google may use your photos to improve its products.</p>':''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn block" data-a="aiKeySet">${aiKey()?'Change key':'Add key'}</button>${aiKey()?'<button class="btn ghost block" data-a="aiKeyDel">Remove</button>':''}</div>`)
-  +card('Data safety','',`<div class="setr"><span><span class="dot ${STORE_OK?'':'warn'}"></span>Saved on this device</span><small>${S.savedAt?new Date(S.savedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—'}</small></div>
+  +card('Data safety','',`<div class="setr"><span><span class="dot ${STORE_OK?'':'warn'}"></span>Saved on this device</span><small>${S.savedAt?new Date(S.savedAt).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'}):'—'}</small></div>
    <div class="setr"><span><span class="dot ${PERSISTED?'':'warn'}"></span>Protected from auto-clear</span><small>${PERSISTED?'Yes':'Not yet'}</small></div>
    <div class="setr"><span><span class="dot ${ago!=null&&ago<8?'':'warn'}"></span>Last backup</span><small>${ago==null?'Never':ago===0?'Today':ago+' d ago'}</small></div>
    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" data-a="exportBackup">Back up now</button><button class="btn ghost block" data-a="importBackup">Restore…</button></div>
@@ -2670,7 +2682,7 @@ function hkParse(text){
  const D=s=>String(s||'').slice(0,10),NB=s=>{const t=Date.parse(String(s).slice(0,19)+'Z');return isNaN(t)?D(s):new Date(t+5*36e5).toISOString().slice(0,10)},T=s=>String(s||'').slice(11,16);
  rows.forEach(c=>{const ty=c[0].toLowerCase(),st=c[1]||'',en=c[2]||'',v=c[3]||'',ex=c[4]||'';
   if(ty==='steps'){const n=parseFloat(String(v).replace(/,/g,''));if(n>=0&&D(st)){out.steps[D(st)]=Math.max(out.steps[D(st)]||0,Math.round(n))}else out.skipped++}
-  else if(ty==='sleep'){if(/awake|in ?bed/i.test(v)&&!/asleep/i.test(v))return;const a=Date.parse(st),b=Date.parse(en);if(!(b>a)){out.skipped++;return}const d=NB(st),g=out.sleep[d]=out.sleep[d]||{ms:0,iv:[],bed:st,wake:en};g.iv.push([a,b]);if(st<g.bed)g.bed=st;if(en>g.wake)g.wake=en}
+  else if(ty==='sleep'){if(/awake|in ?bed/i.test(v)&&!/asleep/i.test(v))return;if(!/T\d{1,2}:\d{2}|\d{1,2}:\d{2}/.test(st)||!/T\d{1,2}:\d{2}|\d{1,2}:\d{2}/.test(en)){out.skipped++;out.noTime=(out.noTime||0)+1;return}const a=Date.parse(st),b=Date.parse(en);if(!(b>a)||b-a>16*36e5){out.skipped++;return}const d=NB(st),g=out.sleep[d]=out.sleep[d]||{ms:0,iv:[],bed:st,wake:en};g.iv.push([a,b]);if(st<g.bed)g.bed=st;if(en>g.wake)g.wake=en}
   else if(ty==='weight'){let n=parseFloat(String(v).replace(/,/g,''));if(!(n>0)){out.skipped++;return}const kg=/kg/i.test(v),lb=/lb|pound/i.test(v);const un=(S.set&&S.set.units)||'lb';if(kg&&un==='lb')n*=2.20462;else if(lb&&un==='kg')n/=2.20462;out.weight[D(st)]=+n.toFixed(1)}
   else if(ty==='workout'){const a=Date.parse(st),b=Date.parse(en),min=b>a?Math.round((b-a)/60000):0;if(!D(st)){out.skipped++;return}let dist=parseFloat(ex);out.work.push({date:D(st),name:(v||'Workout').replace(/^HKWorkoutActivityType/,''),min,dist:dist>0?+dist.toFixed(2):''})}
   else if(ty==='flow'||ty==='period'){if(!D(st)){out.skipped++;return}if(/none|not ?applicable|spotting/i.test(v))return;out.flow[D(st)]=/heavy/i.test(v)?'Heavy':/light/i.test(v)?'Light':'Medium'}
@@ -2686,7 +2698,9 @@ function hkSummary(p){const o=[],rng=(ks,f)=>{ks=ks.sort();if(!ks.length)return;
  const fl=Object.keys(p.flow).sort();if(fl.length)o.push('Period days: '+fl.length+' ('+fl[0].slice(5)+' → '+fl[fl.length-1].slice(5)+')');
  if(p.meds.length)o.push(p.meds.length+' medication dose'+(p.meds.length>1?'s':'')+' taken');
  return o}
+function hkFixSleep(){const n=S.sleep.length;S.sleep=S.sleep.filter(x=>!(x.notes==='From Apple Health'&&+x.h>=16));return n-S.sleep.length}
 function hkApply(p){const r={steps:0,sleep:0,weight:0,work:0,period:0,meds:0,medMiss:[]};
+ hkFixSleep();
  Object.keys(p.steps).forEach(d=>{(S.day[d]=S.day[d]||{}).steps=p.steps[d];r.steps++});
  Object.keys(p.sleep).forEach(d=>{const g=p.sleep[d],h=+(g.ms/36e5).toFixed(2);if(h<0.5)return;const e=S.sleep.find(x=>x.date===d);const f={bed:g.bed.slice(11,16),wake:g.wake.slice(11,16),h};if(e)Object.assign(e,f);else S.sleep.push({id:uid(),ts:Date.now(),date:d,q:3,notes:'From Apple Health',...f});r.sleep++});
  Object.keys(p.weight).forEach(d=>{const e=S.weights.find(x=>x.date===d);if(e)e.v=p.weight[d];else S.weights.push({id:uid(),ts:Date.now(),date:d,v:p.weight[d]});r.weight++});
@@ -2705,10 +2719,11 @@ async function hkRun(text,fromUrl,auto){const p=hkParse(text),sm=hkSummary(p);
  toast('Imported: '+(L.join(' · ')||'nothing new')+(r.medMiss.length?' (not in your meds list: '+r.medMiss.join(', ')+')':''))}
 A.hkClip=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('Couldn’t read the clipboard. Paste it instead.');A.hkPaste()};
 A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut:',{input:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
-A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Apple Health → <b>Paste from clipboard</b>. It imports straight away and shows what it added. (iPhone may ask you to allow the paste the first time.) Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.<br><br><b>Good to know:</b> a night of sleep that crosses midnight counts as one night, dated the day you woke up. Period flow of “Unspecified” is saved as Medium. If steps look too high, filter the Steps block in the Shortcut to one Source (your Apple Watch) so iPhone and Watch aren’t added together. Shortcuts cannot read the Health <b>Medications</b> list, so log doses in PushGues; a med line only imports when its name matches a medication in your meds list. If a paste loses its line breaks, PushGues still splits it correctly.</div>`,{});
+A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Apple Health → <b>Paste from clipboard</b>. It imports straight away and shows what it added. (iPhone may ask you to allow the paste the first time.) Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.<br><br><b>Good to know:</b> a night of sleep that crosses midnight counts as one night, dated the day you woke up. Period flow of “Unspecified” is saved as Medium. If steps look too high, filter the Steps block in the Shortcut to one Source (your Apple Watch) so iPhone and Watch aren’t added together. Shortcuts cannot read the Health <b>Medications</b> list, so log doses in PushGues; a A med line only imports when its name matches a medication in your meds list. If a paste loses its line breaks, PushGues still splits it correctly.</div>`,{});
 function hkCard(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Bring steps, sleep, weight, workouts, cycle and medications from the Apple Health app through an iPhone Shortcut. One-way. Run the shortcut, then tap <b>Paste from clipboard</b>: it imports in one tap (importing again never doubles anything). Use <b>Paste text</b> if you want to review first.</p><div style="display:flex;gap:8px"><button class="btn block" data-a="hkClip">Paste from clipboard</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="hkPaste">Paste text</button><button class="btn ghost block" data-a="hkHelp">How it works</button></div>`}
 (function hkBoot(){const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function')return;clearInterval(t);
  try{const p=new URLSearchParams(location.search);if(p.has('hk')){const v=p.get('hk');history.replaceState(null,'',location.pathname);setTimeout(()=>hkRun(v,true),600)}}catch(e){}},300)})();
+setTimeout(()=>{try{if(hkFixSleep()){save();render()}}catch(e){}},800);
 
 /* ===== Home Screen widgets: summary file for the Scriptable widgets + Settings → Widgets ===== */
 const WD_DEF={
@@ -2752,7 +2767,7 @@ async function wdBuild(){
    remind:rem.slice(0,6).map(r=>({t:r.title||'',date:r.date||'',time:r.time||''})),week:[1,2,3,4,5,6,0].map(i=>({d:WDN[i],v:String((S.plan||[])[i]||''),today:i===dow}))};
   for(const x of td.slice(-6)){out.pushing.tada.push({t:x.text||'',img:(await T(x,1,120))[0]||''})}}
  /* Body */
- {const sl=S.sleep.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(s=>s.date<=t).pop(),ds=dosesOn(t),lg=S.medlog[t]||{},mv=moodOf(t)||(S.moods.length?S.moods.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).pop().v:0);
+ {const sl=S.sleep.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(s=>s.date<=t).pop(),ds=dosesOn(t).filter(x=>!x.m.prn),lg=S.medlog[t]||{},mv=moodOf(t)||(S.moods.length?S.moods.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).pop().v:0);
   const ci=cycleInfo(),dt=ci.next?diffDays(ci.next,t):null,inP=d=>S.period.some(q=>d>=q.start&&d<=(q.end||addDays(q.start,4)))||flowDay(d),ovu=ci.next?addDays(ci.next,-14):null;
   let ph='',moods7=[];try{ph=S.period.length||S.psym.length?PS_LAB[psPhase(ci,dt,inP,ovu)]:''}catch(e){}
   for(let i=0;i<7;i++){const v=moodOf(addDays(t,-i));if(v)moods7.push(v)}
@@ -2764,7 +2779,7 @@ async function wdBuild(){
 let WD_LAST='',WD_SAVED=0,WD_BUSY=false;
 async function wdPush(manual){if(WD_BUSY)return;if(!gHas()){if(manual)toast('Connect Dropbox first (Sync card).');return}
  WD_BUSY=true;try{const o=await wdBuild();o.at=0;const h=gh(o);o.at=Date.now();if(!manual&&h===WD_LAST){WD_BUSY=false;return}
-  await dcall(DB.ul,{path:'/pushgues-widgets.json',mode:'overwrite',mute:true},JSON.stringify(o));WD_LAST=h;lss('pg_wdlast',Date.now());UI.wdMsg='Widgets updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(manual)toast('Widgets updated')}
+  await dcall(DB.ul,{path:'/pushgues-widgets.json',mode:'overwrite',mute:true},JSON.stringify(o));WD_LAST=h;lss('pg_wdlast',Date.now());UI.wdMsg='Widgets updated '+new Date().toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'});if(manual)toast('Widgets updated')}
  catch(e){UI.wdMsg=e&&e.net?'No connection.':e&&e.auth?'Reconnect Dropbox (Sync card).':'Couldn’t update widgets'+(e&&e.status?' ('+e.status+')':'');if(manual)toast(UI.wdMsg)}
  WD_BUSY=false;if(S.ui&&S.ui.tab==='settings'&&!document.querySelector('.sheet,#dlg,.dlg'))render()}
 A.wdNow=()=>wdPush(true);
@@ -2822,6 +2837,176 @@ function cvLegacy(k,x){if(!x||x.board)return;const L=[],B=[];
  A.sundayView=el=>{const s=S.sunday.find(x=>x.id===el.dataset.id);if(s&&!s.board){cvLegacy('sunday',s);return openJournal(s.id,'',ftTpl('sunday'))}return sv(el)};
  const ed=A.edit;A.edit=function(el,e){const c=el&&el.dataset&&el.dataset.c;if(c==='sunday'||c==='fast'||c==='fasts'){const k=c==='sunday'?'sunday':'fast',arr=k==='sunday'?S.sunday:S.fasts,x=arr.find(y=>y.id===el.dataset.id);if(x&&!x.board){cvLegacy(k,x);return openJournal(x.id,'',ftTpl(k))}}return ed.apply(this,arguments)}
 })();
+
+/* ===== Period countdown: T-12 … T-1 on Home (after the date) + 🩸 on period days ===== */
+const PC_BANK={"12": ["📱 Your uterus is typing…", "🕊️ Be still and know that I am God. (Psalm 46:10) Yes, even your uterus.", "📅 Your hormones have scheduled an emergency meeting without your consent.", "🌸 Let all you do be done in love. (1 Cor 16:14) Even when everyone tests you."], "11": ["🌿 Cast all your anxiety on Him because He cares for you. (1 Peter 5:7)", "🌡️ Hormones are warming up, so choose peace and mind your business.", "😴 You are not lazy. Even Jesus took time to rest. (Mark 6:31)", "🧘‍♀️ Cancel unnecessary drama, hydrate, and protect your peace."], "10": ["🍫 Cravings are approaching, but let’s not let the snacks run the household.", "🍞 Locate the emotional support chocolate. Daily bread, please! (Matt 6:11)", "🩸 The red carpet is being rolled out. Unfortunately, it’s literal.", "💗 My grace is sufficient for you. (2 Cor 12:9) Especially during the cramps."], "9": ["🙅‍♀️ Reminder: You cannot fight everyone. Even if they deserve it.", "👖 If your jeans feel disrespectful, remember it’s probably temporary.", "🌸 Be gentle with yourself; not every inconvenience needs a dramatic response.", "🎈 Bloating may be included in your monthly subscription. Please don’t panic."], "8": ["💧 Hydrate, hydrate, hydrate; your body deserves premium customer service.", "🙏 A soft answer turns away wrath. (Prov 15:1) Even when they irritate you.", "📋 Maintenance is approaching. Do all things decently and in order. (1 Cor 14:40)", "✨ I can do all things through Christ who strengthens me. (Phil 4:13) Even this."], "7": ["😴 Come to Me, all you who labor… and I will give you rest. (Matt 11:28)", "💥 One week until the uterus hosts its annual demolition party.", "🙌 Give thanks in all circumstances. (1 Thess 5:18) Yes, even these ones. 😭", "💥 The uterus has entered its villain era. Proceed with snacks."], "6": ["🎭 Please remain calm. The ovaries are being dramatic.", "😴 You are not lazy. You may simply need a nap.", "🍫 Emotional support chocolate: locate it.", "🕊️ The ovaries are dramatic, but God is not the author of confusion. (1 Cor 14:33)"], "5": ["🪞 Bloating has entered the chat. I am fearfully and wonderfully made. (Ps 139:14)", "✨ The joy of the LORD is your strength. (Neh 8:10) Even with cramps.", "⏳ For everything there is a season. (Eccl 3:1) Apparently, this is yours.", "🙏 This too shall pass… eventually. 😂"], "4": ["🛍️ Stock up on supplies before the monthly visitor starts acting entitled.", "🔧 Monthly maintenance is approaching.", "🎮 The final boss is loading; patience and chocolate are highly recommended.", "💪 The joy of the Lord is your strength. (Nehemiah 8:10)"], "3": ["💪 The uterus is in its villain era, but greater is He in you. (1 John 4:4)", "🧸 Prepare your heating pad, comfy clothes, and emotional support snacks.", "🌿 Hormones called an emergency meeting. Be anxious for nothing. (Phil 4:6)", "🌿 The red carpet is rolling out, sadly literal. This too shall pass… 😂"], "2": ["🧸 Final prep: locate your heating pad and cancel unnecessary nonsense.", "🐑 The LORD is my shepherd; I shall not want. (Ps 23:1) Even extra patience.", "🙏 You cannot fight everyone. Vengeance belongs to the Lord. (Rom 12:19)", "🧘‍♀️ The LORD is my shepherd; I shall not want. (Ps 23:1) Not even snacks."], "1": ["🚨 ALERT! Tomorrow’s forecast is red with a high chance of cramps; stay cozy!", "🚨 ALERT! The monthly guest has arrived. Mild cramps, plentiful patience! 😂", "🚨 ALERT! My grace is sufficient for you. (2 Cor 12:9) We need it, Lord!", "🚨 ALERT! Guest has arrived. I can do all things through Christ! (Phil 4:13) 😭"]};
+const PC_STAGE=n=>n>=9?'hydrating, planning a lighter schedule, or an early night':n>=6?'cravings, bloating or mood (snacks, water, gentle movement, rest)':n>=3?'getting supplies, heating pad, comfy clothes or iron-rich food ready':'being ready for tomorrow (supplies, heating pad, tea, a calm plan)';
+const pcInP=()=>{const t=today();return S.period.some(q=>t>=q.start&&t<=(q.end||addDays(q.start,4)))||flowDay(t)};
+function pcN(){if(S.set.pcd===0||!S.period.length||pcInP())return 0;const ci=cycleInfo();if(!ci.next)return 0;const n=diffDays(ci.next,today());return n>=1&&n<=12?n:0}
+function pcSave(n,tx){try{localStorage.setItem('pg_pcl',JSON.stringify({d:today(),n,t:tx}))}catch(e){}}
+const pcPool=n=>{const a=PC_BANK[n]||[],sh=a.filter(x=>x.length<=70);return sh.length>=2?sh:a};
+function pcLine(n){let c={};try{c=JSON.parse(localStorage.getItem('pg_pcl')||'{}')}catch(e){}
+ if(c.d===today()&&c.n===n&&c.t)return c.t;
+ const a=pcPool(n),tx=a.length?a[Math.floor(Math.random()*a.length)]:'Your period is coming up. Be kind to yourself.';pcSave(n,tx);return tx}
+function pcAck(){if(!pcInP())return '';const t=today(),q=S.period.find(x=>t>=x.start&&t<=pcEffEnd(x));if(!q||!(q.early>0)||diffDays(t,q.start)>2)return '';
+ const ci=cycleInfo(),k=diffDays(t,q.start)+1;return `<section class="card pcb ack"><p class="pcp bare"><b>🩸 Day ${k}</b> It came ${q.early} day${q.early>1?'s':''} early. Predictions updated${ci.next?', next one about '+fmtDate(ci.next,{month:'short',day:'numeric'}):''}.</p></section>`}
+function pcBanner(){const n=pcN();if(!n)return pcAck();const tx=pcLine(n);
+ return `<section class="card hasr pcb ${n===1?'al':''}"><button class="rfb" data-a="pcNew" aria-label="New countdown line">${UI.pcbusy?'…':'↻'}</button><button class="rfb pcs" data-a="pcStart" aria-label="My period started today">🩸</button><p class="pcp ${UI.pcx?'open':''}" data-a="pcX"><b>T-${n}</b> ${esc(tx)}</p></section>`}
+A.pcX=()=>{UI.pcx=!UI.pcx;render()};
+function pcFit(){const e=document.querySelector('.pcp');if(!e||e.classList.contains('open'))return;e.style.fontSize='';let fs=15;
+ for(;fs>=12.5;fs-=.5){e.style.fontSize=fs+'px';if(e.scrollHeight<=e.clientHeight+1)break}
+ if(fs<12.5)e.style.fontSize='12.5px'}
+(function(){let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{pcFit()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})})();
+/* ---- log / undo a period day (tap the date in the Period calendar) ---- */
+const pcEffEnd=q=>q.end||addDays(q.start,4);
+const pcHas=d=>S.period.some(q=>d>=q.start&&d<=pcEffEnd(q));
+function pcLogDay(d,quiet,open){const ci=cycleInfo(),t=today();
+ const q=S.period.find(x=>d>=addDays(x.start,-1)&&d<=addDays(x.end||x.start,1));
+ if(q){if(d<q.start)q.start=d;if(d>(q.end||q.start))q.end=d;save();return}
+ const diff=ci.next?diffDays(ci.next,d):null,recent=diffDays(t,d)<=1&&diffDays(t,d)>=0,e={id:uid(),ts:Date.now(),start:d,end:open?'':d,flow:'Medium'};
+ if(recent&&diff>0)e.early=diff;S.period.push(e);save();
+ if(!quiet)toast(!recent||diff==null?'🩸 Period logged':diff>0?'🩸 Logged. It came '+diff+' day'+(diff>1?'s':'')+' early, so predictions are updated':diff<0?'🩸 Logged. It came '+(-diff)+' day'+(diff<-1?'s':'')+' late, so predictions are updated':'🩸 Logged. Right on time')}
+function pcUnlogDay(d){const q=S.period.find(x=>d>=x.start&&d<=pcEffEnd(x));
+ if(q){const e=pcEffEnd(q);
+  if(q.start===e)S.period=S.period.filter(x=>x!==q);
+  else if(d===q.start){q.start=addDays(d,1);if(!q.end)q.end=e}
+  else if(d===e){q.end=addDays(d,-1)}
+  else{const tail={id:uid(),ts:Date.now(),start:addDays(d,1),end:e,flow:q.flow||'Medium'};q.end=addDays(d,-1);S.period.push(tail)}}
+ const p=psOf(d);if(p&&['Light','Medium','Heavy'].includes(p.flow))p.flow='None';save()}
+A.pcDay=el=>{const d=el.dataset.d;UI.dates.well=d;if(pcHas(d)||flowDay(d)){pcUnlogDay(d);toast('Removed '+fmtDate(d,{month:'short',day:'numeric'}))}else pcLogDay(d);render()};
+A.pcStart=()=>{const t=today();if(!pcHas(t))pcLogDay(t,false,true);render()};
+{const _ps=A.psSave;A.psSave=(f,d)=>{_ps(f,d);try{if(['Light','Medium','Heavy'].includes(d.flow)&&d.date<=today()&&!pcHas(d.date)){pcLogDay(d.date);render()}}catch(e){}}}
+function pcDrop(){return pcInP()&&S.set.pcm!==0?'<i class="pcd" aria-label="Period">🩸</i>':''}
+const PC_EM=/\p{Extended_Pictographic}/u,PC_FIRST=/^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)/u;
+function pcOk(l,n){if(!l||l.length<20||l.length>80)return false;const m=PC_FIRST.exec(l);if(!m)return false;if(PC_EM.test(l.slice(m[0].length)))return false;
+ const ends=(l.match(/[.!?](?=\s+[A-Z])/g)||[]).length;
+ if(n===1)return /alert/i.test(l)&&ends<=2;
+ return !/alert/i.test(l)&&ends<=1}
+A.pcNew=async()=>{if(UI.pcbusy)return;const n=pcN();if(!n)return;
+ const bank=()=>{const a=pcPool(n),cur=pcLine(n);let o=cur,k=0;while(o===cur&&a.length>1&&k++<30)o=a[Math.floor(Math.random()*a.length)];pcSave(n,o);render()};
+ if(!aiLive()){bank();toast('Offline or no key: from the saved list');return}
+ UI.pcbusy=1;render();
+ try{const r=recent('pg_pclive');
+  const p='Write the Home Screen countdown line for "T-'+n+'", meaning '+n+' day'+(n>1?'s':'')+' until the user\u2019s period is predicted to start. Rules: ONE sentence only, and the whole line must be about 60 characters or fewer (never more than 75) so it fits on two short lines. It must begin with exactly ONE relatable emoji and contain no other emoji. Tone: silly, warm and encouraging, a little dramatic about hormones but always kind. It must include one practical tip suited to '+PC_STAGE(n)+'. Do not write "T-'+n+':" or any label. '+(n===1?'This is the LAST day before the period, so make it an alert: begin with the emoji \ud83d\udea8 then the word ALERT! and then one short, silly sentence with one tip.':'Do not use the word ALERT.')+' About one time in three you may weave in a short encouraging Bible phrase with its reference in parentheses, still inside the one sentence. No medical claims or dosages. Avoid repeating these recent lines: '+JSON.stringify(r.slice(-8))+'. Reply ONLY with JSON: {"line":"the emoji, then the sentence"}';
+  const o=await aiJSON(p);let l=String(o.line||'').trim().replace(/^T-?\d+\s*:\s*/i,'');
+  if(!pcOk(l,n))throw 0;pcSave(n,l);recent('pg_pclive',l.slice(0,60));UI.pcbusy=0;render()}
+ catch(e){UI.pcbusy=0;bank();toast('Couldn\u2019t reach AI: from the saved list')}};
+function pcCard(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Counts down the 12 days before your predicted period under the date on Home, with a ↻ for a fresh AI line (or one from your saved list when offline). Uses the periods you have logged.</p><div class="setr"><span>Show countdown (T-12 → T-1)</span><input type="checkbox" ${S.set.pcd===0?'':'checked'} data-ch="pcTog" data-k="pcd"></div><div class="setr"><span>Show 🩸 next to the date on period days</span><input type="checkbox" ${S.set.pcm===0?'':'checked'} data-ch="pcTog" data-k="pcm"></div>`}
+A.pcTog=el=>{S.set[el.dataset.k]=el.checked?1:0;save();render()};
+(function(){const s=document.createElement('style');s.textContent='.brand{position:relative}.brand .pcd{position:absolute;right:5px;bottom:-1px;font-style:normal;font-size:18px;line-height:1}.pcb{padding:10px 14px;margin-bottom:10px;min-height:70px;display:flex;align-items:center}.pcb .pcp{margin:0 38px 0 0;font-size:15px;line-height:1.4;font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;width:100%}.pcb .pcp.bare{margin-right:0}.pcb .pcp.open{display:block;-webkit-line-clamp:unset}.pcb .pcp b{color:var(--acc);font-weight:700;margin-right:3px}.pcb.hasr .rfb{width:26px;height:26px;font-size:.9em;top:6px;right:9px}.pcb.hasr .rfb.pcs{top:auto;bottom:6px}.pcb.al{background:color-mix(in srgb,#e5484d 14%,var(--surf));border-color:color-mix(in srgb,#e5484d 55%,var(--line))}.pcb.al .pcp b{color:#e5484d}.pcb.ack .pcp b{color:#e5484d}';document.head.appendChild(s)})();
+
+/* ===== Remember where you were: scroll position per page, restored when you switch back (and after a reopen within 2 hours) ===== */
+(function(){
+ const K='pg_scr',TTL=2*36e5;let M={};try{M=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ const key=()=>{const u=(typeof S!=='undefined'&&S&&S.ui)||{},t=u.tab||'home',sg=(u.seg&&u.seg[t])||'';return t+(sg?':'+sg:'')};
+ const put=()=>{try{M[key()]={y:Math.round(scrollY),t:Date.now()};localStorage.setItem(K,JSON.stringify(M))}catch(e){}};
+ const back=k=>{const r=M[k];return r&&Date.now()-r.t<TTL?r.y:0};
+ let tmr=0;addEventListener('scroll',()=>{clearTimeout(tmr);tmr=setTimeout(put,250)},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')put()});
+ const _go=A.go;
+ const SUBS=['wellness','things','finance','settings'],AUTO=['wellness','things','settings'];
+ A.go=function(el){put();const cur=S.ui.tab,to=el.dataset.t,fromBar=!!(el.closest&&el.closest('#tabbar'));
+  if(AUTO.includes(to)&&(cur==='more'||SUBS.includes(cur)))S.ui.moreLast=to;
+  else if(to==='more'&&SUBS.includes(cur))S.ui.moreLast=null;
+  if(to==='more'&&fromBar&&!SUBS.includes(cur)&&cur!=='more'&&AUTO.includes(S.ui.moreLast))arguments[0]=el={dataset:{t:S.ui.moreLast}};
+  _go.apply(this,arguments);const y=back(key());if(y){const f=()=>scrollTo(0,y);requestAnimationFrame(f);setTimeout(f,120);setTimeout(f,400)}};
+ const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.ui||!document.querySelector('#view')||!document.querySelector('#view').children.length)return;clearInterval(t);
+  setTimeout(()=>{const y=back(key());if(y&&scrollY<5)scrollTo(0,y)},350)},200);
+})();
+
+/* ===== Meds v2 + Sleep goal + 12-hour time fields ===== */
+/* 12-hour time field sync (hidden input keeps HH:MM) */
+document.addEventListener('change',e=>{const r=e.target.closest&&e.target.closest('.t12r');if(!r)return;const h=r.querySelector('.t12h').value,m=r.querySelector('.t12m').value,a=r.querySelector('.t12a').value,v=r.querySelector('.t12v');
+  if(h===''){v.value='';return}const H=(+h%12)+(a==='PM'?12:0);v.value=String(H).padStart(2,'0')+':'+String(m===''?0:+m).padStart(2,'0')},true);
+const mxSlots=m=>Array.isArray(m.slots)?m.slots:timeList(m.times).map(t=>({t,d:''}));
+const mxDN=['Su','M','Tu','W','Th','F','Sa'];
+const mxDays=d=>d.length===7?'daily':[...d].sort((a,b)=>a-b).map(i=>mxDN[i]).join(' ');
+function dosesOn(d){const out=[];S.meds.forEach(m=>{if(!medOn(m,d))return;if(m.prn){out.push({m,t:'',key:m.id+'|',d:m.dose});return}const sl=mxSlots(m);(sl.length?sl:[{t:'',d:''}]).forEach(s=>out.push({m,t:s.t,key:m.id+'|'+s.t,d:s.d||m.dose}))});return out.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'))}
+const mxLog=(d,k)=>{const v=(S.medlog[d]||{})[k];return Array.isArray(v)?v:(v===true?['']:[])};
+const mxDoseList=()=>{const a=['25 mg','50 mg','100 mg'];(S.set.mxd||[]).forEach(x=>{if(!a.includes(x))a.push(x)});return a};
+const mxNum=x=>{x=String(x||'').trim();return /^\d+(\.\d+)?$/.test(x)?x+' mg':x};
+function medsDash(){
+  const d=today(),ds=dosesOn(d),log=S.medlog[d]||{},sched=ds.filter(x=>!x.m.prn),taken=sched.filter(x=>log[x.key]).length;
+  let ex=0,tk=0;for(let i=0;i<7;i++){const x=addDays(d,-i),l=S.medlog[x]||{};dosesOn(x).filter(o=>!o.m.prn).forEach(o=>{ex++;if(l[o.key])tk++})}
+  const tl=m=>{const t=mxSlots(m);return m.prn?'as needed':(t.length?t.map(s=>fmtTime(s.t)+(s.d?' '+s.d:'')).join(' · '):'any time')};
+  return `<section class="card tight mdc"><div class="ch"><h3>Today · ${taken}/${sched.length} taken</h3><span style="display:flex;gap:8px;align-items:center">${ex?`<span class="mut" style="font-size:.8em">${Math.round(tk/ex*100)}% · 7 days</span>`:''}<button class="mxc" data-a="mxNew" aria-label="Add medication">＋</button></span></div>`
+   +(ds.length?`<div class="mxg">${ds.map(o=>{const L=o.m.prn?mxLog(d,o.key):null,on=o.m.prn?L.length>0:!!log[o.key];const sm=o.m.prn?((o.d?o.d+' · ':'')+(on?L.filter(Boolean).map(fmtTime).join(', ')||'taken':'as needed')):((o.d?o.d+' · ':'')+(o.t?fmtTime(o.t):'any time'));return `<button class="mxt ${on?'on':''}" data-a="mxTile" data-k="${esc(o.key)}"><b>${on?'✓ ':''}${esc(o.m.name)}</b><small>${esc(sm)}</small></button>`}).join('')}</div>`:empty('Nothing scheduled today. Tap ＋ to add a medication.'))
+   +`</section>`
+   +`<section class="card tight mdc"><div class="ch"><h3>All meds · tap to edit</h3></div>`
+   +(S.meds.length?S.meds.map(m=>{const multi=!m.prn&&mxSlots(m).length>1,det=[m.dose?esc(m.dose):'',m.prn?'':mxDays(medDays(m)),m.with&&m.with!=='Anytime'?esc(m.with.toLowerCase().replace('with food','food').replace('before bed','bed').replace('empty stomach','empty')):''].filter(Boolean).join(' · ')+(m.active===false?' · paused':'');return `<div class="mdr tap" data-a="mxEdit" data-id="${m.id}"><span class="mdn" style="${multi?'white-space:normal':''}"><b>${esc(m.name)}</b> <i>${det}</i>${multi?`<br><i>${tl(m)}</i>`:''}</span>${multi?'':`<span class="mdt">${tl(m)}</span>`}</div>`}).join(''):empty('Nothing yet.'))
+   +`</section>`}
+/* ---- tiles ---- */
+A.mxTile=el=>{const d=today(),k=el.dataset.k,o=dosesOn(d).find(x=>x.key===k);if(!o)return;
+  if(o.m.prn){const L=mxLog(d,k);if(!L.length){(S.medlog[d]=S.medlog[d]||{})[k]=[hm()];save();render();toast('Logged '+fmtTime(hm()))}else mxLogSheet(o.m.id)}
+  else{S.medlog[d]=S.medlog[d]||{};if(S.medlog[d][k])delete S.medlog[d][k];else S.medlog[d][k]=true;save();render()}};
+/* ---- log sheet for as-needed ---- */
+let MXL=null;
+function mxLogSheet(id,keepP){const m=S.meds.find(x=>x.id===id);if(!m)return;const d=today(),k=m.id+'|',L=mxLog(d,k);if(!keepP)MXL=null;
+  const ent=(t,i)=>`<div class="mxe"><b>${t?fmtTime(t):'taken'}</b><span>${esc(m.dose||'')}</span><span class="mxi"><button type="button" data-a="mxLe" data-v="${i}" data-id="${id}">✎</button><button type="button" data-a="mxLd" data-v="${i}" data-id="${id}">🗑</button></span></div>`;
+  sheet(m.name+(m.dose?' '+m.dose:''),`<div class="mdl" style="margin-top:0">Taken today</div>${L.map(ent).join('')||'<p class="mut">Nothing logged.</p>'}${MXL!=null?mxPick(MXL):''}<div class="mxch" style="margin-top:12px"><button type="button" class="mxc2 on" data-a="mxLmore" data-id="${id}">＋ Another dose</button><button type="button" class="mxc2" data-a="mxLall" data-id="${id}">Undo all</button></div>`,{noSave:true})}
+const mxPick=P=>`<div class="mxp"><input class="mxh" value="${P.h}" inputmode="numeric" maxlength="2"><b>:</b><input class="mxm" value="${P.m}" inputmode="numeric" maxlength="2"><span class="mxap"><button type="button" class="${P.ap==='AM'?'on':''}" data-a="mxAp" data-v="AM">AM</button><button type="button" class="${P.ap==='PM'?'on':''}" data-a="mxAp" data-v="PM">PM</button></span>${P.dose!=null?`<span class="mxdz"><input class="mxd" inputmode="decimal" placeholder="dose" value="${esc(String(P.d||'').replace(/\\s*mg$/i,''))}"><b class="mut">mg</b></span>`:''}<button type="button" class="mxc2 on" data-a="mxPok" data-id="${P.id||''}">Done</button></div>`;
+const mxSplit=t=>{const[h,m]=(t||'08:00').split(':').map(Number);return{h:h%12||12,m:String(m).padStart(2,'0'),ap:h>=12?'PM':'AM'}};
+const mxRead=P=>{const q=document.querySelector('#sheet');if(!q)return;const h=q.querySelector('.mxh'),m=q.querySelector('.mxm'),d=q.querySelector('.mxd');if(h)P.h=h.value;if(m)P.m=m.value;if(d)P.d=d.value};
+const mxHHMM=P=>{const h=Math.min(12,Math.max(1,parseInt(P.h)||12)),m=Math.min(59,Math.max(0,parseInt(P.m)||0));return String(h%12+(P.ap==='PM'?12:0)).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+A.mxAp=el=>{const P=MXL||(MX&&MX.P);if(!P)return;P.ap=el.dataset.v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))};
+A.mxLmore=el=>{const id=el.dataset.id,d=today(),k=id+'|';S.medlog[d]=S.medlog[d]||{};const L=mxLog(d,k).filter(Boolean);L.push(hm());S.medlog[d][k]=L;save();mxLogSheet(id);render()};
+A.mxLall=el=>{const d=today();if(S.medlog[d])delete S.medlog[d][el.dataset.id+'|'];save();MXL=null;closeSheet();render()};
+A.mxLd=el=>{const d=today(),k=el.dataset.id+'|',L=mxLog(d,k).slice();L.splice(+el.dataset.v,1);if(L.length)S.medlog[d][k]=L;else delete S.medlog[d][k];save();MXL=null;if(L.length)mxLogSheet(el.dataset.id);else closeSheet();render()};
+A.mxLe=el=>{const d=today(),L=mxLog(d,el.dataset.id+'|');MXL={...mxSplit(L[+el.dataset.v]),i:+el.dataset.v,id:el.dataset.id};mxLogSheet(el.dataset.id,true)};
+/* ---- add / edit sheet ---- */
+let MX=null;
+function mxOpen(m){MX=m?{editId:m.id,name:m.name,dose:m.dose||'',slots:mxSlots(m).map(s=>({...s})),prn:!!m.prn,days:[...medDays(m)],active:m.active!==false,dp:false,P:null}:{name:'',dose:'',slots:[],prn:false,days:[],active:true,dp:false,P:null};mxSheet()}
+function mxKeep(){const q=document.querySelector('#sheet');if(!q||!MX)return;const n=q.querySelector('[name=mxname]');if(n)MX.name=n.value;if(MX.P)mxRead(MX.P)}
+function mxSheet(){const m=MX,has=t=>m.slots.some(s=>s.t===t),ok=m.name.trim()&&(m.prn||m.slots.length)&&m.days.length;
+  const lab=m.editId?'Save changes':(ok?'Add · '+m.name.trim()+(m.dose?' '+m.dose:'')+(m.prn?' · as needed':' · '+m.slots.length+' dose'+(m.slots.length>1?'s':''))+' · '+mxDays(m.days):'Add medication');
+  const sc=(document.querySelector('#sheet .sh-b')||{}).scrollTop||0,sc2=(document.querySelector('#sheet .sh')||{}).scrollTop||0;
+  sheet(m.editId?'Edit medication':'Add medication',`<input name="mxname" class="mxin" placeholder="Name (e.g. Zoloft)" value="${esc(m.name)}" autocomplete="off" ${m.editId?'':'autofocus'}>
+  <div class="mdl">Dose</div><div class="mxch">${mxDoseList().map(x=>`<button type="button" class="mxc2 ${m.dose===x?'on':''}" data-a="mxDose" data-v="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" class="mxc" data-a="mxDplus" aria-label="New dose">＋</button></div>
+  ${m.dp?`<div class="mxp"><input class="mxdn" inputmode="decimal" placeholder="75"><b class="mut">mg</b><button type="button" class="mxc2 on" data-a="mxDsave">Save</button></div>`:''}
+  <div class="mdl">When</div><div class="mxch"><button type="button" class="mxc2 ${has('08:00')?'on':''}" data-a="mxPre" data-v="08:00">🌅 AM</button><button type="button" class="mxc2 ${has('12:00')?'on':''}" data-a="mxPre" data-v="12:00">☀️ Noon</button><button type="button" class="mxc2 ${has('20:00')?'on':''}" data-a="mxPre" data-v="20:00">🌙 PM</button><button type="button" class="mxc2 ${m.prn?'on':''}" data-a="mxPrn">As needed</button><button type="button" class="mxc" data-a="mxTplus" aria-label="Add time">＋</button></div>
+  ${m.P?mxPick({...m.P,dose:1}):''}
+  ${m.slots.length?`<div class="mdl">Logged times</div>${m.slots.map((s,i)=>`<div class="mxe"><b>${fmtTime(s.t)}</b><span>${esc(s.d||m.dose||'')}</span><span class="mxi"><button type="button" data-a="mxSe" data-v="${i}">✎</button><button type="button" data-a="mxSd" data-v="${i}">🗑</button></span></div>`).join('')}`:''}
+  <div class="mdl">Days</div><div class="mxdays">${mxDN.map((n,i)=>`<button type="button" class="${m.days.includes(i)?'on':''}" data-a="mxDay" data-v="${i}">${n}</button>`).join('')}</div>
+  ${m.editId?`<div class="mxch" style="margin-top:10px"><button type="button" class="mxc2 ${m.active?'':'on'}" data-a="mxPause">⏸ Paused</button></div>`:''}
+  <button type="button" class="btn block" style="margin-top:12px" data-a="mxSave" ${ok?'':'disabled'}>${esc(lab)}</button>${m.editId?'<button type="button" class="btn ghost bad block" style="margin-top:8px" data-a="mxDel">Delete medication</button>':''}`,{noSave:true,on:()=>{A.mxSave();return false}});
+  const b=document.querySelector('#sheet .sh-b'),s=document.querySelector('#sheet .sh');if(b)b.scrollTop=sc;if(s)s.scrollTop=sc2}
+A.mxNew=()=>mxOpen(null);
+A.mxEdit=el=>{const m=S.meds.find(x=>x.id===el.dataset.id);if(m)mxOpen(m)};
+const _oc=openCol;openCol=function(c,id,pre){if(c==='med'&&id){const m=S.meds.find(x=>x.id===id);if(m){mxOpen(m);return}}if(c==='med'){mxOpen(null);return}return _oc(c,id,pre)};
+const mxRe=()=>{if(MX){mxKeep()}};
+A.mxDose=el=>{mxKeep();MX.dose=MX.dose===el.dataset.v?'':el.dataset.v;mxSheet()};
+A.mxDplus=()=>{mxKeep();MX.dp=!MX.dp;mxSheet()};
+A.mxDsave=()=>{mxKeep();const i=document.querySelector('#sheet .mxdn'),x=mxNum(i&&i.value);if(x){S.set.mxd=S.set.mxd||[];if(!mxDoseList().includes(x)){S.set.mxd.push(x);save()}MX.dose=x}MX.dp=false;mxSheet()};
+A.mxPre=el=>{mxKeep();const t=el.dataset.v,i=MX.slots.findIndex(s=>s.t===t);if(i>=0)MX.slots.splice(i,1);else MX.slots.push({t,d:''});MX.prn=false;MX.slots.sort((a,b)=>a.t.localeCompare(b.t));mxSheet()};
+A.mxPrn=()=>{mxKeep();MX.prn=!MX.prn;if(MX.prn)MX.slots=[];MX.P=null;mxSheet()};
+A.mxTplus=()=>{mxKeep();MX.prn=false;MX.P={...mxSplit('08:00'),i:-1,d:MX.dose||''};mxSheet()};
+A.mxSe=el=>{mxKeep();const s=MX.slots[+el.dataset.v];MX.P={...mxSplit(s.t),i:+el.dataset.v,d:s.d||''};mxSheet()};
+A.mxSd=el=>{mxKeep();MX.slots.splice(+el.dataset.v,1);MX.P=null;mxSheet()};
+A.mxDay=el=>{mxKeep();const i=+el.dataset.v,k=MX.days.indexOf(i);k>=0?MX.days.splice(k,1):MX.days.push(i);mxSheet()};
+A.mxPause=()=>{mxKeep();MX.active=!MX.active;mxSheet()};
+A.mxPok=el=>{if(MXL){mxRead(MXL);const d=today(),k=MXL.id+'|',L=mxLog(d,k).slice();L[MXL.i]=mxHHMM(MXL);L.sort();S.medlog[d][k]=L;save();const id=MXL.id;MXL=null;mxLogSheet(id);render();return}
+  mxKeep();const P=MX.P,t=mxHHMM(P),dz=mxNum(P.d);if(P.i>=0)MX.slots[P.i]={t,d:dz};else if(!MX.slots.some(s=>s.t===t))MX.slots.push({t,d:dz});MX.slots.sort((a,b)=>a.t.localeCompare(b.t));MX.P=null;mxSheet()};
+A.mxSave=()=>{mxKeep();const m=MX;if(!m||!m.name.trim()||!(m.prn||m.slots.length)||!m.days.length)return;
+  const o={name:m.name.trim(),dose:m.dose,slots:m.slots,times:m.slots.map(s=>s.t).join(', '),prn:m.prn,days:[...m.days].sort((a,b)=>a-b),active:m.active};
+  if(m.editId){Object.assign(S.meds.find(x=>x.id===m.editId),o);toast('Saved')}
+  else{if(S.meds.some(x=>x.name.trim().toLowerCase()===o.name.toLowerCase()&&(x.dose||'')===(o.dose||'')&&JSON.stringify(mxSlots(x).map(s=>s.t))===JSON.stringify(o.slots.map(s=>s.t)))){toast('Already in your list');return}
+   S.meds.push({id:uid(),ts:Date.now(),with:'Anytime',notes:o.prn?'As needed':'',...o});toast('Added '+o.name)}
+  save();MX=null;closeSheet();render()};
+A.mxDel=async()=>{if(!MX||!MX.editId)return;if(await askOk('Delete '+MX.name+'? Past logs stay in your history.','Delete')){S.meds=S.meds.filter(x=>x.id!==MX.editId);save();MX=null;closeSheet();render();toast('Deleted')}};
+/* ---- sleep: bedtime goal, no week strip ---- */
+const mxMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const mxNB=t=>{const x=mxMin(t);return x<720?x+1440:x};
+const mxDur=m=>{m=Math.abs(Math.round(m));const h=Math.floor(m/60),r=m%60;return (h?h+'h ':'')+(r?r+'m':(h?'':'0m'))};
+function sleepDash(){
+  const d=today(),G=S.set.sgoal,rec=S.sleep.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts),last=rec.find(s=>s.date===d)||rec[0];
+  const wk=[...Array(7)].map((_,i)=>{const x=addDays(d,i-6);return{l:parse(x).toLocaleDateString(undefined,{weekday:'short'}).slice(0,1),v:sleepOf(x),cur:x===d}}),vs=wk.filter(x=>x.v).map(x=>x.v),avg=vs.length?sum(vs)/vs.length:0;
+  const goalH=G?((mxMin(G.wake)+1440-mxMin(G.bed))%1440)/60:0;
+  let cmp='';if(G&&last&&last.bed){const df=mxNB(last.bed)-mxNB(G.bed);cmp=df>15?`Bedtime goal missed by ${mxDur(df)}`:'Bedtime goal met ✓'}
+  return `<section class="card tight mdc"><div class="ch"><h3>🛏 Bedtime goal</h3>${G?`<button class="chip" data-a="sgSet">Edit</button>`:`<button class="mxc" data-a="sgSet" aria-label="Set bedtime goal">＋</button>`}</div><div style="font-size:1.05rem;font-weight:600">${G?fmtTime(G.bed)+' → '+fmtTime(G.wake)+` <span class="mut" style="font-weight:400;font-size:.85em">· ${goalH.toFixed(1)}h</span>`:'<span class="mut" style="font-weight:400">Not set</span>'}</div></section>`
+   +card('Last night'+(last&&last.notes==='From Apple Health'?' · from Health':''),avg?`<span class="mut" style="font-size:.8em">7-day avg ${avg.toFixed(1)}h</span>`:'',last?`<div class="row tap" data-a="edit" data-c="sleep" data-id="${last.id}"><div class="g"><b style="font-size:1.6rem">${num(last.h).toFixed(1)}h</b><span>${last.bed?fmtTime(last.bed)+' → '+fmtTime(last.wake):'Logged'}${last.q?' · '+last.q+'/5':''}${last.date!==d?' · '+fmtDate(last.date,{month:'short',day:'numeric'}):''}</span></div></div>${cmp?`<p class="mut" style="margin:4px 0 6px;font-size:.85em">${cmp}</p>`:''}${bars(wk,x=>x.toFixed(1))}`:empty('No sleep yet. Run the Health paste in Settings.'))
+   +card('Recent',`<button class="mxc" data-a="add" data-c="sleep" aria-label="Log sleep">＋</button>`,rec.length?rec.slice(0,12).map(s=>`<div class="row tap" data-a="edit" data-c="sleep" data-id="${s.id}"><div class="g"><b>${fmtDate(s.date,{weekday:'short',month:'short',day:'numeric'})}</b><span>${s.bed?fmtTime(s.bed)+' → '+fmtTime(s.wake):''}</span></div><div class="r">${num(s.h).toFixed(1)}h</div></div>`).join(''):empty('No sleep logged.'))}
+A.sgSet=()=>{const G=S.set.sgoal||{bed:'22:30',wake:'06:30'};sheet('Bedtime goal',fld({k:'bed',l:'Bedtime',t:'time'},G)+fld({k:'wake',l:'Wake up',t:'time'},G)+(S.set.sgoal?`<button type="button" class="btn ghost bad block" style="margin-top:10px" data-a="sgClear">Remove goal</button>`:''),{save:'Save goal',on:d=>{if(!d.bed||!d.wake){toast('Pick both times');return false}S.set.sgoal={bed:d.bed,wake:d.wake};save()}})};
+A.sgClear=()=>{delete S.set.sgoal;save();closeSheet();render()};
 
 </script>
 </body>
