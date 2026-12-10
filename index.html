@@ -554,7 +554,7 @@ const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 const sum=(a,f)=>a.reduce((t,x)=>t+(f?f(x):x),0);
 const k1=n=>n>=10000?(n/1000).toFixed(1)+'k':Math.round(n).toLocaleString();
 const ym=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
-const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),Math.min(8000,Math.max(2200,String(m).length*60)))};
 const lum=h=>{const c=h.replace('#','');const [r,g,b]=[0,2,4].map(i=>parseInt(c.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b};
 
 /* ================= state ================= */
@@ -572,7 +572,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.24.1';
+const APP_VER='2.24.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2665,7 +2665,7 @@ async function gsReturn(){const p=new URLSearchParams(location.search),code=p.ge
 /* ===== Apple Health import (text lines from an iPhone Shortcut) ===== */
 /* line format:  type|start|end|value|extra   (ISO 8601 dates, local time) */
 function hkParse(text){
- const rows=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim())).filter(c=>c.length>=2&&c[0]);
+ const rows=String(text||'').replace(/[\u2028\u2029\u0085\u000b\f]/g,'\n').replace(/[ \t]+(?=(?:steps|sleep|weight|workout|flow|period|med)\|)/gi,'\n').split(/\r\n|\r|\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim())).filter(c=>c.length>=2&&c[0]);
  const out={steps:{},sleep:{},weight:{},work:[],flow:{},meds:[],skipped:0};
  const D=s=>String(s||'').slice(0,10),NB=s=>{const t=Date.parse(String(s).slice(0,19)+'Z');return isNaN(t)?D(s):new Date(t+5*36e5).toISOString().slice(0,10)},T=s=>String(s||'').slice(11,16);
  rows.forEach(c=>{const ty=c[0].toLowerCase(),st=c[1]||'',en=c[2]||'',v=c[3]||'',ex=c[4]||'';
@@ -2697,14 +2697,16 @@ function hkApply(p){const r={steps:0,sleep:0,weight:0,work:0,period:0,meds:0,med
   const tl=timeList(m.times),mins=t=>{const [a,b]=t.split(':').map(Number);return a*60+b};let t='';if(tl.length){const xm=x.time?mins(x.time):0;t=tl.reduce((best,c)=>Math.abs(mins(c)-xm)<Math.abs(mins(best)-xm)?c:best,tl[0])}
   (S.medlog[x.date]=S.medlog[x.date]||{})[m.id+'|'+t]=true;r.meds++});
  save();return r}
-async function hkRun(text,fromUrl){const p=hkParse(text),sm=hkSummary(p);
- if(!sm.length){toast(fromUrl?'Apple Health import: nothing found in that data.':'Nothing recognised in that text.');return}
- if(!await askOk('Import from Apple Health?\n\n'+sm.join('\n'),'Import'))return;
- const r=hkApply(p);render();toast('Imported'+(r.medMiss.length?' (not found in your meds: '+r.medMiss.join(', ')+')':''))}
-A.hkClip=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.trim()){hkRun(t,false);return}toast('Couldn’t read the clipboard. Paste it instead.');A.hkPaste()};
+async function hkRun(text,fromUrl,auto){const p=hkParse(text),sm=hkSummary(p);
+ if(!sm.length){toast(fromUrl?'Apple Health import: nothing found in that data.':'Nothing from Apple Health found. Run the shortcut first, then try again.');return}
+ if(!auto&&!await askOk('Import from Apple Health?\n\n'+sm.join('\n'),'Import'))return;
+ const r=hkApply(p);render();
+ const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));
+ toast('Imported: '+(L.join(' · ')||'nothing new')+(r.medMiss.length?' (not in your meds list: '+r.medMiss.join(', ')+')':''))}
+A.hkClip=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('Couldn’t read the clipboard. Paste it instead.');A.hkPaste()};
 A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut:',{input:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
-A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Apple Health → <b>Paste from clipboard</b>. It shows a summary and imports when you tap Import. Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.</div>`,{});
-function hkCard(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Bring steps, sleep, weight, workouts, cycle and medications from the Apple Health app through an iPhone Shortcut. One-way, and you review before anything is imported.</p><div style="display:flex;gap:8px"><button class="btn block" data-a="hkClip">Paste from clipboard</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="hkPaste">Paste text</button><button class="btn ghost block" data-a="hkHelp">How it works</button></div>`}
+A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Apple Health → <b>Paste from clipboard</b>. It imports straight away and shows what it added. (iPhone may ask you to allow the paste the first time.) Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.<br><br><b>Good to know:</b> a night of sleep that crosses midnight counts as one night, dated the day you woke up. Period flow of “Unspecified” is saved as Medium. If steps look too high, filter the Steps block in the Shortcut to one Source (your Apple Watch) so iPhone and Watch aren’t added together. Shortcuts cannot read the Health <b>Medications</b> list, so log doses in PushGues; a med line only imports when its name matches a medication in your meds list. If a paste loses its line breaks, PushGues still splits it correctly.</div>`,{});
+function hkCard(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Bring steps, sleep, weight, workouts, cycle and medications from the Apple Health app through an iPhone Shortcut. One-way. Run the shortcut, then tap <b>Paste from clipboard</b>: it imports in one tap (importing again never doubles anything). Use <b>Paste text</b> if you want to review first.</p><div style="display:flex;gap:8px"><button class="btn block" data-a="hkClip">Paste from clipboard</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="hkPaste">Paste text</button><button class="btn ghost block" data-a="hkHelp">How it works</button></div>`}
 (function hkBoot(){const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function')return;clearInterval(t);
  try{const p=new URLSearchParams(location.search);if(p.has('hk')){const v=p.get('hk');history.replaceState(null,'',location.pathname);setTimeout(()=>hkRun(v,true),600)}}catch(e){}},300)})();
 
