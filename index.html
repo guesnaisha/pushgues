@@ -611,7 +611,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.34.3';
+const APP_VER='2.34.4';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3440,19 +3440,27 @@ async function mineSave(f){const n=((await askText('Name your paper:','e.g. Sund
 function setSize(px){const o=selItem(),e=selEl();if(!o){try{toast('Tap a text box first')}catch(_){}return}
  if(partial()){document.execCommand('styleWithCSS',false,true);document.execCommand('fontSize',false,'7');e.querySelectorAll('[style*="xxx-large"],font[size="7"]').forEach(n=>{n.style.fontSize=px+'px';n.removeAttribute('size')});dirty();return}
  o.fs=Math.max(16.1,px);bdStyle(e.closest('.bi'),o);dirty()}
-const H=window.__H={a:[],i:-1,t:0};
-const boxList=()=>[...document.querySelectorAll('#bdboard .bi')].map(x=>{const e=x.querySelector('.bte'),o=BD&&BD.items.find(i=>i.id===x.dataset.id);return e&&o?{id:x.dataset.id,d:x,e,o}:null}).filter(Boolean);
-const snapNow=()=>{const m={};boxList().forEach(b=>{m[b.id]={h:b.e.innerHTML,ff:b.o.ff||'',ta:b.o.ta||'',fs:Math.round((b.o.fs||0)*10)/10}});return JSON.stringify(m)};
-function pushSnap(){if(!BD)return;const j=snapNow();if(H.a[H.i]===j)return;H.a=H.a.slice(0,H.i+1);H.a.push(j);if(H.a.length>80)H.a.shift();H.i=H.a.length-1}
-const same=(b,m)=>b.e.innerHTML===m.h&&(b.o.ff||'')===m.ff&&(b.o.ta||'')===m.ta&&Math.round((b.o.fs||0)*10)/10===m.fs;
-function undo(d){if(!BD)return;clearTimeout(H.t);pushSnap();const boxes=boxList();
- const differs=k=>{const m=JSON.parse(H.a[k]);return boxes.some(b=>m[b.id]&&!same(b,m[b.id]))};
- let k=H.i+d;while(k>=0&&k<H.a.length&&!differs(k))k+=d;
- if(k<0||k>=H.a.length){try{toast(d<0?'Nothing to undo':'Nothing to redo')}catch(_){}return}
- H.i=k;const m=JSON.parse(H.a[k]);boxes.forEach(b=>{const s=m[b.id];if(!s||same(b,s))return;b.e.innerHTML=s.h;b.o.ff=s.ff;b.o.ta=s.ta;if(s.fs)b.o.fs=s.fs;bdStyle(b.d,b.o)});try{bdFit();BD.dirty=1}catch(_){}}
+const H=window.__H={a:[],i:-1,t:0};let PD=0;
+const cl=it=>{const c={};for(const k in it){const v=it[k];c[k]=(v&&typeof v==='object')?JSON.parse(JSON.stringify(v)):v}return c};
+const bigK=v=>typeof v==='string'&&v.length>200?v.length+':'+v.slice(0,30)+v.slice(-30):v;
+function snapNow(){const html={};document.querySelectorAll('#bdboard .bi').forEach(d=>{const e=d.querySelector('.bte');if(e)html[d.dataset.id]=e.innerHTML});
+ const items=BD.items.map(it=>{const c=cl(it);if(it.t==='t'){delete c.v;delete c.h}return c});
+ const key=JSON.stringify([items.map(c=>{const k={};for(const n in c)k[n]=bigK(c[n]);return k}),html,BD.paper||null]);return {items,html,paper:BD.paper?{...BD.paper}:null,key}}
+function pushSnap(){if(!BD||!document.getElementById('bdboard'))return;const j=snapNow();if(H.a[H.i]&&H.a[H.i].key===j.key)return;H.a=H.a.slice(0,H.i+1);H.a.push(j);if(H.a.length>60)H.a.shift();H.i=H.a.length-1}
+function applySnap(s){const bd=document.getElementById('bdboard'),cur=BD.items,ids=s.items.map(x=>x.id).sort().join(),ci=cur.map(x=>x.id).sort().join();
+ const sameMedia=ids===ci&&s.items.every(n=>{const o=cur.find(x=>x.id===n.id);return o&&o.t===n.t&&(n.t==='t'||(bigK(o.v)===bigK(n.v)&&JSON.stringify(o.paths||0)===JSON.stringify(n.paths||0)))});
+ if(sameMedia){s.items.forEach(n=>{const o=cur.find(x=>x.id===n.id);const keep={v:o.v,h:o.h};Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,cl(n));if(o.t==='t'){o.v=keep.v;o.h=keep.h}const d=bd.querySelector('.bi[data-id="'+o.id+'"]');if(d){bdStyle(d,o);const e=d.querySelector('.bte');if(e&&s.html[o.id]!=null&&e.innerHTML!==s.html[o.id])e.innerHTML=s.html[o.id]}})}
+ else{const a=document.activeElement;if(a&&a.blur)a.blur();bd.querySelectorAll('.bi').forEach(d=>d.remove());BD.items=s.items.map(cl);BD.items.forEach(it=>{const d=bdMk(it);if(it.t==='t'){const e=d.querySelector('.bte');e.innerHTML=s.html[it.id]||''}})}
+ {const keep=BD.sel&&BD.items.some(x=>x.id===BD.sel)?BD.sel:null;try{bdSel(keep)}catch(_){}}
+ BD.paper=s.paper?{...s.paper}:null;const f=document.getElementById('fmt');try{paperSpec(f,s.paper||{bg:'',txt:''},s.paper?'u':'',1)}catch(_){}
+ try{bdFit()}catch(_){}BD.dirty=1}
+function undo(d){if(!BD)return;clearTimeout(H.t);H.t=0;pushSnap();const k=H.i+d;if(k<0||k>=H.a.length){try{toast(d<0?'Nothing to undo':'Nothing to redo')}catch(_){}return}
+ H.i=k;applySnap(H.a[k]);H.a[k]=snapNow()}
 /* remember the state BEFORE each change so undo always has something to go back to */
 document.addEventListener('beforeinput',e=>{if(e.target.closest&&e.target.closest('#bdboard .bte')&&!H.t)pushSnap()},true);
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#fmt button');if(b&&!b.dataset.un&&!b.dataset.re){clearTimeout(H.t);H.t=0;pushSnap()}},true);
+document.addEventListener('pointerdown',e=>{if(!BD)return;PD=1;const b=e.target.closest&&e.target.closest('#bdov button,#bdov [data-bh],#bdov .bi,#bdov [data-a]');const u=e.target.closest&&e.target.closest('[data-un],[data-re]');if(b&&!u){clearTimeout(H.t);H.t=0;pushSnap()}},true);
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>{PD=0;setTimeout(()=>{if(BD&&document.getElementById('bdboard')&&!H.t&&!PD)pushSnap()},120)},true));
+setInterval(()=>{if(BD&&document.getElementById('bdboard')&&!PD&&!H.t)pushSnap()},500);
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#bdboard .bte')){clearTimeout(H.t);H.t=setTimeout(()=>{H.t=0;pushSnap()},450)}});
 /* tap a text box = select it (no keyboard); tap it again = edit */
 let pdWas=false;
