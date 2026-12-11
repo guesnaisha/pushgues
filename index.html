@@ -611,7 +611,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.35.2';
+const APP_VER='2.35.5';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2840,7 +2840,7 @@ const WD_DEF={
  meals:{cal:1,latest:1,protein:1,fiber:1,sugar:1,photo:1,plus:1,compact:0},
  pushing:{tada:1,tasks:1,remind:1,week:1,photo:1,plus:1,compact:0},
  body:{sleep:1,meds:1,period:1,mood:1,plus:1,compact:0}};
-const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Tithe owed'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons']]],
+const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Stewardship'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons']]],
  journal:['Journal',[['streak','Streak (top right)'],['entry','Entry box'],['latest','Latest entry preview'],['photo','Photos'],['plus','＋ button']]],
  meals:['Meals',[['cal','Calories today'],['latest','Latest logged'],['protein','Protein'],['fiber','Fiber'],['sugar','Sugar'],['photo','Photos'],['plus','＋ button']]],
  pushing:['Pushing',[['tada','Ta-Da'],['tasks','BrainDirt'],['remind','Reminders'],['week','Week plan'],['photo','Photos'],['plus','＋ button']]],
@@ -2853,11 +2853,13 @@ async function wdBuild(){
  const t=today(),cfg=wdCfg(),T=async(x,n,m)=>Promise.all(wdImgs(x,n).map(v=>wdThumb(v,m||260,.6))).then(a=>a.filter(Boolean));
  const out={v:1,at:Date.now(),date:t,name:(S.set&&S.set.uname)||'',cfg,accent:(S.set&&S.set.accent)||'#ff6a3d',wbgc:(S.set&&S.set.wdBgC)||'',wfgc:(S.set&&S.set.wdFgC)||'',wstyle:(S.set&&S.set.wdBg)||'',waccent:(S.set&&S.set.wdAcc)||'',wmode:(S.set&&S.set.wdMode)||''};
  /* The Way */
- {const pct=num(S.set.tithePct)||10,pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=pay*pct/100-tithed,f=fastOn(t),op=S.prayers.filter(p=>!p.answered),st=S.studies.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+ {const pct=num(S.set.tithePct)||10,pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)*(num(g.pc)||pct)/100)-tithed,f=fastOn(t),op=S.prayers.filter(p=>!p.answered),st=S.studies.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   let fs='No fast';if(f){const idx=diffDays(t,f.start)+1;fs=idx>0?'Day '+idx+' of '+fastTotal(f):'Starts '+fmtDate(f.start)}
   const last=a=>a.slice().sort((x,y)=>wdTs(y).localeCompare(wdTs(x)))[0];
-  const rows=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',null],['prayer','Prayer',op.length+' open',last(S.prayers)],['tithe','Tithe owed',left>0?money(left):'On track',null],['bible','Study Bible',st?String(st.passage||'Study'):'Start a study',st],['fast','Fasting',fs,last(S.fasts)],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),last(S.topics)]];
-  out.way=[];for(const r of rows){out.way.push({k:r[0],n:r[1],s:r[2],img:(await T(r[3],1,200))[0]||''})}}
+  const rows=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',null],['prayer','Prayer',op.length+' open',last(S.prayers)],['tithe','Stewardship',left>0?money(left):'On track',null],['bible','Study Bible',st?String(st.passage||'Study'):'Start a study',st],['fast','Fasting',fs,last(S.fasts)],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),last(S.topics)]];
+  const top3=(a,fn)=>a.slice().sort((x,y)=>wdTs(y).localeCompare(wdTs(x))).slice(0,3).map(fn).filter(Boolean).map(t=>String(t).replace(/\s+/g,' ').slice(0,60));
+  const L3={fww:top3(S.works,x=>(x.done?'● ':'○ ')+(x.text||'')),prayer:top3(S.prayers,x=>(x.answered?'✓ ':'')+(x.title||'')),tithe:['Tithe owed '+money(Math.max(0,left)),'Tithed '+money(tithed),'Others '+money(sum(S.give.filter(x=>x.kind==='offering'||x.kind==='giving'||x.kind==='other'),x=>num(x.amount)))],bible:top3(S.studies,x=>x.passage||'Study'),fast:top3(S.fasts,x=>(x.title||x.name||'Fast')+(x.start?' · '+fmtDate(x.start):'')),topics:top3(S.topics,x=>x.title||'')};
+  out.way=[];for(const r of rows){out.way.push({k:r[0],n:r[1],s:r[2],l:L3[r[0]]||[],img:(await T(r[3],1,200))[0]||''})}}
  /* Journal */
  {const j=S.journal.slice().sort((a,b)=>wdTs(b).localeCompare(wdTs(a)))[0];
   out.journal={streak:typeof streak==='function'?streak():0,latest:j?{date:j.date,ts:j.ts||0,title:j.title||'',text:String(j.body||'').trim(),imgs:await T(j,2,300)}:null}}
