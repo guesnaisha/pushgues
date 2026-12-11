@@ -483,7 +483,7 @@ input,textarea,select{border-radius:16px}.card{border-radius:calc(var(--r) + 4px
 .bv svg.bvd{position:absolute;height:auto;overflow:visible}.bvs{position:absolute;line-height:1;white-space:nowrap}
 .bdp{max-height:34%;padding:6px 10px 8px;bottom:56px}.bdp .sub-h{font-size:.68em;margin:4px 0 2px;opacity:.7}.stg{grid-template-columns:repeat(8,1fr);gap:2px}.stg button{font-size:1.25em;padding:3px 0;border-radius:9px}
 .bdp .qa{margin-top:6px}.bdp .qa input{padding:6px 10px;font-size:.85em}.stg.mys{grid-template-columns:repeat(6,1fr);gap:4px}.ms{position:relative;display:block}.ms button{width:100%;aspect-ratio:1;padding:2px;display:grid;place-items:center}.ms img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}.ms b{position:absolute;top:-3px;right:-2px;width:16px;height:16px;border-radius:50%;background:#000a;color:#fff;font-size:11px;line-height:16px;text-align:center}.msadd{aspect-ratio:1;display:grid!important;place-items:center;font-size:1.3em!important;line-height:1;border:1.5px dashed var(--line)!important;background:none!important}.msadd small{font-size:.38em;display:block;opacity:.7}
-#bdsel:not([data-t="i"]) [data-a="bdSaveStk"]{display:none}
+#bdsel:not([data-t="i"]) [data-a="bdSaveStk"],#bdsel:not([data-t="i"]) [data-a="bdCrop"]{display:none}
 .stt{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}.stt button{flex:none;padding:4px 11px;border-radius:99px;background:var(--sub);font-size:.8em;font-weight:700}.stt button.on{background:var(--acc);color:#fff}.bdp{max-height:none!important}.stg.mys .msadd{min-height:44px}
 img[src^="data:image/png"]{border-radius:0!important;background:none!important}.bi:has(img[src^="data:image/png"]){border-radius:0}
 .bi.bimg:has(.stk){text-align:center;overflow:visible}.bvs{text-align:center}
@@ -550,6 +550,8 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 .mxdays{display:flex;gap:5px;margin:6px 0}.mxdays button{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--sub);color:var(--mut);font:inherit;font-size:.75rem;padding:0;cursor:pointer}.mxdays .on{background:#2f9e6e;color:#fff;border-color:#2f9e6e}
 .t12r{display:flex;gap:6px;align-items:center}.t12r select{width:auto;min-width:64px}
 input,textarea,select,[contenteditable="true"]:not(.bte),[contenteditable=""]:not(.bte){font-size:max(calc(16px / var(--zm,1)),1em)!important}
+.it .x.cr{right:auto;left:-6px;background:var(--acc);color:#fff}
+.kbs{display:flex;flex-direction:column;gap:8px}.kbbox{border:1.5px dashed var(--acc);border-radius:12px;padding:12px;min-height:64px;text-align:center;color:var(--txt);outline:0;-webkit-user-select:text;user-select:text}.kbbox:empty:before{content:attr(data-ph);color:var(--mut,#888);font-size:13px}.kbbox img{max-width:60px;max-height:60px}.kbp{align-self:center}
 </style>
 </head>
 <body>
@@ -595,7 +597,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.31.1';
+const APP_VER='2.32.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -652,10 +654,11 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-s]');
 document.addEventListener('input',e=>{const el=e.target.closest('[data-in]');if(el&&A[el.dataset.in])A[el.dataset.in](el,e)});
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.matches('input[type=file][data-img]')&&el.files[0]){imgToData(el.files[0]).then(d=>{const w=el.closest('.imgf');$('.imgval',w).value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d})}
+  if(el.matches('input[type=file][data-img]')&&el.files[0]){const f0=el.files[0];cropPhoto(f0,900,.72).then(d=>{if(!d){el.value='';return}const w=el.closest('.imgf');$('.imgval',w).value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d})}
   if(el.matches('input[type=file][data-imgs]')&&el.files.length){const w=el.closest('.f'),box=$('.imgs',w),hv=$('.imgsval',w),arr=JSON.parse(hv.value||'[]');
-    Promise.all([...el.files].map(f=>imgToData(f))).then(ds=>{ds.filter(Boolean).forEach(d=>{arr.push(d);box.insertAdjacentHTML('beforeend',imgThumb(d))});hv.value=JSON.stringify(arr);el.value=''})}
+    cropMany([...el.files],900,.72).then(ds=>{ds.filter(Boolean).forEach(d=>{arr.push(d);box.insertAdjacentHTML('beforeend',imgThumb(d))});hv.value=JSON.stringify(arr);el.value=''})}
   const c=el.closest('[data-ch]');if(c&&A[c.dataset.ch])A[c.dataset.ch](c,e)});
+A.cropImg=async el=>{const w=el.closest('.imgf'),v=$('.imgval',w);if(!v||!v.value){toast('Add a photo first');return}const d=await cropExisting(v.value,900);if(!d)return;v.value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d};
 A.clearImg=el=>{const w=el.closest('.imgf');$('.imgval',w).value='';const im=$('img',w);if(im)im.remove()};
 A.filter=el=>{const q=el.value.toLowerCase();$$(el.dataset.t).forEach(n=>n.classList.toggle('hide',!n.textContent.toLowerCase().includes(q)))};
 
@@ -692,7 +695,7 @@ function fld(o,v){
   if(t==='area')h=`<textarea ${n} rows="${o.r||3}" placeholder="${esc(o.ph||'')}">${esc(val)}</textarea>`;
   else if(t==='select'){const pl=o.add?optsFor(o,val):null;h=`<select ${n} ${pl?`data-ch="optNew" data-k="${esc(pl.key)}" data-l="${esc(o.l||'')}"`:''}>${(pl?pl.a:o.o).map(x=>{const [a,b]=opt(x);return `<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`}).join('')}${pl?'<option value="__new__">＋ New…</option>':''}</select>`}
   else if(t==='pills'){const pl=o.add?optsFor(o,val):null;h=`<div class="pills">${(pl?pl.a:o.o).map(x=>{const [a,b]=opt(x);return `<label><input type="radio" ${n} value="${esc(a)}" ${String(a)===String(val)?'checked':''}><span>${b}</span></label>`}).join('')}${pl?`<button type="button" class="pladd" data-a="optNew" data-k="${esc(pl.key)}" data-l="${esc(o.l||'')}" aria-label="Add option">＋</button>`:''}</div>`;return `<div class="f"><span>${o.l||''}</span>${h}</div>`}
-  else if(t==='image'){return `<div class="f"><span>${o.l||'Photo'}</span><div class="imgf">${val?`<img src="${val}">`:''}<input type="hidden" ${n} value="${esc(val)}" class="imgval"><input type="file" accept="image/*" data-img><button type="button" class="btn ghost sm" data-a="clearImg">Remove</button></div></div>`}
+  else if(t==='image'){return `<div class="f"><span>${o.l||'Photo'}</span><div class="imgf">${val?`<img src="${val}">`:''}<input type="hidden" ${n} value="${esc(val)}" class="imgval"><input type="file" accept="image/*" data-img><button type="button" class="btn ghost sm" data-a="cropImg">✂︎ Crop</button><button type="button" class="btn ghost sm" data-a="clearImg">Remove</button></div></div>`}
   else h=`<input ${n} type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} ${t==='password'?'inputmode="numeric" autocomplete="off"':''} value="${esc(val)}" placeholder="${esc(o.ph||'')}" ${o.list?`list="${o.list}"`:''} ${o.af?'autofocus':''}>`;
   return `<label class="f"><span>${o.l||''}</span>${h}</label>`}
 const fields=(arr,v)=>arr.map(o=>fld(o,v)).join('');
@@ -793,7 +796,8 @@ UI.dates={};UI.months={};const DBM={};
 const imgsOf=x=>x.imgs&&x.imgs.length?x.imgs:(x.img?[x.img]:(x.photo?[x.photo]:[]));
 const th=x=>{const a=imgsOf(x);return a.length?`<div class="thw"><img class="th" src="${a[0]}" alt="">${a.length>1?`<b>${a.length}</b>`:''}</div>`:''};
 const gallery=x=>{const a=imgsOf(x);return a.length?`<div class="gal">${a.map(s=>`<img src="${s}" alt="">`).join('')}</div>`:''};
-const imgThumb=s=>`<div class="it"><img src="${s}" alt=""><button type="button" class="x" data-a="imgRm">✕</button></div>`;
+const imgThumb=s=>`<div class="it"><img src="${s}" alt=""><button type="button" class="x" data-a="imgRm">✕</button><button type="button" class="x cr" data-a="imgCrop" aria-label="Crop photo">✂︎</button></div>`;
+A.imgCrop=async el=>{const w=el.closest('.f'),box=$('.imgs',w),it=el.closest('.it'),i=[...box.children].indexOf(it),hv=$('.imgsval',w),arr=JSON.parse(hv.value||'[]');if(!arr[i])return;const d=await cropExisting(arr[i],1000);if(!d)return;arr[i]=d;hv.value=JSON.stringify(arr);$('img',it).src=d};
 A.imgRm=el=>{const w=el.closest('.f'),box=$('.imgs',w),it=el.closest('.it'),i=[...box.children].indexOf(it),hv=$('.imgsval',w),arr=JSON.parse(hv.value||'[]');arr.splice(i,1);hv.value=JSON.stringify(arr);it.remove()};
 const leRow=(i,ph,wc)=>`<div class="lr"><input value="${esc(i.t||'')}" placeholder="${esc(ph)}">${wc?`<input type="checkbox" ${i.c?'checked':''}>`:''}<button type="button" class="x" data-a="leDel">✕</button></div>`;
 A.leAdd=el=>{const l=$(`.le[data-n="${el.dataset.n}"]`);l.insertAdjacentHTML('beforeend',el.dataset.rich==='1'?exRow({}):leRow({},el.dataset.ph,el.dataset.chk==='1'));l.lastElementChild.querySelector('input').focus()};
@@ -1064,7 +1068,7 @@ document.addEventListener('paste',e=>{if(!ED||!e.target.closest||!e.target.close
 document.addEventListener('selectionchange',()=>{if(!ED)return;const s=getSelection();if(s.rangeCount&&$('#edbox')&&$('#edbox').contains(s.anchorNode))ED.rng=s.getRangeAt(0).cloneRange()});
 document.addEventListener('input',e=>{if(ED&&ED.sel&&e.target.closest&&e.target.closest('#edbox'))edSelect(null)});
 A.edPick=()=>$('#edfile').click();
-A.edFiles=async el=>{const files=[...el.files];if(!files.length)return;const ds=(await Promise.all(files.map(f=>imgToData(f,1000,.75)))).filter(Boolean);el.value='';const box=$('#edbox');if(!box)return;
+A.edFiles=async el=>{const files=[...el.files];if(!files.length)return;const ds=(await cropMany(files,1000,.75)).filter(Boolean);el.value='';const box=$('#edbox');if(!box)return;
   let r=ED.rng&&box.contains(ED.rng.startContainer)?ED.rng:null;if(!r){r=document.createRange();r.selectNodeContents(box);r.collapse(false)}
   const pre=document.createRange();pre.selectNodeContents(box);pre.setEnd(r.startContainer,r.startOffset);const lc=pre.cloneContents().lastChild;
   if(lc&&lc.nodeName!=='BR'&&lc.nodeName!=='IMG'){const br0=document.createElement('br');r.insertNode(br0);r.setStartAfter(br0);r.collapse(true)}
@@ -1138,7 +1142,7 @@ async function openJournal(id,pre,tpl){
    
    ${tpl&&tpl.compact?bdCompact(tpl,ex):''}${tpl&&!tpl.compact?`<div class="bdate"><span>📅 Date</span><input type="date" name="date" form="bdform" value="${esc((ex&&ex.date)||today())}"></div>${(tpl.exs||(tpl.ex?[tpl.ex]:[])).map(x=>`<div class="bdate bdx"><span>${esc(x.l)}</span>${x.t==='check'?`<label class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></label>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</div>`).join('')}`:''}
    <div class="bdsc" id="bdsc"><div class="bdb" id="bdboard"></div></div>
-   <div class="bdtb"><div id="bdsel" hidden><button type="button" data-a="bdFs" data-d="-1" aria-label="Smaller text" class="txo">A−</button><button type="button" data-a="bdFs" data-d="1" aria-label="Bigger text" class="txo">A+</button><button type="button" data-a="bdBg" aria-label="Note colour" class="txo">🎨</button><button type="button" data-a="bdSz" data-d="-1" aria-label="Smaller photo" class="imo">−</button><button type="button" data-a="bdSz" data-d="1" aria-label="Bigger photo" class="imo">＋</button><button type="button" data-a="bdSaveStk" class="imo" aria-label="Save as sticker">⭐ Save</button><button type="button" data-a="bdRm" class="bad" aria-label="Remove">✕</button></div>
+   <div class="bdtb"><div id="bdsel" hidden><button type="button" data-a="bdFs" data-d="-1" aria-label="Smaller text" class="txo">A−</button><button type="button" data-a="bdFs" data-d="1" aria-label="Bigger text" class="txo">A+</button><button type="button" data-a="bdBg" aria-label="Note colour" class="txo">🎨</button><button type="button" data-a="bdSz" data-d="-1" aria-label="Smaller photo" class="imo">−</button><button type="button" data-a="bdSz" data-d="1" aria-label="Bigger photo" class="imo">＋</button><button type="button" data-a="bdCrop" class="imo" aria-label="Crop photo">✂︎ Crop</button><button type="button" data-a="bdSaveStk" class="imo" aria-label="Save as sticker">⭐ Save</button><button type="button" data-a="bdRm" class="bad" aria-label="Remove">✕</button></div>
     <div class="bdmain"><button type="button" class="btn ghost sm" data-a="bdText">＋ Text</button><button type="button" class="btn ghost sm" data-a="bdPhoto">📷 Photo</button><button type="button" class="btn ghost sm" data-a="bdDraw">✏️ Draw</button><button type="button" class="btn ghost sm" data-a="bdStk">⭐ Sticker</button><button type="button" class="btn ghost sm" data-a="bdAudio">🎙 Audio</button><button type="button" class="btn ghost sm" data-a="bdLink">🔗 Link</button></div>
     <div class="bddr"><button type="button" class="btn sm" data-a="bdDrawDone">✓ Done</button><button type="button" data-a="bdUndo" aria-label="Undo">↶</button><span class="bdcol">${BD_COL.map(c=>`<button type="button" class="sw" data-a="bdCol" data-c="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</span><button type="button" data-a="bdW" data-w="3" class="wd"><i style="height:3px"></i></button><button type="button" data-a="bdW" data-w="7" class="wd"><i style="height:7px"></i></button><button type="button" data-a="bdW" data-w="14" class="wd"><i style="height:14px"></i></button><button type="button" data-a="bdEr" aria-label="Eraser" class="er">🧽</button><button type="button" data-a="bdScr" data-d="-1" aria-label="Scroll up">▲</button><button type="button" data-a="bdScr" data-d="1" aria-label="Scroll down">▼</button></div></div>
    <div id="bdstk" class="bdp" hidden><div class="stt" id="bdstt"></div><div class="stg" id="bdstg"></div><form class="qa" data-s="bdStkOwn"><input name="e" placeholder="Type or paste any emoji" autocomplete="off"><button aria-label="Add">＋</button></form></div>
@@ -1179,11 +1183,12 @@ A.bdAudio=()=>{if($('.arec'))return;const d=document.createElement('div');d.clas
     rec.start();t0=Date.now();B_.textContent='■ Stop';B_.classList.add('bad');S_.textContent='Recording…';tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);T_.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250)}};
 /* tap ▶ on an embedded video to play it right there */
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.emb');if(!m||!m.closest('#bdov'))return;const k=m.dataset.k,id=m.dataset.id;m.outerHTML=`<iframe class="embf" src="${k==='yt'?'https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0':'https://player.vimeo.com/video/'+id+'?autoplay=1&playsinline=1'}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`});
-A.bdFiles=async el=>{const files=[...el.files];if(!files.length||!BD)return;const ds=(await Promise.all(files.map(f=>imgToData(f,1000,.75)))).filter(Boolean);el.value='';const sc=$('#bdsc'),W=bdW();let last=null;
+A.bdFiles=async el=>{const files=[...el.files];if(!files.length||!BD)return;const ds=(await cropMany(files,1000,.75)).filter(Boolean);el.value='';const sc=$('#bdsc'),W=bdW();let last=null;
   for(let k=0;k<ds.length;k++){const ar=await bdLoadImg(ds[k]);last=bdAddImg(ds[k],ar,Math.round(W*.06)+k*16,sc.scrollTop+24+k*16,Math.round(W*.5))}
   if(last)bdSel(last.id);BD.dirty=1;toast(ds.length+' photo'+(ds.length>1?'s':'')+' added — drag it anywhere, ⤡ to resize')};
 A.bdFs=el=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='t')return;const W=bdW();o.fs=Math.max(W*.025,Math.min(W*.14,o.fs*(el.dataset.d>0?1.14:.88)));const d=$(`.bi[data-id="${o.id}"]`,bdB());bdStyle(d,o);bdFit();BD.dirty=1};
 A.bdBg=()=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='t')return;o.bg=BD_BG[(BD_BG.indexOf(o.bg||'')+1)%BD_BG.length];bdStyle($(`.bi[data-id="${o.id}"]`,bdB()),o);BD.dirty=1};
+A.bdCrop=async()=>{const o=BD&&BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='i')return;const d=await cropExisting(o.v,1000);if(!d)return;const ar=await bdLoadImg(d);o.v=d;o.ar=ar;const el=$(`.bi[data-id="${o.id}"]`,bdB()),im=el&&$('img',el);if(im)im.src=d;bdStyle(el,o);bdFit();BD.dirty=1;toast('Cropped')};
 A.bdSz=el=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t==='t')return;const W=bdW();o.w=Math.max(28,Math.min(W-o.x,o.w*(el.dataset.d>0?1.18:.85)));bdStyle($(`.bi[data-id="${o.id}"]`,bdB()),o);bdFit();BD.dirty=1};
 A.bdRm=()=>{if(BD.sel)bdRemove(BD.sel)};
 A.bdDel=async()=>{const ex=BD&&BD.ex;if(!ex||!await askOk('Delete this entry?','Delete'))return;const arr=BD.tpl?S[BD.tpl.col]:S.journal,i=arr.indexOf(ex);arr.splice(i,1);save();bdClose();render();undoToast('Entry deleted',()=>{arr.splice(Math.min(i,arr.length),0,ex);save();render()})};
@@ -1238,15 +1243,22 @@ let BDT='my';
 function bdPos(){const p=$('#bdstk'),t=$('.bdtb',bdOv());if(p&&t)p.style.bottom=Math.max(0,innerHeight-t.getBoundingClientRect().top+4)+'px'}
 A.bdStk=()=>{const p=$('#bdstk');p.hidden=!p.hidden;if(!p.hidden){bdPos();if(BDT==='my'&&!(S.stk||[]).length)BDT='Faith';bdMyRender()}};
 A.bdTab=el=>{BDT=el.dataset.t;bdMyRender()};
-function bdMyRender(){const t=$('#bdstt'),g=$('#bdstg');if(!g)return;const tabs=[['my','⭐ Mine']].concat(BD_STK.map(x=>[x[0],x[0]]));
+function bdMyRender(){const t=$('#bdstt'),g=$('#bdstg');if(!g)return;const tabs=[['my','⭐ Mine'],['kb','⌨︎ Keyboard']].concat(BD_STK.map(x=>[x[0],x[0]]));
   t.innerHTML=tabs.map(([k,l])=>`<button type="button" data-a="bdTab" data-t="${k}" class="${k===BDT?'on':''}">${l}</button>`).join('');
   if(BDT==='my'){g.className='stg mys';g.innerHTML=(S.stk||[]).map((v,i)=>`<span class="ms"><button type="button" data-a="bdMyAdd" data-i="${i}"><img src="${v}" alt="" draggable="false"></button><b data-a="bdMyDel" data-i="${i}" aria-label="Delete sticker">×</b></span>`).join('')+`<button type="button" class="msadd" data-a="bdMyPaste" aria-label="Paste a sticker">📋<small>Paste sticker</small></button><button type="button" class="msadd" data-a="bdMyNew" aria-label="Add sticker from camera roll">＋<small>Camera roll</small></button>`}
+  else if(BDT==='kb'){g.className='stg kbs';g.innerHTML=`<div id="bdkb" class="kbbox" contenteditable="true" data-ph="Tap here, then on your keyboard tap 😀 and the sticker tab. Pick one and it drops onto the board." autocapitalize="off" spellcheck="false"></div><button type="button" class="msadd kbp" data-a="bdMyPaste">📋<small>Paste a copied sticker</small></button>`}
   else{g.className='stg';g.innerHTML=(BD_STK.find(x=>x[0]===BDT)||BD_STK[0])[1].map(e=>`<button type="button" data-a="bdStkAdd" data-e="${e}">${e}</button>`).join('')}}
 A.bdMyNew=()=>$('#bdsfile').click();
 async function bdPutSticker(file){const d=await imgToData(file,360,.8,1);if(!d)return false;S.stk=S.stk||[];if(!S.stk.includes(d))S.stk.push(d);save();const ar=await bdLoadImg(d),W=bdW(),w=Math.round(W*.24),[x,y]=bdFree(w,w*ar);const it=bdAddImg(d,ar,x,y,w);bdSel(it.id);BD.dirty=1;const p=$('#bdstk');if(p)p.hidden=true;toast('Sticker added (saved in ⭐ Mine)');return true}
 A.bdMyPaste=async()=>{if(!BD)return;let ok=false;try{const its=await navigator.clipboard.read();for(const it of its){const ty=it.types.find(t=>/^image\//.test(t));if(ty){const b=await it.getType(ty);ok=await bdPutSticker(new File([b],'sticker.png',{type:ty}));break}}}catch(e){}
  if(!ok)toast('No sticker on the clipboard. In Photos, hold the person or object, tap Copy, then try again.')};
 document.addEventListener('paste',async e=>{if(!BD)return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();await bdPutSticker(f)},true);
+document.addEventListener('input',async e=>{const b=e.target;if(!b||b.id!=='bdkb'||!BD)return;const ims=[...b.querySelectorAll('img')];if(!ims.length){if(!b.textContent.trim())return;b.textContent='';return}
+  const im=ims[0],src=im.currentSrc||im.src;let f=null;
+  try{const r=await fetch(src),bl=await r.blob();if(/^image\//.test(bl.type))f=new File([bl],'sticker.png',{type:bl.type})}catch(_){}
+  if(!f){try{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/png'));if(bl)f=new File([bl],'sticker.png',{type:'image/png'})}catch(_){}}
+  b.innerHTML='';try{b.blur()}catch(_){}
+  if(f&&await bdPutSticker(f))return;toast('Couldn’t read that sticker. Copy it, then tap Paste a copied sticker.')},true);
 A.bdStkFiles=async el=>{const files=[...el.files];el.value='';if(!files.length)return;const ds=(await Promise.all(files.map(f=>imgToData(f,360,.8,1)))).filter(Boolean);S.stk=(S.stk||[]).concat(ds);save();BDT='my';bdMyRender();toast(ds.length+' sticker'+(ds.length>1?'s':'')+' saved')};
 A.bdMyAdd=async el=>{const v=(S.stk||[])[+el.dataset.i];if(!v)return;const ar=await bdLoadImg(v),W=bdW(),w=Math.round(W*.24),[x,y]=bdFree(w,w*ar);const it=bdAddImg(v,ar,x,y,w);bdSel(it.id);BD.dirty=1;$('#bdstk').hidden=true};
 A.bdMyDel=el=>{(S.stk||[]).splice(+el.dataset.i,1);save();bdMyRender()};
@@ -1887,8 +1899,8 @@ A.prepView=el=>{const p=S.prep.find(x=>x.id===el.dataset.id);
 
 /* ================= THINGS ================= */
 const PRI={High:'var(--bad)',Medium:'var(--acc)',Low:'var(--mut)'};
-COLS.tasks={p:'tasks',t:'Task',f:[
-  {k:'text',l:'Task',req:1,af:1},{k:'notes',l:'Notes',t:'area',r:3},
+COLS.tasks={p:'tasks',t:'BrainDirt',f:[
+  {k:'text',l:'Item',req:1,af:1},{k:'notes',l:'Notes',t:'area',r:3},
   {k:'due',l:'Due date',t:'date'},{k:'dtime',l:'Due time',t:'time'},
   {k:'pri',l:'Priority',t:'pills',o:['High','Medium','Low'],add:1},
   {k:'status',l:'Status',t:'select',o:['To do','In progress','Waiting'],add:1},
@@ -1911,7 +1923,7 @@ A.stAdd=el=>{const l=$(`.le[data-n="${el.dataset.n}"]`);l.insertAdjacentHTML('be
 document.addEventListener('change',async e=>{const t=e.target;if(t.classList&&t.classList.contains('rsn')&&t.value==='__new__'){const n=((await askText('New step:'))||'').trim();if(n){S.set.xo=S.set.xo||{};const L=(S.set.xo['routine.step']=S.set.xo['routine.step']||[]);if(!stNames().includes(n))L.push(n);save();$$('.rsn').forEach(x=>{const cur=x===t?n:x.value;x.innerHTML='<option value="">Choose step…</option>'+stNames().map(q=>`<option ${q===cur?'selected':''}>${esc(q)}</option>`).join('')+'<option value="__new__">＋ New step…</option>'})}else t.value=''}});
 
 PAGES.things=()=>{const o=[['tada','Ta-Da'],['tasks','BrainDirt'],['timer','Timer'],['routine','Routines'],['where','Where'],['leave','Leave by'],['remind','Reminders'],['plan','Week plan']],c=segOf('things',o);
-  return phead('Things','Tasks, timers & routines',null,true)+seg('things',o)+({tada:tadaDash,tasks:tasksDash,timer:timerDash,routine:routineDash,where:whereDash,leave:leaveDash,remind:remindDash,plan:planDash}[c])()};
+  return phead('Things','BrainDirt, timers & routines',null,true)+seg('things',o)+({tada:tadaDash,tasks:tasksDash,timer:timerDash,routine:routineDash,where:whereDash,leave:leaveDash,remind:remindDash,plan:planDash}[c])()};
 
 /* ---- tasks ---- */
 const _tog=A.tog;
@@ -1934,7 +1946,7 @@ function tasksDash(){
     body=g('Overdue',list.filter(x=>x.due&&x.due<t))+g('Today',list.filter(x=>x.due===t))+g('Upcoming',list.filter(x=>x.due&&x.due>t))+g('No date',list.filter(x=>!x.due))}
   else body=list.map(taskRow).join('');
   const chips=[['all','All'],['today','Today'],['over','Overdue'],['soon','Upcoming'],['done','Done'],...cats.map(c=>['c:'+c,c])];
-  return `<form class="card qa" data-s="addTask" style="padding:10px"><input name="text" placeholder="Add a task…" autocomplete="off"><button aria-label="Add">＋</button></form>
+  return `<form class="card qa" data-s="addTask" style="padding:10px"><input name="text" placeholder="Add to BrainDirt…" autocomplete="off"><button aria-label="Add">＋</button></form>
   <div class="comp" style="margin-top:-4px"><span>${open.length} open</span>${td?`<span>· ${td} today</span>`:''}${od?`<span class="bad">· ${od} overdue</span>`:''}<button class="chip acc" style="margin-left:auto" data-a="add" data-c="tasks">＋ Detailed task</button></div>
   <div class="seg">${chips.map(([v,l])=>`<button class="${f===v?'on':''}" data-a="tf" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
   ${card(f==='all'?'BrainDirt':(chips.find(c=>c[0]===f)||['','BrainDirt'])[1],'',body||empty(f==='done'?'Nothing completed yet.':'Nothing here.'))}`}
@@ -3143,6 +3155,84 @@ setTimeout(planSnap,600);
  const stop=()=>{if(st){clearTimeout(st.t);st=null}else if(armed){const a=armed;armed=null;fire(a);fired=Date.now()+150;try{if(typeof SUPP!=='undefined')SUPP=Date.now()+150}catch(_){}}else if(fired>Date.now()+1000){fired=Date.now()+150;try{if(typeof SUPP!=='undefined')SUPP=Date.now()+150}catch(_){}}};document.addEventListener('pointerup',stop,true);document.addEventListener('pointercancel',e=>{if(st){clearTimeout(st.t);st=null}if(armed&&e.isTrusted){const a=armed;armed=null;fire(a);fired=Date.now()+150}},true);document.addEventListener('selectstart',e=>{const t=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(t&&t.closest&&(t.closest('.bimg')||t.tagName==='IMG')&&(armed||st))e.preventDefault()},true);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pgphm,#pgphv'))return;if(Date.now()<fired){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener('contextmenu',e=>{if(okImg(e.target))e.preventDefault()},true);
+})();
+
+/* ===== Crop any photo: box (free or ratio), circle, or freehand cutout drawn with a finger ===== */
+(function(){
+ const css=document.createElement('style');css.textContent=`
+#cropov{position:fixed;inset:0;z-index:99990;background:#111;color:#fff;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#cropov .crt{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:700}
+#cropov .crt button{all:unset;padding:6px 10px;font-size:16px;color:#8ec7ff}#cropov .crt button.cdone{color:#7fe0a6!important}#cropov .crt button[disabled]{opacity:.35}
+#cropov .crs{flex:1;min-height:0;position:relative}#cropov canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#cropov .crr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px 10px}
+#cropov .crr button{all:unset;background:#2a302d;border-radius:14px;padding:7px 12px;font-size:13.5px}#cropov .crr button.on{background:#1f4d3a;font-weight:700}
+#cropov .crh{text-align:center;color:#9aa;font-size:12.5px;padding:2px 12px;min-height:16px}`;
+ document.head.appendChild(css);
+ const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+ const fileSrc=f=>new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result);d.onerror=()=>r('');d.readAsDataURL(f)});
+ async function scaleTo(url,max,q,png){const im=await loadImg(url);if(!im)return '';const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q||.75)}
+ /* returns {url,png} when cropped, 'skip' to keep the original, or null when cancelled */
+ window.cropOpen=async function(src,opt){
+  const im0=await loadImg(src);if(!im0)return 'skip';
+  return new Promise(res=>{
+   let im=im0,mode='box',ratio=null,path=[],drawing=false,rect=null,drag=null,W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1),ox=0,oy=0,sc=1;
+   const ov=document.createElement('div');ov.id='cropov';
+   ov.innerHTML='<div class="crt"><button type="button" data-c="cancel">Cancel</button><span>Crop</span><button type="button" class="cdone" data-c="done">Done</button></div><div class="crs"><canvas></canvas></div><div class="crh"></div><div class="crr" data-g="mode"><button type="button" data-m="box" class="on">Box</button><button type="button" data-m="free">Draw</button><button type="button" data-m="circle">Circle</button></div><div class="crr" data-g="ratio"><button type="button" data-r="" class="on">Free</button><button type="button" data-r="1">1:1</button><button type="button" data-r="1.3333">4:3</button><button type="button" data-r="0.75">3:4</button><button type="button" data-r="1.7778">16:9</button><button type="button" data-r="orig">Original</button></div><div class="crr"><button type="button" data-c="rot">⟲ Rotate</button><button type="button" data-c="reset">Reset</button><button type="button" data-c="skip">Use whole photo</button></div>';
+   document.body.appendChild(ov);const cv=ov.querySelector('canvas'),cx=cv.getContext('2d'),hint=ov.querySelector('.crh'),dn=ov.querySelector('[data-c=done]');
+   const finish=v=>{window.removeEventListener('resize',lay);ov.remove();res(v)};
+   function lay(){const b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const pad=18;sc=Math.min((W-pad*2)/im.width,(H-pad*2)/im.height);ox=(W-im.width*sc)/2;oy=(H-im.height*sc)/2;if(!rect)initRect();draw()}
+   function initRect(){const w=im.width*sc,h=im.height*sc;rect={x:ox+w*.08,y:oy+h*.08,w:w*.84,h:h*.84};if(mode==='circle'||ratio)fixRatio()}
+   function bounds(){return {l:ox,t:oy,r:ox+im.width*sc,b:oy+im.height*sc}}
+   function fixRatio(){const B=bounds(),r=mode==='circle'?1:ratio;if(!r)return;let w=rect.w,h=w/r;if(h>B.b-B.t){h=B.b-B.t;w=h*r}if(w>B.r-B.l){w=B.r-B.l;h=w/r}const cxr=rect.x+rect.w/2,cyr=rect.y+rect.h/2;rect.w=w*.9;rect.h=h*.9;rect.x=Math.min(B.r-rect.w,Math.max(B.l,cxr-rect.w/2));rect.y=Math.min(B.b-rect.h,Math.max(B.t,cyr-rect.h/2))}
+   function hint_(){hint.textContent=mode==='free'?(path.length?'Draw again to redo. Tap Done to cut it out.':'Draw around the part you want with your finger.'):mode==='circle'?'Drag to move. Pull a corner to resize.':'Drag the box or its handles.';dn.disabled=mode==='free'&&path.length<8}
+   function draw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.drawImage(im,ox,oy,im.width*sc,im.height*sc);
+    cx.save();cx.fillStyle='rgba(0,0,0,.62)';cx.beginPath();cx.rect(0,0,W,H);
+    if(mode==='free'){if(path.length>2){cx.moveTo(path[0][0],path[0][1]);path.forEach(p=>cx.lineTo(p[0],p[1]));cx.closePath()}}
+    else if(mode==='circle'){cx.ellipse(rect.x+rect.w/2,rect.y+rect.h/2,rect.w/2,rect.h/2,0,0,Math.PI*2)}else cx.rect(rect.x,rect.y,rect.w,rect.h);
+    cx.fill('evenodd');cx.restore();
+    cx.lineWidth=2;cx.strokeStyle='#fff';
+    if(mode==='free'){if(path.length>1){cx.setLineDash(drawing?[]:[6,4]);cx.beginPath();cx.moveTo(path[0][0],path[0][1]);path.forEach(p=>cx.lineTo(p[0],p[1]));if(!drawing)cx.closePath();cx.stroke();cx.setLineDash([])}}
+    else{cx.beginPath();if(mode==='circle')cx.ellipse(rect.x+rect.w/2,rect.y+rect.h/2,rect.w/2,rect.h/2,0,0,Math.PI*2);else cx.rect(rect.x,rect.y,rect.w,rect.h);cx.stroke();
+     if(mode==='box'){cx.lineWidth=1;cx.strokeStyle='rgba(255,255,255,.4)';cx.beginPath();for(let i=1;i<3;i++){cx.moveTo(rect.x+rect.w*i/3,rect.y);cx.lineTo(rect.x+rect.w*i/3,rect.y+rect.h);cx.moveTo(rect.x,rect.y+rect.h*i/3);cx.lineTo(rect.x+rect.w,rect.y+rect.h*i/3)}cx.stroke()}
+     cx.fillStyle='#fff';hpts().forEach(h=>{cx.beginPath();cx.arc(h.x,h.y,7,0,Math.PI*2);cx.fill()})}
+    hint_()}
+   function hpts(){const {x,y,w,h}=rect,mx=x+w/2,my=y+h/2,a=[{k:'tl',x,y},{k:'tr',x:x+w,y},{k:'bl',x,y:y+h},{k:'br',x:x+w,y:y+h}];if(mode==='box'&&!ratio)a.push({k:'t',x:mx,y},{k:'b',x:mx,y:y+h},{k:'l',x,y:my},{k:'r',x:x+w,y:my});return a}
+   const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+   cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=pt(e);
+    if(mode==='free'){drawing=true;path=[[x,y]];draw();return}
+    const h=hpts().find(p=>Math.hypot(p.x-x,p.y-y)<26);if(h){drag={t:'h',k:h.k,sx:x,sy:y,r:{...rect}}}
+    else if(x>rect.x&&x<rect.x+rect.w&&y>rect.y&&y<rect.y+rect.h){drag={t:'m',sx:x,sy:y,r:{...rect}}}});
+   cv.addEventListener('pointermove',e=>{const [x,y]=pt(e);
+    if(mode==='free'){if(drawing){const l=path[path.length-1];if(Math.hypot(x-l[0],y-l[1])>3){path.push([x,y]);draw()}}return}
+    if(!drag)return;const B=bounds(),dx=x-drag.sx,dy=y-drag.sy,r0=drag.r,rr=mode==='circle'?1:ratio;
+    if(drag.t==='m'){rect.x=Math.min(B.r-r0.w,Math.max(B.l,r0.x+dx));rect.y=Math.min(B.b-r0.h,Math.max(B.t,r0.y+dy))}
+    else{let l=r0.x,t=r0.y,r=r0.x+r0.w,b=r0.y+r0.h;const k=drag.k;
+     if(k.includes('l'))l=Math.min(r-40,Math.max(B.l,r0.x+dx));if(k.includes('r'))r=Math.max(l+40,Math.min(B.r,r0.x+r0.w+dx));
+     if(k.includes('t'))t=Math.min(b-40,Math.max(B.t,r0.y+dy));if(k.includes('b'))b=Math.max(t+40,Math.min(B.b,r0.y+r0.h+dy));
+     if(rr&&k.length===2){let w=r-l,h=w/rr;if(k[0]==='t')t=b-h;else b=t+h;
+      if(t<B.t){t=B.t;h=b-t;w=h*rr;if(k[1]==='l')l=r-w;else r=l+w}if(b>B.b){b=B.b;h=b-t;w=h*rr;if(k[1]==='l')l=r-w;else r=l+w}
+      if(l<B.l){l=B.l;w=r-l;h=w/rr;if(k[0]==='t')t=b-h;else b=t+h}if(r>B.r){r=B.r;w=r-l;h=w/rr;if(k[0]==='t')t=b-h;else b=t+h}}
+     rect={x:l,y:t,w:r-l,h:b-t}}
+    draw()});
+   const up=()=>{drag=null;if(drawing){drawing=false;if(path.length<8)path=[];draw()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+   function setMode(m){mode=m;ov.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));ov.querySelector('[data-g=ratio]').style.display=m==='box'?'flex':'none';path=[];if(m!=='free'){if(m==='circle')fixRatio();else if(ratio)fixRatio()}draw()}
+   function setRatio(v){const b=ov.querySelector('[data-g=ratio]');b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.r===v));ratio=v===''?null:v==='orig'?im.width/im.height:+v;if(ratio)fixRatio();draw()}
+   function rotate(){const c=document.createElement('canvas');c.width=im.height;c.height=im.width;const k=c.getContext('2d');k.translate(c.width,0);k.rotate(Math.PI/2);k.drawImage(im,0,0);const n=new Image();n.onload=()=>{im=n;rect=null;path=[];lay()};n.src=c.toDataURL('image/png')}
+   function out(){const inv=v=>[(v[0]-ox)/sc,(v[1]-oy)/sc];
+    if(mode==='free'){const P=path.map(inv);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(im.width,x1);y1=Math.min(im.height,y1);const w=Math.max(2,Math.round(x1-x0)),h=Math.max(2,Math.round(y1-y0)),c=document.createElement('canvas');c.width=w;c.height=h;const k=c.getContext('2d');k.beginPath();P.forEach((p,i)=>i?k.lineTo(p[0]-x0,p[1]-y0):k.moveTo(p[0]-x0,p[1]-y0));k.closePath();k.clip();k.drawImage(im,-x0,-y0);return {url:c.toDataURL('image/png'),png:true}}
+    const a=inv([rect.x,rect.y]),w=Math.max(2,Math.round(rect.w/sc)),h=Math.max(2,Math.round(rect.h/sc)),c=document.createElement('canvas');c.width=w;c.height=h;const k=c.getContext('2d');
+    if(mode==='circle'){k.beginPath();k.ellipse(w/2,h/2,w/2,h/2,0,0,Math.PI*2);k.clip()}
+    k.drawImage(im,Math.round(a[0]),Math.round(a[1]),w,h,0,0,w,h);return mode==='circle'?{url:c.toDataURL('image/png'),png:true}:{url:c.toDataURL('image/jpeg',.9),png:false}}
+   ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.m)return setMode(b.dataset.m);if(b.dataset.r!==undefined&&b.closest('[data-g=ratio]'))return setRatio(b.dataset.r);
+    const c=b.dataset.c;if(c==='cancel')finish(null);else if(c==='skip')finish('skip');else if(c==='rot')rotate();else if(c==='reset'){im=im0;rect=null;path=[];ratio=null;ov.querySelectorAll('[data-g=ratio] button').forEach(x=>x.classList.toggle('on',x.dataset.r===''));setMode('box');lay()}
+    else if(c==='done'){if(mode==='free'&&path.length<8)return;finish(out())}});
+   window.addEventListener('resize',lay);lay();setMode('box')})};
+ /* add flow: crop each chosen photo in turn, then shrink like before. Skip = keep as is, Cancel = leave that photo out. */
+ window.cropPhoto=async function(file,max,q){const src=await fileSrc(file);if(!src)return '';const r=await cropOpen(src);if(r===null)return '';if(r==='skip')return imgToData(file,max,q);return scaleTo(r.url,max||1000,q||.75,r.png)};
+ window.cropMany=async function(files,max,q){const o=[];for(const f of files){const d=await cropPhoto(f,max,q);if(d)o.push(d)}return o};
+ /* crop a photo that is already added */
+ window.cropExisting=async function(url,max){const r=await cropOpen(url);if(r===null||r==='skip')return '';return scaleTo(r.url,max||1000,.8,r.png)};
 })();
 
 </script>
