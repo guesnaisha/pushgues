@@ -597,7 +597,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.32.0';
+const APP_VER='2.33.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -649,7 +649,7 @@ function applyDesign(){const s=S.set,r=document.documentElement;
 
 /* ================= actions / events ================= */
 const A={},PAGES={},COLS={};
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){if(el.tagName==='A'&&!el.dataset.keep)e.preventDefault();f(el,e)}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){window.__LASTA={a:el.dataset.a,ds:Object.assign({},el.dataset),t:Date.now()};if(el.tagName==='A'&&!el.dataset.keep)e.preventDefault();f(el,e)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-s]');if(!f)return;e.preventDefault();const fn=A[f.dataset.s];if(fn)fn(f,Object.fromEntries(new FormData(f)))});
 document.addEventListener('input',e=>{const el=e.target.closest('[data-in]');if(el&&A[el.dataset.in])A[el.dataset.in](el,e)});
 document.addEventListener('change',e=>{
@@ -702,16 +702,16 @@ const fields=(arr,v)=>arr.map(o=>fld(o,v)).join('');
 function readForm(f){const d={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')d[el.name]=el.checked;else if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else if(el.type==='file')continue;else d[el.name]=el.value}return d}
 let SHEET=null;
 function sheet(title,body,o={}){
-  closeSheet();const w=document.createElement('div');w.id='sheet';
+  closeSheet(1);const w=document.createElement('div');w.id='sheet';
   w.innerHTML=`<div class="sh-bg" data-a="closeSheet"></div><form class="sh" novalidate><div class="sh-h"><b>${esc(title)}</b><button type="button" class="x" data-a="closeSheet">✕</button></div><div class="sh-b">${body}</div><div class="sh-f">${o.del?'<button type="button" class="btn ghost bad" data-a="sheetDel">Delete</button>':''}${o.noSave?'':`<button class="btn" type="submit">${o.save||'Save'}</button>`}</div></form>`;
   document.body.appendChild(w);document.body.classList.add('noscroll');
-  const f=$('form',w);SHEET={f,o};
+  const f=$('form',w);SHEET={f,o,title,op:(window.__LASTA&&Date.now()-__LASTA.t<1500&&!o.noSave)?__LASTA:null};const SH=SHEET;setTimeout(()=>{if(SHEET===SH&&window.DR)DR.base()},450);
   f.addEventListener('submit',async e=>{e.preventDefault();const d=readForm(f);
     if((o.req||[]).some(k=>!String(d[k]??'').trim())){toast('Please fill in the required field');return}
     const r=o.on?await o.on(d,f):undefined;if(r!==false){closeSheet();render()}});
   setTimeout(()=>{const a=f.querySelector('[autofocus]');if(a)a.focus()},60)}
-function closeSheet(){const s=$('#sheet');if(s)s.remove();document.body.classList.remove('noscroll');SHEET=null}
-A.closeSheet=closeSheet;
+function closeSheet(keep){if(!keep&&window.DR&&SHEET&&!DR.busy)DR.sheetGone();const s=$('#sheet');if(s)s.remove();document.body.classList.remove('noscroll');SHEET=null}
+A.closeSheet=()=>closeSheet();
 A.sheetDel=async()=>{if(SHEET&&SHEET.o.del&&await askOk('Delete this? This can’t be undone.','Delete')){SHEET.o.del();save();closeSheet();render()}};
 
 /* generic collections: COLS[name]={p:'path',t:'Title',f:[fields]|()=>[], d:()=>defaults, pre:(d,ex)=>d, after:()=>{}} */
@@ -1134,7 +1134,7 @@ function bdRemove(id){const i=BD.items.findIndex(x=>x.id===id);if(i<0)return;BD.
 const ftTypes=(base,cur)=>{const l=base.slice(),ex=((S.set.xo||{})['fast.type'])||[];ex.forEach(n=>{if(!l.includes(n))l.splice(l.length-1,0,n)});if(cur&&!l.includes(cur))l.splice(l.length-1,0,cur);return l};
 document.addEventListener('change',async e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.ft&&t.value==='Custom'){const prev=t.dataset.prev||'Partial fast',n=((await askText('Name your fast type:','e.g. Social media fast'))||'').trim();if(!n){t.value=prev;return}S.set.xo=S.set.xo||{};const L=(S.set.xo['fast.type']=S.set.xo['fast.type']||[]);if(!L.includes(n))L.push(n);save();const o=[...t.options].find(q=>q.value===n);if(!o){const op=document.createElement('option');op.textContent=n;t.insertBefore(op,t.options[t.options.length-1])}t.value=n;t.dataset.prev=n;if(BD)BD.dirty=1}else if(t.tagName==='SELECT'&&t.dataset.ft)t.dataset.prev=t.value});
 function bdCompact(tpl,ex){return `<input type="hidden" name="date" form="bdform" value="${esc((ex&&ex.date)||today())}"><div class="fcg">${tpl.exs.map(x=>`<label class="fcc"><small>${esc(x.l)}</small>${x.t==='check'?`<span class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></span>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</label>`).join('')}</div>`}
-async function openJournal(id,pre,tpl){
+async function openJournal(id,pre,tpl,draft){
   if($('#bdov'))return;
   const ex=id?(tpl?S[tpl.col]:S.journal).find(j=>j.id===id):null;BD={ex,items:[],sel:null,z:1,dirty:0,tpl:tpl||null};
   const o=document.createElement('div');o.id='bdov';
@@ -1149,7 +1149,8 @@ async function openJournal(id,pre,tpl){
    <input type="file" id="bdsfile" accept="image/*" multiple class="hide" data-ch="bdStkFiles"><input type="file" id="bdfile" accept="image/*" multiple class="hide" data-ch="bdFiles">`;
   document.body.appendChild(o);document.body.classList.add('bdopen');
   const W=bdW();
-  if(ex&&ex.board&&ex.board.length){ex.board.forEach(b=>{const it={id:uid(),t:b.t,x:b.x*W/100,y:b.y*W/100,w:b.w*W/100,z:b.z||++BD.z,v:b.v};BD.z=Math.max(BD.z,it.z);if(b.t==='t'){it.fs=(b.fs||4.4)*W/100;it.bg=b.bg||''}else if(b.t==='d'){it.vbw=b.vbw;it.vbh=b.vbh;it.paths=b.paths;it.v=''}else if(b.t==='s'){}else it.ar=b.ar||1;BD.items.push(it);bdMk(it)})}
+  const BRD=draft?draft.board:(ex&&ex.board);
+  if(BRD&&BRD.length){BRD.forEach(b=>{const it={id:uid(),t:b.t,x:b.x*W/100,y:b.y*W/100,w:b.w*W/100,z:b.z||++BD.z,v:b.v};BD.z=Math.max(BD.z,it.z);if(b.t==='t'){it.fs=(b.fs||4.4)*W/100;it.bg=b.bg||''}else if(b.t==='d'){it.vbw=b.vbw;it.vbh=b.vbh;it.paths=b.paths;it.v=''}else if(b.t==='s'){}else it.ar=b.ar||1;BD.items.push(it);bdMk(it)})}
   else{ // older entries: lay their blocks out as a board (photos set to the left get their text beside them)
     const bl=ex?jBlocks(ex):[{t:'t',v:pre||''}],pad=Math.round(W*.04);let y=pad;
     for(let i=0;i<bl.length;i++){const b=bl[i];
@@ -1159,10 +1160,21 @@ async function openJournal(id,pre,tpl){
       else if(b.v&&b.v.trim()){const {d}=bdAddText(pad,y,b.v,W-pad*2);y+=d.offsetHeight+pad}}
     if(!BD.items.length){}}
   bdFit();BD.dirty=0;
-  if(!ex&&tpl&&tpl.boxes){let y=12;tpl.boxes.forEach(l=>{const h=l[0]==='#',{it,d}=bdAddText(Math.round(W*.04),y+(h?8:0),(h?l.slice(1).toUpperCase():l)+'\n',W-Math.round(W*.08));if(h){it.fs=Math.round(W*.036*10)/10;it.hd=1;bdStyle(d,it)}y+=d.offsetHeight+10+(h?8:0)});bdFit();BD.dirty=1;setTimeout(()=>{const e=$('.bdtt');e&&e.focus()},150)}
-  else if(!ex&&!BD.items.length){const {d}=bdAddText(Math.round(W*.04),16,pre||'');setTimeout(()=>{const e=$('.bte',d);e&&e.focus()},120)}
+  if(draft){bdDraftForm(o,draft.form);BD.dirty=1;BD.dr=1}
+  else if(!ex&&tpl&&tpl.boxes){let y=12;tpl.boxes.forEach(l=>{const h=l[0]==='#',{it,d}=bdAddText(Math.round(W*.04),y+(h?8:0),(h?l.slice(1).toUpperCase():l)+'\n',W-Math.round(W*.08));if(h){it.fs=Math.round(W*.036*10)/10;it.hd=1;bdStyle(d,it)}y+=d.offsetHeight+10+(h?8:0)});bdFit();BD.dirty=1;setTimeout(()=>{const e=$('.bdtt');e&&e.focus()},150)}
+  else if(!ex&&!BD.items.length&&!draft){const {d}=bdAddText(Math.round(W*.04),16,pre||'');setTimeout(()=>{const e=$('.bte',d);e&&e.focus()},120)}
 }
-function bdClose(){BDR=null;const o=$('#bdov');if(o)o.remove();document.body.classList.remove('bdopen');BD=null;BG_=null}
+function bdClose(){if(window.DR&&BD&&BD.drw)DR.boardGone();BDR=null;const o=$('#bdov');if(o)o.remove();document.body.classList.remove('bdopen');BD=null;BG_=null}
+function bdSnap(){const W=bdW(),b=bdB(),items=[];if(!BD||!b)return null;
+  BD.items.forEach(it=>{const d=$(`.bi[data-id="${it.id}"]`,b);if(!d)return;const P=k=>+(it[k]/W*100).toFixed(2),base={t:it.t,x:P('x'),y:P('y'),w:P('w'),z:it.z};
+    if(it.t==='t'){const v=($('.bte',d).innerText||'').replace(/\u200b/g,'').replace(/\n+$/,'');if(!v.trim())return;items.push(Object.assign(base,{fs:P('fs'),bg:it.bg||'',v}))}
+    else if(it.t==='d')items.push(Object.assign(base,{vbw:it.vbw,vbh:it.vbh,paths:it.paths}));
+    else if(it.t==='i')items.push(Object.assign(base,{ar:it.ar,v:it.v}));
+    else items.push(Object.assign(base,{v:it.v}))});
+  const form={};const f=new FormData($('#bdform'));for(const [k,v] of f.entries())form[k]=v;
+  const tk=BD.tpl?Object.keys(FT_DEF).find(k=>FT_DEF[k].col===BD.tpl.col):'';
+  return {kind:'board',ts:Date.now(),items:items.length,board:items,form,tk:tk||'',exId:BD.ex?BD.ex.id:''}}
+function bdDraftForm(o,form){form=form||{};$$('[name]',o).forEach(el=>{if(el.type==='checkbox')el.checked=el.name in form;else if(el.name in form)el.value=form[el.name]})}
 A.bdCancel=async()=>{if(BD&&BD.dirty&&!await askOk('Discard your changes to this entry?','Discard'))return;bdClose()};
 A.bdText=()=>{const sc=$('#bdsc'),W=bdW(),{d}=bdAddText(Math.round(W*.08)+(BD.items.length%4)*14,sc.scrollTop+24+(BD.items.length%4)*14,'');BD.dirty=1;const e=$('.bte',d);e.focus();bdSel(d.dataset.id)};
 A.bdPhoto=()=>$('#bdfile').click();
@@ -3234,6 +3246,59 @@ setTimeout(planSnap,600);
  /* crop a photo that is already added */
  window.cropExisting=async function(url,max){const r=await cropOpen(url);if(r===null||r==='skip')return '';return scaleTo(r.url,max||1000,.8,r.png)};
 })();
+
+/* ===== auto-saved drafts: journal board + entry forms. Kept in IndexedDB (not in your data/backup), one per type ===== */
+const DR=(()=>{
+  const KB='draft_board',KS='draft_sheet';let chg=0,t0=null,initJ='';
+  const put=(k,v)=>kvSet(k,v).catch(()=>{}),del=k=>kvDel(k).catch(()=>{});
+  const ok=()=>S&&S.set&&!(S.ui&&S.ui.tab==='finance');
+  function sheetVals(){const f=SHEET&&SHEET.f;if(!f)return null;const v=readForm(f),labels={};
+    for(const el of f.elements){if(!el.name)continue;const l=el.closest('label,.f');const sp=l&&l.querySelector('span');if(sp&&!labels[el.name])labels[el.name]=sp.textContent.trim()}
+    return {v,labels}}
+  async function tick(){
+    try{
+      if(BD&&ok()&&(chg||!BD.drw)&&BD.dirty){chg=0;const d=bdSnap();if(d&&d.items){BD.drw=1;await put(KB,d)}}
+      if(SHEET&&SHEET.op&&ok()){const sv=sheetVals();if(sv){const j=JSON.stringify(sv.v);if(SHEET.j0===undefined)return;if(j!==SHEET.j0&&j!==SHEET.jl){SHEET.jl=j;SHEET.drw=1;
+        await put(KS,{kind:'sheet',ts:Date.now(),title:SHEET.title,a:SHEET.op.a,ds:SHEET.op.ds,vals:sv.v,labels:sv.labels})}}}
+    }catch(e){}}
+  setInterval(tick,3000);
+  ['input','change','pointerup','keyup'].forEach(ev=>document.addEventListener(ev,()=>{chg=1},true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)tick()});addEventListener('pagehide',tick);
+  async function ask(msg){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form class="dbox"><p>${esc(msg)}</p><div class="dbt"><button type="button" class="btn ghost bad" data-x="d">Discard</button><button class="btn">Resume</button></div></form>`;document.body.appendChild(d);
+    $('form',d).onsubmit=e=>{e.preventDefault();d.remove();res('r')};$('[data-x]',d).onclick=()=>{d.remove();res('d')}})}
+  const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  async function fillSheet(d){
+    for(let i=0;i<12&&!$('#sheet');i++)await new Promise(r=>setTimeout(r,60));
+    const f=SHEET&&SHEET.f;if(!f)return false;
+    for(const el of f.elements){if(!el.name||el.type==='file'||!(el.name in d.vals))continue;
+      if(el.type==='checkbox')el.checked=!!d.vals[el.name];else if(el.type==='radio')el.checked=el.value===d.vals[el.name];else el.value=d.vals[el.name]}
+    $$('.imgsval',f).forEach(h=>{let a=[];try{a=JSON.parse(h.value||'[]')}catch(e){}const w=h.parentNode.querySelector('.imgs');if(w)w.innerHTML=a.map(imgThumb).join('')});
+    $$('.imgval',f).forEach(h=>{const w=h.closest('.imgf');if(!w)return;let im=$('img',w);if(h.value){if(!im){im=document.createElement('img');w.prepend(im)}im.src=h.value}else if(im)im.remove()});
+    SHEET.j0=SHEET.j0===undefined?undefined:SHEET.j0;SHEET.drw=1; return true}
+  function recovered(d){const lines=Object.keys(d.vals).filter(k=>String(d.vals[k]||'').trim()&&!String(d.vals[k]).startsWith('data:')&&!/^\[/.test(String(d.vals[k]))).map(k=>(d.labels[k]||k)+': '+d.vals[k]).join('\n');
+    sheet('Recovered draft',`<div class="callout">I couldn’t reopen that form exactly, but here’s the text you had. Copy it where you need it.</div><label class="f"><textarea rows="10" readonly>${esc(lines)}</textarea></label>`,{noSave:1})}
+  async function resumeSheet(d){DR.busy=1;try{const el=document.createElement('button');Object.keys(d.ds||{}).forEach(k=>{el.dataset[k]=d.ds[k]});const fn=A[d.a];
+      if(!fn){recovered(d);return}
+      try{await fn(el,{})}catch(e){}
+      if(!(await fillSheet(d))){recovered(d)}}finally{DR.busy=0}}
+  async function resumeBoard(d){let tpl=null;if(d.tk){try{tpl=ftTpl(d.tk)}catch(e){}}
+    await openJournal(d.exId||null,'',tpl,d);}
+  async function start(){
+    let b=null,s=null;try{b=await kvGet(KB)}catch(e){}try{s=await kvGet(KS)}catch(e){}
+    const c=[b,s].filter(Boolean).sort((x,y)=>y.ts-x.ts);if(!c.length)return;
+    const d=c[0];if(c[1]){const o=c[1];del(o.kind==='board'?KB:KS)}
+    if($('#bdov')||$('#sheet'))return;
+    const what=d.kind==='board'?'a journal entry':'“'+(d.title||'a form')+'”';
+    const r=await ask('You have an unsaved draft of '+what+' from '+ago(d.ts)+'. Resume where you left off?');
+    if(r==='d'){del(d.kind==='board'?KB:KS);return}
+    if(d.kind==='board')await resumeBoard(d);else await resumeSheet(d)}
+  const boot=setInterval(()=>{if(typeof S==='object'&&S&&S.set&&document.readyState!=='loading'&&!$('.dlg')){clearInterval(boot);setTimeout(()=>{if(!(S.fin&&S.fin.pass&&S.ui.tab==='finance'))start()},900)}},300);
+  return {busy:0,base(){const sv=sheetVals();if(SHEET&&sv&&SHEET.j0===undefined)SHEET.j0=JSON.stringify(sv.v)},
+    sheetGone(){if(SHEET&&SHEET.drw){del(KS)}},
+    boardGone(){del(KB)},
+    start,tick};
+})();
+window.DR=DR;
 
 </script>
 </body>
