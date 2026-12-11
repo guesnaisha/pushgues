@@ -597,7 +597,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.33.0';
+const APP_VER='2.33.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3299,6 +3299,11 @@ const DR=(()=>{
     start,tick};
 })();
 window.DR=DR;
+/* stop iOS focus-zoom for every field (incl. board text & sticker keyboard): lock zoom while a field is focused, release after */
+(()=>{const m=()=>document.querySelector('meta[name=viewport]');let orig=null,tm;
+ const isF=t=>t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+ document.addEventListener('focusin',e=>{if(!isF(e.target))return;clearTimeout(tm);const v=m();if(!v)return;const c=v.getAttribute('content')||'';if(orig===null)orig=c.replace(/,?\s*maximum-scale=[^,]*/g,'');v.setAttribute('content',orig+',maximum-scale=1')},true);
+ document.addEventListener('focusout',e=>{if(!isF(e.target))return;clearTimeout(tm);tm=setTimeout(()=>{const v=m();if(v&&orig!==null&&!isF(document.activeElement)){v.setAttribute('content',orig);orig=null}},400)},true)})();
 
 </script>
 </body>
