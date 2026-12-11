@@ -549,6 +549,7 @@ input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2px s
 .mxe{display:flex;align-items:center;gap:8px;background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.92rem}.mxi{margin-left:auto;display:flex;gap:4px}.mxi button{border:0;background:none;font-size:1rem;cursor:pointer;padding:2px 6px}
 .mxdays{display:flex;gap:5px;margin:6px 0}.mxdays button{flex:1;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--sub);color:var(--mut);font:inherit;font-size:.75rem;padding:0;cursor:pointer}.mxdays .on{background:#2f9e6e;color:#fff;border-color:#2f9e6e}
 .t12r{display:flex;gap:6px;align-items:center}.t12r select{width:auto;min-width:64px}
+input,textarea,select,[contenteditable="true"]:not(.bte),[contenteditable=""]:not(.bte){font-size:max(calc(16px / var(--zm,1)),1em)!important}
 </style>
 </head>
 <body>
@@ -594,7 +595,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.30.3';
+const APP_VER='2.31.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -640,7 +641,7 @@ function applyDesign(){const s=S.set,r=document.documentElement;
   if(dk0&&lum(ac)<.22){const h=ac.replace('#',''),R=parseInt(h.substr(0,2),16)/255,G=parseInt(h.substr(2,2),16)/255,B=parseInt(h.substr(4,2),16)/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn;let H=0;if(d){H=mx===R?((G-B)/d)%6:mx===G?(B-R)/d+2:(R-G)/d+4;H=(H*60+360)%360}const L0=(mx+mn)/2,S0=d?d/(1-Math.abs(2*L0-1)):0,S=Math.max(.4,S0),L=.52,C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((H/60)%2-1)),M=L-C/2,q=H<60?[C,X,0]:H<120?[X,C,0]:H<180?[0,C,X]:H<240?[0,X,C]:H<300?[X,0,C]:[C,0,X];ac='#'+q.map(v=>Math.round((v+M)*255).toString(16).padStart(2,'0')).join('')}
   r.style.setProperty('--acc',ac);r.style.setProperty('--acc-t',lum(ac)>.5?'#111':'#fff');
   r.style.setProperty('--r',s.radius+'px');
-  r.style.zoom=(+s.zoom>0&&+s.zoom!==100)?(+s.zoom/100):'';r.dataset.theme=s.theme==='auto'?'':s.theme;r.dataset.density=s.density;r.dataset.font=s.font;
+  r.style.zoom=(+s.zoom>0&&+s.zoom!==100)?(+s.zoom/100):'';r.style.setProperty('--zm',(+s.zoom>0?+s.zoom/100:1));r.dataset.theme=s.theme==='auto'?'':s.theme;r.dataset.density=s.density;r.dataset.font=s.font;
   const dark=s.theme==='dark'||(s.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
   $('meta[name=theme-color]').content=dark?'#0d0d0c':'#fafaf9'}
 
@@ -990,9 +991,9 @@ PAGES.home=()=>{
   <div class="grid2">
     <section class="card tadap"><div class="ch"><h3>Ta-Da</h3><small>points</small></div>
       <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button></section>
-    <section class="card"><div class="ch"><h3>Tasks</h3><small>${tasks.length} upcoming</small></div>
+    <section class="card"><div class="ch"><h3>BrainDirt</h3><small>${tasks.length} upcoming</small></div>
       ${tasks.slice(0,6).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div><small>${x.due===t?'Today':fmtDate(x.due)}</small></div>`).join('')||empty('Nothing coming up.')}
-      <button class="more-r" data-a="goThings" data-v="tasks">Open tasks ›</button></section>
+      <button class="more-r" data-a="goThings" data-v="tasks">Open BrainDirt ›</button></section>
   </div>
   ${S.plan&&Object.values(S.plan).some(x=>String(x||'').trim())?planDash():''}
   ${funCard()}`};
@@ -1239,9 +1240,13 @@ A.bdStk=()=>{const p=$('#bdstk');p.hidden=!p.hidden;if(!p.hidden){bdPos();if(BDT
 A.bdTab=el=>{BDT=el.dataset.t;bdMyRender()};
 function bdMyRender(){const t=$('#bdstt'),g=$('#bdstg');if(!g)return;const tabs=[['my','⭐ Mine']].concat(BD_STK.map(x=>[x[0],x[0]]));
   t.innerHTML=tabs.map(([k,l])=>`<button type="button" data-a="bdTab" data-t="${k}" class="${k===BDT?'on':''}">${l}</button>`).join('');
-  if(BDT==='my'){g.className='stg mys';g.innerHTML=(S.stk||[]).map((v,i)=>`<span class="ms"><button type="button" data-a="bdMyAdd" data-i="${i}"><img src="${v}" alt="" draggable="false"></button><b data-a="bdMyDel" data-i="${i}" aria-label="Delete sticker">×</b></span>`).join('')+`<button type="button" class="msadd" data-a="bdMyNew" aria-label="Add sticker from camera roll">＋<small>Camera roll</small></button>`}
+  if(BDT==='my'){g.className='stg mys';g.innerHTML=(S.stk||[]).map((v,i)=>`<span class="ms"><button type="button" data-a="bdMyAdd" data-i="${i}"><img src="${v}" alt="" draggable="false"></button><b data-a="bdMyDel" data-i="${i}" aria-label="Delete sticker">×</b></span>`).join('')+`<button type="button" class="msadd" data-a="bdMyPaste" aria-label="Paste a sticker">📋<small>Paste sticker</small></button><button type="button" class="msadd" data-a="bdMyNew" aria-label="Add sticker from camera roll">＋<small>Camera roll</small></button>`}
   else{g.className='stg';g.innerHTML=(BD_STK.find(x=>x[0]===BDT)||BD_STK[0])[1].map(e=>`<button type="button" data-a="bdStkAdd" data-e="${e}">${e}</button>`).join('')}}
 A.bdMyNew=()=>$('#bdsfile').click();
+async function bdPutSticker(file){const d=await imgToData(file,360,.8,1);if(!d)return false;S.stk=S.stk||[];if(!S.stk.includes(d))S.stk.push(d);save();const ar=await bdLoadImg(d),W=bdW(),w=Math.round(W*.24),[x,y]=bdFree(w,w*ar);const it=bdAddImg(d,ar,x,y,w);bdSel(it.id);BD.dirty=1;const p=$('#bdstk');if(p)p.hidden=true;toast('Sticker added (saved in ⭐ Mine)');return true}
+A.bdMyPaste=async()=>{if(!BD)return;let ok=false;try{const its=await navigator.clipboard.read();for(const it of its){const ty=it.types.find(t=>/^image\//.test(t));if(ty){const b=await it.getType(ty);ok=await bdPutSticker(new File([b],'sticker.png',{type:ty}));break}}}catch(e){}
+ if(!ok)toast('No sticker on the clipboard. In Photos, hold the person or object, tap Copy, then try again.')};
+document.addEventListener('paste',async e=>{if(!BD)return;const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();await bdPutSticker(f)},true);
 A.bdStkFiles=async el=>{const files=[...el.files];el.value='';if(!files.length)return;const ds=(await Promise.all(files.map(f=>imgToData(f,360,.8,1)))).filter(Boolean);S.stk=(S.stk||[]).concat(ds);save();BDT='my';bdMyRender();toast(ds.length+' sticker'+(ds.length>1?'s':'')+' saved')};
 A.bdMyAdd=async el=>{const v=(S.stk||[])[+el.dataset.i];if(!v)return;const ar=await bdLoadImg(v),W=bdW(),w=Math.round(W*.24),[x,y]=bdFree(w,w*ar);const it=bdAddImg(v,ar,x,y,w);bdSel(it.id);BD.dirty=1;$('#bdstk').hidden=true};
 A.bdMyDel=el=>{(S.stk||[]).splice(+el.dataset.i,1);save();bdMyRender()};
@@ -1905,7 +1910,7 @@ function readSteps(f,n){return $$(`.le[data-n="${n}"] .str`,f).map(r=>{const nm=
 A.stAdd=el=>{const l=$(`.le[data-n="${el.dataset.n}"]`);l.insertAdjacentHTML('beforeend',stRow({}))};
 document.addEventListener('change',async e=>{const t=e.target;if(t.classList&&t.classList.contains('rsn')&&t.value==='__new__'){const n=((await askText('New step:'))||'').trim();if(n){S.set.xo=S.set.xo||{};const L=(S.set.xo['routine.step']=S.set.xo['routine.step']||[]);if(!stNames().includes(n))L.push(n);save();$$('.rsn').forEach(x=>{const cur=x===t?n:x.value;x.innerHTML='<option value="">Choose step…</option>'+stNames().map(q=>`<option ${q===cur?'selected':''}>${esc(q)}</option>`).join('')+'<option value="__new__">＋ New step…</option>'})}else t.value=''}});
 
-PAGES.things=()=>{const o=[['tada','Ta-Da'],['tasks','Tasks'],['timer','Timer'],['routine','Routines'],['where','Where'],['leave','Leave by'],['remind','Reminders'],['plan','Week plan']],c=segOf('things',o);
+PAGES.things=()=>{const o=[['tada','Ta-Da'],['tasks','BrainDirt'],['timer','Timer'],['routine','Routines'],['where','Where'],['leave','Leave by'],['remind','Reminders'],['plan','Week plan']],c=segOf('things',o);
   return phead('Things','Tasks, timers & routines',null,true)+seg('things',o)+({tada:tadaDash,tasks:tasksDash,timer:timerDash,routine:routineDash,where:whereDash,leave:leaveDash,remind:remindDash,plan:planDash}[c])()};
 
 /* ---- tasks ---- */
@@ -1932,7 +1937,7 @@ function tasksDash(){
   return `<form class="card qa" data-s="addTask" style="padding:10px"><input name="text" placeholder="Add a task…" autocomplete="off"><button aria-label="Add">＋</button></form>
   <div class="comp" style="margin-top:-4px"><span>${open.length} open</span>${td?`<span>· ${td} today</span>`:''}${od?`<span class="bad">· ${od} overdue</span>`:''}<button class="chip acc" style="margin-left:auto" data-a="add" data-c="tasks">＋ Detailed task</button></div>
   <div class="seg">${chips.map(([v,l])=>`<button class="${f===v?'on':''}" data-a="tf" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
-  ${card(f==='all'?'Tasks':(chips.find(c=>c[0]===f)||['','Tasks'])[1],'',body||empty(f==='done'?'Nothing completed yet.':'Nothing here.'))}`}
+  ${card(f==='all'?'BrainDirt':(chips.find(c=>c[0]===f)||['','BrainDirt'])[1],'',body||empty(f==='done'?'Nothing completed yet.':'Nothing here.'))}`}
 
 /* ---- visual timer ---- */
 function timerDash(){return card('Visual timer','',`<div class="ringw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="2"/><g id="vtpie"></g></svg><div class="t" id="vtt">0:00</div></div>
@@ -2262,7 +2267,7 @@ A.rmDel=()=>{const r=PR&&PR.r;closeSheet();if(r)delRow(r)};
 })();
 
 /* ================= MORE / SETTINGS ================= */
-PAGES.more=()=>`${phead('More')}<section class="card menu">${[['wellness','Wellness','Meds · sleep · period · mood · shopping · cook ideas'],['things','Things','Tasks · timer · routines · reminders · week plan'],['finance','Finance','Bills · budget · save & invest · debt · roommates'+(S.fin.pass?' 🔒':'')],['settings','Settings','Design · backup · data']].map(([k,t,s])=>`<button data-a="go" data-t="${k}"><span><b>${t}</b><small>${s}</small></span><span class="mut">›</span></button>`).join('')}</section>`;
+PAGES.more=()=>`${phead('More')}<section class="card menu">${[['wellness','Wellness','Meds · sleep · period · mood · shopping · cook ideas'],['things','Things','BrainDirt · timer · routines · reminders · week plan'],['finance','Finance','Bills · budget · save & invest · debt · roommates'+(S.fin.pass?' 🔒':'')],['settings','Settings','Design · backup · data']].map(([k,t,s])=>`<button data-a="go" data-t="${k}"><span><b>${t}</b><small>${s}</small></span><span class="mut">›</span></button>`).join('')}</section>`;
 const SWATCH=['#1f4d3a','#ff6a3d','#4f46e5','#2f7d6b','#e11d74','#0f172a','#c8961e','#0ea5e9'];
 A.chkUpd=async el=>{el.textContent='Checking…';try{const t=await (await fetch('index.html?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='([\d.]+)'/);if(!m)throw 0;if(m[1]===APP_VER){el.textContent='✓ Up to date (v'+APP_VER+')';return}toast('Updating to v'+m[1]+'…');await A.hardRefresh()}catch(e){el.textContent='Couldn’t check — are you online?'}};
 A.hardRefresh=async()=>{try{await save(true)}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()};
@@ -2417,7 +2422,7 @@ const USRC=[
  ['shop','Shopping','wellness','well','shop','shop'],
  ['prep','Cook idea','wellness','well','cook','prep'],
  ['tada','Ta-Da','things','things','tada','tada'],
- ['tasks','Task','things','things','tasks','tasks'],
+ ['tasks','BrainDirt','things','things','tasks','tasks'],
  ['routines','Routine','things','things','routine','routine'],
  ['where','Where','things','things','where','where'],
  ['leave','Leave by','things','things','leave','leave'],
@@ -2720,9 +2725,11 @@ async function gsReturn(){const p=new URLSearchParams(location.search),code=p.ge
 
 /* ===== Apple Health import (text lines from an iPhone Shortcut) ===== */
 /* line format:  type|start|end|value|extra   (ISO 8601 dates, local time) */
-function hkParse(text){
+function hkBrain(text){const L=String(text||'').replace(/[\u2028\u2029\u0085]/g,'\n').split(/\r\n|\r|\n/),i=L.findIndex(l=>/^\s*braindirt\s*:?\s*$/i.test(l));if(i<0)return {rest:text,items:[]};
+ const items=[];L.slice(i+1).forEach(l=>{let t=l.replace(/^[\s\u200b\u00a0]*(?:[-*•·▪◦☐☑✓✔○●]|\[[ xX]?\]|\d{1,2}[.)])\s*/,'').trim();if(!t||/^braindirt\s*:?$/i.test(t))return;if(t.length>200)t=t.slice(0,200);items.push(t)});return {rest:L.slice(0,i).join('\n'),items}}
+function hkParse(text0){const bz=hkBrain(text0),text=bz.rest;
  const rows=String(text||'').replace(/[\u2028\u2029\u0085\u000b\f]/g,'\n').replace(/[ \t]+(?=(?:steps|sleep|weight|workout|flow|period|med)\|)/gi,'\n').split(/\r\n|\r|\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim())).filter(c=>c.length>=2&&c[0]);
- const out={steps:{},sleep:{},weight:{},work:[],flow:{},meds:[],skipped:0};
+ const out={steps:{},sleep:{},weight:{},work:[],flow:{},meds:[],skipped:0,brain:[]};
  const D=s=>String(s||'').slice(0,10),NB=s=>{const t=Date.parse(String(s).slice(0,19)+'Z');return isNaN(t)?D(s):new Date(t+5*36e5).toISOString().slice(0,10)},T=s=>String(s||'').slice(11,16);
  rows.forEach(c=>{const ty=c[0].toLowerCase(),st=c[1]||'',en=c[2]||'',v=c[3]||'',ex=c[4]||'';
   if(ty==='steps'){const n=parseFloat(String(v).replace(/,/g,''));if(n>=0&&D(st)){out.steps[D(st)]=Math.max(out.steps[D(st)]||0,Math.round(n))}else out.skipped++}
@@ -2733,7 +2740,7 @@ function hkParse(text){
   else if(ty==='med'||ty==='medication'){if(!v||!D(st)){out.skipped++;return}if(/skipped|not ?taken|snoozed/i.test(ex))return;out.meds.push({date:D(st),time:T(st),name:v})}
   else out.skipped++});
  Object.values(out.sleep).forEach(g=>{g.iv.sort((x,y)=>x[0]-y[0]);let ms=0,cs=null,ce=null;g.iv.forEach(([a,b])=>{if(cs===null){cs=a;ce=b}else if(a<=ce){if(b>ce)ce=b}else{ms+=ce-cs;cs=a;ce=b}});if(cs!==null)ms+=ce-cs;g.ms=ms});
- return out}
+ out.brain=bz.items;return out}
 function hkSummary(p){const o=[],rng=(ks,f)=>{ks=ks.sort();if(!ks.length)return;if(ks.length<=4)ks.forEach(k=>o.push(f(k)));else o.push(f(ks[ks.length-1],1)+' (latest) · '+ks.length+' days, '+ks[0].slice(5)+' → '+ks[ks.length-1].slice(5))};
  rng(Object.keys(p.steps),(k)=>'Steps '+k.slice(5)+': '+p.steps[k].toLocaleString());
  rng(Object.keys(p.sleep),(k)=>'Sleep '+k.slice(5)+': '+(p.sleep[k].ms/36e5).toFixed(1)+' h');
@@ -2741,9 +2748,12 @@ function hkSummary(p){const o=[],rng=(ks,f)=>{ks=ks.sort();if(!ks.length)return;
  if(p.work.length)o.push(p.work.length+' workout'+(p.work.length>1?'s':''));
  const fl=Object.keys(p.flow).sort();if(fl.length)o.push('Period days: '+fl.length+' ('+fl[0].slice(5)+' → '+fl[fl.length-1].slice(5)+')');
  if(p.meds.length)o.push(p.meds.length+' medication dose'+(p.meds.length>1?'s':'')+' taken');
+ {const nb=hkBrainNew(p.brain||[]).length;if(nb)o.push(nb+' new BrainDirt item'+(nb>1?'s':''))}
  return o}
+function hkBrainNew(items){const seen=S.brainSeen||{},have=new Set(S.tasks.map(x=>String(x.text||'').trim().toLowerCase())),out=[];items.forEach(t=>{const k=t.trim().toLowerCase();if(!k||seen[k]||have.has(k)||out.some(o=>o.trim().toLowerCase()===k))return;out.push(t)});return out}
 function hkFixSleep(){const n=S.sleep.length;S.sleep=S.sleep.filter(x=>!(x.notes==='From Apple Health'&&+x.h>=16));return n-S.sleep.length}
-function hkApply(p){const r={steps:0,sleep:0,weight:0,work:0,period:0,meds:0,medMiss:[]};
+function hkApply(p){const r={steps:0,sleep:0,weight:0,work:0,period:0,meds:0,brain:0,medMiss:[]};
+ {const nb=hkBrainNew(p.brain||[]);S.brainSeen=S.brainSeen||{};(p.brain||[]).forEach(t=>{S.brainSeen[t.trim().toLowerCase()]=1});nb.forEach((t,i)=>{S.tasks.push({id:uid(),ts:Date.now()+i,text:t,due:'',pri:'Normal',done:false});r.brain++})}
  hkFixSleep();
  Object.keys(p.steps).forEach(d=>{(S.day[d]=S.day[d]||{}).steps=p.steps[d];r.steps++});
  Object.keys(p.sleep).forEach(d=>{const g=p.sleep[d],h=+(g.ms/36e5).toFixed(2);if(h<0.5)return;const e=S.sleep.find(x=>x.date===d);const f={bed:g.bed.slice(11,16),wake:g.wake.slice(11,16),h};if(e)Object.assign(e,f);else S.sleep.push({id:uid(),ts:Date.now(),date:d,q:3,notes:'From Apple Health',...f});r.sleep++});
@@ -2759,7 +2769,7 @@ async function hkRun(text,fromUrl,auto){const p=hkParse(text),sm=hkSummary(p);
  if(!sm.length){toast(fromUrl?'Apple Health import: nothing found in that data.':'Nothing from Apple Health found. Run the shortcut first, then try again.');return}
  if(!auto&&!await askOk('Import from Apple Health?\n\n'+sm.join('\n'),'Import'))return;
  const r=hkApply(p);render();
- const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));
+ const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));if(r.brain)L.push(r.brain+' BrainDirt item'+(r.brain>1?'s':''));
  toast('Imported: '+(L.join(' · ')||'nothing new')+(r.medMiss.length?' (not in your meds list: '+r.medMiss.join(', ')+')':''))}
 A.hkClip=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('Couldn’t read the clipboard. Paste it instead.');A.hkPaste()};
 A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut:',{input:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
@@ -2779,7 +2789,7 @@ const WD_DEF={
 const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Tithe owed'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons']]],
  journal:['Journal',[['streak','Streak (top right)'],['entry','Entry box'],['latest','Latest entry preview'],['photo','Photos'],['plus','＋ button']]],
  meals:['Meals',[['cal','Calories today'],['latest','Latest logged'],['protein','Protein'],['fiber','Fiber'],['sugar','Sugar'],['photo','Photos'],['plus','＋ button']]],
- pushing:['Pushing',[['tada','Ta-Da'],['tasks','Tasks'],['remind','Reminders'],['week','Week plan'],['photo','Photos'],['plus','＋ button']]],
+ pushing:['Pushing',[['tada','Ta-Da'],['tasks','BrainDirt'],['remind','Reminders'],['week','Week plan'],['photo','Photos'],['plus','＋ button']]],
  body:['Body',[['sleep','Sleep'],['meds','Meds'],['period','Period'],['mood','Mood'],['plus','＋ button']]]};
 function wdCfg(){const o={},c=(S.set&&S.set.wd)||{};Object.keys(WD_DEF).forEach(k=>{o[k]=Object.assign({},WD_DEF[k],c[k]||{})});return o}
 function wdThumb(src,max,q){return new Promise(res=>{if(!src||typeof src!=='string'||src.slice(0,5)!=='data:'){res('');return}const im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q||.6))}catch(e){res('')}};im.onerror=()=>res('');im.src=src})}
@@ -2809,6 +2819,8 @@ async function wdBuild(){
   const td=S.tada.filter(x=>x.date===t);
   out.pushing={tada:[],tadaN:td.length,tasks:open.slice(0,8).map(x=>({t:x.text||'',due:x.due||'',hi:x.pri==='High'})),tasksN:open.length,doneN:S.tasks.filter(x=>x.done&&(x.doneAt||'').slice(0,10)===t).length,
    remind:rem.slice(0,6).map(r=>({t:r.title||'',date:r.date||'',time:r.time||''})),week:[1,2,3,4,5,6,0].map(i=>({d:WDN[i],v:String((S.plan||[])[i]||''),today:i===dow}))};
+  {const nw=a=>a.slice().sort((x,y)=>wdTs(y).localeCompare(wdTs(x))),w5=[];for(let i=0;i<5;i++){const d=addDays(t,i),di=parse(d).getDay(),v=String((S.plan||[])[di]||'');w5.push({d:i===0?'Today':WDN[di],v})}
+   out.pushing.r5={tada:nw(S.tada).slice(0,5).map(x=>({t:x.text||'',d:1})),tasks:nw(open).slice(0,5).map(x=>({t:x.text||'',d:0})),remind:rem.slice(0,5).map(r=>({t:r.title||'',time:r.time||'',date:r.date||''})),week:w5}}
   for(const x of td.slice(-6)){out.pushing.tada.push({t:x.text||'',img:(await T(x,1,120))[0]||''})}}
  /* Body */
  {const sl=S.sleep.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).filter(s=>s.date<=t).pop(),ds=dosesOn(t).filter(x=>!x.m.prn),lg=S.medlog[t]||{},mv=moodOf(t)||(S.moods.length?S.moods.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).pop().v:0);
@@ -3084,6 +3096,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){_hiddenAt=
 window.addEventListener('pageshow',()=>{if(today()!==_lastDay)dayCheck(true)});
 setInterval(()=>{if(today()!==_lastDay)dayCheck(true)},60000);
 setTimeout(planSnap,600);
+
+/* Never leave the page zoomed after a keyboard opens: if iOS zoomed in on a field, snap back when you leave it. */
+(function(){const vv=window.visualViewport;if(!vv)return;
+ document.addEventListener('focusout',e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!t.isContentEditable)return;
+  setTimeout(()=>{if(vv.scale>1.05){const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.getAttribute('content');m.setAttribute('content',c+',maximum-scale=1');setTimeout(()=>m.setAttribute('content',c),350)}},250)},true)})();
 
 /* ===== Hold any photo anywhere → Open / Save to Photos ===== */
 (function(){
