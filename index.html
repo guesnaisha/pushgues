@@ -611,7 +611,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.34.1';
+const APP_VER='2.34.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1252,7 +1252,9 @@ document.addEventListener('pointermove',e=>{if(!BG_||!BD)return;const g=BG_,W=bd
   bdStyle(g.el,g.o);BD.dirty=1});
 const bdUp=()=>{if(BG_){BG_=null;bdFit()}};document.addEventListener('pointerup',bdUp);document.addEventListener('pointercancel',bdUp);
 /* tap empty space = new text box right there; empty boxes tidy themselves up */
-document.addEventListener('click',e=>{if(!BD)return;const b=bdB();if(b&&e.target===b){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('bte'))a.blur();bdSel(null)}});
+/* tap empty space = new text box right there; empty boxes tidy themselves up */
+document.addEventListener('click',e=>{if(!BD)return;if(Date.now()-(window.__selAt||0)<500)return;const b=bdB();if(b&&e.target===b){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('bte')){a.blur();bdSel(null);return}bdSel(null);
+  const r=b.getBoundingClientRect(),{d}=bdAddText(e.clientX-r.left-8,e.clientY-r.top-12,'');BD.dirty=1;const te=$('.bte',d);te.focus();bdSel(d.dataset.id)}});
 document.addEventListener('focusin',e=>{if(!BD)return;const te=e.target.closest&&e.target.closest('.bte');if(te)bdSel(te.closest('.bi').dataset.id)});
 document.addEventListener('focusout',e=>{if(!BD)return;const te=e.target.closest&&e.target.closest('.bte');if(!te)return;const d=te.closest('.bi');setTimeout(()=>{if(!BD||!d.isConnected)return;if(!(te.innerText||'').trim()&&document.activeElement!==te){const id=d.dataset.id;if(BD.sel===id||true)bdRemove(id)}},250)});
 document.addEventListener('input',e=>{if(!BD)return;if(e.target.closest&&e.target.closest('.bte')){BD.dirty=1;bdFit()}});
@@ -3372,7 +3374,7 @@ body.bdopen{position:fixed!important;inset:0;width:100%;overflow:hidden}
 #fmt .bdtb{border:0!important;padding:1px 6px 4px!important;gap:4px!important;flex-wrap:nowrap!important;flex-direction:column;align-items:stretch!important}
 #fmt .bdmain{display:flex;gap:5px;width:100%}
 #fmt .bdmain .btn{flex:1 1 0;padding:5px 0!important;min-width:0;font-size:14px!important;line-height:1.2}
-#fmt #bdsel{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;width:100%}#fmt #bdsel[hidden]{display:flex;visibility:hidden;pointer-events:none}.pgkb #fmt #bdsel[hidden]{display:none}#fmt #bdsel::-webkit-scrollbar{display:none}
+#fmt #bdsel{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;width:100%}#fmt #bdsel[hidden]{display:none}#bdov [data-bh]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#bdov [data-bh]::after{content:'';position:absolute;left:-10px;right:-10px;top:-10px;bottom:-10px}#fmt #bdsel::-webkit-scrollbar{display:none}
 #fmt #bdsel button{flex:0 0 auto;padding-top:3px!important;padding-bottom:3px!important}
 .bdh{padding-bottom:2px!important}`;document.head.appendChild(css);
 const GRID=['#e53935','#f4511e','#fb8c00','#fdd835','#7cb342','#43a047','#00897b','#00acc1','#1e88e5','#3949ab','#8e24aa','#d81b60','#ffcdd2','#ffe0b2','#fff59d','#c5e1a5','#b2dfdb','#b3e5fc','#bbdefb','#d1c4e9','#f8bbd0','#ffffff','#9e9e9e','#212121'];
@@ -3439,17 +3441,22 @@ function setSize(px){const o=selItem(),e=selEl();if(!o){try{toast('Tap a text bo
  if(partial()){document.execCommand('styleWithCSS',false,true);document.execCommand('fontSize',false,'7');e.querySelectorAll('[style*="xxx-large"],font[size="7"]').forEach(n=>{n.style.fontSize=px+'px';n.removeAttribute('size')});dirty();return}
  o.fs=Math.max(16.1,px);bdStyle(e.closest('.bi'),o);dirty()}
 const H=window.__H={a:[],i:-1,t:0};
-const snapNow=()=>{const m={};document.querySelectorAll('#bdboard .bi').forEach(d=>{const e=d.querySelector('.bte');if(e&&e.textContent.trim())m[d.dataset.id]=e.innerHTML});return JSON.stringify(m)};
-function pushSnap(){const j=snapNow();if(H.a[H.i]===j)return;H.a=H.a.slice(0,H.i+1);H.a.push(j);if(H.a.length>80)H.a.shift();H.i=H.a.length-1}
-function undo(d){pushSnap();const boxes=[...document.querySelectorAll('#bdboard .bi')].map(x=>[x.dataset.id,x.querySelector('.bte')]).filter(x=>x[1]);
- const differs=k=>{const m=JSON.parse(H.a[k]);return boxes.some(([id,e])=>m[id]!==undefined&&e.innerHTML!==m[id])};
+const boxList=()=>[...document.querySelectorAll('#bdboard .bi')].map(x=>{const e=x.querySelector('.bte'),o=BD&&BD.items.find(i=>i.id===x.dataset.id);return e&&o?{id:x.dataset.id,d:x,e,o}:null}).filter(Boolean);
+const snapNow=()=>{const m={};boxList().forEach(b=>{m[b.id]={h:b.e.innerHTML,ff:b.o.ff||'',ta:b.o.ta||'',fs:Math.round((b.o.fs||0)*10)/10}});return JSON.stringify(m)};
+function pushSnap(){if(!BD)return;const j=snapNow();if(H.a[H.i]===j)return;H.a=H.a.slice(0,H.i+1);H.a.push(j);if(H.a.length>80)H.a.shift();H.i=H.a.length-1}
+const same=(b,m)=>b.e.innerHTML===m.h&&(b.o.ff||'')===m.ff&&(b.o.ta||'')===m.ta&&Math.round((b.o.fs||0)*10)/10===m.fs;
+function undo(d){if(!BD)return;clearTimeout(H.t);pushSnap();const boxes=boxList();
+ const differs=k=>{const m=JSON.parse(H.a[k]);return boxes.some(b=>m[b.id]&&!same(b,m[b.id]))};
  let k=H.i+d;while(k>=0&&k<H.a.length&&!differs(k))k+=d;
  if(k<0||k>=H.a.length){try{toast(d<0?'Nothing to undo':'Nothing to redo')}catch(_){}return}
- H.i=k;const m=JSON.parse(H.a[k]);boxes.forEach(([id,e])=>{if(m[id]!==undefined&&e.innerHTML!==m[id])e.innerHTML=m[id]});try{bdFit();BD.dirty=1}catch(_){}}
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#bdboard .bte')){clearTimeout(H.t);H.t=setTimeout(pushSnap,450)}});
+ H.i=k;const m=JSON.parse(H.a[k]);boxes.forEach(b=>{const s=m[b.id];if(!s||same(b,s))return;b.e.innerHTML=s.h;b.o.ff=s.ff;b.o.ta=s.ta;if(s.fs)b.o.fs=s.fs;bdStyle(b.d,b.o)});try{bdFit();BD.dirty=1}catch(_){}}
+/* remember the state BEFORE each change so undo always has something to go back to */
+document.addEventListener('beforeinput',e=>{if(e.target.closest&&e.target.closest('#bdboard .bte')&&!H.t)pushSnap()},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#fmt button');if(b&&!b.dataset.un&&!b.dataset.re){clearTimeout(H.t);H.t=0;pushSnap()}},true);
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#bdboard .bte')){clearTimeout(H.t);H.t=setTimeout(()=>{H.t=0;pushSnap()},450)}});
 /* tap a text box = select it (no keyboard); tap it again = edit */
 let pdWas=false;
-document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#bdboard .bte');if(!t){pdWas=false;return}const bi=t.closest('.bi');pdWas=bi.classList.contains('sel')&&(document.activeElement===t||bi.dataset.armed==='1')},true);
+document.addEventListener('pointerdown',e=>{const bi0=e.target.closest&&e.target.closest('#bdboard .bi');if(bi0&&!bi0.classList.contains('sel'))window.__selAt=Date.now();const t=e.target.closest&&e.target.closest('#bdboard .bte');if(!t){pdWas=false;return}const bi=t.closest('.bi');pdWas=bi.classList.contains('sel')&&(document.activeElement===t||bi.dataset.armed==='1');if(!pdWas){bi.dataset.armed='1';document.querySelectorAll('#bdboard .bi[data-armed]').forEach(x=>{if(x!==bi)delete x.dataset.armed})}},true);
 document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.closest('#bdboard .bte');if(!t||pdWas)return;e.preventDefault();const a=document.activeElement;if(a&&a!==t&&a.classList&&a.classList.contains('bte'))a.blur();const bi=t.closest('.bi');bi.dataset.armed='1';document.querySelectorAll('#bdboard .bi[data-armed]').forEach(x=>{if(x!==bi)delete x.dataset.armed})},true);
 function install(){const ov=document.getElementById('bdov');if(!ov||document.getElementById('fmt'))return;const sc=document.getElementById('bdsc');if(!sc)return;
  const f=document.createElement('div');f.id='fmt';f.innerHTML=html();sc.parentNode.insertBefore(f,sc);
@@ -3489,7 +3496,7 @@ function install(){const ov=document.getElementById('bdov');if(!ov||document.get
   if(M[c])fmt(M[c][0],M[c][1]);else fmt(c)
 });
  f.querySelector('#cc').addEventListener('change',e=>{color(f,e.target.value)});
- f.addEventListener('click',()=>setTimeout(pushSnap,30));document.addEventListener('pointerup',()=>updItem(f));f.classList.add('fold');{const t=document.querySelector('#bdov .bdtt');if(t&&!document.getElementById('ttrow')){const r=document.createElement('div');r.id='ttrow';r.appendChild(t);f.parentNode.insertBefore(r,f.nextSibling)}}H.a=[];H.i=-1;setTimeout(pushSnap,500);
+ f.addEventListener('click',()=>setTimeout(pushSnap,30));H.a=[];H.i=-1;setTimeout(pushSnap,800);document.addEventListener('pointerup',()=>updItem(f));f.classList.add('fold');{const t=document.querySelector('#bdov .bdtt');if(t&&!document.getElementById('ttrow')){const r=document.createElement('div');r.id='ttrow';r.appendChild(t);f.parentNode.insertBefore(r,f.nextSibling)}}H.a=[];H.i=-1;setTimeout(pushSnap,500);
  renderPaper(f);
  f.querySelector('#mc').addEventListener('input',e=>{MC.c=e.target.value;MC.img='';mineApply(f)});
  f.querySelector('#mf').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;const d=await imgToData(fl,900,.7);if(!d)return;MC.img=d;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.drawImage(im,0,0,8,8);const px=g.getImageData(0,0,8,8).data;let t=0;for(let i=0;i<px.length;i+=4)t+=(.299*px[i]+.587*px[i+1]+.114*px[i+2])/255;MC.txt=t/64<.45?'#f2f2f2':'#222';mineApply(f)};im.src=d;e.target.value=''});
@@ -3503,7 +3510,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualVi
 document.addEventListener('focusin',()=>setTimeout(fit,50));document.addEventListener('focusout',()=>setTimeout(fit,250));
 bdPos=function(){const p=document.getElementById('bdstk'),f=document.getElementById('fmt');if(p&&f){p.style.setProperty('bottom','auto','important');p.style.setProperty('top',(f.getBoundingClientRect().bottom+4)+'px','important');p.style.setProperty('max-height','44vh','important')}};
 /* open the formatting UI whenever a board editor opens; tidy up when it closes */
-new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.id==='bdov'){try{install();fit()}catch(e){console.error(e)}}});m.removedNodes.forEach(n=>{if(n.id==='bdov'){document.documentElement.classList.remove('pgkb');MODE='';lastR=lastE=null}})}}).observe(document.body,{childList:true});
+new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.id==='bdov'){try{install();fit()}catch(e){console.error(e)}setTimeout(()=>{try{if(BD&&!BD.ex&&!BD.tpl&&!BD.items.length&&document.getElementById('bdov')){const W=bdW(),r=bdAddText(Math.round(W*.04),16,'',Math.round(W*.9));BD.dirty=0;bdSel(r.it.id);const e=r.d.querySelector('.bte');e&&e.focus()}}catch(_){}},350);}});m.removedNodes.forEach(n=>{if(n.id==='bdov'){document.documentElement.classList.remove('pgkb');MODE='';lastR=lastE=null}})}}).observe(document.body,{childList:true});
 })();
 
 </script>
