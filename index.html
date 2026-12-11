@@ -116,7 +116,7 @@ small{font-size:.8em}
 .stepper{display:flex;align-items:center;gap:6px;font-size:.85em}
 .stepper button{width:26px;height:26px;border-radius:50%;background:var(--sub)}
 .qa{display:flex;gap:6px;margin-bottom:6px}
-.qa input{min-width:0;flex:1}img.pgph-on{outline:3px solid var(--acc);outline-offset:1px;transform:scale(1.04);transition:transform .15s}img[src^="data:image"]{-webkit-touch-callout:none}.qa button.ghost{background:var(--sub);color:var(--txt);font-size:15px}
+.qa input{min-width:0;flex:1}img.pgph-on{outline:3px solid var(--acc);outline-offset:1px;transform:scale(1.04);transition:transform .15s}img[src^="data:image"],img[src^="blob:"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.bimg,.bimg *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.qa button.ghost{background:var(--sub);color:var(--txt);font-size:15px}
 .qa button{background:var(--acc);color:var(--acc-t);border-radius:10px;width:36px;flex:none;font-size:18px}
 .more-r{display:block;text-align:center;font-size:.8em;color:var(--mut);margin-top:6px}
 
@@ -594,7 +594,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.30.0';
+const APP_VER='2.30.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3089,7 +3089,7 @@ setTimeout(planSnap,600);
 (function(){
  const LP=420;let st=null,fired=0;
  const okImg=el=>{if(!el||el.tagName!=='IMG')return false;const s=el.currentSrc||el.src||'';if(!/^(data:image|blob:)/.test(s))return false;
-  if(el.closest('[contenteditable="true"],#pgphm,#pgphv,nav,.tabbar,.wprev'))return false;const r=el.getBoundingClientRect();return r.width>=34&&r.height>=34};
+  if(el.closest('#pgphm,#pgphv,nav,.tabbar,.wprev'))return false;const r=el.getBoundingClientRect();return r.width>=34&&r.height>=34};
  const ext=t=>/png/.test(t)?'png':/webp/.test(t)?'webp':/gif/.test(t)?'gif':'jpg';
  async function toFile(src){const r=await fetch(src),b=await r.blob();return new File([b],'PushGues-'+Date.now()+'.'+ext(b.type||'image/jpeg'),{type:b.type||'image/jpeg'})}
  function closeAll(){['pgphm','pgphv'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});document.querySelectorAll('.pgph-on').forEach(x=>x.classList.remove('pgph-on'))}
@@ -3113,14 +3113,17 @@ setTimeout(planSnap,600);
   document.body.appendChild(m);const b=m.querySelector('#pgphb');const W=window.innerWidth,H=window.innerHeight,bh=b.offsetHeight||100;
   b.style.left=Math.max(10,Math.min(W-206,x-98))+'px';b.style.top=Math.max(10,Math.min(H-bh-10,y+14))+'px';
   m.querySelector('[data-bk]').onclick=closeAll;m.querySelector('[data-o]').onclick=()=>viewer(src);m.querySelector('[data-s]').onclick=()=>save(src)}
- document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const img=e.target;if(!okImg(img))return;
+ let armed=null;
+ function arm(img){closeAll();img.classList.add('pgph-on');const src=img.currentSrc||img.src;armed={img,src,f:toFile(src).catch(()=>null)};try{toast('Release to save to Photos')}catch(_){}}
+ async function fire(a){const f=await a.f;try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});a.img.classList.remove('pgph-on');return}}catch(e){if(e&&e.name==='AbortError'){a.img.classList.remove('pgph-on');return}}a.img.classList.remove('pgph-on');viewer(a.src,'Press and hold the photo, then tap “Add to Photos”.')}
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;let img=e.target;if(img&&img.closest&&!img.closest('[data-bh]')){const bi=img.closest('.bimg');if(bi&&bi.querySelector('img'))img=bi.querySelector('img')}if(!okImg(img))return;
   st={img,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(!st)return;const s=st;st=null;fired=Date.now()+60000;
    try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
    try{document.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true}))}catch(_){}
    try{if(typeof SUPP!=='undefined')SUPP=Date.now()+60000}catch(_){}
-   menu(s.img,s.x,s.y)},LP)}},true);
+   arm(s.img)},LP)}},true);
  document.addEventListener('pointermove',e=>{if(st&&(Math.abs(e.clientX-st.x)>8||Math.abs(e.clientY-st.y)>8)){clearTimeout(st.t);st=null}},true);
- const stop=()=>{if(st){clearTimeout(st.t);st=null}else if(fired>Date.now()+1000){fired=Date.now()+150;try{if(typeof SUPP!=='undefined')SUPP=Date.now()+150}catch(_){}}};document.addEventListener('pointerup',stop,true);document.addEventListener('pointercancel',()=>{if(st){clearTimeout(st.t);st=null}},true);
+ const stop=()=>{if(st){clearTimeout(st.t);st=null}else if(armed){const a=armed;armed=null;fire(a);fired=Date.now()+150;try{if(typeof SUPP!=='undefined')SUPP=Date.now()+150}catch(_){}}else if(fired>Date.now()+1000){fired=Date.now()+150;try{if(typeof SUPP!=='undefined')SUPP=Date.now()+150}catch(_){}}};document.addEventListener('pointerup',stop,true);document.addEventListener('pointercancel',e=>{if(st){clearTimeout(st.t);st=null}if(armed&&e.isTrusted){const a=armed;armed=null;fire(a);fired=Date.now()+150}},true);document.addEventListener('selectstart',e=>{const t=e.target&&(e.target.nodeType===1?e.target:e.target.parentElement);if(t&&t.closest&&(t.closest('.bimg')||t.tagName==='IMG')&&(armed||st))e.preventDefault()},true);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pgphm,#pgphv'))return;if(Date.now()<fired){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener('contextmenu',e=>{if(okImg(e.target))e.preventDefault()},true);
 })();
