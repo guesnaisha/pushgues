@@ -231,6 +231,7 @@ input[type=range]{padding:0;accent-color:var(--acc);background:none}
 .dots i.on{background:var(--acc);border-color:var(--acc)}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center}
 .pad button{height:72px;border-radius:50%;background:var(--sub);font-size:24px}
+html,body,button,.pad,.lock,.dots{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.pad button,.lock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
@@ -611,7 +612,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.35.5';
+const APP_VER='2.35.6';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
