@@ -611,7 +611,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.34.6';
+const APP_VER='2.35.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1456,20 +1456,33 @@ function studyDash(){
 
 /* ---- Giving ---- */
 const GKIND={tithe:'Tithe',offering:'Offering',giving:'Giving'};
-COLS.give={p:'give',t:'Entry',f:[{k:'kind',l:'Type',t:'pills',o:[['paycheck','Paycheck'],['tithe','Tithe'],['offering','Offering'],['giving','Giving']]},{k:'amount',l:'Amount',t:'number',req:1,af:1},{k:'date',l:'Date',t:'date'},{k:'note',l:'Note / where'}],d:()=>({date:today(),kind:'tithe'})};
+const gPays=()=>S.give.filter(g=>g.kind==='paycheck').sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts);
+const gLbl=g=>g.ps&&g.pe?fmtDate(g.ps)+' – '+fmtDate(g.pe):g.ps?'from '+fmtDate(g.ps):fmtDate(g.date);
+const gPaid=id=>sum(S.give.filter(t=>t.kind==='tithe'&&t.pid===id),t=>num(t.amount));
+COLS.give={p:'give',t:'Entry',f:()=>[{k:'kind',l:'Type',t:'pills',o:[['paycheck','Paycheck'],['tithe','Tithe'],['offering','Offering'],['giving','Giving']]},{k:'amount',l:'Amount',t:'number',req:1,af:1},{k:'date',l:'Date',t:'date'},{k:'ps',l:'Pay period starts (paycheck only)',t:'date'},{k:'pe',l:'Pay period ends (paycheck only)',t:'date'},{k:'pid',l:'Tithe counts toward paycheck (tithe only)',t:'select',o:[['','General / not linked'],...gPays().map(g=>[g.id,gLbl(g)+' · '+money(g.amount)])]},{k:'note',l:'Note / where'}],d:()=>({date:today(),kind:'tithe'})};
 function givingDash(){
   const pct=num(S.set.tithePct)||10,m=mkey('give'),pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),due=pay*pct/100,tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=due-tithed;
   const inM=S.give.filter(g=>g.date.startsWith(m)),by=k=>sum(inM.filter(g=>g.kind===k),g=>num(g.amount)),mg=by('tithe')+by('offering')+by('giving'),all=sum(S.give.filter(g=>g.kind!=='paycheck'),g=>num(g.amount));
   return card('Tithes & Giving',`<button class="btn sm ghost" data-a="tithePct">${pct}%</button>`,`
    <form data-s="noop"><label class="f"><span>Paycheck amount</span><input name="amt" type="number" step="any" inputmode="decimal" placeholder="0.00" data-in="tcalc"></label></form>
    <div class="kv"><div><small>${pct}% tithe</small><b id="tcalc">$0.00</b></div></div>
-   <div style="display:flex;gap:8px"><button class="btn ghost sm" data-a="logPay" data-k="paycheck">Log paycheck</button><button class="btn sm" data-a="logPay" data-k="tithe">Log tithe given</button></div>`)
-  +mbar('give')+card('Overview',`<small>${money(mg)} this month</small>`,`
+   <div style="display:flex;gap:8px"><button class="btn ghost sm" data-a="logPay" data-k="paycheck">Log paycheck</button><button class="btn sm" data-a="logPay" data-k="tithe">Log full ${pct}% tithe</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="giveAdd" data-k="tithe">＋ Custom tithe</button><button class="btn ghost sm" data-a="giveAdd" data-k="offering">＋ Offering</button><button class="btn ghost sm" data-a="giveAdd" data-k="giving">＋ Giving</button></div>`)
+  +card('Overview',`<small>${money(mg)} this month</small>`,`${mbar('give')}
    <div class="kv"><div><small>Tithe</small><b>${money(by('tithe'))}</b></div><div><small>Offering</small><b>${money(by('offering'))}</b></div><div><small>Giving</small><b>${money(by('giving'))}</b></div></div>
    <div class="sub-h">All time</div>
    <div class="kv"><div><small>Tithe owed (all paychecks)</small><b>${money(due)}</b></div><div><small>Tithed</small><b>${money(tithed)}</b></div><div><small>${left>0?'Still to give':'Ahead by'}</small><b class="${left>0?'dn':'up'}">${money(Math.abs(left))}</b></div></div>
    <div class="bar"><i style="width:${due?Math.min(100,Math.round(tithed/due*100)):0}%"></i></div><small>${money(all)} total given</small>`)
-  +card('History',plus('give'),S.give.length?S.give.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(g=>g.date.startsWith(m)).map(g=>`<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}">${th(g)}<div class="g"><b>${g.kind==='paycheck'?'Paycheck':GKIND[g.kind]||g.kind}</b><span>${fmtDate(g.date)}${g.note?' · '+esc(g.note):''}</span></div><div class="r ${g.kind==='paycheck'?'mut':''}">${money(g.amount)}</div></div>`).join('')||empty('Nothing logged this month.'):empty('Log a paycheck to calculate your tithe.'))}
+  +paychecksCard(pct)
+  +card('History',`<span style="display:flex;gap:8px;align-items:center"><button type="button" class="chip" data-a="giveAll">${UI.giveAll?'This month':'Show all'}</button>${plus('give')}</span>`,S.give.length?S.give.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(g=>UI.giveAll||g.date.startsWith(m)).map(g=>`<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}">${th(g)}<div class="g"><b>${g.kind==='paycheck'?'Paycheck':GKIND[g.kind]||g.kind}</b><span>${g.kind==='paycheck'&&(g.ps||g.pe)?gLbl(g):fmtDate(g.date)}${g.kind==='tithe'&&g.pid&&S.give.find(x=>x.id===g.pid)?' · for '+gLbl(S.give.find(x=>x.id===g.pid))+' paycheck':''}${g.note?' · '+esc(g.note):''}</span></div><div class="r ${g.kind==='paycheck'?'mut':''}">${money(g.amount)}</div></div>`).join('')||empty('Nothing logged this month.'):empty('Log a paycheck to calculate your tithe.'))}
+function paychecksCard(pct){const L=gPays();if(!L.length)return '';
+  return card('Paychecks',`<small>${L.length}</small>`,L.slice(0,UI.payAll?99:6).map(g=>{const due=num(g.amount)*pct/100,paid=gPaid(g.id),left=due-paid;
+   return `<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}"><div class="g"><b>${gLbl(g)}</b><span>${money(g.amount)} · tithe ${money(due)} · paid ${money(paid)}</span></div><div class="r ${left>0.005?'dn':'up'}">${left>0.005?money(left)+' left':'✓ paid'}</div></div>`}).join('')
+   +(L.length>6?`<button type="button" class="btn ghost sm block" style="margin-top:8px" data-a="payAll">${UI.payAll?'Show fewer':'Show all '+L.length}</button>`:'')
+   +(()=>{const u=sum(S.give.filter(t=>t.kind==='tithe'&&!t.pid),t=>num(t.amount));return u?`<small class="mut">General tithes not linked to a paycheck: ${money(u)}</small>`:''})())}
+A.payAll=()=>{UI.payAll=!UI.payAll;render()};
+A.giveAll=()=>{UI.giveAll=!UI.giveAll;render()};
+A.giveAdd=el=>{const pre={kind:el.dataset.k};if(pre.kind==='tithe'){const p=gPays().slice().reverse().find(g=>num(g.amount)*(num(S.set.tithePct)||10)/100-gPaid(g.id)>0.005);if(p)pre.pid=p.id}openCol('give',null,pre)};
 A.tcalc=el=>{$('#tcalc').textContent=money(num(el.value)*(num(S.set.tithePct)||10)/100)};
 A.logPay=el=>{const inp=$('input[name=amt]');const v=num(inp&&inp.value);if(!v){toast('Enter a paycheck amount');return}
   const pct=num(S.set.tithePct)||10;S.give.push({id:uid(),ts:Date.now(),date:today(),kind:el.dataset.k,amount:el.dataset.k==='tithe'?+(v*pct/100).toFixed(2):v,note:el.dataset.k==='tithe'?`${pct}% of ${money(v)}`:''});save();render();toast(el.dataset.k==='tithe'?'Tithe logged':'Paycheck logged')};
@@ -2131,12 +2144,12 @@ A.billpay=el=>{const b=S.fin.bills.find(x=>x.id===el.dataset.id);b.paid=b.paid||
 function budgetDash(){const m=mkey('fm'),ex=S.fin.exp.filter(e=>(e.date||'').startsWith(m)),inc=num(S.fin.income),spent=sum(ex,e=>num(e.amt)),plan=sum(S.fin.cats,c=>num(c.limit)),sv=sum(S.fin.goals,g=>num(g.monthly));
   let st;if(!plan&&!inc)st=`<div class="status neu"><span>Set your income and category budgets</span></div>`;
   else{const base=plan||inc,over=spent>base||(inc&&spent>inc);st=over?`<div class="status bad"><span>Over budget</span><span>${money(spent-(spent>base?base:inc))} over</span></div>`:`<div class="status ok"><span>On budget</span><span>${money(base-spent)} left</span></div>`}
-  const grp=g=>{const cs=S.fin.cats.filter(c=>(c.grp||'Needs')===g);if(!cs.length)return'';const gl=sum(cs,c=>num(c.limit)),gs=sum(cs,c=>sum(ex.filter(e=>e.cat===c.name),e=>num(e.amt)));
-    return card(g,`<small>${money(gs)}${gl?' / '+money(gl):''}</small>`,cs.map(c=>{const s=sum(ex.filter(e=>e.cat===c.name),e=>num(e.amt)),l=num(c.limit),ov=l&&s>l,near=l&&!ov&&s>l*.85;
+  const grp=g=>{const cs=S.fin.cats.filter(c=>(c.grp||'Needs')===g);if(!cs.length&&g==='Other')return'';const gl=sum(cs,c=>num(c.limit)),gs=sum(cs,c=>sum(ex.filter(e=>e.cat===c.name),e=>num(e.amt)));
+    return card(g,`<span style="display:flex;gap:8px;align-items:center"><small>${money(gs)}${gl?' / '+money(gl):''}</small>${g==='Other'?'':plus('cat',{grp:g})}</span>`,(cs.length?'':'<small class="mut">No categories yet.</small>')+cs.map(c=>{const s=sum(ex.filter(e=>e.cat===c.name),e=>num(e.amt)),l=num(c.limit),ov=l&&s>l,near=l&&!ov&&s>l*.85;
       return `<div class="tap" data-a="edit" data-c="cat" data-id="${c.id}" style="padding:7px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(c.name)}</span><span>${money(s)}${l?' / '+money(l):''}</span></div>${l?`<div class="bar ${ov?'bad':''}"><i style="width:${Math.min(100,s/l*100)}%"></i></div><small class="${ov?'bad':near?'':'mut'}">${ov?'Over by '+money(s-l):money(l-s)+' left'}${near?' · almost there':''}</small>`:'<small class="mut">No budget set</small>'}</div>`}).join(''))};
   return st+card('Plan vs actual',`<div style="display:flex;gap:6px"><button class="btn ghost sm" data-a="income">Income</button><button class="btn sm" data-a="add" data-c="cat">＋ Category</button></div>`,`<div class="kv"><div><small>Income</small><b>${money(inc)}</b></div><div><small>Spending plan</small><b>${money(plan)}</b></div><div><small>Save + invest plan</small><b>${money(sv)}</b></div></div><div class="kv"><div><small>Spent</small><b>${money(spent)}</b></div><div><small>Unallocated</small><b class="${inc-plan-sv<0?'dn':''}">${money(inc-plan-sv)}</b></div></div>`)
    +grp('Needs')+grp('Wants')+grp('Other')
-   +card('Expenses','<button class="btn sm" data-a="add" data-c="exp">＋ Expense</button>',ex.length?ex.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="row tap" data-a="edit" data-c="exp" data-id="${e.id}">${th(e)}<div class="g"><b>${esc(e.note||e.cat)}${e.src?' ↻':''}</b><span>${esc(e.cat)} · ${fmtDate(e.date)}</span></div><div class="r">${money(e.amt)}</div></div>`).join(''):empty('No expenses this month.'))
+   +card('Expenses',plus('exp'),ex.length?ex.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="row tap" data-a="edit" data-c="exp" data-id="${e.id}">${th(e)}<div class="g"><b>${esc(e.note||e.cat)}${e.src?' ↻':''}</b><span>${esc(e.cat)} · ${fmtDate(e.date)}</span></div><div class="r">${money(e.amt)}</div></div>`).join(''):empty('No expenses this month.'))
    +card('Recurring expenses',plus('recx'),S.fin.recx.length?S.fin.recx.map(r=>`<div class="row tap" data-a="edit" data-c="recx" data-id="${r.id}"><div class="g"><b>${esc(r.name)}</b><span>${esc(r.cat)} · ${r.rep}</span></div><div class="r">${money(r.amt)}</div></div>`).join('')+'<small class="mut">Added automatically on each due date.</small>':empty('Subscriptions and regular costs. Add an expense and set “Repeats”.'))}
 A.income=()=>sheet('Monthly income',fields([{k:'i',l:'Monthly take-home',t:'number',d:S.fin.income||'',af:1}]),{on:d=>{S.fin.income=num(d.i);save()}});
 
@@ -2169,7 +2182,7 @@ function debtDash(){
     else{const saveI=base&&base.ok?base.ti-plan.ti:0,saveM=base&&base.ok?base.months-plan.months:0;
       res=`<div class="status ok"><span>Debt-free</span><span>${monthLabel(plan.months)} · ${plan.months} mo</span></div><div class="kv"><div><small>Total interest</small><b>${money(plan.ti)}</b></div><div><small>Monthly payment</small><b>${money(plan.pool)}</b></div>${x&&saveI>1?`<div><small>Saved vs minimums</small><b class="up">${money(saveI)}${saveM>0?' · '+saveM+' mo':''}</b></div>`:''}</div>`}}
   const ordered=plan?plan.ds.slice().sort((a,b)=>(a.paid??999)-(b.paid??999)):[];
-  return card('Debt payoff',`<button class="btn sm" data-a="add" data-c="debt">＋ Debt</button>`,D.length?`<div class="kv"><div><small>Total debt</small><b>${money(tot)}</b></div><div><small>Minimums</small><b>${money(mins)}/mo</b></div><div><small>Avg APR</small><b>${wapr.toFixed(1)}%</b></div></div>
+  return card('Debt payoff',plus('debt'),D.length?`<div class="kv"><div><small>Total debt</small><b>${money(tot)}</b></div><div><small>Minimums</small><b>${money(mins)}/mo</b></div><div><small>Avg APR</small><b>${wapr.toFixed(1)}%</b></div></div>
     <div class="f" style="margin-top:6px"><span>Method</span><div class="pills"><label><input type="radio" name="ds" data-a="debtStrat" data-v="snow" ${strat==='snow'?'checked':''}><span>Snowball · smallest first</span></label><label><input type="radio" name="ds" data-a="debtStrat" data-v="aval" ${strat==='aval'?'checked':''}><span>Avalanche · highest APR</span></label></div></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span>Extra per month: <b>${money(x)}</b></span><button class="btn ghost sm" data-a="debtX">Change</button></div>${res}`:empty('Add each debt (cards, loans). The plan puts any extra money on the target debt and rolls freed-up payments forward.'))
    +(plan&&ordered.length?card('Payoff order',`<small>${strat==='snow'?'Snowball':'Avalanche'}</small>`,ordered.map((d,i)=>`<div class="row"><div class="chk-b ${i===0?'on':''}" style="color:${i===0?'':'var(--mut)'}">${i+1}</div><div class="g"><b>${esc(d.name)}</b><span>${i===0?'Focus: extra goes here · ':''}${d.paid?'paid off '+monthLabel(d.paid):'—'}</span></div><div class="r">${money(D.find(q=>q.id===d.id).bal)}</div></div>`).join('')):'')
@@ -3521,6 +3534,157 @@ document.addEventListener('focusin',()=>setTimeout(fit,50));document.addEventLis
 bdPos=function(){const p=document.getElementById('bdstk'),f=document.getElementById('fmt');if(p&&f){p.style.setProperty('bottom','auto','important');p.style.setProperty('top',(f.getBoundingClientRect().bottom+4)+'px','important');p.style.setProperty('max-height','44vh','important')}};
 /* open the formatting UI whenever a board editor opens; tidy up when it closes */
 new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.id==='bdov'){try{install();fit()}catch(e){console.error(e)}setTimeout(()=>{try{if(BD&&!BD.ex&&!BD.tpl&&!BD.items.length&&document.getElementById('bdov')){const W=bdW(),r=bdAddText(Math.round(W*.04),16,'',Math.round(W*.9));BD.dirty=0;bdSel(r.it.id);const e=r.d.querySelector('.bte');e&&e.focus()}}catch(_){}},350);}});m.removedNodes.forEach(n=>{if(n.id==='bdov'){document.documentElement.classList.remove('pgkb');MODE='';lastR=lastE=null}})}}).observe(document.body,{childList:true});
+})();
+
+/* ===== Giving v3 (v2.35): one Add-entry box, YTD paychecks with passcode privacy, history linked to the app calendar ===== */
+(()=>{
+const TYPES=[['paycheck','Paycheck','💵'],['tithe','Tithe','🌱'],['offering','Offering','🎁'],['giving','Giving','🤝'],['other','Other','•']];
+const FREQ=[['weekly','Weekly'],['biweekly','2 weeks'],['semi','Twice a month'],['monthly','Monthly'],['custom','Custom']];
+const LEN={weekly:7,biweekly:14};
+GKIND.other='Other';
+const _of=COLS.give.f;COLS.give.f=()=>{const a=_of();if(a[0]&&a[0].o&&!a[0].o.some(x=>x[0]==='other'))a[0].o.push(['other','Other']);return a};
+const st=document.createElement('style');st.textContent=`
+.gv .gamt{display:flex;gap:8px;align-items:center}
+.gv .gamt .gin{flex:1;min-width:0;display:flex;align-items:center;background:var(--sub);border-radius:14px;padding:0 12px}
+.gv .gamt .gin b{color:var(--mut);font-size:17px;margin-right:4px}
+.gv .gamt input{flex:1;min-width:0;background:transparent;border:0;color:var(--txt);font-size:17px;padding:8px 0;outline:0;font-weight:600}
+.gv select,.gv input{font-size:16px}
+.gv .gsel{background:var(--sub);color:var(--txt);border:0;border-radius:14px;padding:10px 8px;font-weight:600;max-width:44%}
+.gv .gopts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gv .gop{border:1px dashed var(--line);background:transparent;color:var(--mut);border-radius:99px;padding:4px 9px;font-size:.8em}
+.gv .gop.open{border-style:solid;border-color:var(--txt);color:var(--txt)}
+.gv .gop.set{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--txt)}
+.gv .gpn{margin-top:10px;background:var(--sub);border-radius:14px;padding:10px}
+.gv .gpn small{color:var(--mut);display:block;margin-bottom:4px}
+.gv .gpn input{width:100%;box-sizing:border-box;background:var(--surf);border:0;border-radius:10px;color:var(--txt);padding:7px 9px;min-height:36px}
+.gv .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}.gv .g2>div{min-width:0}.gv .gpn input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+.gv .gseg{display:flex;gap:6px;flex-wrap:wrap}
+.gv .gseg button,.gv .gtl button{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:99px;padding:5px 11px;font-size:.84em}
+.gv .gseg button.on,.gv .gtl button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.gv .gtl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gv .gtl b{font-size:1.15em}.gv .gtl small{flex:1;margin:0}
+.gv .gtl input{width:110px}
+.gv .gsave{margin-top:10px;width:100%;padding:9px}
+.gv .gsave:disabled{opacity:.4}
+.gv .big{font-size:1.4em;font-weight:700;letter-spacing:-.3px}.gv .card{padding:12px 14px;margin-bottom:10px}.gv .card .ch{margin-bottom:6px}.gv .kv b{font-size:1em}.gv .kv small,.gv small{font-size:.76em}.gv .row{padding:7px 0}.gv .row b{font-size:.95em}.gv .row span{font-size:.78em}.gv .sub-h{margin:8px 0 4px}
+.gv .lk{filter:blur(7px);user-select:none;-webkit-user-select:none;pointer-events:none}
+.gv .ytdh{display:flex;gap:6px;align-items:center}
+.gv .ytdh button{border:0;background:var(--sub);color:var(--txt);width:34px;height:34px;border-radius:50%;font-size:16px}
+.gv .gf{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 6px;scrollbar-width:none}.gv .gf::-webkit-scrollbar{display:none}
+.gv .gf button,.gv .grng button{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:99px;padding:5px 11px;font-size:.84em}.gv .gf button{flex:1 1 auto;padding:5px 6px;font-size:.78em;white-space:nowrap}
+.gv .gf button.on,.gv .grng button.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.gv .grng{display:flex;gap:6px}
+.gv .grow .ed{color:var(--mut);margin-left:8px}
+.gv .grow .ico{width:30px;text-align:center;font-size:1.1em}
+.gblur .gv .ytd .big,.gblur .gv .ytd .kv b{filter:blur(9px)}
+.gtgl{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+.gtgl small{display:block;color:var(--mut)}
+.gtgl button{flex:none;width:52px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative}
+.gtgl button i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.gtgl button.on{background:var(--acc)}.gtgl button.on i{left:25px}
+`;document.head.appendChild(st);
+const pct=()=>num(S.set.tithePct)||10;const pcOf=g=>num(g.pc)||pct();const owedOf=g=>num(g.amount)*pcOf(g)/100;
+const sel=()=>gDate('faith')||today();
+const NAME={paycheck:'Paycheck',tithe:'Tithe',offering:'Offering',giving:'Giving',other:'Other'};
+const ICON=Object.fromEntries(TYPES.map(t=>[t[0],t[2]]));
+const G=()=>UI.gf||(UI.gf={k:'',amt:'',note:'',date:'',ps:'',pe:'',fr:'',tOn:true,tEd:false,tAmt:'',open:''});
+const tAmt=()=>{const g=G();return g.tEd?num(g.tAmt):+(num(g.amt)*pct()/100).toFixed(2)};
+const eom=d=>{const x=parse(d);return ymd(new Date(x.getFullYear(),x.getMonth()+1,0))};
+function endFor(ps,fr){if(!ps)return '';if(LEN[fr])return addDays(ps,LEN[fr]-1);const d=parse(ps),y=d.getFullYear(),m=d.getMonth();
+  if(fr==='monthly')return ymd(new Date(y,m+1,0));if(fr==='semi')return d.getDate()<=15?ymd(new Date(y,m,15)):ymd(new Date(y,m+1,0));return ''}
+function startFor(fr){const last=S.give.filter(g=>g.kind==='paycheck'&&g.pe).sort((a,b)=>b.pe.localeCompare(a.pe))[0],d=G().date||sel();
+  if(last&&last.pe<=d)return addDays(last.pe,1);
+  if(LEN[fr])return addDays(d,-(LEN[fr]-1));
+  const x=parse(d),y=x.getFullYear(),m=x.getMonth();if(fr==='monthly')return ymd(new Date(y,m,1));if(fr==='semi')return x.getDate()<=15?ymd(new Date(y,m,1)):ymd(new Date(y,m,16));return d}
+const frOf=()=>G().fr||S.set.payFreq||'';
+/* privacy */
+const PV=()=>Object.assign({on:false,lock:true,blur:true},S.set.gPriv||{});
+const locked=()=>{const p=PV();return !!(p.on&&S.fin&&S.fin.pass&&!UI.gUnlock&&!UNLOCK)};
+document.addEventListener('visibilitychange',()=>{const p=PV();
+  if(document.hidden){if(p.on&&p.blur&&S.fin&&S.fin.pass)document.body.classList.add('gblur');if(p.on&&p.lock)UI.gUnlock=false}
+  else{document.body.classList.remove('gblur');if(p.on&&p.lock&&S.ui&&S.ui.tab==='faith')try{render()}catch(e){}}});
+window.addEventListener('pagehide',()=>{const p=PV();if(p.on&&p.lock)UI.gUnlock=false});
+const _r=render;render=function(){const p=PV();if(p.on&&p.lock&&S.ui&&S.ui.tab!=='faith')UI.gUnlock=false;return _r.apply(this,arguments)};
+/* helpers for live update without re-render */
+function upG(){const g=G(),a=num(g.amt),p=g.k==='paycheck',b=$('#gsave');
+  if(b){b.disabled=!(g.k&&a>0);b.textContent=!g.k?'Save':p?(g.tOn&&a>0?'Save paycheck + tithe':'Save paycheck'):'Save '+NAME[g.k].toLowerCase()}
+  const tv=$('#gtv');if(tv&&!g.tEd)tv.textContent=money(tAmt());
+  const c=$('#goTithe');if(c)c.textContent=g.tOn?(a>0?'🌱 '+money(tAmt()):'🌱 Tithe'):'🌱 Tithe off'}
+A.gAmt=el=>{G().amt=el.value;upG()};
+A.gNote=el=>{G().note=el.value;const c=$('#goNote');if(c){c.classList.toggle('set',!!el.value.trim());c.textContent=el.value.trim()?'✎ '+(el.value.trim().length>12?el.value.trim().slice(0,12)+'…':el.value.trim()):'✎ Note'}};
+A.gTe=el=>{G().tAmt=el.value;upG()};
+A.gType=el=>{const g=G();g.k=el.value;if(g.k!=='paycheck'&&(g.open==='pay'||g.open==='tithe'))g.open='';render()};
+A.gOpen=el=>{const g=G(),p=el.dataset.p;g.open=g.open===p?'':p;render()};
+A.gDate=el=>{G().date=el.value;render()};
+A.gPs=el=>{const g=G();g.ps=el.value;if(frOf()&&frOf()!=='custom'&&g.ps)g.pe=endFor(g.ps,frOf());render()};
+A.gPe=el=>{G().pe=el.value;render()};
+A.gFr=el=>{const g=G(),f=el.dataset.k;g.fr=f;S.set.payFreq=f;if(f!=='custom'){if(!g.ps)g.ps=startFor(f);g.pe=endFor(g.ps,f)}save();render()};
+A.gTEd=()=>{const g=G();g.tEd=!g.tEd;if(g.tEd)g.tAmt=String(tAmt()||'');render()};
+A.gTOn=()=>{const g=G();g.tOn=!g.tOn;render()};
+A.gSave=()=>{const g=G(),a=num(g.amt);if(!g.k||!(a>0))return;
+  const date=g.date||sel(),o={id:uid(),ts:Date.now(),date,kind:g.k,amount:+a.toFixed(2),note:(g.note||'').trim()};
+  if(g.k==='paycheck'){o.pc=pct();if(g.ps)o.ps=g.ps;if(g.pe)o.pe=g.pe}
+  if(g.k==='tithe'){const p=gPays().slice().reverse().find(x=>owedOf(x)-gPaid(x.id)>0.005);if(p)o.pid=p.id}
+  S.give.push(o);let msg=NAME[g.k]+' saved: '+money(o.amount);
+  if(g.k==='paycheck'&&g.tOn){const t=tAmt();if(t>0){S.give.push({id:uid(),ts:Date.now()+1,date,kind:'tithe',amount:t,pid:o.id,note:g.tEd?'':pct()+'% of '+money(a)});msg+=' + tithe '+money(t)}}
+  UI.gf=null;save();render();toast(msg)};
+A.gRange=el=>{UI.gRng=el.dataset.k;render()};
+A.gFilt=el=>{UI.gFilt=el.dataset.k;render()};
+/* privacy actions */
+let GP='';
+const padHTML=()=>`<div class="lock" style="min-height:0"><p class="mut">Finance passcode</p><div class="dots" id="gdots">${[...Array(S.fin.pass.len)].map((_,i)=>`<i class="${i<GP.length?'on':''}"></i>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-a="gKey" data-n="${n}">${n}</button>`).join('')}<span></span><button type="button" data-a="gKey" data-n="0">0</button><button type="button" data-a="gKey" data-n="x" style="background:none">⌫</button></div></div>`;
+A.gUnlockAsk=()=>{if(!S.fin.pass){toast('Set a Finance passcode first');return A.passSheet()}GP='';sheet('Unlock paychecks',padHTML(),{noSave:true})};
+A.gKey=async el=>{const n=el.dataset.n;if(n==='x')GP=GP.slice(0,-1);else if(GP.length<S.fin.pass.len)GP+=n;
+  const d=$('#gdots');if(d)$$('i',d).forEach((x,i)=>x.classList.toggle('on',i<GP.length));
+  if(GP.length===S.fin.pass.len){const ok=await verifyPin(GP);GP='';if(ok){UI.gUnlock=true;closeSheet();render()}else{const d=$('#gdots');if(d){d.classList.add('shake');setTimeout(()=>{const e=$('#gdots');if(e){e.classList.remove('shake');$$('i',e).forEach(x=>x.classList.remove('on'))}},350)}navigator.vibrate&&navigator.vibrate(120)}}};
+A.gLockNow=()=>{UI.gUnlock=false;UNLOCK=false;render()};
+function privHTML(){const p=PV(),row=(k,t,s)=>`<div class="gtgl"><div><b>${t}</b><small>${s}</small></div><button type="button" class="${p[k]?'on':''}" data-a="gPrivT" data-k="${k}" aria-label="${t}"><i></i></button></div>`;
+  return row('on','Require passcode','Use your Finance passcode to see paycheck totals.')+row('lock','Lock again when I leave','Re-lock when you switch tabs or close the app.')+row('blur','Hide amounts in the app switcher','Blur the card when the app is in the background.')+(S.fin.pass?'':'<p class="mut" style="margin-top:10px;font-size:.85em">No Finance passcode yet — turning on “Require passcode” will ask you to set one.</p>')}
+A.gPriv=()=>sheet('Paycheck privacy',privHTML(),{noSave:true});
+A.gPrivT=el=>{const k=el.dataset.k,p=Object.assign({on:false,lock:true,blur:true},S.set.gPriv||{});p[k]=!p[k];S.set.gPriv=p;
+  if(k==='on'&&p.on){UI.gUnlock=true;if(!S.fin.pass){save();closeSheet();toast('Set a Finance passcode to protect this');return A.passSheet()}}
+  if(k==='on'&&!p.on)UI.gUnlock=false;save();const b=$('#sheet .sh-b');if(b)b.innerHTML=privHTML();render()};
+/* data */
+const inRange=(d,r,s)=>r==='day'?d===s:r==='year'?d.slice(0,4)===s.slice(0,4):d.slice(0,7)===s.slice(0,7);
+const rLabel=(r,s)=>r==='day'?fmtDate(s):r==='year'?s.slice(0,4):parse(s).toLocaleDateString(undefined,{month:'long'});
+function entryCard(){const g=G(),a=num(g.amt),p=g.k==='paycheck',o=g.open,tp=tAmt(),fr=frOf();
+  const chip=(id,key,lab,set)=>`<button type="button" class="gop ${set?'set':''} ${o===key?'open':''}" id="${id}" data-a="gOpen" data-p="${key}">${lab}</button>`;
+  const nt=(g.note||'').trim();
+  const chips=g.k?`<div class="gopts">${p?chip('goPay','pay',g.ps&&g.pe?'📅 '+fmtDate(g.ps)+' – '+fmtDate(g.pe):'📅 Pay period',g.ps&&g.pe):''}${chip('goDate','date','🗓 '+fmtDate(g.date||sel()),!!g.date)}${chip('goNote','note',nt?'✎ '+(nt.length>12?nt.slice(0,12)+'…':nt):'✎ Note',!!nt)}${p?chip('goTithe','tithe',g.tOn?(a>0?'🌱 '+money(tp):'🌱 Tithe'):'🌱 Tithe off',g.tOn&&a>0):''}</div>`:'';
+  let panel='';const hint=g.k==='tithe'?(()=>{const w=gPays().slice().reverse().find(x=>owedOf(x)-gPaid(x.id)>0.005);return `<small class="mut" style="display:block;margin-top:8px">${w?'Counts toward the '+gLbl(w)+' paycheck':'Not linked to a paycheck'}</small>`})():'';
+  if(o==='pay'&&p)panel=`<div class="gpn"><div class="gseg">${FREQ.map(f=>`<button type="button" class="${fr===f[0]?'on':''}" data-a="gFr" data-k="${f[0]}">${f[1]}</button>`).join('')}</div><div class="g2"><div><small>Starts</small><input type="date" value="${esc(g.ps)}" data-ch="gPs"></div><div><small>Ends</small><input type="date" value="${esc(g.pe)}" data-ch="gPe"></div></div></div>`;
+  else if(o==='date')panel=`<div class="gpn"><small>Date ${p?'received':'given'}</small><input type="date" value="${esc(g.date||sel())}" data-ch="gDate"></div>`;
+  else if(o==='note')panel=`<div class="gpn"><small>Note</small><input type="text" placeholder="${g.k==='offering'?'e.g. Sunday offering':g.k==='giving'?'e.g. Food bank':'Where / what for'}" value="${esc(g.note)}" data-in="gNote"></div>`;
+  else if(o==='tithe'&&p)panel=`<div class="gpn"><div class="gtl"><b id="gtv" ${g.tEd?'style="display:none"':''}>${money(tp)}</b>${g.tEd?`<input id="gte" type="number" step="any" inputmode="decimal" value="${esc(g.tAmt)}" data-in="gTe">`:''}<small>${g.tEd?'edited':'auto'}</small><button type="button" data-a="tithePct" aria-label="Tithe percent">${pct()}% ▾</button><button type="button" data-a="gTEd">${g.tEd?'Auto':'Edit'}</button><button type="button" class="${g.tOn?'on':''}" data-a="gTOn">${g.tOn?'Log it ✓':'Log it'}</button></div></div>`;
+  const lab=!g.k?'Save':p?(g.tOn&&a>0?'Save paycheck + tithe':'Save paycheck'):'Save '+NAME[g.k].toLowerCase();
+  return card('Add entry','',`
+   <div class="gamt"><label class="gin"><b>$</b><input id="gamt" type="number" step="any" inputmode="decimal" placeholder="0.00" value="${esc(g.amt)}" data-in="gAmt"></label>
+   <select class="gsel" data-ch="gType" aria-label="Type"><option value="" disabled ${g.k?'':'selected'}>Type</option>${TYPES.map(t=>`<option value="${t[0]}" ${t[0]===g.k?'selected':''}>${t[1]}</option>`).join('')}</select></div>
+   ${chips}${hint}${panel}<button type="button" class="btn gsave" id="gsave" data-a="gSave" ${g.k&&a>0?'':'disabled'}>${lab}</button>`)}
+function ytdCard(){const s=sel(),yr=s.slice(0,4),pc=pct(),L=locked(),p=PV();
+  const pays=S.give.filter(g=>g.kind==='paycheck'&&g.date.slice(0,4)===yr&&g.date<=today()),pay=sum(pays,g=>num(g.amount)),owed=sum(pays,owedOf),
+    tithed=sum(S.give.filter(g=>g.kind==='tithe'&&g.date.slice(0,4)===yr),g=>num(g.amount)),left=owed-tithed;
+  const V=(txt,cls='')=>L?`<span class="lk ${cls}">$••,•••.••</span>`:txt;
+  const btns=`<span class="ytdh">${p.on?(L?`<button type="button" data-a="gUnlockAsk" aria-label="Unlock">🔒</button>`:`<button type="button" data-a="gLockNow" aria-label="Lock">🔓</button>`):''}<button type="button" data-a="gPriv" aria-label="Paycheck privacy">⚙︎</button></span>`;
+  return card(`Paychecks · ${yr}${yr===today().slice(0,4)?' to date':''}`,btns,`
+   <div class="big">${V(money(pay))}</div><small class="mut">${L?'Locked':pays.length+' paycheck'+(pays.length===1?'':'s')}</small>
+   <div class="kv" style="margin-top:10px"><div><small>Tithe owed</small><b>${V(money(owed))}</b></div><div><small>Tithed</small><b>${V(money(tithed))}</b></div><div><small>${left>0.005?'Still to give':'Ahead by'}</small><b class="${left>0.005?'dn':'up'}">${V(money(Math.abs(left)))}</b></div></div>
+   <div class="bar"><i style="width:${L?0:owed?Math.min(100,Math.round(tithed/owed*100)):0}%"></i></div>${L?'<small class="mut">Tap 🔒 to unlock with your Finance passcode</small>':''}`,'ytd')}
+function overviewCard(){const r=UI.gRng||'month',s=sel(),inR=S.give.filter(g=>inRange(g.date,r,s)),by=k=>sum(inR.filter(g=>g.kind===k),g=>num(g.amount)),tot=by('tithe')+by('offering')+by('giving')+by('other');
+  const all=sum(S.give.filter(g=>g.kind!=='paycheck'),g=>num(g.amount)),pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),due=sum(S.give.filter(g=>g.kind==='paycheck'),owedOf),t=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=due-t;
+  return card('Overview · '+rLabel(r,s),`<small>${money(tot)} given</small>`,`
+   <div class="kv"><div><small>Tithe</small><b>${money(by('tithe'))}</b></div><div><small>Offering</small><b>${money(by('offering'))}</b></div><div><small>Giving</small><b>${money(by('giving'))}</b></div><div><small>Other</small><b>${money(by('other'))}</b></div></div>
+   <div class="sub-h">All time</div>
+   <div class="kv"><div><small>Tithe owed</small><b>${money(due)}</b></div><div><small>Tithed</small><b>${money(t)}</b></div><div><small>${left>0.005?'Still to give':'Ahead by'}</small><b class="${left>0.005?'dn':'up'}">${money(Math.abs(left))}</b></div><div><small>Total given</small><b>${money(all)}</b></div></div>
+   <div class="bar"><i style="width:${due?Math.min(100,Math.round(t/due*100)):0}%"></i></div>`)}
+function histCard(){const r=UI.gRng||'month',s=sel(),f=UI.gFilt||'all';
+  const list=S.give.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(g=>inRange(g.date,r,s)&&(f==='all'||g.kind===f));
+  const row=g=>{const pk=g.kind==='paycheck',lk=g.kind==='tithe'&&g.pid&&S.give.find(x=>x.id===g.pid);
+    const sub=[pk&&(g.ps||g.pe)?gLbl(g)+' · got '+fmtDate(g.date):fmtDate(g.date),lk?'for '+gLbl(lk)+' paycheck':'',g.note?esc(g.note):''].filter(Boolean).join(' · ');
+    return `<div class="row tap grow" data-a="edit" data-c="give" data-id="${g.id}"><span class="ico">${ICON[g.kind]||'•'}</span><div class="g"><b>${NAME[g.kind]||g.kind}</b><span>${sub}</span></div><div class="r ${pk?'mut':''}">${money(g.amount)}</div><span class="ed" aria-hidden="true">✎</span></div>`};
+  return card('Giving history',`<div class="grng">${[['day','Day'],['month','Month'],['year','Year']].map(x=>`<button type="button" class="${r===x[0]?'on':''}" data-a="gRange" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`,
+   `<div class="gf">${[['all','All'],['paycheck','Pay'],['tithe','Tithe'],['offering','Offering'],['giving','Giving'],['other','Other']].map(x=>`<button type="button" class="${f===x[0]?'on':''}" data-a="gFilt" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`
+   +(list.map(row).join('')||empty('Nothing logged for '+(r==='day'?'this day':r==='year'?'this year':'this month')+'.')))}
+givingDash=function(){return `<div class="gv">`+entryCard()+ytdCard()+overviewCard()+histCard()+`</div>`};
 })();
 
 </script>
