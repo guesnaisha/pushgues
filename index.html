@@ -611,7 +611,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.34.4';
+const APP_VER='2.34.6';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2281,7 +2281,7 @@ function rowEl(el){return el.closest('.row,.post,.gc,.lgc,.rpill,li,tr')||el}
 function delRow(r){const i=r.arr.indexOf(r.item);if(i<0)return;r.arr.splice(i,1);try{r.C&&r.C.after&&r.C.after(r.item)}catch(e){}if(r.c==='fast')UI.fast=null;save();render();undoToast('Deleted “'+r.name+'”',()=>{r.arr.splice(Math.min(i,r.arr.length),0,r.item);try{r.C&&r.C.after&&r.C.after()}catch(e){}save();render()})}
 function undoToast(msg,fn){let t=$('#utoast');if(!t){t=document.createElement('div');t.id='utoast';document.body.appendChild(t)}t.innerHTML=`<span>${esc(msg)}</span><button type="button" id="uundo">Undo</button>`;t.classList.add('on');clearTimeout(undoToast._t);
   $('#uundo').onclick=()=>{t.classList.remove('on');fn()};undoToast._t=setTimeout(()=>t.classList.remove('on'),6000)}
-let PR=null,SUPP=0;
+let PR=null,SUPP=0,REL=0;
 function rowMenu(el){const r=resolveRow(el);if(!r)return;PR={el,r};
   sheet(r.name,`<div class="menu2"><button type="button" class="btn block" data-a="rmOpen">${r.c==='fast'?'Open':'Edit'}</button>${r.c!=='fast'&&r.c!=='journal'?'<button type="button" class="btn ghost block" data-a="rmDup">Duplicate</button>':''}<button type="button" class="btn ghost block bad" data-a="rmDel">Delete</button></div>`,{noSave:true})}
 A.rmOpen=()=>{const e=PR&&PR.el;closeSheet();SUPP=0;if(PR&&PR.r.c==='dhab')openCol('dhab',PR.r.item.id);else if(e&&e.isConnected)e.click();else if(PR){const {c,r}={c:PR.r.c,r:PR.r};if(c==='journal')openJournal(r.item.id);else if(COLS[c])openCol(c,r.item.id)}};
@@ -2300,9 +2300,11 @@ A.rmDel=()=>{const r=PR&&PR.r;closeSheet();if(r)delRow(r)};
     if(s.sw){SUPP=Date.now()+400;s.row.style.transition='transform .18s';
       if(s.dx<-TH){const r=resolveRow(s.el);s.row.style.transform='translateX(-110%)';setTimeout(()=>{r&&delRow(r)},170)}
       else{s.row.style.transform='';s.row.classList.remove('swdel')}}};
-  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',e=>{if(!st)return;clearTimeout(st.t);if(st.row){st.row.style.transform='';st.row.classList.remove('swdel')}st=null});
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',e=>{if(!st)return;clearTimeout(st.t);if(st.done)SUPP=Date.now()+350;if(st.row){st.row.style.transform='';st.row.classList.remove('swdel')}st=null});
   document.addEventListener('contextmenu',e=>{if(tgt(e))e.preventDefault()});
-  document.addEventListener('click',e=>{if(Date.now()<SUPP){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('click',e=>{if(Date.now()<SUPP&&(!e.target.closest('#sheet,#utoast,#dlg')||Date.now()<REL+450)){e.stopPropagation();e.preventDefault()}},true);
+  /* safety: if the finger-up never arrives (iOS takes over a long press), never keep swallowing taps */
+  const rel=()=>{REL=Date.now();if(SUPP>Date.now()+400)SUPP=Date.now()+350};['touchend','touchcancel','pointerup','pointercancel'].forEach(k=>document.addEventListener(k,rel,true));
 })();
 
 /* ================= MORE / SETTINGS ================= */
