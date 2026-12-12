@@ -612,7 +612,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.39.1';
+const APP_VER='2.39.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2787,8 +2787,8 @@ async function gsReturn(){const p=new URLSearchParams(location.search),code=p.ge
 
 /* ===== Apple Health import (text lines from an iPhone Shortcut) ===== */
 /* line format:  type|start|end|value|extra   (ISO 8601 dates, local time) */
-function hkBrain(text){const L=String(text||'').replace(/[\u2028\u2029\u0085]/g,'\n').split(/\r\n|\r|\n/),i=L.findIndex(l=>/^\s*braindirt\s*:?\s*$/i.test(l));if(i<0)return {rest:text,items:[]};
- const items=[];L.slice(i+1).forEach(l=>{let t=l.replace(/^[\s\u200b\u00a0]*(?:[-*•·▪◦☐☑✓✔○●]|\[[ xX]?\]|\d{1,2}[.)])\s*/,'').trim();if(!t||/^braindirt\s*:?$/i.test(t))return;if(t.length>200)t=t.slice(0,200);items.push(t)});return {rest:L.slice(0,i).join('\n'),items}}
+function hkBrain(text){const L=String(text||'').replace(/[\u2028\u2029\u0085]/g,'\n').split(/\r\n|\r|\n/),i=L.findIndex(l=>/^\s*braindirt\s*:?\s*$/i.test(l));if(i<0)return {rest:text,items:[],done:[]};
+ const items=[],done=[];L.slice(i+1).forEach(l=>{const dn=/^[\s\u200b\u00a0]*(?:[-*•·]\s*)?(?:\[[xX]\]|[☑✓✔])/.test(l);let t=l.replace(/^[\s\u200b\u00a0]*(?:(?:[-*•·▪◦☐☑✓✔○●]|\[[ xX]?\]|\d{1,2}[.)])\s*)+/,'').trim();if(!t||/^braindirt\s*:?$/i.test(t))return;if(t.length>200)t=t.slice(0,200);items.push(t);if(dn)done.push(t.toLowerCase())});return {rest:L.slice(0,i).join('\n'),items,done}}
 function hkParse(text0){const bz=hkBrain(text0),text=bz.rest;
  const rows=String(text||'').replace(/[\u2028\u2029\u0085\u000b\f]/g,'\n').replace(/[ \t]+(?=(?:steps|sleep|weight|workout|flow|period|med)\|)/gi,'\n').split(/\r\n|\r|\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split('|').map(x=>x.trim())).filter(c=>c.length>=2&&c[0]);
  const out={steps:{},sleep:{},weight:{},work:[],flow:{},meds:[],skipped:0,brain:[]};
@@ -2802,7 +2802,7 @@ function hkParse(text0){const bz=hkBrain(text0),text=bz.rest;
   else if(ty==='med'||ty==='medication'){if(!v||!D(st)){out.skipped++;return}if(/skipped|not ?taken|snoozed/i.test(ex))return;out.meds.push({date:D(st),time:T(st),name:v})}
   else out.skipped++});
  Object.values(out.sleep).forEach(g=>{g.iv.sort((x,y)=>x[0]-y[0]);let ms=0,cs=null,ce=null;g.iv.forEach(([a,b])=>{if(cs===null){cs=a;ce=b}else if(a<=ce){if(b>ce)ce=b}else{ms+=ce-cs;cs=a;ce=b}});if(cs!==null)ms+=ce-cs;g.ms=ms});
- out.brain=bz.items;return out}
+ out.brain=bz.items;out.brainDone=bz.done||[];return out}
 function hkSummary(p){const o=[],rng=(ks,f)=>{ks=ks.sort();if(!ks.length)return;if(ks.length<=4)ks.forEach(k=>o.push(f(k)));else o.push(f(ks[ks.length-1],1)+' (latest) · '+ks.length+' days, '+ks[0].slice(5)+' → '+ks[ks.length-1].slice(5))};
  rng(Object.keys(p.steps),(k)=>'Steps '+k.slice(5)+': '+p.steps[k].toLocaleString());
  rng(Object.keys(p.sleep),(k)=>'Sleep '+k.slice(5)+': '+(p.sleep[k].ms/36e5).toFixed(1)+' h');
@@ -2810,12 +2810,13 @@ function hkSummary(p){const o=[],rng=(ks,f)=>{ks=ks.sort();if(!ks.length)return;
  if(p.work.length)o.push(p.work.length+' workout'+(p.work.length>1?'s':''));
  const fl=Object.keys(p.flow).sort();if(fl.length)o.push('Period days: '+fl.length+' ('+fl[0].slice(5)+' → '+fl[fl.length-1].slice(5)+')');
  if(p.meds.length)o.push(p.meds.length+' medication dose'+(p.meds.length>1?'s':'')+' taken');
- {const nb=hkBrainNew(p.brain||[]).length;if(nb)o.push(nb+' new BrainDirt item'+(nb>1?'s':''))}
+ {const nb=hkBrainNew(p.brain||[],p.brainDone).length;if(nb)o.push(nb+' new BrainDirt item'+(nb>1?'s':''));const nd=hkBrainDone(p.brainDone).length;if(nd)o.push(nd+' BrainDirt item'+(nd>1?'s':'')+' checked off')}
  return o}
-function hkBrainNew(items){const seen=S.brainSeen||{},have=new Set(S.tasks.map(x=>String(x.text||'').trim().toLowerCase())),out=[];items.forEach(t=>{const k=t.trim().toLowerCase();if(!k||seen[k]||have.has(k)||out.some(o=>o.trim().toLowerCase()===k))return;out.push(t)});return out}
+function hkBrainDone(dn){return S.tasks.filter(x=>!x.done&&(dn||[]).includes(String(x.text||'').trim().toLowerCase()))}
+function hkBrainNew(items,dn){dn=dn||[];const seen=S.brainSeen||{},have=new Set(S.tasks.map(x=>String(x.text||'').trim().toLowerCase())),out=[];items.forEach(t=>{const k=t.trim().toLowerCase();if(!k||seen[k]||have.has(k)||dn.includes(k)||out.some(o=>o.trim().toLowerCase()===k))return;out.push(t)});return out}
 function hkFixSleep(){const n=S.sleep.length;S.sleep=S.sleep.filter(x=>!(x.notes==='From Apple Health'&&+x.h>=16));return n-S.sleep.length}
 function hkApply(p){const r={steps:0,sleep:0,weight:0,work:0,period:0,meds:0,brain:0,medMiss:[]};
- {const nb=hkBrainNew(p.brain||[]);S.brainSeen=S.brainSeen||{};(p.brain||[]).forEach(t=>{S.brainSeen[t.trim().toLowerCase()]=1});nb.forEach((t,i)=>{S.tasks.push({id:uid(),ts:Date.now()+i,text:t,due:'',pri:'Normal',done:false});r.brain++})}
+ {hkBrainDone(p.brainDone).forEach(x=>{x.done=true;x.doneOn=today();r.brainDone=(r.brainDone||0)+1});const nb=hkBrainNew(p.brain||[],p.brainDone);S.brainSeen=S.brainSeen||{};(p.brain||[]).forEach(t=>{S.brainSeen[t.trim().toLowerCase()]=1});nb.forEach((t,i)=>{S.tasks.push({id:uid(),ts:Date.now()+i,text:t,due:'',pri:'Normal',done:false});r.brain++})}
  hkFixSleep();
  Object.keys(p.steps).forEach(d=>{(S.day[d]=S.day[d]||{}).steps=p.steps[d];r.steps++});
  Object.keys(p.sleep).forEach(d=>{const g=p.sleep[d],h=+(g.ms/36e5).toFixed(2);if(h<0.5)return;const e=S.sleep.find(x=>x.date===d);const f={bed:g.bed.slice(11,16),wake:g.wake.slice(11,16),h};if(e)Object.assign(e,f);else S.sleep.push({id:uid(),ts:Date.now(),date:d,q:3,notes:'From Apple Health',...f});r.sleep++});
@@ -2831,7 +2832,7 @@ async function hkRun(text,fromUrl,auto){const p=hkParse(text),sm=hkSummary(p);
  if(!sm.length){toast(fromUrl?'Apple Health import: nothing found in that data.':'Nothing from Apple Health found. Run the shortcut first, then try again.');return}
  if(!auto&&!await askOk('Import from Apple Health?\n\n'+sm.join('\n'),'Import'))return;
  const r=hkApply(p);render();
- const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));if(r.brain)L.push(r.brain+' BrainDirt item'+(r.brain>1?'s':''));
+ const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));if(r.brain)L.push(r.brain+' BrainDirt item'+(r.brain>1?'s':''));if(r.brainDone)L.push(r.brainDone+' BrainDirt item'+(r.brainDone>1?'s':'')+' checked off');
  toast('Imported: '+(L.join(' · ')||'nothing new')+(r.medMiss.length?' (not in your meds list: '+r.medMiss.join(', ')+')':''))}
 A.hkClip=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('Couldn’t read the clipboard. Paste it instead.');A.hkPaste()};
 A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut:',{input:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
