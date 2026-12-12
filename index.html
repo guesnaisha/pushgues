@@ -58,6 +58,7 @@ small{font-size:.8em}
 .ph h2{font-size:24px;font-weight:700;letter-spacing:-.025em}
 .ph small{display:block;margin-top:2px}
 .back{color:var(--mut);font-size:13px;margin-bottom:6px;display:inline-block}
+#swbk{position:fixed;left:4px;top:50%;z-index:60;width:38px;height:38px;border-radius:50%;background:var(--surf);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;color:var(--mut);opacity:0;pointer-events:none;transform:translate(0,-50%)}#swbk.go{color:var(--acc);border-color:var(--acc)}
 
 /* cards */
 .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);margin-bottom:var(--gap);min-width:0}
@@ -612,7 +613,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.40.1';
+const APP_VER='2.40.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2329,6 +2330,20 @@ A.rmDel=()=>{const r=PR&&PR.r;closeSheet();if(r)delRow(r)};
   const rel=()=>{REL=Date.now();if(SUPP>Date.now()+400)SUPP=Date.now()+350};['touchend','touchcancel','pointerup','pointercancel'].forEach(k=>document.addEventListener(k,rel,true));
 })();
 
+/* ---- swipe right from the left edge = tap the page's ‹ Back button ---- */
+(()=>{let t0=null,ind=null;
+  const blocked=()=>S&&S.set&&S.set.swback==='0'||document.querySelector('#sheet,.dlg,#bdov')||(typeof UI!=='undefined'&&(UI.nbArr||UI.nbSel));
+  const mk=()=>{if(!ind){ind=document.createElement('div');ind.id='swbk';ind.textContent='‹';document.body.appendChild(ind)}return ind};
+  document.addEventListener('touchstart',e=>{t0=null;if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>26||blocked())return;const b=document.querySelector('#view .back,.back');if(!b)return;t0={x:t.clientX,y:t.clientY,b,on:0}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!t0)return;const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;
+    if(!t0.on&&Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>14){t0=null;return}
+    if(dx>8){t0.on=1;const i=mk();i.style.opacity=Math.min(1,dx/80);i.style.transform='translate('+Math.min(dx*.6,60)+'px,-50%) scale('+(.6+Math.min(dx,80)/200)+')';i.classList.toggle('go',dx>70)}},{passive:true});
+  const end=e=>{if(!t0)return;const t=(e.changedTouches||[])[0],dx=t?t.clientX-t0.x:0,b=t0.b;t0=null;if(ind){ind.style.opacity=0;ind.classList.remove('go')}
+    if(dx>70&&document.body.contains(b)&&!blocked()){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}b.click()}};
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{t0=null;if(ind)ind.style.opacity=0},{passive:true});
+  window.__swbk=b=>{t0={x:0,y:0,b,on:1};end({changedTouches:[{clientX:90}]})};
+})();
+
 /* ================= MORE / SETTINGS ================= */
 PAGES.more=()=>`${phead('More')}<section class="card menu">${[['notebooks','My Notebooks',nbMoreSub()],['wellness','Wellness','Meds · sleep · period · mood · shopping · cook ideas'],['things','Things','BrainDirt · timer · routines · reminders · week plan'],['finance','Finance','Bills · budget · save & invest · debt · roommates'+(S.fin.pass?' 🔒':'')],['settings','Settings','Design · backup · data']].map(([k,t,s])=>`<button data-a="go" data-t="${k}"><span${k==='notebooks'?' style="min-width:0;flex:1"':''}><b>${t}</b><small${k==='notebooks'?' class="nbsub"':''}>${s}</small></span><span class="mut">›</span></button>`).join('')}</section>`;
 const SWATCH=['#1f4d3a','#ff6a3d','#4f46e5','#2f7d6b','#e11d74','#0f172a','#c8961e','#0ea5e9'];
@@ -2341,6 +2356,7 @@ PAGES.settings=()=>{const s=S.set,ago=S.lastBackup?Math.floor((Date.now()-S.last
   +card('Design','',`<div class="sw">${SWATCH.map(c=>`<button class="${s.accent===c?'on':''}" style="background:${c}" data-a="accent" data-c="${c}" aria-label="${c}"></button>`).join('')}<label style="width:34px;height:34px;border-radius:50%;overflow:hidden;position:relative;background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red)"><input type="color" value="${s.accent}" data-ch="accentPick" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;padding:0"></label></div>
    <div class="setr"><span>Theme</span><select data-ch="setv" data-k="theme">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([v,l])=>`<option value="${v}" ${s.theme===v?'selected':''}>${l}</option>`).join('')}</select></div>
    <div class="setr"><span>Font</span><select data-ch="setv" data-k="font">${[['system','System'],['rounded','Rounded'],['serif','Serif'],['mono','Mono']].map(([v,l])=>`<option value="${v}" ${s.font===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="setr"><span>Swipe right to go back</span><select data-ch="setv" data-k="swback"><option value="1" ${s.swback!=='0'?'selected':''}>On</option><option value="0" ${s.swback==='0'?'selected':''}>Off</option></select></div>
    <div class="setr"><span>Text size</span><select data-ch="setv" data-k="zoom">${[['85','Smaller'],['100','Default'],['112','Large'],['125','Larger'],['140','Largest']].map(([v,l])=>`<option value="${v}" ${String(s.zoom||100)===v?'selected':''}>${l}</option>`).join('')}</select></div>
    <div class="setr"><span>Density</span><select data-ch="setv" data-k="density">${[['compact','Compact'],['cozy','Cozy'],['roomy','Roomy']].map(([v,l])=>`<option value="${v}" ${s.density===v?'selected':''}>${l}</option>`).join('')}</select></div>
    <div class="setr"><span>Corners</span><input type="range" min="0" max="28" value="${s.radius}" data-in="radius" style="width:150px"></div>
