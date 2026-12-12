@@ -216,9 +216,9 @@ input[type=range]{padding:0;accent-color:var(--acc);background:none}
 .ctrl{display:flex;gap:8px;justify-content:center;margin-top:8px}
 
 /* calendar grid */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:.8em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;box-sizing:border-box;overflow:hidden;text-align:center;font-size:.8em}
 .cal b{font-size:.75em;color:var(--mut);font-weight:500}
-.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px}
+.cal span{height:40px;min-width:0;display:grid;place-items:center;border-radius:8px}
 .cal span.p{background:var(--acc);color:var(--acc-t)}
 .cal span.f{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .cal span.n{outline:1.5px dashed var(--acc);outline-offset:-2px}
@@ -612,7 +612,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.39.3';
+const APP_VER='2.39.4';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -685,7 +685,7 @@ function optsFor(o,val){let a=o.o.slice();const key=(FKEY||'x')+'.'+o.k;if(o.add
   if(val!==''&&val!=null&&!a.some(x=>String(Array.isArray(x)?x[0]:x)===String(val)))a.push(val);return {a,key}}
 function optSave(key,name){if(OPTFN[key])OPTFN[key](name);else{S.set.xo=S.set.xo||{};(S.set.xo[key]=S.set.xo[key]||[]).push(name)}save()}
 /* in-app dialogs (the phone's own prompt()/confirm() are blocked in the file previewer) */
-function dlg(msg,o){o=o||{};return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form class="dbox"><p>${esc(msg)}</p>${o.input?`<input name="v" placeholder="${esc(o.ph||'')}" value="${esc(o.def||'')}" autocomplete="off">`:''}<div class="dbt"><button type="button" class="btn ghost" data-c>Cancel</button><button class="btn${o.bad?' bad':''}">${esc(o.ok||'OK')}</button></div></form>`;document.body.appendChild(d);const f=$('form',d),done=v=>{d.remove();res(v)};f.onsubmit=e=>{e.preventDefault();done(o.input?f.v.value:true)};$('[data-c]',d).onclick=()=>done(o.input?null:false);d.addEventListener('pointerdown',e=>{if(e.target===d)done(o.input?null:false)});const i=$('input',d);if(i)setTimeout(()=>i.focus(),60)})}
+function dlg(msg,o){o=o||{};return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<form class="dbox"><p>${esc(msg)}</p>${o.input?`<input name="v" placeholder="${esc(o.ph||'')}" value="${esc(o.def||'')}" autocomplete="off">`:''}<div class="dbt"><button type="button" class="btn ghost" data-c>Cancel</button><button class="btn${o.bad?' bad':''}">${esc(o.ok||'OK')}</button></div></form>`;document.body.appendChild(d);const f=$('form',d),done=v=>{d.remove();res(v)};f.onsubmit=e=>{e.preventDefault();done(o.input?f.v.value:true)};$('[data-c]',d).onclick=()=>done(o.input?null:false);d.addEventListener('pointerdown',e=>{if(e.target===d)done(o.input?null:false)});const i=$('input',d);if(i&&o.auto)i.addEventListener('paste',()=>setTimeout(()=>{if(i.value.trim().length>10){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))}},80));if(i)setTimeout(()=>i.focus(),60)})}
 const askText=(m,ph,def)=>dlg(m,{input:1,ph,def,ok:'Add'}),askOk=(m,ok)=>dlg(m,{ok:ok||'Yes',bad:1});
 A.optNew=async el=>{const isSel=el.tagName==='SELECT';if(isSel&&el.value!=='__new__')return;const key=el.dataset.k,label=el.dataset.l||'option';
   const n=((await askText('New '+label.toLowerCase()+':'))||'').trim();
@@ -2834,8 +2834,8 @@ async function hkRun(text,fromUrl,auto){const p=hkParse(text),sm=hkSummary(p);
  const r=hkApply(p);render();
  const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));if(r.brain)L.push(r.brain+' BrainDirt item'+(r.brain>1?'s':''));if(r.brainDone)L.push(r.brainDone+' BrainDirt item'+(r.brainDone>1?'s':'')+' checked off');
  toast('Imported: '+(L.join(' · ')||'nothing new')+(r.medMiss.length?' (not in your meds list: '+r.medMiss.join(', ')+')':''))}
-A.hkClip=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('Couldn’t read the clipboard. Paste it instead.');A.hkPaste()};
-A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut:',{input:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
+A.hkClip=async()=>{let t='';try{t=await Promise.race([navigator.clipboard.readText(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),6000))])}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('iPhone didn’t let the app read the clipboard. Tap the box, then Paste.');A.hkPaste()};
+A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut (tap the box, then Paste. It reviews by itself):',{input:1,auto:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
 A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Apple Health → <b>Paste from clipboard</b>. It imports straight away and shows what it added. (iPhone may ask you to allow the paste the first time.) Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.<br><br><b>Good to know:</b> a night of sleep that crosses midnight counts as one night, dated the day you woke up. Period flow of “Unspecified” is saved as Medium. If steps look too high, filter the Steps block in the Shortcut to one Source (your Apple Watch) so iPhone and Watch aren’t added together. Shortcuts cannot read the Health <b>Medications</b> list, so log doses in PushGues; a A med line only imports when its name matches a medication in your meds list. If a paste loses its line breaks, PushGues still splits it correctly.</div>`,{});
 function hkCard(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Bring steps, sleep, weight, workouts, cycle and medications from the Apple Health app through an iPhone Shortcut. One-way. Run the shortcut, then tap <b>Paste from clipboard</b>: it imports in one tap (importing again never doubles anything). Use <b>Paste text</b> if you want to review first.</p><div style="display:flex;gap:8px"><button class="btn block" data-a="hkClip">Paste from clipboard</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="hkPaste">Paste text</button><button class="btn ghost block" data-a="hkHelp">How it works</button></div>`}
 (function hkBoot(){const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function')return;clearInterval(t);
