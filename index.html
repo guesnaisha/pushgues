@@ -327,7 +327,7 @@ details[open]>summary{color:var(--txt)}
 .tbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0 4px;margin:0 0 6px}
 .tbar .dbar{margin-bottom:4px;flex-wrap:wrap;gap:6px}
 .tbar .dbar .dbl{padding:6px 12px;font-size:.85em}
-.tbar .hist{margin-left:auto}
+.tbar .hist{margin-left:auto}.tbar .hist2{margin-left:6px}.tbar .hist,.tbar .hist2{font-size:15px;padding:6px 11px}
 .tbs{display:flex;justify-content:flex-end;margin-top:4px}.tbs input{width:min(62%,260px);padding:8px 12px;font-size:.9em}
 .logr{padding:9px 0}
 .row,.post,[data-a="edit"][data-id],[data-a="jedit"]{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -612,7 +612,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.38.0';
+const APP_VER='2.39.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2274,7 +2274,7 @@ function topBar(tab){
   if(tab==='push'&&S.ui.gym&&!S.ui.gym.min)return '';
   if(tab==='finance'&&finLocked())return '';
   const d=gDate(tab),t=today(),jr=tab==='journal',lab=d?((d===t?'Today · ':'')+fmtDate(d,{weekday:'short',month:'short',day:'numeric'})):'All dates';
-  return `<div class="tbar"><div class="dbar tb1"><button data-a="gStep" data-n="-1" aria-label="Previous day">‹</button><button class="dbl" data-a="gCal">${lab} ▾</button><button data-a="gStep" data-n="1" ${(d||t)>=t?'disabled':''} aria-label="Next day">›</button>${d&&d!==t?`<button class="chip acc" data-a="gToday">${jr?'All':'Today'}</button>`:''}<button class="chip hist" data-a="gLog" data-p="${tab}">🕘 History</button></div></div>`}
+  return `<div class="tbar"><div class="dbar tb1"><button data-a="gStep" data-n="-1" aria-label="Previous day">‹</button><button class="dbl" data-a="gCal">${lab} ▾</button><button data-a="gStep" data-n="1" ${(d||t)>=t?'disabled':''} aria-label="Next day">›</button>${d&&d!==t?`<button class="chip acc" data-a="gToday">${jr?'All':'Today'}</button>`:''}<button class="chip hist" data-a="gLog" data-p="${tab}" aria-label="History">🕘</button>${S.set.askOn?'<button class="chip hist2" data-a="askOpen" aria-label="Ask">🪷</button>':''}</div></div>`}
 A.gStep=el=>{const t=today();let d=addDays(gDate(S.ui.tab)||t,+el.dataset.n);if(d>t)d=t;setG(d)};
 A.gToday=()=>{if(S.ui.tab==='journal'){UI.jdate=null;render()}else setG(today())};
 A.gCal=()=>{const tab=S.ui.tab;openCal(gDate(tab)||today(),actDays(tab),d=>setG(d),{title:'Pick a date'})};
@@ -2348,6 +2348,7 @@ PAGES.settings=()=>{const s=S.set,ago=S.lastBackup?Math.floor((Date.now()-S.last
   +card('Widgets','',wdCard())
   +card('Period countdown','',pcCard())
   +card('Meal photo AI','',`<p class="mut" style="font-size:.85em;margin:0 0 8px">Estimate calories from a meal photo. Keys stay on this device only (not in backups). The photo is sent to the provider you pick.</p><div class="setr"><span>Provider</span><select data-ch="aiProv"><option value="gemini" ${aiProv()==='gemini'?'selected':''}>Google Gemini (free tier)</option><option value="claude" ${aiProv()==='claude'?'selected':''}>Claude (paid, per photo)</option></select></div><div class="setr"><span>${aiProv()==='gemini'?'Gemini':'Claude'} API key</span><b>${aiKey()?'Saved ✓':'Not set'}</b></div>${aiProv()==='gemini'&&!aiKey()?'<p class="mut" style="font-size:.82em;margin:6px 0">Get a free key at aistudio.google.com (Get API key), then paste it here. Free-tier limits and data terms are set by Google. On the free tier, Google may use your photos to improve its products.</p>':''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn block" data-a="aiKeySet">${aiKey()?'Change key':'Add key'}</button>${aiKey()?'<button class="btn ghost block" data-a="aiKeyDel">Remove</button>':''}</div>`)
+  +card('Ask & Eating guide','',askCard())
   +card('Videos','',vidCard())
   +card('Data safety','',`<div class="setr"><span><span class="dot ${STORE_OK?'':'warn'}"></span>Saved on this device</span><small>${S.savedAt?new Date(S.savedAt).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'}):'—'}</small></div>
    <div class="setr"><span><span class="dot ${PERSISTED?'':'warn'}"></span>Protected from auto-clear</span><small>${PERSISTED?'Yes':'Not yet'}</small></div>
@@ -3855,19 +3856,19 @@ function nbSearchHTML(bid){const q=(UI.nbq||'').trim().toLowerCase(),all=!bid||U
 
 /* ---- dashboard views ---- */
 function nbListRow(b,q){const n=nbEnts(b.id).length,l=nbLast(b.id);
-  return `<button type="button" class="nbl" data-a="nbBook" data-id="${b.id}"><i class="nbbar" style="background:${b.col}"></i><span class="nbm"><b>${b.ic} ${nbHl(b.name,q)}</b><small>${l?'Last '+esc(nbShort(l)):'No entries yet'}</small></span><span class="nbn">${n}${b.pin?' · 📌':''}</span></button>`}
+  return `<button type="button" class="nbl" data-a="nbBook" data-id="${b.id}"><i class="nbbar" style="background:${b.col}"></i><span class="nbm"><b>${b.ic?b.ic+' ':''}${nbHl(b.name,q)}</b><small>${l?'Last '+esc(nbShort(l)):'No entries yet'}</small></span><span class="nbn">${n}${b.pin?' · 📌':''}</span></button>`}
 function nbShelfHTML(){
   const W=Math.max(240,Math.min(560,document.documentElement.clientWidth||390)-32),G=5;
   const sec=(books,add)=>{const items=books.map(b=>({b,w:34+Math.min(30,Math.round(nbEnts(b.id).length*1.8))}));if(add)items.push({add:1,w:42});
     const rows=[];let cur=[],used=0;items.forEach(it=>{if(cur.length&&used+it.w+G>W){rows.push(cur);cur=[];used=0}cur.push(it);used+=it.w+G});if(cur.length)rows.push(cur);
     return rows.map(r=>`<div class="nbrow"><div class="nbbks">${r.map(it=>it.add?`<button type="button" class="nbspn" data-a="nbNew" aria-label="New notebook">＋</button>`:
-      `<button type="button" class="nbsp" data-a="nbBook" data-id="${it.b.id}" style="width:${it.w}px;height:${150+nbHash(it.b.id)%38}px;background:linear-gradient(90deg,${it.b.col},${nbDark(it.b.col,.74)});color:${nbInk(it.b.col)}"><i>${it.b.ic}</i><span>${esc(it.b.name)}</span>${it.b.pin?'<u></u>':''}</button>`).join('')}</div><div class="nbplank"></div></div>`).join('')};
+      `<button type="button" class="nbsp" data-a="nbBook" data-id="${it.b.id}" style="width:${it.w}px;height:${150+nbHash(it.b.id)%38}px;background:linear-gradient(90deg,${it.b.col},${nbDark(it.b.col,.74)});color:${nbInk(it.b.col)}">${it.b.ic?`<i>${it.b.ic}</i>`:''}<span>${esc(it.b.name)}</span>${it.b.pin?'<u></u>':''}</button>`).join('')}</div><div class="nbplank"></div></div>`).join('')};
   const o=nbOrd(),pin=o.filter(b=>b.pin),rest=o.filter(b=>!b.pin);
   return (pin.length?`<div class="nbsec">📌 Favorites</div>${sec(pin,0)}`:'')+(rest.length||!pin.length?`<div class="nbsec">${pin.length?'Library':'My shelf'}</div>`:'')+(rest.length||!pin.length?sec(rest,1):sec([],1))}
-function nbCardsHTML(){return `<div class="nbgrid">${nbOrd().map(b=>{const n=nbEnts(b.id).length;return `<button type="button" class="nbcv" data-a="nbBook" data-id="${b.id}" style="background:linear-gradient(145deg,${b.col},${nbDark(b.col,.7)});color:${nbInk(b.col)}"><i class="nbe1">${b.ic}</i><b>${esc(b.name)}</b><small>${n} ${n===1?'entry':'entries'}</small>${b.pin?'<u></u>':''}</button>`}).join('')}<button type="button" class="nbcv nbnew" data-a="nbNew"><span>＋</span>New notebook</button></div>`}
+function nbCardsHTML(){return `<div class="nbgrid">${nbOrd().map(b=>{const n=nbEnts(b.id).length;return `<button type="button" class="nbcv" data-a="nbBook" data-id="${b.id}" style="background:linear-gradient(145deg,${b.col},${nbDark(b.col,.7)});color:${nbInk(b.col)}">${b.ic?`<i class="nbe1">${b.ic}</i>`:''}<b>${esc(b.name)}</b><small>${n} ${n===1?'entry':'entries'}</small>${b.pin?'<u></u>':''}</button>`}).join('')}<button type="button" class="nbcv nbnew" data-a="nbNew"><span>＋</span>New notebook</button></div>`}
 function nbListHTML(){const o=nbOrd(),pin=o.filter(b=>b.pin),rest=o.filter(b=>!b.pin);
   return (pin.length?`<div class="nbsec">📌 Pinned</div><div class="nblist">${pin.map(b=>nbListRow(b)).join('')}</div>`:'')+(rest.length?`<div class="nbsec">${pin.length?'All notebooks':'Notebooks'}</div><div class="nblist">${rest.map(b=>nbListRow(b)).join('')}</div>`:'')+`<button type="button" class="btn ghost block nbadd" data-a="nbNew">＋ New notebook</button>`}
-function nbArrRow(b){return `<div class="nbar" data-id="${b.id}"><span class="nbh" aria-label="Drag to reorder">≡</span><i class="nbdot" style="background:${b.col}"></i><b>${b.ic} ${esc(b.name)}</b><button type="button" class="nbpb ${b.pin?'on':''}" data-a="nbPinT" data-id="${b.id}" aria-label="Pin">📌</button></div>`}
+function nbArrRow(b){return `<div class="nbar" data-id="${b.id}"><span class="nbh" aria-label="Drag to reorder">≡</span><i class="nbdot" style="background:${b.col}"></i><b>${b.ic?b.ic+' ':''}${esc(b.name)}</b><button type="button" class="nbpb ${b.pin?'on':''}" data-a="nbPinT" data-id="${b.id}" aria-label="Pin">📌</button></div>`}
 function nbArrHTML(){const o=nbOrd();return `<p class="mut nbhint">Hold ≡ and drag. Drag into Pinned to pin, out to unpin.</p><div class="nbsec">📌 Pinned</div><div class="nbarl" data-sec="p">${o.filter(b=>b.pin).map(nbArrRow).join('')}</div><div class="nbsec">All notebooks</div><div class="nbarl" data-sec="a">${o.filter(b=>!b.pin).map(nbArrRow).join('')}</div>`}
 function nbBody(){const bid=UI.nbk;
   if((UI.nbq||'').trim())return nbSearchHTML(bid);
@@ -3879,7 +3880,7 @@ function nbDash(){const v=NB().view;
   const right=UI.nbArr?`<button type="button" class="chip acc nbpill" data-a="nbArr">Done</button>`:`<div class="nbhr"><div class="nbvs">${[['shelf','🗄','Shelf'],['cards','▦','Cards'],['list','☰','List']].map(([k,i,l])=>`<button type="button" class="${v===k?'on':''}" data-a="nbView" data-v="${k}" aria-label="${l} view">${i}</button>`).join('')}</div><button type="button" class="chip nbpill" data-a="nbArr">Arrange</button></div>`;
   return `<button class="back" data-a="go" data-t="more">‹ More</button><div class="ph nbph"><div><h2>${UI.nbArr?'Arrange':'My Notebooks'}</h2></div>${right}</div>${UI.nbArr?'':nbSearchBox('Search notebooks & entries')}<div id="nbbody">${nbBody()}</div>`}
 function nbBookPage(b){const n=nbEnts(b.id).length;
-  return `<button class="back" data-a="nbBack">‹ My Notebooks</button><div class="ph nbph"><div class="nbtt"><i class="nbbar" style="background:${b.col}"></i><div><h2>${b.ic} ${esc(b.name)}</h2><small>${n} ${n===1?'entry':'entries'}</small></div></div><div class="nbhr"><button type="button" class="chip nbpill ${b.pin?'acc':''}" data-a="nbPinT" data-id="${b.id}" aria-label="Pin to top">📌</button><button type="button" class="chip nbpill" data-a="nbEdit" data-id="${b.id}">Edit</button></div></div>
+  return `<button class="back" data-a="nbBack">‹ My Notebooks</button><div class="ph nbph"><div class="nbtt"><i class="nbbar" style="background:${b.col}"></i><div><h2>${b.ic?b.ic+' ':''}${esc(b.name)}</h2><small>${n} ${n===1?'entry':'entries'}</small></div></div><div class="nbhr"><button type="button" class="chip nbpill ${b.pin?'acc':''}" data-a="nbPinT" data-id="${b.id}" aria-label="Pin to top">📌</button><button type="button" class="chip nbpill" data-a="nbEdit" data-id="${b.id}">Edit</button></div></div>
   <button type="button" class="btn block nbnewe" data-a="nbNewE">＋ New entry</button>${nbSearchBox('Search this notebook')}<div id="nbbody">${nbBody()}</div>`}
 PAGES.notebooks=()=>{NB();const b=UI.nbk&&nbBook(UI.nbk);if(UI.nbk&&!b)UI.nbk=null;return b?nbBookPage(b):nbDash()};
 
@@ -3919,7 +3920,7 @@ function nbEditSheet(bid,openTpl){
   sheet(ex?'Edit notebook':'New notebook',
    `${ex?'':`<label class="f"><span>Start from</span><select name="pre" data-ch="nbPre"><option value="">Blank notebook</option>${NB_PRE_ORDER.map(k=>`<option value="${k}">${NB_PRE[k].ic} ${esc(NB_PRE[k].n)} (with templates)</option>`).join('')}</select></label>`}
    <label class="f"><span>Name</span><input name="name" type="text" value="${esc(b.name)}" placeholder="e.g. Recipes I love" autocomplete="off" ${ex?'':'autofocus'}></label>
-   <div class="f"><span>Icon</span><input name="ic" type="text" value="${esc(b.ic)}" maxlength="4" class="nbic" autocomplete="off"><div class="nbics">${NB_ICONS.map(i=>`<button type="button" data-a="nbIc" data-v="${i}">${i}</button>`).join('')}</div></div>
+   <div class="f"><span>Icon <small class="mut">(leave blank for none)</small></span><input name="ic" type="text" value="${esc(b.ic)}" maxlength="4" class="nbic" autocomplete="off" placeholder="None"><div class="nbics"><button type="button" data-a="nbIc" data-v="" aria-label="No icon">✕</button>${NB_ICONS.map(i=>`<button type="button" data-a="nbIc" data-v="${i}">${i}</button>`).join('')}</div></div>
    <div class="f"><span>Colour</span><input type="hidden" name="col" value="${cur}"><div class="nbcols">${NB_COLS.map(c=>`<button type="button" class="nbsw ${c===cur?'on':''}" data-a="nbCol" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="nbsw nbwheel ${isP?'':'on'}" aria-label="Any colour"><input type="color" value="${cur}" data-ch="nbColPick"></label></div></div>
    <label class="f chk"><input type="checkbox" name="pin" ${b.pin?'checked':''}><span>Pin to top</span></label>
    <div class="f"><span>Templates</span><div id="nbtl">${nbTplList(b.tpls)}</div><button type="button" class="btn ghost sm" data-a="nbTplAdd" style="margin-top:6px">＋ New template</button></div>`,
@@ -3928,7 +3929,7 @@ function nbEditSheet(bid,openTpl){
     on:(d,f)=>{const tpls=[...f.querySelectorAll('.nbt')].map(el=>{const boxes=[...el.querySelectorAll('.nbbr')].map(r=>{const v=r.querySelector('.bv').value.trim();return v?((r.querySelector('.hh').classList.contains('on')?'#':'')+v):''}).filter(Boolean);
         return {id:el.dataset.id,n:(el.querySelector('.tn').value||'').trim()||'Template',boxes,stars:el.querySelector('.ts').checked?1:0,author:el.querySelector('.ta').checked?1:0}});
       if(!tpls.length)tpls.push({id:'t'+uid(),n:'Blank',boxes:[],stars:0,author:0});
-      const o={name:d.name.trim(),ic:(d.ic||'').trim()||'📓',col:/^#[0-9a-f]{6}$/i.test(d.col)?d.col:NB_COLS[0],pin:!!d.pin,tpls};
+      const o={name:d.name.trim(),ic:(d.ic||'').trim(),col:/^#[0-9a-f]{6}$/i.test(d.col)?d.col:NB_COLS[0],pin:!!d.pin,tpls};
       if(ex)Object.assign(ex,o);else{NB().books.push(Object.assign({id:'nb'+uid()},o));}
       save();toast(ex?'Saved':'Notebook created')}});
   if(openTpl)setTimeout(()=>{const t=$('#sheet .nbt');if(t)t.open=true},80)}
@@ -4013,7 +4014,7 @@ mark{background:color-mix(in srgb,#f2c14e 55%,transparent);color:inherit;border-
 function nbRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r[0],b);x.lineTo(a+w-r[1],b);x.quadraticCurveTo(a+w,b,a+w,b+r[1]);x.lineTo(a+w,b+h-r[2]);x.quadraticCurveTo(a+w,b+h,a+w-r[2],b+h);x.lineTo(a+r[3],b+h);x.quadraticCurveTo(a,b+h,a,b+h-r[3]);x.lineTo(a,b+r[0]);x.quadraticCurveTo(a,b,a+r[0],b);x.closePath()}
 function nbSpine(b,n){const W=Math.round((30+Math.min(24,n*1.5))*3.3),H=300,hs=Math.round(H*(.88+(nbHash(b.id)%13)/100)),y0=H-hs,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle=b.col;nbRR(x,0,y0,W,hs,[14,14,5,5]);x.fill();x.save();nbRR(x,0,y0,W,hs,[14,14,5,5]);x.clip();x.fillStyle='rgba(255,255,255,.14)';x.fillRect(0,y0,Math.round(W*.09),hs);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(W-Math.round(W*.1),y0,Math.round(W*.1),hs);x.restore();
-  const is=58,ty=y0+12+is+16;x.textAlign='center';x.textBaseline='top';x.font=is+'px -apple-system,"Apple Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(b.ic||'📓',W/2,y0+12);
+  const hi=!!b.ic,is=58,ty=y0+(hi?12+is+16:22);if(hi){x.textAlign='center';x.textBaseline='top';x.font=is+'px -apple-system,"Apple Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(b.ic,W/2,y0+12)}
   x.save();x.fillStyle=nbInk(b.col);let fs=32;x.font='700 '+fs+'px -apple-system,system-ui,sans-serif';x.translate(W/2,ty);x.rotate(Math.PI/2);x.textAlign='left';x.textBaseline='middle';
   const av=hs-(ty-y0)-14;let t=String(b.name||'');while(fs>22&&x.measureText(t).width>av){fs-=2;x.font='700 '+fs+'px -apple-system,system-ui,sans-serif'}if(x.measureText(t).width>av){while(t.length>1&&x.measureText(t+'…').width>av)t=t.slice(0,-1);t=t.trimEnd()+'…'}x.fillText(t,0,0);x.restore();
   if(b.pin){x.fillStyle='#f2c14e';x.beginPath();x.moveTo(W-44,y0);x.lineTo(W-14,y0);x.lineTo(W-14,y0+54);x.lineTo(W-29,y0+42);x.lineTo(W-44,y0+54);x.closePath();x.fill()}
@@ -4021,6 +4022,193 @@ function nbSpine(b,n){const W=Math.round((30+Math.min(24,n*1.5))*3.3),H=300,hs=M
 async function wdNb(){const N=NB(),o=nbOrd().slice(0,16);if(!o.length)return null;
   return {books:o.map(b=>{const n=nbEnts(b.id).length,s=nbSpine(b,n);return {id:b.id,n:b.name,pin:b.pin?1:0,c:n,w:s.w,img:s.img}}),entries:(S.nbe||[]).length,
     latest:(S.nbe||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.ts||0)-(a.ts||0)).slice(0,3).map(e=>{const b=nbBook(e.nb);return {t:String(e.title||'Untitled').slice(0,40),b:b?b.name:'',c:b?b.col:'#888888',d:e.date?fmtDate(e.date,{month:'short',day:'numeric'}):'',r:e.rating||0}})}}
+
+/* ===== Ask 🪷 (AI chat with permission cards) + Eating guide + live meal total ===== */
+const ASK_CATS={meals:'Meals',water:'Water',weight:'Weight',sleep:'Sleep',mood:'Mood',tasks:'BrainDirt tasks',reminders:'Reminders',tada:'Ta-Da habits',prayers:'Prayers'};
+const ASK_RNG={today:'today',week:'last 7 days',month:'last 30 days'};
+let ASK=null;
+const akDay=n=>addDays(today(),-n);
+const akRange=r=>r==='month'?30:r==='week'?7:1;
+const akLine=(...a)=>a.filter(x=>x!==''&&x!=null&&x!==false).join(' ');
+function akData(k,r){const t=today(),N=akRange(r),days=[...Array(N)].map((_,i)=>akDay(i)),L=[];
+  if(k==='meals'){L.push('Goals: calories '+(num(S.set.calGoal)||'not set')+', protein '+(num(S.set.protGoal)||110)+' g, fiber '+(num(S.set.fibGoal)||25)+' g.');
+    days.forEach(d=>{const ms=S.meals.filter(m=>m.date===d);if(!ms.length)return;L.push(d+': '+ms.map(m=>akLine((m.type||'Meal')+':',String(m.name||'').slice(0,40),(num(m.serv)||1)>1?'x'+m.serv:'',Math.round(mealCal(m))+'cal',m.protein?'P'+Math.round(num(m.protein)*(num(m.serv)||1)):'',m.fiber?'F'+Math.round(num(m.fiber)*(num(m.serv)||1)):'',m.sugar?'S'+Math.round(num(m.sugar)*(num(m.serv)||1)):'')).join('; ').slice(0,900)+' | total '+Math.round(calOf(d))+' cal')});
+    if(L.length===1)L.push('No meals logged in this range.')}
+  else if(k==='water')days.forEach(d=>L.push(d+': '+num((S.day[d]||{}).water)+' glasses (goal 8)'));
+  else if(k==='weight'){const w=S.weights.filter(x=>x.date>=days[N-1]).sort((a,b)=>a.date.localeCompare(b.date)).slice(-15);L.push(w.length?w.map(x=>x.date+': '+x.v+' '+(S.set.units||'lb')).join('; '):'No weights logged in this range.')}
+  else if(k==='sleep'){const s=S.sleep.filter(x=>x.date>=days[N-1]).sort((a,b)=>a.date.localeCompare(b.date)).slice(-15);L.push(s.length?s.map(x=>x.date+': '+num(x.h)+'h').join('; '):'No sleep logged in this range.')}
+  else if(k==='mood'){const m=days.map(d=>[d,typeof moodOf==='function'?moodOf(d):0]).filter(x=>x[1]);L.push(m.length?m.map(x=>x[0]+': '+x[1]+'/5').join('; '):'No mood logged in this range.')}
+  else if(k==='tasks'){const o=S.tasks.filter(x=>!x.done).slice(0,30);L.push(o.length?o.map(x=>String(x.text||'').slice(0,60)+(x.due?' (due '+x.due+')':'')).join('; '):'No open tasks.')}
+  else if(k==='reminders'){const o=S.remind.filter(r=>(r.date&&r.date>=t)||(r.rep&&r.rep!=='none')).sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''))).slice(0,20);L.push(o.length?o.map(r=>String(r.title||'').slice(0,60)+' ('+(r.date||'')+' '+(r.time||'')+')').join('; '):'No upcoming reminders.')}
+  else if(k==='tada'){dop();const c={};S.tada.filter(x=>x.date>=days[N-1]).forEach(x=>{c[x.text]=(c[x.text]||0)+1});const e=Object.keys(c);L.push('Habits available: '+S.dop.h.map(h=>h.text).join(', ')+'.');L.push(e.length?'Counted in range: '+e.map(n=>n+' x'+c[n]).join('; '):'None counted in this range.')}
+  else if(k==='prayers'){const o=S.prayers.filter(p=>!p.answered).slice(0,20);L.push(o.length?o.map(p=>String(p.title||'').slice(0,60)).join('; '):'No open prayers.')}
+  return L.join('\n')}
+const akLabel=n=>(ASK_CATS[n.k]||n.k)+(['tasks','reminders','prayers'].includes(n.k)?'':' · '+(n.range==='today'?'today, '+fmtDate(today(),{month:'short',day:'numeric'}):ASK_RNG[n.range]))+'';
+const AK_ACTS='Actions you may propose (the user approves each one before anything happens; propose only what they asked for, at most 5):\n'+
+ '{"type":"logMeal","name":"","cal":0,"protein":0,"fiber":0,"sugar":0,"serv":1,"meal":"Breakfast|Lunch|Dinner|Snack","date":"YYYY-MM-DD"}\n'+
+ '{"type":"addWater","n":1}\n{"type":"logWeight","v":0}\n{"type":"addTask","text":"","due":"YYYY-MM-DD or empty"}\n{"type":"doneTask","text":"part of an open task name"}\n'+
+ '{"type":"addRemind","title":"","date":"YYYY-MM-DD","time":"HH:MM"}\n{"type":"tadaCount","name":"habit name"}\n{"type":"tadaUndo","name":"habit name"}\n{"type":"addPrayer","title":""}\n'+
+ '{"type":"addShop","name":""}\n{"type":"journalAdd","text":""}\n{"type":"notebookEntry","notebook":"name","title":"","text":""}\n{"type":"newNotebook","name":"","icon":"emoji"}\n{"type":"openPage","page":"home|journal|faith|push|meals|things|wellness|notebooks|more"}';
+function akPrompt(q,need,data){
+  const prev=(ASK.msgs||[]).filter(m=>m.r==='u').slice(-5,-1).map(m=>'- '+m.t.slice(0,200)).join('\n');
+  return 'You are Ask, a warm, concise assistant inside the user\'s personal life app PushGues. Today is '+today()+'. Keep answers under 120 words unless asked for more. Give general wellness information, never medical advice or diagnoses, and never push restrictive dieting; be kind and non-judgmental about food.\n'+
+  'You can see NO personal data unless it appears under DATA below. Data you may request: meals, water, weight, sleep, mood (each with range today|week|month), and tasks, reminders, tada, prayers (no range). You can never see Finance, journal entries, notebooks, passwords or keys.\n'+
+  'Reply with ONLY JSON: {"need":[{"k":"meals","range":"today"}],"say":"","actions":[]}\n'+
+  (data==null?'RULES: If a good answer needs the user\'s data, put exactly what you need in "need" and leave "say" empty and "actions" empty. If it needs no data, answer in "say" and set "need" to [].\n':'RULES: The user approved the DATA below for this question only. Answer from it in "say" and set "need" to []. Do not ask for more data.\n')+
+  AK_ACTS+'\nIf the user asks for something in the app you cannot do with these actions, say so and tell them where in the app to do it. Put the actions in "actions" and a short confirmation sentence in "say".\n'+
+  (prev?'EARLIER QUESTIONS (answers are not kept):\n'+prev+'\n':'')+
+  (data!=null?'DATA (approved for this question only):\n'+(data||'(none)')+'\n':'')+
+  (need===false?'The user declined to share data. Answer generally without it.\n':'')+
+  'USER QUESTION: '+q}
+async function akCall(prompt){const key=aiKey();if(aiProv()==='gemini'){let last;
+    for(const m of ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest']){
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+      const j=await r.json().catch(()=>({}));if(r.ok)return(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');
+      last={status:r.status,msg:(j.error&&j.error.message)||''};if(r.status===404||r.status===429||r.status===503||/no longer available|not found|not supported/i.test(last.msg))continue;break}
+    throw last}
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1200,messages:[{role:'user',content:prompt}]})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw{status:r.status,msg:(j.error&&j.error.message)||''};return(j.content||[]).map(c=>c.text||'').join('')}
+const akErr=e=>e&&(e.status===401||e.status===403||(e.status===400&&/key/i.test(e.msg||'')))?'That API key was rejected. Check it in Settings.':e&&e.status===429?'The free limit is reached for now. Try again later.':e&&e.status?'Couldn’t get an answer: '+(e.msg||'error '+e.status):'Couldn’t reach the AI. Check your connection and try again.';
+function akParse(t){const m=/\{[\s\S]*\}/.exec(t||'');if(!m)return null;try{const o=JSON.parse(m[0]);return o&&typeof o==='object'?o:null}catch(e){return null}}
+const akClean=need=>{const seen=new Set(),out=[];(Array.isArray(need)?need:[]).forEach(n=>{const k=n&&String(n.k||'').toLowerCase();if(!ASK_CATS[k]||seen.has(k))return;seen.add(k);out.push({k,range:ASK_RNG[n.range]?n.range:'today'})});return out.slice(0,4)};
+
+/* ---- the chat overlay ---- */
+function akRender(){const m=$('#akm');if(!m||!ASK)return;
+  const sug=['What should I eat next?','How can I get more protein?','Add a banana to my snacks','Remind me to drink water at 3pm'];
+  m.innerHTML=(ASK.msgs.length?'':`<div class="ak-intro"><div class="ak-lot">🪷</div><p>Ask me anything. I only see your app data if you allow it, one question at a time, and nothing is saved when you close this.</p><div class="ak-sug">${sug.map(s=>`<button type="button" data-a="akSug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`)+
+  ASK.msgs.map((x,i)=>{
+    if(x.r==='u')return `<div class="ak-b u">${esc(x.t)}</div>`;
+    let h=`<div class="ak-b a">${x.t?esc(x.t).replace(/\n/g,'<br>'):''}${x.err?`<span class="ak-err">${esc(x.err)}</span>`:''}`;
+    if(x.shared)h+=`<small class="ak-sh">Used: ${x.shared.map(esc).join(' · ')}</small>`;
+    h+='</div>';
+    (x.acts||[]).forEach((a,j)=>{h+=`<div class="ak-act ${a.st||''}"><div><b>${esc(a.title)}</b><small>${esc(a.desc||'')}</small></div>${a.st==='done'?'<span class="ak-ok">✓ Done</span>':a.st==='skip'?'<span class="mut">Skipped</span>':a.t==='none'?`<div class="ak-bt"><button type="button" class="btn ghost sm" data-a="akSkip" data-i="${i}" data-j="${j}">Dismiss</button></div>`:`<div class="ak-bt"><button type="button" class="btn sm" data-a="akDo" data-i="${i}" data-j="${j}">Approve</button><button type="button" class="btn ghost sm" data-a="akSkip" data-i="${i}" data-j="${j}">Skip</button></div>`}</div>`});
+    return h}).join('')+
+  (ASK.pend?`<div class="ak-perm"><b>🪷 Allow it to see your data?</b><p>To answer, it would like to see (for this question only):</p><ul>${ASK.pend.need.map(n=>`<li>${esc(akLabel(n))}</li>`).join('')}</ul><div class="ak-bt"><button type="button" class="btn sm" data-a="akAllow">Allow once</button><button type="button" class="btn ghost sm" data-a="akDeny">No thanks</button></div></div>`:'')+
+  (ASK.busy?`<div class="ak-b a ak-think">Thinking…</div>`:'');
+  m.scrollTop=m.scrollHeight}
+A.askOpen=async el=>{if($('#askov'))return;ASK={msgs:[],busy:0,pend:null};
+  const d=document.createElement('div');d.id='askov';d.innerHTML=`<div class="ak-h"><b>🪷 Ask</b><span>Not medical advice · nothing is saved</span><button type="button" class="btn ghost sm" data-a="askClose">Close</button></div><div id="akm" class="ak-m"></div><form class="ak-f" data-s="askSend"><textarea name="q" rows="1" placeholder="Ask anything…" enterkeyhint="send" autocomplete="off"></textarea><button class="btn sm">Send</button></form>`;
+  document.body.appendChild(d);document.body.classList.add('noscroll');akRender();
+  const q=el&&el.dataset&&el.dataset.q;if(q)akAsk(q);else setTimeout(()=>{const t=$('#askov textarea');t&&t.focus()},120)};
+A.askClose=()=>{const d=$('#askov');if(d)d.remove();document.body.classList.remove('noscroll');ASK=null};
+A.akSug=el=>akAsk(el.dataset.q);
+A.askSend=(f,d)=>{const q=String(d.q||'').trim();if(!q)return;if(ASK&&(ASK.busy||ASK.pend)){toast(ASK.pend?'Choose Allow or No thanks first':'One moment…');return}f.elements.q.value='';akAsk(q)};
+A.egAsk=(f,d)=>{const q=String(d.q||'').trim();if(!q)return;f.reset();A.askOpen({dataset:{q}})};
+async function akAsk(q){if(!ASK)return;if(!aiKey()){ASK.msgs.push({r:'u',t:q},{r:'a',t:'',err:'Add your AI key first (Settings → Meal photo AI), then ask again.'});akRender();return}
+  ASK.msgs.push({r:'u',t:q});ASK.q=q;ASK.busy=1;akRender();
+  try{const o=akParse(await akCall(akPrompt(q,true,null)));ASK.busy=0;if(!o)throw new Error('bad');const need=akClean(o.need);
+    if(need.length){ASK.pend={need,q};akRender();return}
+    akReply(o,[])}catch(e){ASK.busy=0;ASK.msgs.push({r:'a',t:'',err:e&&e.status?akErr(e):'I couldn’t understand that reply. Try asking again.'});akRender()}}
+A.akAllow=async()=>{if(!ASK||!ASK.pend)return;const {need,q}=ASK.pend;ASK.pend=null;ASK.busy=1;akRender();
+  try{const data=need.map(n=>'['+akLabel(n)+']\n'+akData(n.k,n.range)).join('\n\n'),o=akParse(await akCall(akPrompt(q,true,data)));ASK.busy=0;if(!o)throw new Error('bad');akReply(o,need.map(akLabel))}catch(e){ASK.busy=0;ASK.msgs.push({r:'a',t:'',err:e&&e.status?akErr(e):'I couldn’t understand that reply. Try asking again.'});akRender()}};
+A.akDeny=async()=>{if(!ASK||!ASK.pend)return;const {q}=ASK.pend;ASK.pend=null;ASK.busy=1;akRender();
+  try{const o=akParse(await akCall(akPrompt(q,false,null)));ASK.busy=0;if(!o)throw new Error('bad');o.need=[];akReply(o,[])}catch(e){ASK.busy=0;ASK.msgs.push({r:'a',t:'',err:e&&e.status?akErr(e):'I couldn’t understand that reply.'});akRender()}};
+function akReply(o,shared){const acts=(Array.isArray(o.actions)?o.actions:[]).slice(0,5).map(akAct).filter(Boolean);
+  ASK.msgs.push({r:'a',t:String(o.say||'').trim()||(acts.length?'Here’s what I can do:':'I’m not sure how to help with that.'),acts,shared:shared.length?shared:null});akRender()}
+
+/* ---- actions: each one needs your Approve tap ---- */
+const akNum=v=>{const n=+v;return isFinite(n)?n:0};
+const akDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):'';
+function akAct(a){if(!a||typeof a!=='object')return null;const t=String(a.type||'');
+  if(t==='logMeal'){const c=Math.round(akNum(a.cal));if(!(c>0)||!a.name)return null;const ty=['Breakfast','Lunch','Dinner','Snack'].includes(a.meal)?a.meal:mealGuess(),sv=akNum(a.serv)||1;return {t,name:String(a.name).slice(0,60),cal:c,serv:sv,protein:akNum(a.protein)||'',fiber:akNum(a.fiber)||'',sugar:akNum(a.sugar)||'',meal:ty,date:akDate(a.date)||today(),title:'Log meal: '+String(a.name).slice(0,60),desc:ty+' · '+c+' cal'+(sv!==1?' × '+sv:'')+' · '+fmtDate(akDate(a.date)||today(),{month:'short',day:'numeric'})}}
+  if(t==='addWater'){const n=Math.max(1,Math.min(8,Math.round(akNum(a.n)||1)));return {t,n,title:'Add water',desc:n+' glass'+(n>1?'es':'')+' today'}}
+  if(t==='logWeight'){const v=akNum(a.v);if(!(v>20&&v<700))return null;return {t,v,title:'Log weight',desc:v+' '+(S.set.units||'lb')+' · today'}}
+  if(t==='addTask'){const x=String(a.text||'').trim().slice(0,120);if(!x)return null;const du=akDate(a.due);return {t,text:x,due:du,title:'Add BrainDirt task',desc:x+(du?' · due '+fmtDate(du,{month:'short',day:'numeric'}):'')}}
+  if(t==='doneTask'){const x=String(a.text||'').trim().toLowerCase();if(!x)return null;const m=S.tasks.filter(k=>!k.done&&String(k.text||'').toLowerCase().includes(x));if(m.length!==1)return {t:'none',title:'Mark task done',desc:m.length?'More than one task matches “'+a.text+'”. Open BrainDirt and tick the right one.':'I couldn’t find an open task matching “'+a.text+'”.'};return {t,id:m[0].id,title:'Mark task done',desc:String(m[0].text).slice(0,80)}}
+  if(t==='addRemind'){const x=String(a.title||'').trim().slice(0,100);if(!x)return null;const d=akDate(a.date)||today(),tm=/^\d{1,2}:\d{2}$/.test(String(a.time||''))?String(a.time).padStart(5,'0'):'09:00';return {t,title2:x,date:d,time:tm,title:'Add reminder',desc:x+' · '+fmtDate(d,{month:'short',day:'numeric'})+' '+tm}}
+  if(t==='tadaCount'||t==='tadaUndo'){dop();const x=String(a.name||'').trim().toLowerCase();const m=S.dop.h.filter(h=>String(h.text).toLowerCase().includes(x));if(!x||m.length!==1)return {t:'none',title:t==='tadaCount'?'Count a Ta-Da habit':'Undo a Ta-Da habit',desc:m.length>1?'More than one habit matches “'+a.name+'”.':'I couldn’t find a habit called “'+a.name+'”.'};return {t,id:m[0].id,title:(t==='tadaCount'?'Count Ta-Da: ':'Undo Ta-Da: ')+m[0].text,desc:t==='tadaCount'?'+'+(+m[0].pts||0)+' pts · today':'Remove today’s latest count'}}
+  if(t==='addPrayer'){const x=String(a.title||'').trim().slice(0,160);if(!x)return null;return {t,text:x,title:'Add prayer',desc:x}}
+  if(t==='addShop'){const x=String(a.name||'').trim().slice(0,80);if(!x)return null;return {t,text:x,title:'Add to shopping list',desc:x}}
+  if(t==='journalAdd'){const x=String(a.text||'').trim().slice(0,4000);if(!x)return null;return {t,text:x,title:'Add Journal entry',desc:x.slice(0,120)+(x.length>120?'…':'')}}
+  if(t==='notebookEntry'){const x=String(a.text||'').trim().slice(0,4000),nm=String(a.notebook||'').trim().toLowerCase();if(!x)return null;const b=NB().books.find(k=>k.name.toLowerCase()===nm)||NB().books.find(k=>nm&&k.name.toLowerCase().includes(nm));if(!b)return {t:'none',title:'Add notebook entry',desc:'I couldn’t find a notebook called “'+a.notebook+'”.'};return {t,id:b.id,text:x,name:String(a.title||'').trim().slice(0,80),title:'New entry in '+b.name,desc:(a.title?a.title+' · ':'')+x.slice(0,100)+(x.length>100?'…':'')}}
+  if(t==='newNotebook'){const x=String(a.name||'').trim().slice(0,60);if(!x)return null;return {t,name:x,icon:String(a.icon||'📓').slice(0,4),title:'Create notebook',desc:x}}
+  if(t==='openPage'){const p=String(a.page||'').toLowerCase();if(!['home','journal','faith','push','meals','things','wellness','notebooks','more'].includes(p))return null;return {t,page:p,title:'Open '+p,desc:'Go to that page'}}
+  return null}
+function akRun(a){const d=today(),id=()=>uid();
+  if(a.t==='logMeal')S.meals.push({id:id(),ts:Date.now(),date:a.date,type:a.meal,name:a.name,cal:a.cal,serv:a.serv,protein:a.protein,fiber:a.fiber,sugar:a.sugar});
+  else if(a.t==='addWater'){const o=S.day[d]=S.day[d]||{};o.water=Math.min(20,num(o.water)+a.n)}
+  else if(a.t==='logWeight')S.weights.push({id:id(),ts:Date.now(),date:d,v:a.v});
+  else if(a.t==='addTask')S.tasks.push({id:id(),ts:Date.now(),text:a.text,due:a.due,pri:'Medium',status:'To do',done:false});
+  else if(a.t==='doneTask'){A.tog({dataset:{c:'tasks',id:a.id}});return}
+  else if(a.t==='addRemind')S.remind.push({id:id(),ts:Date.now(),title:a.title2,date:a.date,time:a.time,rep:'none'});
+  else if(a.t==='tadaCount'){dop();const h=S.dop.h.find(x=>x.id===a.id);if(h)S.tada.push({id:id(),ts:Date.now(),date:d,text:h.text,h:h.id,pts:+h.pts||0})}
+  else if(a.t==='tadaUndo'){for(let i=S.tada.length-1;i>=0;i--)if(S.tada[i].h===a.id&&S.tada[i].date===d){S.tada.splice(i,1);break}}
+  else if(a.t==='addPrayer')S.prayers.push({id:id(),ts:Date.now(),title:a.text,date:d,answered:false});
+  else if(a.t==='addShop')S.shop.push({id:id(),ts:Date.now(),name:a.text,cat:(S.set.shopLast&&S.set.shopLast.cat)||'Other',store:(S.set.shopLast&&S.set.shopLast.store)||'Any',done:false});
+  else if(a.t==='journalAdd')S.journal.push({id:id(),ts:Date.now(),date:d,blocks:[{t:'t',v:a.text}],body:a.text,title:'',tag:'',pin:false});
+  else if(a.t==='notebookEntry'){const b=nbBook(a.id);if(!b)return;const ln=Math.max(1,Math.ceil(a.text.length/32)+a.text.split('\n').length-1);S.nbe.push({id:id(),ts:Date.now(),nb:b.id,tp:(b.tpls[0]&&b.tpls[0].id)||'',title:a.name||a.text.slice(0,40),date:d,body:a.text,blocks:[{t:'t',v:a.text}],board:[{t:'t',x:4,y:3,w:92,fs:4.4,bg:'',v:a.text,z:1,h:'',ff:'',ta:''}],bh:+(6+ln*7.2).toFixed(1)})}
+  else if(a.t==='newNotebook')NB().books.push({id:'nb'+id(),name:a.name,ic:a.icon,col:NB_COLS[NB().books.length%NB_COLS.length],pin:false,tpls:[{id:'t'+id(),n:'Blank',boxes:[],stars:0,author:0}]});
+  else if(a.t==='openPage'){const m={meals:['push','meals'],home:['home'],journal:['journal'],faith:['faith'],push:['push'],things:['things'],wellness:['wellness'],notebooks:['notebooks'],more:['more']}[a.page];S.ui.tab=m[0];if(m[1])S.ui.seg.push=m[1];UI.nbk=null;scrollTo(0,0)}
+  save();render()}
+A.akDo=el=>{const m=ASK&&ASK.msgs[+el.dataset.i],a=m&&m.acts&&m.acts[+el.dataset.j];if(!a||a.st)return;if(a.t==='none'){a.st='skip';akRender();return}
+  try{akRun(a);a.st='done';if(a.t==='openPage')A.askClose();else akRender()}catch(e){a.st='skip';toast('Couldn’t do that');akRender()}};
+A.akSkip=el=>{const m=ASK&&ASK.msgs[+el.dataset.i],a=m&&m.acts&&m.acts[+el.dataset.j];if(a){a.st='skip';akRender()}};
+
+/* ---- settings switches ---- */
+A.askSet=el=>{S.set[el.dataset.k]=el.checked?1:0;save();render()};
+A.askNum=el=>{const v=num(el.value);S.set[el.dataset.k]=v>0?v:'';save()};
+function askCard(){const s=S.set;return `<p class="mut" style="font-size:.85em;margin:0 0 6px">Ask is a chat that uses the AI key above. It sees none of your app data unless you allow it, one question at a time. Your question and anything you allow go to the provider you picked. Nothing is saved.</p>
+ <label class="setr"><span>🪷 Ask button next to the clock</span><input type="checkbox" data-ch="askSet" data-k="askOn" ${s.askOn?'checked':''}></label>
+ <label class="setr"><span>Eating guide on Meals</span><input type="checkbox" data-ch="askSet" data-k="egOn" ${s.egOn===0?'':'checked'}></label>
+ <div class="setr"><span>Protein target (g)</span><input type="number" inputmode="numeric" data-ch="askNum" data-k="protGoal" value="${esc(s.protGoal||'')}" placeholder="110" style="width:90px;text-align:right"></div>
+ <div class="setr"><span>Fiber target (g)</span><input type="number" inputmode="numeric" data-ch="askNum" data-k="fibGoal" value="${esc(s.fibGoal||'')}" placeholder="25" style="width:90px;text-align:right"></div>`}
+
+/* ---- Eating guide (Meals page) ---- */
+A.egTog=()=>{S.set.egOpen=S.set.egOpen===0?1:0;save();render()};
+A.egAdd=el=>{const m=S.meals.find(x=>x.id===el.dataset.id);if(!m)return;S.meals.push(Object.assign({},m,{id:uid(),ts:Date.now(),date:dateOf('meals'),type:mealGuess(),serv:1}));save();render();toast('Added '+(m.name||'meal'))};
+A.egWater=()=>{const d=dateOf('meals'),o=S.day[d]=S.day[d]||{};o.water=Math.min(20,num(o.water)+1);save();render()};
+function egHTML(){const s=S.set;if(s.egOn===0)return '';
+  const d=dateOf('meals'),t=today(),isT=d===t,ms=S.meals.filter(m=>m.date===d),mul=m=>num(m.serv)||1,cal=sum(ms,mealCal),pr=sum(ms,m=>num(m.protein)*mul(m)),fb=sum(ms,m=>num(m.fiber)*mul(m)),sg=sum(ms,m=>num(m.sugar)*mul(m)),goal=num(s.calGoal)||0,left=goal-cal,water=num((S.day[d]||{}).water),PG=num(s.protGoal)||110,FG=num(s.fibGoal)||25,open=s.egOpen!==0;
+  let head;if(!ms.length)head=isT?'Nothing logged yet today. Start with something that has protein.':'Nothing was logged this day.';
+  else if(!goal)head=Math.round(cal)+' cal so far. Set a calorie goal (tap Goal above) for guidance.';
+  else if(left>150)head=isT?`You have <b>${Math.round(left)} cal</b> left today. There’s room for a meal or snack.`:`That day: <b>${Math.round(cal)}</b> of ${goal} cal.`;
+  else if(left>=0)head=isT?`You’re <b>${Math.round(left)} cal</b> from your goal, so a light snack fits.`:`That day: <b>${Math.round(cal)}</b> of ${goal} cal.`;
+  else head=isT?`You’re <b>${Math.round(-left)} cal</b> over your goal today. It happens. A lighter next meal and some water will balance it out.`:`That day: <b>${Math.round(cal)}</b> of ${goal} cal.`;
+  if(ms.length&&isT&&pr<PG*.75)head+=' Protein is the one to catch up on.';
+  const bar=(l,v,g)=>`<div class="egb"><span>${l}</span><em>${Math.round(v)} / ${g} g</em></div><div class="bar"><i style="width:${Math.min(100,Math.round(v/g*100))}%"></i></div>`;
+  const pts=[];
+  if(isT){const seen=new Set(),pool=[];S.meals.filter(m=>m.cal&&m.date<d&&m.date>=addDays(d,-60)).sort((a,b)=>b.ts-a.ts).forEach(m=>{const k=String(m.name||'').toLowerCase();if(!k||seen.has(k))return;seen.add(k);pool.push(m)});
+    const fit=pool.filter(m=>goal&&left>40?mealCal(m)<=left+20:true).sort((a,b)=>(num(b.protein)/(num(b.cal)||1))-(num(a.protein)/(num(a.cal)||1))).slice(0,3);
+    if(fit.length&&(left>40||!goal))pts.push(['🥜','Ideas from your own meals',fit.map(m=>`<button type="button" class="egc" data-a="egAdd" data-id="${m.id}">＋ ${esc(String(m.name).slice(0,22))} · ${Math.round(mealCal(m))}</button>`).join('')]);
+    if(sg>=50){const top=ms.filter(m=>num(m.sugar)).sort((a,b)=>num(b.sugar)*mul(b)-num(a.sugar)*mul(a)).slice(0,2).map(m=>m.name);pts.push(['🍬',`Sugar is at ${Math.round(sg)} g today`,'Higher side'+(top.length?'. Most came from '+esc(top.join(' and ')):'')+'. Water or tea next could help.'])}
+    if(water<4&&new Date().getHours()>=11)pts.push(['💧',water?`${water} of 8 glasses so far`:'No water logged yet','<button type="button" class="egc" data-a="egWater">＋ 1 glass</button>'])}
+  const wk=[...Array(7)].map((_,i)=>addDays(d,-i)).filter(x=>S.meals.some(m=>m.date===x));
+  if(wk.length>1){const avg=sum(wk,x=>calOf(x))/wk.length,ap=sum(wk,x=>sum(S.meals.filter(m=>m.date===x),m=>num(m.protein)*mul(m)))/wk.length;pts.push(['📅','Last 7 days',`Logged ${wk.length} of 7 days · average ${Math.round(avg)} cal${ap?' · '+Math.round(ap)+' g protein':''}`])}
+  const sug=['What should I eat next?','How can I get more protein?',sg>=50?'Why is my sugar high?':'Ideas for a high-fiber snack'];
+  return `<section class="card eg"><button type="button" class="egh" data-a="egTog" aria-expanded="${open}"><span>🪷 Eating guide</span><em>${open?'':(goal&&isT&&ms.length?(left>=0?Math.round(left)+' cal left':Math.round(-left)+' over'):'tap to open')}</em><i class="${open?'up':''}">⌄</i></button>
+  ${open?`<div class="egp"><p class="eghl">${head}</p>${bar('Protein',pr,PG)}${bar('Fiber',fb,FG)}${pts.map(p=>`<div class="egpt"><span>${p[0]}</span><div><b>${p[1]}</b><div class="egs">${p[2]}</div></div></div>`).join('')}
+  <div class="ak-sug eg2">${sug.map(q=>`<button type="button" data-a="askOpen" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <form class="qa egq" data-s="egAsk"><input name="q" placeholder="Ask about your eating…" autocomplete="off" enterkeyhint="send"><button aria-label="Ask">🪷</button></form>
+  <p class="mut egft">General wellness tips from your own logs, not medical advice. Hide this card in Settings.</p></div>`:''}</section>`}
+(()=>{const _m=mealDash;mealDash=function(){const h=_m.apply(this,arguments),i=h.indexOf('<form class="qa" data-s="mealQuick"');return i<0?h:h.slice(0,i)+egHTML()+h.slice(i)}})();
+
+/* ---- live total in the meal sheet ---- */
+(()=>{const _s=sheet;sheet=function(){const r=_s.apply(this,arguments);try{mtotInit()}catch(e){}return r}})();
+function mtotInit(){const f=SHEET&&SHEET.f;if(!f||!f.elements['serv']||!f.elements['cal']||!f.elements['protein'])return;
+  const host=f.elements['serv'].closest('label,.f');if(!host||f.querySelector('.mtot'))return;const el=document.createElement('div');el.className='mtot';host.after(el);
+  const upd=()=>{const v=n=>num(f.elements[n]&&f.elements[n].value),sv=v('serv')||1,c=v('cal')*sv;const parts=[Math.round(c)+' cal'];[['protein','protein'],['fiber','fiber'],['sugar','sugar']].forEach(([n,l])=>{if(v(n))parts.push(Math.round(v(n)*sv*10)/10+' g '+l)});el.textContent=c||v('protein')?'Total: '+parts.join(' · '):'';el.hidden=!el.textContent};
+  f.addEventListener('input',upd);f.addEventListener('change',upd);upd()}
+
+/* ---- look ---- */
+(()=>{const s=document.createElement('style');s.textContent=`
+.mtot{margin:-4px 0 10px 4px;font-size:.88em;font-weight:600;color:var(--acc)}
+.eg{padding:0}.egh{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:13px 14px;font-weight:700}.egh span{flex:none}.egh em{flex:1;font-style:normal;color:var(--mut);font-weight:500;font-size:.85em;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.egh i{font-style:normal;color:var(--mut);transition:transform .2s;flex:none}.egh i.up{transform:rotate(180deg)}
+.egp{padding:0 14px 12px}.eghl{margin:0 0 8px;font-size:.95em;line-height:1.4}.egb{display:flex;justify-content:space-between;font-size:.85em;margin-top:4px}.egb em{font-style:normal;color:var(--mut)}
+.eg .bar{height:7px;border-radius:5px;background:var(--sub);overflow:hidden;margin:3px 0 6px}.eg .bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.egpt{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:.88em}.egpt>span{font-size:16px;flex:none}.egpt b{font-weight:600;display:block}.egs{color:var(--mut);font-size:.9em;margin-top:2px}.egs .egc{margin:2px 4px 2px 0}
+.egc{background:var(--sub);border-radius:99px;padding:6px 11px;font-size:.9em;color:var(--txt);display:inline-block}
+.egq{margin:8px 0 4px}.egft{font-size:.74em;margin:6px 0 0;line-height:1.35}
+#askov{position:fixed;inset:0;z-index:1350;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.ak-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.ak-h b{font-size:1.05em}.ak-h span{flex:1;color:var(--mut);font-size:.74em;min-width:0}
+.ak-m{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.ak-b{max-width:88%;padding:10px 13px;border-radius:18px;font-size:.95em;line-height:1.4;overflow-wrap:anywhere}.ak-b.u{align-self:flex-end;background:var(--acc);color:var(--acc-t);border-bottom-right-radius:6px}.ak-b.a{align-self:flex-start;background:var(--sub);border-bottom-left-radius:6px}
+.ak-think{color:var(--mut)}.ak-err{display:block;color:var(--bad)}.ak-sh{display:block;color:var(--mut);font-size:.78em;margin-top:5px}
+.ak-act{align-self:stretch;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.ak-act b{display:block;font-size:.92em}.ak-act small{display:block;color:var(--mut);font-size:.8em;margin-top:2px;overflow-wrap:anywhere}.ak-act>div:first-child{min-width:0}.ak-bt{display:flex;gap:6px;flex:none}.ak-ok{color:var(--acc);font-weight:700;font-size:.85em;flex:none}.ak-act.skip{opacity:.55}
+.ak-perm{align-self:stretch;background:var(--surf);border:1.5px solid var(--acc);border-radius:18px;padding:12px 14px}.ak-perm p{margin:4px 0;font-size:.88em;color:var(--mut)}.ak-perm ul{margin:4px 0 10px;padding-left:20px;font-size:.92em}.ak-perm li{margin:2px 0;font-weight:600}
+.ak-intro{text-align:center;padding:30px 10px 6px;color:var(--mut)}.ak-lot{font-size:42px}.ak-intro p{font-size:.88em;line-height:1.4;margin:6px 0 14px}
+.ak-sug{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ak-sug button{background:var(--sub);color:var(--txt);border-radius:99px;padding:8px 13px;font-size:.85em}.ak-sug.eg2{justify-content:flex-start;margin:8px 0}
+.ak-f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}.ak-f textarea{flex:1;min-width:0;font-size:16px;line-height:1.35;border-radius:18px;background:var(--sub);border:0;padding:10px 14px;max-height:120px;resize:none;color:var(--txt);font-family:inherit}.ak-f .btn{height:40px;padding:0 16px}
+`;document.head.appendChild(s)})();
 
 </script>
 </body>
