@@ -612,7 +612,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.39.4';
+const APP_VER='2.39.6';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -732,7 +732,7 @@ A.sheetDel=async()=>{if(SHEET&&SHEET.o.del&&await askOk('Delete this? This can�
 /* generic collections: COLS[name]={p:'path',t:'Title',f:[fields]|()=>[], d:()=>defaults, pre:(d,ex)=>d, after:()=>{}} */
 const getp=p=>p.split('.').reduce((o,k)=>o[k],S);
 function openCol(c,id,pre){const C=COLS[c],arr=getp(C.p),ex=id?arr.find(x=>x.id===id):null;
-  const F=typeof C.f==='function'?C.f():C.f;const v=ex||Object.assign(C.d?C.d():{},pre||{});
+  const F=typeof C.f==='function'?C.f():C.f;const v=ex||Object.assign(C.d?C.d():{},pre||{});if(!ex&&PASTLOG.has(c)&&v.date===today()&&!(pre&&pre.date)){const vd=viewDay();if(vd!==v.date)v.date=vd}
   FKEY=c;const fbody=fields(F,v);FKEY='';
   sheet((ex?'Edit ':'New ')+C.t,fbody,{req:F.filter(x=>x.req).map(x=>x.k),
     del:ex?()=>{arr.splice(arr.indexOf(ex),1);C.after&&C.after(ex)}:null,
@@ -1150,14 +1150,14 @@ function bdAddImg(src,ar,x,y,w){const W=bdW(),it={id:uid(),t:'i',x,y,w:w||Math.r
 function bdRemove(id){const i=BD.items.findIndex(x=>x.id===id);if(i<0)return;BD.items.splice(i,1);const d=$(`.bi[data-id="${id}"]`,bdB());if(d)d.remove();BD.dirty=1;bdSel(null);bdFit()}
 const ftTypes=(base,cur)=>{const l=base.slice(),ex=((S.set.xo||{})['fast.type'])||[];ex.forEach(n=>{if(!l.includes(n))l.splice(l.length-1,0,n)});if(cur&&!l.includes(cur))l.splice(l.length-1,0,cur);return l};
 document.addEventListener('change',async e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.ft&&t.value==='Custom'){const prev=t.dataset.prev||'Partial fast',n=((await askText('Name your fast type:','e.g. Social media fast'))||'').trim();if(!n){t.value=prev;return}S.set.xo=S.set.xo||{};const L=(S.set.xo['fast.type']=S.set.xo['fast.type']||[]);if(!L.includes(n))L.push(n);save();const o=[...t.options].find(q=>q.value===n);if(!o){const op=document.createElement('option');op.textContent=n;t.insertBefore(op,t.options[t.options.length-1])}t.value=n;t.dataset.prev=n;if(BD)BD.dirty=1}else if(t.tagName==='SELECT'&&t.dataset.ft)t.dataset.prev=t.value});
-function bdCompact(tpl,ex){return `<input type="hidden" name="date" form="bdform" value="${esc((ex&&ex.date)||today())}"><div class="fcg">${tpl.exs.map(x=>`<label class="fcc"><small>${esc(x.l)}</small>${x.t==='check'?`<span class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></span>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</label>`).join('')}</div>`}
+function bdCompact(tpl,ex){return `<input type="hidden" name="date" form="bdform" value="${esc((ex&&ex.date)||(BD&&BD.tpl&&BD.tpl.tk&&/^nb:/.test(BD.tpl.tk)?today():viewDay()))}"><div class="fcg">${tpl.exs.map(x=>`<label class="fcc"><small>${esc(x.l)}</small>${x.t==='check'?`<span class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></span>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</label>`).join('')}</div>`}
 async function openJournal(id,pre,tpl,draft){
   if($('#bdov'))return;
   const ex=id?(tpl?S[tpl.col]:S.journal).find(j=>j.id===id):null;BD={ex,items:[],sel:null,z:1,dirty:0,tpl:tpl||null,paper:(draft?draft.paper:(ex&&ex.paper))||null};
   const o=document.createElement('div');o.id='bdov';
   o.innerHTML=`<div class="bdh"><button type="button" class="bdc" data-a="bdCancel" aria-label="Close">✕</button><input type="text" name="title" form="bdform" class="bdtt" placeholder="${tpl?esc(tpl.ph):'Title (optional)'}" value="${esc(tpl?((ex&&ex[tpl.key])||''):((ex&&ex.title)||''))}"><details class="bdd"${tpl&&!ex?' hidden':''}><summary aria-label="Date, tag and pin">⋯</summary><div class="bddrop"><form id="bdform" data-s="noop">${tpl?'':fields([{k:'tag',l:'Tag',t:'select',o:['','Gratitude','Idea','Prayer','Win','Lesson','Vent'],add:1},{k:'date',l:'Date',t:'date'},{k:'pin',l:'Pin to top',t:'check'}],ex||{date:UI.jdate||today()})}</form>${ex?'<button type="button" class="btn ghost sm bad" data-a="bdDel">Delete entry</button>':''}</div></details><button type="button" class="btn sm" data-a="bdDone">Done</button></div>
    
-   ${tpl&&tpl.compact?bdCompact(tpl,ex):''}${tpl&&!tpl.compact?`<div class="bdate"><span>📅 Date</span><input type="date" name="date" form="bdform" value="${esc((ex&&ex.date)||today())}"></div>${(tpl.exs||(tpl.ex?[tpl.ex]:[])).map(x=>`<div class="bdate bdx"><span>${esc(x.l)}</span>${x.t==='stars'||x.t==='text'?bdXs(x,ex):x.t==='check'?`<label class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></label>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</div>`).join('')}`:''}
+   ${tpl&&tpl.compact?bdCompact(tpl,ex):''}${tpl&&!tpl.compact?`<div class="bdate"><span>📅 Date</span><input type="date" name="date" form="bdform" value="${esc((ex&&ex.date)||(BD&&BD.tpl&&BD.tpl.tk&&/^nb:/.test(BD.tpl.tk)?today():viewDay()))}"></div>${(tpl.exs||(tpl.ex?[tpl.ex]:[])).map(x=>`<div class="bdate bdx"><span>${esc(x.l)}</span>${x.t==='stars'||x.t==='text'?bdXs(x,ex):x.t==='check'?`<label class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></label>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</div>`).join('')}`:''}
    <div class="bdsc" id="bdsc"><div class="bdb" id="bdboard"></div></div>
    <div class="bdtb"><div id="bdsel" hidden><button type="button" data-a="bdFs" data-d="-1" aria-label="Smaller text" class="txo">A−</button><button type="button" data-a="bdFs" data-d="1" aria-label="Bigger text" class="txo">A+</button><button type="button" data-a="bdBg" aria-label="Note colour" class="txo">🎨</button><button type="button" data-a="bdSz" data-d="-1" aria-label="Smaller photo" class="imo">−</button><button type="button" data-a="bdSz" data-d="1" aria-label="Bigger photo" class="imo">＋</button><button type="button" data-a="bdCrop" class="imo" aria-label="Crop photo">✂︎ Crop</button><button type="button" data-a="bdSaveStk" class="imo" aria-label="Save as sticker">⭐ Save</button><button type="button" data-a="bdRm" class="bad" aria-label="Remove">✕</button></div>
     <div class="bdmain"><button type="button" class="btn ghost sm" data-a="bdText">＋ Text</button><button type="button" class="btn ghost sm" data-a="bdPhoto">📷 Photo</button><button type="button" class="btn ghost sm" data-a="bdDraw">✏️ Draw</button><button type="button" class="btn ghost sm" data-a="bdStk">⭐ Sticker</button><button type="button" class="btn ghost sm" data-a="bdAudio">🎙 Audio</button><button type="button" class="btn ghost sm" data-a="bdLink">🔗 Link</button></div>
@@ -2233,7 +2233,7 @@ A.sbEdit=el=>{const m=el.dataset.m,id=el.dataset.id,M=smSet(m),ex=id?M.bills.fin
        if(ex)Object.assign(ex,o);else M.bills.push(Object.assign({id:uid()},o));save()}})};
 
 /* ================= v2.1: top date/history bar, history log, hold & swipe actions ================= */
-const GKEYS=['way','fast','push','meals','well'],TBK={home:'way',faith:'fast',push:'push',wellness:'well'};
+const GKEYS=['way','fast','push','meals','well','things'],TBK={home:'way',faith:'fast',push:'push',wellness:'well'};
 const finLocked=()=>!!(S.fin.pass&&!UNLOCK);
 const PAGE_NAME={home:'Home',journal:'Journal',faith:'Faith',push:'Push',wellness:'Wellness',things:'Things',finance:'Finance'};
 /* every dated thing in the app, per page: [page, label, ()=>items]. item = {d,t,s,c,id,x} (c=collection key, x=special open action) */
@@ -2267,6 +2267,9 @@ function logItems(page){const all=!PAGE_NAME[page]||page==='home'&&false;
   const pg=['home','more','settings'].includes(page)?null:page;
   return LOGSRC.filter(([p])=>!pg||p===pg).flatMap(([p,l,fn])=>{let r;try{r=fn()}catch(e){r=[]}return r.filter(i=>i.d&&!(i.fin&&finLocked())).map(i=>Object.assign({lab:l,pg:p},i))})}
 function actDays(page){const set=new Set(logItems(page).map(i=>i.d));return d=>set.has(d)}
+/* the day the person is looking at on the current page (today if none). New past-log entries start on this day. */
+const PASTLOG=new Set(['tada','mood','study','prayer','works','give','sunday','strength','cardio','meal','weight','sleep','psym']);
+function viewDay(){const t=S.ui.tab,td=today();let g=null;if(t==='journal')g=UI.jdate;else if(TBK[t]||t==='things')g=gDate(t);return g&&g<=td?g:td}
 function gDate(tab){if(tab==='journal')return UI.jdate||null;return TBK[tab]?dateOf(TBK[tab]):(UI.gd||today())}
 function setG(d){const t=today();UI.gd=d===t?null:d;GKEYS.forEach(k=>UI.dates[k]=d);UI.jdate=d===t?null:d;['fm','rm','give'].forEach(k=>{if(d===t)delete UI.months[k];else UI.months[k]=d.slice(0,7)});render()}
 function topBar(tab){
