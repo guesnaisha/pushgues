@@ -612,7 +612,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.37.0';
+const APP_VER='2.38.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2846,12 +2846,14 @@ const WD_DEF={
  journal:{streak:1,entry:1,latest:1,photo:1,plus:1,compact:0},
  meals:{cal:1,latest:1,protein:1,fiber:1,sugar:1,photo:1,plus:1,compact:0},
  pushing:{tada:1,tasks:1,remind:1,week:1,photo:1,plus:1,compact:0},
- body:{sleep:1,meds:1,period:1,mood:1,plus:1,compact:0}};
+ body:{sleep:1,meds:1,period:1,mood:1,plus:1,compact:0},
+ nb:{latest:1}};
 const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Stewardship'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons']]],
  journal:['Journal',[['streak','Streak (top right)'],['entry','Entry box'],['latest','Latest entry preview'],['photo','Photos'],['plus','＋ button']]],
  meals:['Meals',[['cal','Calories today'],['latest','Latest logged'],['protein','Protein'],['fiber','Fiber'],['sugar','Sugar'],['photo','Photos'],['plus','＋ button']]],
  pushing:['Pushing',[['tada','Ta-Da'],['tasks','BrainDirt'],['remind','Reminders'],['week','Week plan'],['photo','Photos'],['plus','＋ button']]],
- body:['Body',[['sleep','Sleep'],['meds','Meds'],['period','Period'],['mood','Mood'],['plus','＋ button']]]};
+ body:['Body',[['sleep','Sleep'],['meds','Meds'],['period','Period'],['mood','Mood'],['plus','＋ button']]],
+ nb:['Notebooks bookshelf',[['latest','Latest entries (large)']]]};
 function wdCfg(){const o={},c=(S.set&&S.set.wd)||{};Object.keys(WD_DEF).forEach(k=>{o[k]=Object.assign({},WD_DEF[k],c[k]||{})});return o}
 function wdThumb(src,max,q){return new Promise(res=>{if(!src||typeof src!=='string'||src.slice(0,5)!=='data:'){res('');return}const im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q||.6))}catch(e){res('')}};im.onerror=()=>res('');im.src=src})}
 function wdImgs(x,n){const o=[];if(!x)return o;(x.blocks||[]).forEach(b=>{if(b&&b.t==='i'&&b.v)o.push(b.v)});(x.board||[]).forEach(b=>{if(b&&b.t==='i'&&b.v&&!o.includes(b.v))o.push(b.v)});if(x.photo&&!o.includes(x.photo))o.push(x.photo);(x.imgs||[]).forEach(v=>{if(typeof v==='string'&&!o.includes(v))o.push(v)});return o.slice(0,n||1)}
@@ -2894,6 +2896,7 @@ async function wdBuild(){
    meds:{total:ds.length,taken:ds.filter(x=>lg[x.key]).length,list:ds.slice(0,6).map(x=>({n:x.m.name,t:x.t,on:!!lg[x.key]}))},
    period:ci.next?{days:dt,next:ci.next,phase:ph,avg:ci.avg}:null,
    mood:{v:mv,avg:moods7.length?+(sum(moods7)/moods7.length).toFixed(1):0}}}
+ try{out.nb=await wdNb()}catch(e){out.nb=null}
  return out}
 let WD_LAST='',WD_SAVED=0,WD_BUSY=false;
 async function wdPush(manual){if(WD_BUSY)return;if(!gHas()){if(manual)toast('Connect Dropbox first (Sync card).');return}
@@ -2918,7 +2921,7 @@ A.wdMode=el=>{const w=el.dataset.w;S.set.wd=S.set.wd||{};S.set.wd[w]=Object.assi
 A.wdCode=async()=>{const k=lsg('pg_dcid'),r=lsg('pg_dref');if(!k||!r){toast('Connect Dropbox first (Sync card).');return}
  const code='PGW1:'+btoa(JSON.stringify({k,r}));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
  if(ok)toast('Setup code copied. Paste it when the widget script asks.');else sheet('Widget setup code',`<p class="mut" style="font-size:.85em">Select all and copy this, then run the widget script. Keep it private.</p><textarea readonly style="width:100%;height:110px;font-size:.75em" onfocus="this.select()">${esc(code)}</textarea>`)};
-A.wdHelp=()=>sheet('Set up the widgets',`<div class="callout" style="font-size:.9em;line-height:1.5"><ol style="padding-left:18px;margin:6px 0"><li>Turn on <b>Dropbox sync</b> (Settings → Sync).</li><li>Install the free <b>Scriptable</b> app from the App Store.</li><li>Add the <b>PushGues Widgets</b> script in Scriptable (from the guide).</li><li>Here, tap <b>Copy widget setup code</b>, then run the script once and allow the paste.</li><li>Long-press your Home Screen → ＋ → Scriptable → pick a size → Edit Widget → Script: PushGues Widgets, Parameter: <b>journal</b>, <b>meals</b>, <b>way</b>, <b>pushing</b> or <b>body</b>.</li></ol></div>`);
+A.wdHelp=()=>sheet('Set up the widgets',`<div class="callout" style="font-size:.9em;line-height:1.5"><ol style="padding-left:18px;margin:6px 0"><li>Turn on <b>Dropbox sync</b> (Settings → Sync).</li><li>Install the free <b>Scriptable</b> app from the App Store.</li><li>Add the <b>PushGues Widgets</b> script in Scriptable (from the guide).</li><li>Here, tap <b>Copy widget setup code</b>, then run the script once and allow the paste.</li><li>Long-press your Home Screen → ＋ → Scriptable → pick a size → Edit Widget → Script: PushGues Widgets, Parameter: <b>journal</b>, <b>meals</b>, <b>way</b>, <b>pushing</b>, <b>body</b> or <b>notebooks</b>.</li></ol></div>`);
 function wdCard(){const c=wdCfg(),last=+lsg('pg_wdlast')||0;
  const head=`<p class="mut" style="font-size:.85em;margin:0 0 8px">Choose what each Home Screen widget shows. Widgets read a small summary kept in your Dropbox. Needs Dropbox sync and the Scriptable app.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a="wdNow">Update widgets now</button><button class="btn sm ghost" data-a="wdCode">Copy widget setup code</button><button class="btn sm ghost" data-a="wdHelp">How to set up</button></div><small class="mut">${esc(UI.wdMsg||(last?'Last update '+new Date(last).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not updated yet.'))}</small>`;
  const blocks=Object.keys(WD_LAB).map((w,i)=>{const [name,items]=WD_LAB[w],cf=c[w],hasM='compact' in cf;
@@ -4005,6 +4008,19 @@ mark{background:color-mix(in srgb,#f2c14e 55%,transparent);color:inherit;border-
 .nbst{flex:1;height:44px;display:flex;justify-content:center;align-items:center;gap:0;background:var(--sub);border-radius:12px}.nbst button{font-size:26px;line-height:1;padding:0 6px;color:var(--mut);opacity:.4}.nbst button.on{color:#e0a82e;opacity:1}
 .menu small.nbsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 `;document.head.appendChild(s)})();
+
+/* ---- bookshelf widget data: each spine is drawn here (name sideways) and sent to the Scriptable widget as a small picture ---- */
+function nbRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r[0],b);x.lineTo(a+w-r[1],b);x.quadraticCurveTo(a+w,b,a+w,b+r[1]);x.lineTo(a+w,b+h-r[2]);x.quadraticCurveTo(a+w,b+h,a+w-r[2],b+h);x.lineTo(a+r[3],b+h);x.quadraticCurveTo(a,b+h,a,b+h-r[3]);x.lineTo(a,b+r[0]);x.quadraticCurveTo(a,b,a+r[0],b);x.closePath()}
+function nbSpine(b,n){const W=Math.round((30+Math.min(24,n*1.5))*3.3),H=300,hs=Math.round(H*(.88+(nbHash(b.id)%13)/100)),y0=H-hs,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle=b.col;nbRR(x,0,y0,W,hs,[14,14,5,5]);x.fill();x.save();nbRR(x,0,y0,W,hs,[14,14,5,5]);x.clip();x.fillStyle='rgba(255,255,255,.14)';x.fillRect(0,y0,Math.round(W*.09),hs);x.fillStyle='rgba(0,0,0,.2)';x.fillRect(W-Math.round(W*.1),y0,Math.round(W*.1),hs);x.restore();
+  const is=58,ty=y0+12+is+16;x.textAlign='center';x.textBaseline='top';x.font=is+'px -apple-system,"Apple Color Emoji",sans-serif';x.fillStyle='#fff';x.fillText(b.ic||'📓',W/2,y0+12);
+  x.save();x.fillStyle=nbInk(b.col);let fs=32;x.font='700 '+fs+'px -apple-system,system-ui,sans-serif';x.translate(W/2,ty);x.rotate(Math.PI/2);x.textAlign='left';x.textBaseline='middle';
+  const av=hs-(ty-y0)-14;let t=String(b.name||'');while(fs>22&&x.measureText(t).width>av){fs-=2;x.font='700 '+fs+'px -apple-system,system-ui,sans-serif'}if(x.measureText(t).width>av){while(t.length>1&&x.measureText(t+'…').width>av)t=t.slice(0,-1);t=t.trimEnd()+'…'}x.fillText(t,0,0);x.restore();
+  if(b.pin){x.fillStyle='#f2c14e';x.beginPath();x.moveTo(W-44,y0);x.lineTo(W-14,y0);x.lineTo(W-14,y0+54);x.lineTo(W-29,y0+42);x.lineTo(W-44,y0+54);x.closePath();x.fill()}
+  return {w:+(W/H).toFixed(4),img:c.toDataURL('image/png')}}
+async function wdNb(){const N=NB(),o=nbOrd().slice(0,16);if(!o.length)return null;
+  return {books:o.map(b=>{const n=nbEnts(b.id).length,s=nbSpine(b,n);return {id:b.id,n:b.name,pin:b.pin?1:0,c:n,w:s.w,img:s.img}}),entries:(S.nbe||[]).length,
+    latest:(S.nbe||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.ts||0)-(a.ts||0)).slice(0,3).map(e=>{const b=nbBook(e.nb);return {t:String(e.title||'Untitled').slice(0,40),b:b?b.name:'',c:b?b.col:'#888888',d:e.date?fmtDate(e.date,{month:'short',day:'numeric'}):'',r:e.rating||0}})}}
 
 </script>
 </body>
