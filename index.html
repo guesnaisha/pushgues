@@ -57,6 +57,7 @@ small{font-size:.8em}
 .ph{margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .ph h2{font-size:24px;font-weight:700;letter-spacing:-.025em}
 .ph small{display:block;margin-top:2px}
+.mnc textarea{width:100%;font-size:16px;box-sizing:border-box;margin-top:6px}.mnb{display:flex;justify-content:flex-end;margin:8px 0 2px}.mnh{margin-top:6px}.mnl{margin-top:4px}.mne{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.mne>div{flex:1;min-width:0}.mne p{margin:2px 0 0;font-size:.95em;word-break:break-word}.mne button{flex:none;color:var(--mut);padding:4px 8px}
 .back{color:var(--mut);font-size:13px;margin-bottom:6px;display:inline-block}
 #swbk{position:fixed;left:4px;top:50%;z-index:60;width:38px;height:38px;border-radius:50%;background:var(--surf);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;color:var(--mut);opacity:0;pointer-events:none;transform:translate(0,-50%)}#swbk.go{color:var(--acc);border-color:var(--acc)}
 
@@ -607,13 +608,13 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
  fasts:[],studies:[],prayers:[],give:[],works:[],topics:[],sunday:[],nbe:[],
  work:[],wroutines:[],weights:[],meals:[],
  shop:[],prep:[],plan:['','','','','','',''],
- meds:[],medlog:{},period:[],psym:[],
+ meds:[],medlog:{},mednotes:[],period:[],psym:[],
  routines:[],where:[],leave:[],remind:[],
  fin:{pass:null,bills:[],income:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.40.2';
+const APP_VER='2.40.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -988,6 +989,7 @@ PAGES.home=()=>{
     if(cur||prev){txt=d===0?'= yday':`${d>0?'▲':'▼'} ${fmt(Math.abs(d))}`;if(mode!=='n'&&d!==0)cls=d>0?'up':'dn'}else txt='yday —';
     return `<button class="tile" data-a="tile" data-k="${k}"><small class="mut">${l}</small><b>${val}</b><i class="${cls}">${txt}</i></button>`};
   const tadas=S.tada.filter(x=>x.date===t).slice().reverse(),tasks=S.tasks.filter(x=>!x.done&&x.due&&x.due>=t).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9')||(p.pri==='High'?-1:0)-(q.pri==='High'?-1:0));
+  const bdAll=S.tasks.filter(x=>!x.done).slice().sort((p,q)=>(p.due?0:1)-(q.due?0:1)||(p.due||'').localeCompare(q.due||'')||(p.pri==='High'?-1:0)-(q.pri==='High'?-1:0));
   const due=S.remind.filter(r=>remDue(r));
   const stale=!S.lastBackup||Date.now()-S.lastBackup>7*864e5,hasData=S.journal.length+S.work.length+S.meals.length+S.fasts.length+S.tasks.length+S.tada.length>0;
   return `
@@ -1011,9 +1013,9 @@ PAGES.home=()=>{
   <div class="grid2">
     <section class="card tadap"><div class="ch"><h3>Ta-Da</h3><small>points</small></div>
       <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button></section>
-    <section class="card"><div class="ch"><h3>BrainDirt</h3><small>${tasks.length} upcoming</small></div>
-      ${tasks.slice(0,6).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div><small>${x.due===t?'Today':fmtDate(x.due)}</small></div>`).join('')||empty('Nothing coming up.')}
-      <button class="more-r" data-a="goThings" data-v="tasks">Open BrainDirt ›</button></section>
+    <section class="card"><div class="ch"><h3>BrainDirt</h3><small>${bdAll.length} open</small></div>
+      ${bdAll.slice(0,6).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div>${x.due?`<small>${x.due===t?'Today':fmtDate(x.due)}</small>`:''}</div>`).join('')||empty('Nothing here yet.')}
+      <button class="more-r" data-a="goThings" data-v="tasks">${bdAll.length>6?'See all '+bdAll.length+' in BrainDirt ›':'Open BrainDirt ›'}</button></section>
   </div>
   ${S.plan&&Object.values(S.plan).some(x=>String(x||'').trim())?planDash():''}
   ${funCard()}`};
@@ -2039,7 +2041,7 @@ function planOf(ws){S.planH=S.planH||{};if(S.planH[ws])return S.planH[ws];return
 function planDash(){const sel=gDate('things')||today(),ws=planWeek(sel),pl=planOf(ws),t=today();S.planDone=S.planDone||{};
   const wl=fmtDate(ws,{month:'short',day:'numeric'})+' – '+fmtDate(addDays(ws,6),{month:'short',day:'numeric'});
   const rows=[1,2,3,4,5,6,0].map((i,k)=>{const dt=addDays(ws,k),dn=!!S.planDone[dt],fut=dt>t;return `<div class="row" style="align-items:flex-start"><div style="width:44px;font-weight:600;font-size:.85em">${WD[i].slice(0,3)}<br><small class="mut" style="font-weight:400">${parse(dt).getDate()}</small></div><div class="g"><span style="white-space:normal;color:var(--txt);font-size:.95em;${dn?'text-decoration:line-through;opacity:.6':''}">${esc(pl[i])||'<small class="mut">—</small>'}</span></div>${pl[i]&&!fut?`<button class="mxc2 ${dn?'on':''}" data-a="planDone" data-d="${dt}" aria-label="Done">✓</button>`:''}</div>`}).join('');
-  return card('Week plan · '+wl,`<button class="btn ghost sm" data-a="editPlan">Edit</button>`,rows)+`<p class="mut" style="font-size:.8em;text-align:center;margin-top:6px">Use ‹ › above to see past weeks.</p>`}
+  return card('Week plan · '+wl,`<button class="btn ghost sm" data-a="editPlan">Edit</button>`,rows)}
 A.planDone=el=>{const d=el.dataset.d;S.planDone=S.planDone||{};if(S.planDone[d])delete S.planDone[d];else S.planDone[d]=true;save();render()};
 A.editPlan=()=>{const ws=planWeek(gDate('things')||today()),pl=planOf(ws);sheet('Week plan · '+fmtDate(ws,{month:'short',day:'numeric'}),[1,2,3,4,5,6,0].map(i=>fld({k:'d'+i,l:WD[i],t:'area',r:2},{['d'+i]:pl[i]})).join(''),{on:d=>{const a=['','','','','','',''];for(let i=0;i<7;i++)a[i]=d['d'+i]||'';S.planH=S.planH||{};S.planH[ws]=a;if(ws===planWeek(today()))S.plan=a;save()}})};
 
@@ -3097,7 +3099,15 @@ function medsDash(){
    +`</section>`
    +`<section class="card tight mdc"><div class="ch"><h3>All meds · tap to edit</h3></div>`
    +(S.meds.length?S.meds.map(m=>{const multi=!m.prn&&mxSlots(m).length>1,det=[m.dose?esc(m.dose):'',m.prn?'':mxDays(medDays(m)),m.with&&m.with!=='Anytime'?esc(m.with.toLowerCase().replace('with food','food').replace('before bed','bed').replace('empty stomach','empty')):''].filter(Boolean).join(' · ')+(m.active===false?' · paused':'');return `<div class="mdr tap" data-a="mxEdit" data-id="${m.id}"><span class="mdn" style="${multi?'white-space:normal':''}"><b>${esc(m.name)}</b> <i>${det}</i>${multi?`<br><i>${tl(m)}</i>`:''}</span>${multi?'':`<span class="mdt">${tl(m)}</span>`}</div>`}).join(''):empty('Nothing yet.'))
+   +`</section>`+mnHTML()}
+/* ---- med notes ---- */
+function mnHTML(){const L=(S.mednotes||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0)),d=dateOf('well');
+  return `<section class="card tight mdc mnc"><div class="ch"><h3>Notes</h3><small class="mut">${fmtDate(d)}</small></div><textarea id="mnote" rows="3" placeholder="Side effects, questions for your doctor, changes…" enterkeyhint="enter"></textarea><div class="mnb"><button type="button" class="btn sm" data-a="mnAdd">Add note</button></div>`
+   +(L.length?`<button type="button" class="mxas mnh" data-a="mnHist">History (${L.length}) <i>${UI.mnH?'▴':'▾'}</i></button>${UI.mnH?`<div class="mnl">${L.map(n=>`<div class="mne"><div><small class="mut">${fmtDate(n.date)}</small><p>${esc(n.text).replace(/\n/g,'<br>')}</p></div><button type="button" data-a="mnDel" data-id="${n.id}" aria-label="Delete note">✕</button></div>`).join('')}</div>`:''}`:'')
    +`</section>`}
+A.mnAdd=()=>{const t=($('#mnote')||{}).value||'';if(!t.trim()){toast('Type a note first');return}(S.mednotes=S.mednotes||[]).push({id:uid(),ts:Date.now(),date:dateOf('well'),text:t.trim()});UI.mnH=1;save();render();toast('Note added')};
+A.mnHist=()=>{UI.mnH=!UI.mnH;render()};
+A.mnDel=el=>{const i=(S.mednotes||[]).findIndex(n=>n.id===el.dataset.id);if(i<0)return;const [n]=S.mednotes.splice(i,1);save();render();undoToast('Note deleted',()=>{S.mednotes.splice(Math.min(i,S.mednotes.length),0,n);save();render()})};
 /* ---- tiles ---- */
 A.mxTile=el=>{const d=dateOf('well'),k=el.dataset.k,o=dosesOn(d).find(x=>x.key===k);if(!o)return;
   if(o.m.prn){const L=mxLog(d,k);if(!L.length){(S.medlog[d]=S.medlog[d]||{})[k]=[hm()];save();render();toast('Logged '+fmtTime(hm()))}else mxLogSheet(o.m.id)}
