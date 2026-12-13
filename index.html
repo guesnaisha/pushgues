@@ -614,7 +614,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.40.3';
+const APP_VER='2.40.4';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3909,7 +3909,8 @@ function nbShelfHTML(){
     const W=Math.max(240,Math.min(560,document.documentElement.clientWidth||390)-32);
     return `<div class="nbrow3" style="height:${H}px"><img src="${res.url}" alt="" draggable="false">${res.pos.map(p=>{const b=nbBook(p.id);return `<button type="button" class="nbsp nb3${nbSelOn(p.id)}" data-a="nbBook" data-id="${p.id}" aria-label="${esc(b.name)}" style="left:${p.x}px;width:${p.w}px;top:${p.t}px;height:${p.h}px"><i class="nbtick">✓</i></button>`}).join('')}${hasAdd?`<button type="button" class="nbspn nb3add" data-a="nbNew" aria-label="New notebook" style="left:${res.end}px;top:${res.sy-56}px">＋</button>`:''}</div>`}).join('');
   const first=pin.length?'p':'r';
-  return (pin.length?`<div class="nbsec">📌 Favorites</div>${draw(pin,0,plant)}`:'')+(rest.length||!pin.length?`<div class="nbsec">${pin.length?'Library':'My shelf'}</div>`:'')+(rest.length||!pin.length?draw(rest,1,plant&&!pin.length):draw([],1,false))}
+  const inner=(pin.length?`<div class="nbsec">📌 Favorites</div>${draw(pin,0,plant)}`:'')+(rest.length||!pin.length?`<div class="nbsec">${pin.length?'Library':'My shelf'}</div>`:'')+(rest.length||!pin.length?draw(rest,1,plant&&!pin.length):draw([],1,false));
+  return SC.bg?`<div class="nbshbg" style="background:${SC.bg};--mut:${nbInk(SC.bg)};--txt:${nbInk(SC.bg)}">${inner}</div>`:inner}
 function nbCardsHTML(){return `<div class="nbgrid">${nbOrd().map(b=>{const n=nbEnts(b.id).length;return `<button type="button" class="nbcv${nbSelOn(b.id)}" data-a="nbBook" data-id="${b.id}" style="background:linear-gradient(145deg,${b.col},${nbDark(b.col,.7)});color:${nbTi(b)}">${b.ic?`<i class="nbe1">${b.ic}</i>`:''}<b>${esc(b.name)}</b><small>${n} ${n===1?'entry':'entries'}</small>${b.pin?'<u></u>':''}<i class="nbtick">✓</i></button>`}).join('')}<button type="button" class="nbcv nbnew" data-a="nbNew"><span>＋</span>New notebook</button></div>`}
 function nbListHTML(){const o=nbOrd(),pin=o.filter(b=>b.pin),rest=o.filter(b=>!b.pin);
   return (pin.length?`<div class="nbsec">📌 Pinned</div><div class="nblist">${pin.map(b=>nbListRow(b)).join('')}</div>`:'')+(rest.length?`<div class="nbsec">${pin.length?'All notebooks':'Notebooks'}</div><div class="nblist">${rest.map(b=>nbListRow(b)).join('')}</div>`:'')+`<button type="button" class="btn ghost block nbadd" data-a="nbNew">＋ New notebook</button>`}
