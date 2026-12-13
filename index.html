@@ -58,6 +58,7 @@ small{font-size:.8em}
 .ph h2{font-size:24px;font-weight:700;letter-spacing:-.025em}
 .ph small{display:block;margin-top:2px}
 .mnc textarea{width:100%;font-size:16px;box-sizing:border-box;margin-top:6px}.mnb{display:flex;justify-content:flex-end;margin:8px 0 2px}.mnh{margin-top:6px}.mnl{margin-top:4px}.mne{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.mne>div{flex:1;min-width:0}.mne p{margin:2px 0 0;font-size:.95em;word-break:break-word}.mne button{flex:none;color:var(--mut);padding:4px 8px}
+.pm{letter-spacing:.14em;color:var(--mut);font-weight:600}
 .back{color:var(--mut);font-size:13px;margin-bottom:6px;display:inline-block}
 #swbk{position:fixed;left:4px;top:50%;z-index:60;width:38px;height:38px;border-radius:50%;background:var(--surf);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;color:var(--mut);opacity:0;pointer-events:none;transform:translate(0,-50%)}#swbk.go{color:var(--acc);border-color:var(--acc)}
 
@@ -591,6 +592,9 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const diffDays=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 const fmtDate=(s,o={month:'short',day:'numeric'})=>s?parse(s).toLocaleDateString(undefined,o):'';
 const fmtTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'})};
+const isLk=()=>{try{return !!(window.__gLocked&&window.__gLocked())}catch(e){return false}};
+const PM=n=>isLk()?'<span class="pm">••••</span>':money(n);
+const pvOn=()=>{try{return !!(window.__gPvOn&&window.__gPvOn())}catch(e){return false}};
 const money=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
 const sum=(a,f)=>a.reduce((t,x)=>t+(f?f(x):x),0);
@@ -614,7 +618,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.40.4';
+const APP_VER='2.40.5';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -967,9 +971,9 @@ function wayCard(){
   const tt=today(),fl=S.fasts.slice().sort((a,b)=>b.start.localeCompare(a.start)).slice(0,3).map(x=>{const tot=fastTotal(x),dn=fastDone(x),act=x.start<=tt&&(!x.end||tt<=x.end);return `<div class="row tap" data-a="openFastId" data-id="${x.id}" style="padding:7px 0">${th(x)}<div class="g"><b>${esc(x.name||x.type)}</b><span>${fmtDate(x.start)} – ${x.end?fmtDate(x.end):'ongoing'}</span></div><div class="r">${x.done?'<span class="chip ok">Complete</span>':act?'<span class="chip acc">Active</span>':''}<br><small>${dn}/${tot}</small></div></div>`}).join('');
   const fastP=hd('Biblical Fasting Center',`<button class="btn sm" data-a="newFast">Fasting Journey ＋</button>`)+(f?fb:'')+(fl?`<div class="sub-h">Recent fasts</div>${fl}`:(f?'':empty('No fasts yet. Tap “Fasting Journey” to set up your first one.')));
   const pct=num(S.set.tithePct)||10,pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),due=pay*pct/100,tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=due-tithed;
-  const tith=hd('Tithe owed')+`<div class="kv"><div><small>Owed (${pct}%)</small><b>${money(due)}</b></div><div><small>Tithed</small><b>${money(tithed)}</b></div><div><small>${left>0?'Still to give':'Ahead by'}</small><b class="${left>0?'dn':'up'}">${money(Math.abs(left))}</b></div></div>
+  const tith=hd('Tithe owed')+`<div class="kv"><div><small>Owed (${pct}%)</small><b>${PM(due)}</b></div><div><small>Tithed</small><b>${money(tithed)}</b></div><div><small>${left>0?'Still to give':'Ahead by'}</small><b class="${left>0?'dn':'up'}">${PM(Math.abs(left))}</b></div></div>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm" data-a="logPay" data-k="paycheck">Log paycheck</button><button class="btn sm" data-a="logPay" data-k="tithe">Log tithe given</button></div>`;
-  const L=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',fww],['tithe','Tithe owed',left>0?money(left):'On track',tith],['fast','Fasting',fsum,fastP]];
+  const L=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',fww],['tithe','Tithe owed',isLk()?'🔒':left>0?money(left):'On track',tith],['fast','Fasting',fsum,fastP]];
   const R=[['prayer','Prayer',op.length+' open',pray],['bible','Study Bible',st?esc(st.passage||'Study'):'Start a study',bible],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),topics]];
   const rows=L.map(([k,t,sm,panel],n)=>{const o=!!W[k],[rk,rl,rs,rp]=R[n],ro=!!W[rk],on=!!ck0[rk];
     return `<button class="wt ${o?'open':''}" data-a="wayC" data-k="${k}" aria-expanded="${o}"><span><b>${t}</b><small>${sm}</small></span><i class="wch">${o?'−':'＋'}</i></button>`
@@ -1479,13 +1483,13 @@ function givingDash(){
   +card('Overview',`<small>${money(mg)} this month</small>`,`${mbar('give')}
    <div class="kv"><div><small>Tithe</small><b>${money(by('tithe'))}</b></div><div><small>Offering</small><b>${money(by('offering'))}</b></div><div><small>Giving</small><b>${money(by('giving'))}</b></div></div>
    <div class="sub-h">All time</div>
-   <div class="kv"><div><small>Tithe owed (all paychecks)</small><b>${money(due)}</b></div><div><small>Tithed</small><b>${money(tithed)}</b></div><div><small>${left>0?'Still to give':'Ahead by'}</small><b class="${left>0?'dn':'up'}">${money(Math.abs(left))}</b></div></div>
-   <div class="bar"><i style="width:${due?Math.min(100,Math.round(tithed/due*100)):0}%"></i></div><small>${money(all)} total given</small>`)
+   <div class="kv"><div><small>Tithe owed (all paychecks)</small><b>${PM(due)}</b></div><div><small>Tithed</small><b>${money(tithed)}</b></div><div><small>${left>0?'Still to give':'Ahead by'}</small><b class="${left>0?'dn':'up'}">${PM(Math.abs(left))}</b></div></div>
+   <div class="bar"><i style="width:${isLk()?0:due?Math.min(100,Math.round(tithed/due*100)):0}%"></i></div><small>${money(all)} total given</small>`)
   +paychecksCard(pct)
-  +card('History',`<span style="display:flex;gap:8px;align-items:center"><button type="button" class="chip" data-a="giveAll">${UI.giveAll?'This month':'Show all'}</button>${plus('give')}</span>`,S.give.length?S.give.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(g=>UI.giveAll||g.date.startsWith(m)).map(g=>`<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}">${th(g)}<div class="g"><b>${g.kind==='paycheck'?'Paycheck':GKIND[g.kind]||g.kind}</b><span>${g.kind==='paycheck'&&(g.ps||g.pe)?gLbl(g):fmtDate(g.date)}${g.kind==='tithe'&&g.pid&&S.give.find(x=>x.id===g.pid)?' · for '+gLbl(S.give.find(x=>x.id===g.pid))+' paycheck':''}${g.note?' · '+esc(g.note):''}</span></div><div class="r ${g.kind==='paycheck'?'mut':''}">${money(g.amount)}</div></div>`).join('')||empty('Nothing logged this month.'):empty('Log a paycheck to calculate your tithe.'))}
+  +card('History',`<span style="display:flex;gap:8px;align-items:center"><button type="button" class="chip" data-a="giveAll">${UI.giveAll?'This month':'Show all'}</button>${plus('give')}</span>`,S.give.length?S.give.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(g=>UI.giveAll||g.date.startsWith(m)).map(g=>`<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}">${th(g)}<div class="g"><b>${g.kind==='paycheck'?'Paycheck':GKIND[g.kind]||g.kind}</b><span>${g.kind==='paycheck'&&(g.ps||g.pe)?gLbl(g):fmtDate(g.date)}${g.kind==='tithe'&&g.pid&&S.give.find(x=>x.id===g.pid)?' · for '+gLbl(S.give.find(x=>x.id===g.pid))+' paycheck':''}${g.note?' · '+esc(g.note):''}</span></div><div class="r ${g.kind==='paycheck'?'mut':''}">${g.kind==='paycheck'?PM(g.amount):money(g.amount)}</div></div>`).join('')||empty('Nothing logged this month.'):empty('Log a paycheck to calculate your tithe.'))}
 function paychecksCard(pct){const L=gPays();if(!L.length)return '';
   return card('Paychecks',`<small>${L.length}</small>`,L.slice(0,UI.payAll?99:6).map(g=>{const due=num(g.amount)*pct/100,paid=gPaid(g.id),left=due-paid;
-   return `<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}"><div class="g"><b>${gLbl(g)}</b><span>${money(g.amount)} · tithe ${money(due)} · paid ${money(paid)}</span></div><div class="r ${left>0.005?'dn':'up'}">${left>0.005?money(left)+' left':'✓ paid'}</div></div>`}).join('')
+   return `<div class="row tap" data-a="edit" data-c="give" data-id="${g.id}"><div class="g"><b>${gLbl(g)}</b><span>${PM(g.amount)} · tithe ${PM(due)} · paid ${money(paid)}</span></div><div class="r ${left>0.005?'dn':'up'}">${left>0.005?PM(left)+' left':'✓ paid'}</div></div>`}).join('')
    +(L.length>6?`<button type="button" class="btn ghost sm block" style="margin-top:8px" data-a="payAll">${UI.payAll?'Show fewer':'Show all '+L.length}</button>`:'')
    +(()=>{const u=sum(S.give.filter(t=>t.kind==='tithe'&&!t.pid),t=>num(t.amount));return u?`<small class="mut">General tithes not linked to a paycheck: ${money(u)}</small>`:''})())}
 A.payAll=()=>{UI.payAll=!UI.payAll;render()};
@@ -2247,7 +2251,7 @@ const LOGSRC=[
  ['home','Mood',()=>S.moods.map(m=>({d:m.date,t:'Mood '+['','😞','😕','😐','🙂','😄'][m.v||3],s:m.note||'',c:'mood',id:m.id,ts:m.ts}))],
  ['faith','Prayer',()=>S.prayers.map(p=>({d:p.date,t:lbl(p.title,p.text),s:'Prayer',c:'prayer',id:p.id,ts:p.ts}))],
  ['faith','Study',()=>S.studies.map(p=>({d:p.date,t:lbl(p.passage,p.title),s:'Bible study',c:'study',id:p.id,ts:p.ts}))],
- ['faith','Giving',()=>S.give.map(g=>({d:g.date,t:money(g.amount),s:({paycheck:'Paycheck',tithe:'Tithe',offering:'Offering',giving:'Giving'})[g.kind]||'',c:'give',id:g.id,ts:g.ts}))],
+ ['faith','Giving',()=>S.give.map(g=>({d:g.date,t:(g.kind==='paycheck'&&isLk())?'••••':money(g.amount),s:({paycheck:'Paycheck',tithe:'Tithe',offering:'Offering',giving:'Giving'})[g.kind]||'',c:'give',id:g.id,ts:g.ts}))],
  ['faith','Works',()=>S.works.map(w=>({d:w.date,t:w.text,s:'Faith in works',c:'works',id:w.id,ts:w.ts}))],
  ['faith','Sunday’s Best',()=>S.sunday.map(w=>({d:w.date,t:w.title,s:w.church||'Sunday’s Best',c:'sunday',id:w.id,ts:w.ts}))],
  ['faith','Fast reflection',()=>S.fasts.flatMap(f=>Object.keys(f.refl||{}).map(d=>({d,t:lbl(f.name,f.type),s:'Reflection'+(f.refl[d].done?' ✓':''),c:'fast',id:f.id,x:'openFast',ts:0})))],
@@ -2865,13 +2869,13 @@ setTimeout(()=>{try{if(hkFixSleep()){save();render()}}catch(e){}},800);
 
 /* ===== Home Screen widgets: summary file for the Scriptable widgets + Settings → Widgets ===== */
 const WD_DEF={
- way:{plus:1,photo:1,t0:1,t1:1,t2:1,t3:1,t4:1,t5:1},
+ way:{plus:1,photo:1,t0:1,t1:1,t2:1,t3:1,t4:1,t5:1,tith:0},
  journal:{streak:1,entry:1,latest:1,photo:1,plus:1,compact:0},
  meals:{cal:1,latest:1,protein:1,fiber:1,sugar:1,photo:1,plus:1,compact:0},
  pushing:{tada:1,tasks:1,remind:1,week:1,photo:1,plus:1,compact:0},
  body:{sleep:1,meds:1,period:1,mood:1,plus:1,compact:0},
  nb:{latest:1,d3:1,plant:1}};
-const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Stewardship'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons']]],
+const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Stewardship'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons'],['tith','Show tithe numbers (when privacy lock is on)']]],
  journal:['Journal',[['streak','Streak (top right)'],['entry','Entry box'],['latest','Latest entry preview'],['photo','Photos'],['plus','＋ button']]],
  meals:['Meals',[['cal','Calories today'],['latest','Latest logged'],['protein','Protein'],['fiber','Fiber'],['sugar','Sugar'],['photo','Photos'],['plus','＋ button']]],
  pushing:['Pushing',[['tada','Ta-Da'],['tasks','BrainDirt'],['remind','Reminders'],['week','Week plan'],['photo','Photos'],['plus','＋ button']]],
@@ -2888,9 +2892,9 @@ async function wdBuild(){
  {const pct=num(S.set.tithePct)||10,pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)*(num(g.pc)||pct)/100)-tithed,f=fastOn(t),op=S.prayers.filter(p=>!p.answered),st=S.studies.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   let fs='No fast';if(f){const idx=diffDays(t,f.start)+1;fs=idx>0?'Day '+idx+' of '+fastTotal(f):'Starts '+fmtDate(f.start)}
   const last=a=>a.slice().sort((x,y)=>wdTs(y).localeCompare(wdTs(x)))[0];
-  const rows=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',null],['prayer','Prayer',op.length+' open',last(S.prayers)],['tithe','Stewardship',left>0?money(left):'On track',null],['bible','Study Bible',st?String(st.passage||'Study'):'Start a study',st],['fast','Fasting',fs,last(S.fasts)],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),last(S.topics)]];
+  const rows=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',null],['prayer','Prayer',op.length+' open',last(S.prayers)],['tithe','Stewardship',(pvOn()&&!(wdCfg().way||{}).tith)?'🔒':left>0?money(left):'On track',null],['bible','Study Bible',st?String(st.passage||'Study'):'Start a study',st],['fast','Fasting',fs,last(S.fasts)],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),last(S.topics)]];
   const top3=(a,fn)=>a.slice().sort((x,y)=>wdTs(y).localeCompare(wdTs(x))).slice(0,3).map(fn).filter(Boolean).map(t=>String(t).replace(/\s+/g,' ').slice(0,60));
-  const L3={fww:top3(S.works,x=>(x.done?'● ':'○ ')+(x.text||'')),prayer:top3(S.prayers,x=>(x.answered?'✓ ':'')+(x.title||'')),tithe:['Tithe owed '+money(Math.max(0,left)),'Tithed '+money(tithed),'Others '+money(sum(S.give.filter(x=>x.kind==='offering'||x.kind==='giving'||x.kind==='other'),x=>num(x.amount)))],bible:top3(S.studies,x=>x.passage||'Study'),fast:top3(S.fasts,x=>(x.title||x.name||'Fast')+(x.start?' · '+fmtDate(x.start):'')),topics:top3(S.topics,x=>x.title||'')};
+  const L3={fww:top3(S.works,x=>(x.done?'● ':'○ ')+(x.text||'')),prayer:top3(S.prayers,x=>(x.answered?'✓ ':'')+(x.title||'')),tithe:(pvOn()&&!(wdCfg().way||{}).tith)?['Tithe owed 🔒','Tithed 🔒','Others '+money(sum(S.give.filter(x=>x.kind==='offering'||x.kind==='giving'||x.kind==='other'),x=>num(x.amount)))]:['Tithe owed '+money(Math.max(0,left)),'Tithed '+money(tithed),'Others '+money(sum(S.give.filter(x=>x.kind==='offering'||x.kind==='giving'||x.kind==='other'),x=>num(x.amount)))],bible:top3(S.studies,x=>x.passage||'Study'),fast:top3(S.fasts,x=>(x.title||x.name||'Fast')+(x.start?' · '+fmtDate(x.start):'')),topics:top3(S.topics,x=>x.title||'')};
   out.way=[];for(const r of rows){out.way.push({k:r[0],n:r[1],s:r[2],l:L3[r[0]]||[],img:(await T(r[3],1,200))[0]||''})}}
  /* Journal */
  {const j=S.journal.slice().sort((a,b)=>wdTs(b).localeCompare(wdTs(a)))[0];
@@ -3643,6 +3647,7 @@ const frOf=()=>G().fr||S.set.payFreq||'';
 /* privacy */
 const PV=()=>Object.assign({on:false,lock:true,blur:true},S.set.gPriv||{});
 const locked=()=>{const p=PV();return !!(p.on&&S.fin&&S.fin.pass&&!UI.gUnlock&&!UNLOCK)};
+window.__gLocked=locked;window.__gPvOn=()=>{const p=PV();return !!(p.on&&S.fin&&S.fin.pass)};
 document.addEventListener('visibilitychange',()=>{const p=PV();
   if(document.hidden){if(p.on&&p.blur&&S.fin&&S.fin.pass)document.body.classList.add('gblur');if(p.on&&p.lock)UI.gUnlock=false}
   else{document.body.classList.remove('gblur');if(p.on&&p.lock&&S.ui&&S.ui.tab==='faith')try{render()}catch(e){}}});
@@ -3718,13 +3723,13 @@ function overviewCard(){const r=UI.gRng||'month',s=sel(),inR=S.give.filter(g=>in
   return card('Overview · '+rLabel(r,s),`<small>${money(tot)} given</small>`,`
    <div class="kv"><div><small>Tithe</small><b>${money(by('tithe'))}</b></div><div><small>Offering</small><b>${money(by('offering'))}</b></div><div><small>Giving</small><b>${money(by('giving'))}</b></div><div><small>Other</small><b>${money(by('other'))}</b></div></div>
    <div class="sub-h">All time</div>
-   <div class="kv"><div><small>Tithe owed</small><b>${money(due)}</b></div><div><small>Tithed</small><b>${money(t)}</b></div><div><small>${left>0.005?'Still to give':'Ahead by'}</small><b class="${left>0.005?'dn':'up'}">${money(Math.abs(left))}</b></div><div><small>Total given</small><b>${money(all)}</b></div></div>
-   <div class="bar"><i style="width:${due?Math.min(100,Math.round(t/due*100)):0}%"></i></div>`)}
+   <div class="kv"><div><small>Tithe owed</small><b>${PM(due)}</b></div><div><small>Tithed</small><b>${money(t)}</b></div><div><small>${left>0.005?'Still to give':'Ahead by'}</small><b class="${left>0.005?'dn':'up'}">${PM(Math.abs(left))}</b></div><div><small>Total given</small><b>${money(all)}</b></div></div>
+   <div class="bar"><i style="width:${locked()?0:due?Math.min(100,Math.round(t/due*100)):0}%"></i></div>`)}
 function histCard(){const r=UI.gRng||'month',s=sel(),f=UI.gFilt||'all';
   const list=S.give.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(g=>inRange(g.date,r,s)&&(f==='all'||g.kind===f));
   const row=g=>{const pk=g.kind==='paycheck',lk=g.kind==='tithe'&&g.pid&&S.give.find(x=>x.id===g.pid);
-    const sub=[pk&&(g.ps||g.pe)?gLbl(g)+' · got '+fmtDate(g.date):fmtDate(g.date),lk?'for '+gLbl(lk)+' paycheck':'',g.note?esc(g.note):''].filter(Boolean).join(' · ');
-    return `<div class="row tap grow" data-a="edit" data-c="give" data-id="${g.id}"><span class="ico">${ICON[g.kind]||'•'}</span><div class="g"><b>${NAME[g.kind]||g.kind}</b><span>${sub}</span></div><div class="r ${pk?'mut':''}">${money(g.amount)}</div><span class="ed" aria-hidden="true">✎</span></div>`};
+    const LK=locked(),sub=[pk&&(g.ps||g.pe)?gLbl(g)+' · got '+fmtDate(g.date):fmtDate(g.date),lk?'for '+gLbl(lk)+' paycheck':'',g.note&&!(LK&&/\$\d/.test(g.note))?esc(g.note):''].filter(Boolean).join(' · ');
+    const hide=LK&&(pk||(g.kind==='tithe'&&g.pid));return `<div class="row tap grow" ${LK&&pk?'data-a="gUnlockAsk"':`data-a="edit" data-c="give" data-id="${g.id}"`}><span class="ico">${ICON[g.kind]||'•'}</span><div class="g"><b>${NAME[g.kind]||g.kind}</b><span>${sub}</span></div><div class="r ${pk?'mut':''}">${LK&&pk?'<span class="pm">••••</span>':money(g.amount)}</div><span class="ed" aria-hidden="true">✎</span></div>`};
   return card('Giving history',`<div class="grng">${[['day','Day'],['month','Month'],['year','Year']].map(x=>`<button type="button" class="${r===x[0]?'on':''}" data-a="gRange" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`,
    `<div class="gf">${[['all','All'],['paycheck','Pay'],['tithe','Tithe'],['offering','Offering'],['giving','Giving'],['other','Other']].map(x=>`<button type="button" class="${f===x[0]?'on':''}" data-a="gFilt" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>`
    +(list.map(row).join('')||empty('Nothing logged for '+(r==='day'?'this day':r==='year'?'this year':'this month')+'.')))}
