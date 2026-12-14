@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.51.5';
+const APP_VER='2.51.6';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5637,13 +5637,17 @@ function ptTrayBack(x,id){requestAnimationFrame(()=>{const t=document.querySelec
 const CL_DS=[['frame','Shelves & frame',['','#e9e4d8','#d9c3a0','#8a6a4a','#3a3a3a','#6f8f7a','#c9a0a8']],['back','Back panel',['','#f4f1ea','#d9c3a0','#9aa89a','#2c2c2c','#c9a0a8','#a9bcd0']],['wall','Wall',['','#f1ece2','#cfe0d4','#e8d3d8','#c9d6e6','#2a2a2e','#6b5a4a']],['floor','Floor',['','#d8b48a','#b58a5e','#8a6a4a','#e8e0d0','#555a60','#3a2a22']]];
 const CL_MAP={f4f1ea:'frame',eee8dd:'back',e8e2d6:'wall'};
 let CL_DBG='';
+function clRepair(o,hard){try{const seenM=new Set();o.S.traverse(x=>{if(!x.isMesh||!x.material)return;let a=x,dec=0;while(a){if(a.userData&&a.userData.id){dec=1;break}a=a.parent}if(dec)return;
+  const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach((m,i)=>{if(hard&&m.color&&CL_MAP[m.color.getHexString()]&&!x.userData.rep){const c=m.clone();if(Array.isArray(x.material))x.material[i]=c;else x.material=c;m=c}m.needsUpdate=true});if(hard)x.userData.rep=1});
+  try{o.R&&o.R.compile&&o.R.compile(o.S,o.cam)}catch(e){}try{o.render()}catch(e){}}catch(e){}}
+A.clDsFix=()=>{CL_P&&CL_P.then(o=>{if(!o)return;clRepair(o,1);requestAnimationFrame(()=>clRepair(o,0));toast('Closet refreshed')})};
 function clApplyDesign(o){try{if(S.cld&&S.cld._v!==3){S.cld={_v:3};save()}const d=S.cld||{},sig=JSON.stringify(d);if(!o||!o.S||o.S.userData.dsig===sig)return;const T=PG3.THREE,seen=new Set();
  const has=Object.keys(d).some(k=>k!=='_v');
  if(has)o.S.userData.cdirty=1;
  if(!has&&!o.S.userData.cdirty){let dbg=[],lt=[];o.S.traverse(x=>{if(x.isLight)lt.push(x.type[0]+x.color.getHexString());if(!x.isMesh)return;const gt=x.geometry&&x.geometry.type;if((gt==='CircleGeometry'||gt==='TorusGeometry')&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05)x.visible=false;
   if(x.material&&x.material.color){const h=x.material.color.getHexString();if(CL_MAP[h]&&!dbg.includes(h))dbg.push(h)}});
   const gr={};o.S.traverse(x=>{if(!x.isMesh||!x.material)return;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(m=>{if(!m.color)return;const c=m.color;if(c.g>c.r+.06&&c.g>c.b+.06){let a=x,dec=0;while(a){if(a.userData&&a.userData.id){dec=1;break}a=a.parent}const k=m.color.getHexString()+(dec?'D':'S')+':'+(x.geometry?x.geometry.type.replace('Geometry',''):'?')+(m.vertexColors?'V':'')+(m.map?'M':'');gr[k]=(gr[k]||0)+1}})});
-  CL_DBG='no custom colours · '+(dbg.join(',')||'none')+' · '+lt.join(' ')+' · green: '+(Object.entries(gr).map(e=>e[0]+'x'+e[1]).join(' ')||'none');o.S.userData.dsig=sig;clMirrorSeed();const dr0=()=>{try{(o.render||(()=>{}))()}catch(e){}};dr0();requestAnimationFrame(dr0);return}
+  CL_DBG='no custom colours · '+(dbg.join(',')||'none')+' · '+lt.join(' ')+' · green: '+(Object.entries(gr).map(e=>e[0]+'x'+e[1]).join(' ')||'none');clRepair(o,0);o.S.userData.dsig=sig;clMirrorSeed();const dr0=()=>{try{(o.render||(()=>{}))()}catch(e){}};dr0();requestAnimationFrame(dr0);return}
  o.S.traverse(x=>{if(!x.isMesh||!x.material||!x.material.color)return;
   const gt=x.geometry&&x.geometry.type;if(gt==='CircleGeometry'&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05){x.visible=false;return}if(gt==='TorusGeometry'&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05){x.visible=false;return}
   if(seen.has(x.material))return;if((gt==='TorusGeometry'||gt==='CircleGeometry'||gt==='RingGeometry')&&!x.userData.cl){x.userData.cl=1;x.material=x.material.clone();x.material.userData.o='-'}const m=x.material;let og=m.userData.o;
@@ -5656,7 +5660,7 @@ function clDsFloat(){let f=document.getElementById('ptdsf');const r=UI.ds&&UI.ds
  if(!r||UI.dec.on||!(PT_DKIT[r]&&PT_DKIT[r].cv.isConnected)){if(f)f.remove();if(r&&!(PT_DKIT[r]&&PT_DKIT[r].cv.isConnected))UI.ds=null;return}
  if(!f){f=document.createElement('div');f.id='ptdsf';document.body.appendChild(f)}
  const k=UI.ds.k||'frame',d=S.cld||{},row=CL_DS.find(x=>x[0]===k)||CL_DS[0],cur=d[k]||'';
- f.innerHTML=`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Closet design</b><span style="display:flex;gap:6px"><button class="chip" data-a="clDsTest" style="margin:0">Test</button><button class="chip" data-a="clDsReset" style="margin:0">Reset</button><button class="cl-pill" data-a="clDsDone" style="margin:0">Done</button></span></div>
+ f.innerHTML=`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Closet design</b><span style="display:flex;gap:6px"><button class="chip" data-a="clDsFix" style="margin:0">Fix</button><button class="chip" data-a="clDsTest" style="margin:0">Test</button><button class="chip" data-a="clDsReset" style="margin:0">Reset</button><button class="cl-pill" data-a="clDsDone" style="margin:0">Done</button></span></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px">${CL_DS.map(x=>`<button class="chip${x[0]===k?' acc':''}" data-a="clDsK" data-k="${x[0]}" style="margin:0">${x[1]}</button>`).join('')}</div>
  <div style="font-size:10px;color:var(--mut);margin-top:6px;word-break:break-all">Check: ${esc(CL_DBG||'-')}</div><div class="nbcols" style="margin-top:8px">${row[2].map(c=>`<button type="button" class="nbsw ${c===cur?'on':''}" data-a="clDsC" data-k="${k}" data-c="${c}" style="background:${c||'linear-gradient(135deg,#eee 50%,#bbb 50%)'}" aria-label="${c||'default'}"></button>`).join('')}<label class="nbsw nbwheel ${row[2].includes(cur)?'':'on'}" aria-label="Any colour"><input type="color" value="${cur||'#cccccc'}" data-ch="clDsW" data-k="${k}"></label></div></div>`}
 A.clDs=()=>{const r=(document.getElementById('ptfabs')||{dataset:{}}).dataset.r||'closet';UI.ds=UI.ds?null:{r,k:'frame'};if(UI.ds)UI.lit=null;clDsFloat();ptLitFloat();ptDecFab()};
