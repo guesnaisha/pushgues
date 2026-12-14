@@ -4922,7 +4922,7 @@ const pgMoreOrd=()=>{const k=pgMoreKeys(),o=(S.set.moreOrder||[]).filter(x=>k.in
 const _pgMore=PAGES.more;PAGES.more=()=>{const h=_pgMore(),parts=h.split('<button data-a="go" data-t="');if(parts.length<2)return h;
   const rows=parts.slice(1);rows[rows.length-1]=rows[rows.length-1].replace(/<\/section>$/,'');const key=r=>r.slice(0,r.indexOf('"')),have=rows.map(key),b=pgBar();
   const out=rows.filter(r=>!b.includes(key(r)));
-  PG_ALL.forEach(([k,l,sub])=>{if(['journal','faith','push'].includes(k)&&!b.includes(k)&&!have.includes(k))out.push(`${k}"><span><b>${l}</b><small>${sub}</small></span><span class="mut">›</span></button>`)});
+  PG_ALL.forEach(([k,l,sub])=>{if(['journal','faith','push','pets'].includes(k)&&!b.includes(k)&&!have.includes(k))out.push(`${k}"><span><b>${l}</b><small>${sub}</small></span><span class="mut">›</span></button>`)});
   const ord=pgMoreOrd();out.sort((a,c)=>ord.indexOf(key(a))-ord.indexOf(key(c)));
   const ed=UI.pgEdit?pgPanel():`<div style="text-align:right;margin:-4px 0 8px"><button class="btn ghost sm" data-a="pgEdit">✎ Arrange pages</button></div>`;
   return parts[0].replace('<section class="card menu">','')+ed+'<section class="card menu">'+out.map(r=>'<button data-a="go" data-t="'+r).join('')+'</section>'};
