@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.49.0';
+const APP_VER='2.50.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5362,7 +5362,7 @@ function ptDimApply(){const f=r=>{const m=ptDimV(r)/100*((PT().dimAuto&&(new Dat
 setInterval(ptDimApply,1200);
 function ptDecPanel(){const d=UI.dec,p=PT(),sel=d.sel&&ptDecArr().find(x=>x.id===d.sel),cs=(p.cust||[]);
   return `<div class="card" style="padding:10px 12px;margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">${d.arm?'Tap a spot to place':sel?'Selected: '+esc(sel.k==='cust'?((cs.find(c=>c.id===sel.c)||{}).n||'Trinket'):(PT_DK.find(x=>x[0]===sel.k)||[0,0,'Item'])[2]):'Pick an item, then tap a spot'}</b><button class="cl-pill" data-a="ptDecOn" data-r="${ptDecRoom()}" style="margin:0">Done</button></div>
-  <div class="tray" style="display:flex;gap:6px;overflow:auto;padding:8px 0">${PT_DK.map(([k,e,l])=>`<button class="ptit${d.arm===k?' on':''}" data-a="ptArm" data-k="${k}"><b>${e}</b>${l}</button>`).join('')}${cs.map(c=>`<button class="ptit${d.arm==='c:'+c.id?' on':''}" data-a="ptArm" data-k="c:${c.id}"><b>${c.photo?`<img src="${c.photo}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover">`:esc(c.e||'✨')}</b>${esc(c.n||'Custom')}</button>`).join('')}<button class="ptit" data-a="ptCustAdd"><b>＋</b>Custom</button></div>
+  <div class="tray" style="display:flex;gap:6px;overflow:auto;padding:8px 0">${PT_DK.map(([k,e,l])=>`<button class="ptit${d.arm===k?' on':''}" data-a="ptArm" data-k="${k}"><b>${e}</b>${l}</button>`).join('')}${cs.map(c=>`<button class="ptit${d.arm==='c:'+c.id?' on':''}" data-a="ptArm" data-k="c:${c.id}"><b>${c.photo?`<img src="${c.photo}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover">`:esc(c.e||'✨')}</b>${esc(c.n||'Custom')}</button>`).join('')}<button class="ptit" data-a="ptCustAdd"><b>＋</b>Custom</button></div>${cs.length?'<div style="margin-bottom:6px"><button class="chip" data-a="ptCustMgr">🗂 Manage my trinkets ('+cs.length+')</button></div>':''}
   ${sel?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-a="ptDecRot" data-v="-1">⟲</button><button class="chip" data-a="ptDecRot" data-v="1">⟳</button><button class="chip" data-a="ptDecSz" data-v=".85">−</button><button class="chip" data-a="ptDecSz" data-v="1.18">＋</button>${sel.k==='cust'?'<button class="chip" data-a="ptCustEd" data-c="'+sel.c+'">✎ Edit</button>':''}<button class="chip" data-a="ptDecDel" style="color:#c0392b">🗑 Remove</button></div><small class="mut" style="display:block;margin-top:6px">Drag the selected item to move it.</small>`:`<small class="mut">${ptDecArr().length} placed${ptDecArr().length?' · tap one to select it':''}</small>`}</div>`}
 const ptAvP=(i,sz)=>{const q=ptQ(i),m=Math.round(sz*.46);return `<span class="ptavs" style="width:${sz}px;height:${sz}px">${ptAv(i,sz)}${q.photo?`<span class="ptmin2" style="width:${m}px;height:${m}px"><img src="${q.photo}" alt=""></span>`:''}</span>`};
 const ptLightCard=r=>{const p=PT(),l=(PT_DR.find(x=>x[0]===r)||[0,r])[1];return card('Room lights','<small class="mut">'+l+' only</small>',`<div class="ptsl"><span style="width:60px">Dim</span><input class="ptrg" type="range" min="10" max="100" value="${ptDimV(r)}" style="${ptRg(ptDimV(r),'#e0a420')}" data-in="ptDimIn" data-c="#e0a420" data-r="${r}"><b data-dv="${r}">${ptDimV(r)}%</b></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${[['Bright',100],['Dim',55],['Candlelight',25]].map(([t,v])=>`<button class="chip" data-a="ptDimOne" data-r="${r}" data-v="${v}">${t}</button>`).join('')}<button class="chip${p.dimAuto?' acc':''}" data-a="ptDimAuto">Auto-dim at night</button></div><small class="mut" style="display:block;margin-top:6px">Each room keeps its own light. Candles, lamps and fairy lights glow brighter as it dims.</small>`)};
@@ -5402,14 +5402,49 @@ async function ptMake3D(c,mode,desc){
  if(mode==='img'){if(!await dlg('Pick a clear photo of the object. The AI rebuilds it from simple 3D shapes.',{ok:'Pick photo'}))return false;
   const d=await new Promise(res=>ptPickPhoto(res,640));if(!d)return false;const m=/^data:([^;]+);base64,(.*)$/.exec(d);if(!m)return false;mime=m[1];b64=m[2]}
  const pr=(mode==='img'?'Rebuild the object in this photo':'Design this object')+(desc?': '+desc:'')+'. You are a 3D modeler building a small decorative object from simple primitive shapes. Return ONLY JSON: {"parts":[[shape,x,y,z,a,b,c,color,rx,ry,rz],...]}. Shapes: "b" box (a=width,b=height,c=depth), "s" sphere (a=radius), "c" cylinder (a=top radius,b=bottom radius,c=height), "k" cone (a=radius,b=height), "t" torus (a=ring radius,b=tube radius). x,y,z is the centre of each part. The object stands on y=0, is about 1 unit tall, fits within x and z from -0.5 to 0.5, and its front faces +z. color is a hex string like "#c9a227". rx,ry,rz are optional rotations in degrees. Use 4 to 12 parts and realistic colours. No other text.';
- toast('Making your 3D trinket…');
- try{const t=await aiAsk(aiKey(),mime,b64,pr),m=/\{[\s\S]*\}/.exec(t);if(!m)throw 0;const raw=(JSON.parse(m[0]).parts||[]).slice(0,14);
-  const parts=raw.map(q=>{if(!Array.isArray(q))return null;const sh=String(q[0]);if(!'bsckt'.includes(sh)||sh.length!==1)return null;const n=(i,d,lo,hi)=>PT_NUM(q[i],d,lo,hi);
+ for(let tries=0;tries<6;tries++){
+ toast(tries?'Making another version…':'Making your 3D trinket…');
+ let parts=null;
+ try{const t=await aiAsk(aiKey(),mime,b64,pr+(tries?' Make it a different variation from before.':'')),m=/\{[\s\S]*\}/.exec(t);if(!m)throw 0;const raw=(JSON.parse(m[0]).parts||[]).slice(0,14);
+  parts=raw.map(q=>{if(!Array.isArray(q))return null;const sh=String(q[0]);if(!'bsckt'.includes(sh)||sh.length!==1)return null;const n=(i,d,lo,hi)=>PT_NUM(q[i],d,lo,hi);
    return [sh,n(1,0,-.8,.8),n(2,.5,-.1,1.3),n(3,0,-.8,.8),n(4,.2,.01,1),n(5,.2,.01,1),n(6,.2,.01,1),/^#[0-9a-fA-F]{6}$/.test(q[7])?q[7]:'#999999',n(8,0,-360,360),n(9,0,-360,360),n(10,0,-360,360)]}).filter(Boolean);
-  if(parts.length<2)throw 0;c.parts=parts;save();toast('3D trinket ready');return true}
- catch(e){toast('Couldn’t build it this time. Try different words or another photo.');return false}}
+  if(parts.length<2)throw 0}
+ catch(e){toast('Couldn’t build it this time. Try different words or another photo.');return false}
+ const a=await ptPreview3D(parts,c.n);
+ if(a==='use'){c.parts=parts;save();toast('3D trinket saved');return true}
+ if(a!=='again')return false}
+ return false}
+/* preview a generated 3D trinket and let the user approve it */
+function ptPreview3D(parts,name){return new Promise(async res=>{
+ if(typeof pgLib==='function')await pgLib();
+ if(typeof PG3==='undefined'||!PG3||!PG3.THREE){toast('Preview needs the 3D engine. Try again in a moment.');res(null);return}
+ const T=PG3.THREE,d=document.createElement('div');d.className='ptsh';
+ d.innerHTML=`<div class="ptsb"><div class="ptsg"></div><div class="pth"><b>Preview${name?': '+esc(name):''}</b><button type="button" data-x="use">Use it</button></div><div style="background:var(--sub);border-radius:16px;overflow:hidden;touch-action:none"><canvas id="ptprv" style="width:100%;height:260px;display:block"></canvas></div><small class="mut" style="display:block;margin:8px 2px">Drag to turn it. Happy with it? Tap Use it. If not, try another version or cancel.</small><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="chip" data-x="again" style="flex:1;padding:12px">↻ Try another</button><button type="button" class="chip" data-x="no" style="flex:1;padding:12px">Cancel</button></div></div>`;
+ document.body.appendChild(d);document.body.classList.add('ptformopen');
+ const cv=d.querySelector('#ptprv');let R,raf=0,dead=0;
+ const done=r=>{if(dead)return;dead=1;cancelAnimationFrame(raf);try{R.dispose();R.forceContextLoss()}catch(e){}d.remove();if(!document.querySelector('.ptsh'))document.body.classList.remove('ptformopen');res(r)};
+ try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});const w=cv.clientWidth||320,h=260;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,w/h,.1,50);sc.add(new T.HemisphereLight(0xffffff,0x887766,1.1));const dl=new T.DirectionalLight(0xffffff,1.3);dl.position.set(2,3,3);sc.add(dl);
+  const gg=new T.Group();parts.forEach(q=>{const sh=q[0],a=q[4],b=q[5],cc=q[6],geo=sh==='b'?new T.BoxGeometry(a,b,cc):sh==='s'?new T.SphereGeometry(a,20,14):sh==='c'?new T.CylinderGeometry(a,b,cc,24):sh==='k'?new T.ConeGeometry(a,b,24):new T.TorusGeometry(a,b,12,28),m=new T.Mesh(geo,new T.MeshStandardMaterial({color:q[7]||'#999999',roughness:.55}));m.position.set(q[1],q[2],q[3]);m.rotation.set((q[8]||0)*Math.PI/180,(q[9]||0)*Math.PI/180,(q[10]||0)*Math.PI/180);gg.add(m)});
+  const bb=new T.Box3().setFromObject(gg),sz=bb.getSize(new T.Vector3()),ct=bb.getCenter(new T.Vector3()),k=1.3/Math.max(sz.x,sz.y,sz.z,.01);
+  const pv=new T.Group();gg.position.set(-ct.x,-ct.y,-ct.z);pv.add(gg);pv.scale.setScalar(k);sc.add(pv);cam.position.set(0,.5,3.1);cam.lookAt(0,0,0);
+  let ry=.5,drag=0,lx=0;cv.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}});cv.addEventListener('pointermove',e=>{if(drag){ry+=(e.clientX-lx)*.012;lx=e.clientX}});cv.addEventListener('pointerup',()=>drag=0);cv.addEventListener('pointercancel',()=>drag=0);
+  const loop=()=>{if(dead)return;if(!drag)ry+=.012;pv.rotation.y=ry;R.render(sc,cam);raf=requestAnimationFrame(loop)};loop()}
+ catch(e){toast('Preview couldn’t start');done(null);return}
+ d.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-x]');if(x)done(x.dataset.x);else if(e.target===d)done('no')})})}
+const ptCustPlaced=id=>Object.values(PT().decor||{}).reduce((n,a)=>n+(a||[]).filter(x=>x.c===id).length,0);
+function ptCustDelete(id){PT().cust=(PT().cust||[]).filter(x=>x.id!==id);Object.keys(PT().decor||{}).forEach(r=>{PT().decor[r]=PT().decor[r].filter(x=>x.c!==id)});if(UI.dec.arm==='c:'+id)UI.dec.arm=null;UI.dec.sel=null;save()}
+A.ptCustMgr=()=>{const d=document.createElement('div');d.className='ptsh';
+ const draw=()=>{const cs=PT().cust||[];d.innerHTML=`<div class="ptsb"><div class="ptsg"></div><div class="pth"><b>My trinkets</b><button type="button" data-x="ok">Done</button></div><div class="ptbody" style="padding:6px 14px">${cs.length?cs.map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span style="width:38px;height:38px;border-radius:10px;background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden">${c.photo?`<img src="${c.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(c.e||'✨')}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">${esc(c.n||'Trinket')}</b><small class="mut">${c.parts?'3D':c.photo?'Photo':'Icon'} · placed ${ptCustPlaced(c.id)}×</small></span><button type="button" class="chip" data-del="${c.id}" style="color:#c0392b">🗑 Delete</button></div>`).join(''):'<p class="mut" style="padding:18px 0">No custom trinkets yet.</p>'}</div>${cs.length>1?'<button type="button" class="chip" data-x="all" style="margin-top:10px;color:#c0392b;padding:12px">Delete all my trinkets</button>':''}</div>`};
+ draw();document.body.appendChild(d);document.body.classList.add('ptformopen');
+ const close=()=>{d.remove();if(!document.querySelector('.ptsh'))document.body.classList.remove('ptformopen');ptDecRefresh();(ptDecO()&&ptDecO().sync())};
+ d.addEventListener('click',async e=>{const x=e.target.closest&&e.target.closest('[data-x],[data-del]');
+  if(!x){if(e.target===d)close();return}
+  if(x.dataset.x==='ok'){close();return}
+  if(x.dataset.del){const c=(PT().cust||[]).find(z=>z.id===x.dataset.del);if(c&&await dlg('Delete “'+(c.n||'Trinket')+'”? It is also removed from every room where you placed it.',{ok:'Delete',bad:1})){ptCustDelete(c.id);draw()}}
+  else if(x.dataset.x==='all'){if(await dlg('Delete all your custom trinkets? They are also removed from every room.',{ok:'Delete all',bad:1})){(PT().cust||[]).slice().forEach(c=>ptCustDelete(c.id));draw()}}})};
 A.ptCustAdd=async()=>{const r=await ptForm('New trinket',ptCuf(0),{h:'.26',e:'✨',mk:'flat'});if(!r||!r.n)return;const c={id:uid(),n:r.n,e:r.e||'✨',h:+r.h||.26,photo:''};(PT().cust=PT().cust||[]).push(c);save();
- if(r.mk==='flat'){if(await dlg('Use a photo of your object instead of the icon?',{ok:'Pick photo'}))ptPickPhoto(d=>{if(!d)return;c.photo=d;save();render();(ptDecO()&&ptDecO().sync())})}else await ptMake3D(c,r.mk,r.d||r.n);
+ if(r.mk==='flat'){if(await dlg('Use a photo of your object instead of the icon?',{ok:'Pick photo'}))ptPickPhoto(d=>{if(!d)return;c.photo=d;save();render();(ptDecO()&&ptDecO().sync())})}else{const ok=await ptMake3D(c,r.mk,r.d||r.n);if(!ok){PT().cust=PT().cust.filter(x=>x!==c);save();ptDecRefresh();(ptDecO()&&ptDecO().sync());return}}
  UI.dec.arm='c:'+c.id;save();ptDecRefresh('c:'+c.id);(ptDecO()&&ptDecO().sync())};
 A.ptCustEd=async el=>{const c=(PT().cust||[]).find(x=>x.id===el.dataset.c);if(!c)return;const r=await ptForm('Edit trinket',ptCuf(!!c.parts),Object.assign({},c,{h:String(c.h),mk:c.parts?'keep':'flat'}),{del:1});if(!r)return;
  if(r==='del'){PT().cust=PT().cust.filter(x=>x!==c);Object.keys(PT().decor||{}).forEach(r=>{PT().decor[r]=PT().decor[r].filter(x=>x.c!==c.id)});UI.dec.sel=null}
@@ -5545,7 +5580,7 @@ const _ptHome=PAGES.home;PAGES.home=function(){let h=_ptHome.apply(this,argument
 const _ptRender2=render;render=function(){const r=_ptRender2.apply(this,arguments);try{if(S.ui.tab==='pets')ptRoomMount();else if(PT_ROOM&&PT_ROOM.o){PT_ROOM.o.stop();PT_ROOM=null}}catch(e){console.error(e)}return r};
 (function(){const st=document.createElement('style');st.textContent=`#ptdecf,#ptlitf{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:900}#ptdecf .card,#ptlitf .card{background:var(--surf);box-shadow:0 8px 30px rgba(0,0,0,.45);margin:0!important}.ptit{flex:none;width:58px;text-align:center;font-size:10px;color:var(--mut);background:none;border:0;padding:0}.ptit b{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--sub);font-size:26px;border:2px solid transparent;margin:0 auto 2px}.ptit.on b{border-color:var(--acc)}
 .ptroom{position:relative;border-radius:16px;overflow:hidden;background:#1a1830;min-height:120px;margin-bottom:8px}.ptchips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ptformopen #ptdecf,.ptformopen #ptlitf,.ptformopen #ptfab,.ptformopen #ptfab2{display:none!important}.ptsh{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100000;display:flex;align-items:flex-end;justify-content:center}
+.ptformopen #ptdecf,.ptformopen #ptlitf,.ptformopen #ptfab,.ptformopen #ptfab2,.ptformopen #ptfab3{display:none!important}.ptsh{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100000;display:flex;align-items:flex-end;justify-content:center}
 .ptsb{background:var(--surf);color:var(--txt);width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-bottom:0}
 .ptsg{width:40px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 10px}.pth{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:2px 2px 10px}.pth b{font-weight:700}.pth button{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:7px 18px;font-weight:700;font-size:15px}
 .ptbody{overflow:auto;flex:1;background:var(--sub);border-radius:16px;padding:0 14px}
@@ -5585,6 +5620,30 @@ input.ptrg{flex:1;min-width:0;height:8px;border-radius:9px;-webkit-appearance:no
 /* ---- decorate the other rooms ---- */
 function ptTray(){const t=document.querySelector('.tray');return t?t.scrollLeft:0}
 function ptTrayBack(x,id){requestAnimationFrame(()=>{const t=document.querySelector('.tray');if(!t)return;t.scrollLeft=x;if(id){const b=t.querySelector('[data-k="'+id+'"]');if(b)b.scrollIntoView({inline:'nearest',block:'nearest'})}})}
+/* ---- closet design: change the closet's colours ---- */
+const CL_DS=[['frame','Shelves & frame',['','#e9e4d8','#d9c3a0','#8a6a4a','#3a3a3a','#6f8f7a','#c9a0a8']],['back','Back panel',['','#f4f1ea','#d9c3a0','#9aa89a','#2c2c2c','#c9a0a8','#a9bcd0']],['wall','Wall',['','#f1ece2','#cfe0d4','#e8d3d8','#c9d6e6','#2a2a2e','#6b5a4a']],['floor','Floor',['','#d8b48a','#b58a5e','#8a6a4a','#e8e0d0','#555a60','#3a2a22']]];
+const CL_MAP={f4f1ea:'frame',eee8dd:'back',e8e2d6:'wall'};
+function clApplyDesign(o){try{const d=S.cld||{},sig=JSON.stringify(d);if(!o||!o.S||o.S.userData.dsig===sig)return;const T=PG3.THREE,seen=new Set();
+ o.S.traverse(x=>{if(!x.isMesh||!x.material||!x.material.color||seen.has(x.material))return;const m=x.material;let og=m.userData.o;
+  if(!og){const hx=m.color.getHexString();if(m.map&&hx==='ffffff'){const bb=new T.Box3().setFromObject(x),z=bb.getSize(new T.Vector3());if(z.x>=15&&z.y<.5)og='floor'}if(!og&&CL_MAP[hx])og=hx;if(!og)og='-';m.userData.o=og}
+  if(og==='-')return;seen.add(m);const k=og==='floor'?'floor':CL_MAP[og],c=d[k];m.color.set(c||(og==='floor'?'#ffffff':'#'+og));m.needsUpdate=true});
+ o.S.userData.dsig=sig;const h=CL_C&&CL_C.parentNode;if(o.resize&&h)o.resize(h.clientWidth||393,500)}catch(e){}}
+setInterval(()=>{try{if(typeof CL_C!=='undefined'&&CL_C&&CL_C.isConnected&&CL_P)CL_P.then(clApplyDesign)}catch(e){}},700);
+function clDsBody(){const d=S.cld||{};return `<p class="mut" style="margin:0 0 8px">Pick colours for your closet. Clothes and photos keep their own colours.</p>`+CL_DS.map(([k,l,list])=>{const cur=d[k]||'';return `<div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px">${l}</div><div class="nbcols">${list.map(c=>`<button type="button" class="nbsw ${c===cur?'on':''}" data-a="clDsC" data-k="${k}" data-c="${c}" style="background:${c||'linear-gradient(135deg,#eee 50%,#bbb 50%)'}" aria-label="${c||'default'}"></button>`).join('')}<label class="nbsw nbwheel ${list.includes(cur)?'':'on'}" aria-label="Any colour"><input type="color" value="${cur||'#cccccc'}" data-ch="clDsW" data-k="${k}"></label></div>`}).join('')+`<div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="chip" data-a="clDsReset">Reset</button></div>`}
+A.clDs=()=>{sheet('Closet design',clDsBody(),{noSave:1})};
+const clDsSet=(k,c)=>{S.cld=S.cld||{};if(c)S.cld[k]=c;else delete S.cld[k];save();clApplyDesign_all()};
+function clApplyDesign_all(){try{if(CL_P)CL_P.then(o=>{if(o&&o.S)o.S.userData.dsig='';clApplyDesign(o)})}catch(e){}}
+const clDsMark=(k,el)=>{$$('#sheet .nbsw').forEach(w=>{const wh=w.classList.contains('nbwheel');if(wh?w.querySelector('input').dataset.k===k:w.dataset.k===k)w.classList.toggle('on',wh?el.tagName==='INPUT':w===el)})};
+A.clDsC=el=>{clDsSet(el.dataset.k,el.dataset.c);clDsMark(el.dataset.k,el)};
+A.clDsW=el=>{clDsSet(el.dataset.k,el.value);clDsMark(el.dataset.k,el)};
+A.clDsReset=()=>{S.cld={};save();clApplyDesign_all();const b=$('#sheet .body,#sheet');closeSheet();A.clDs()};
+/* keep the room scrollable above the floating Decorate / Lights panel */
+let ptPadOn=0;function ptPad(){try{const p=document.getElementById('ptdecf')||document.getElementById('ptlitf'),v=document.getElementById('view')||document.body;
+ if(!p||document.body.classList.contains('ptformopen')){if(ptPadOn){v.style.paddingBottom='';ptPadOn=0}return}
+ const h=p.offsetHeight+90;v.style.paddingBottom=h+'px';
+ if(!ptPadOn){ptPadOn=1;const cv=(typeof CL_C!=='undefined'&&CL_C&&CL_C.isConnected?CL_C:null)||(typeof PC_C!=='undefined'&&PC_C&&PC_C.isConnected?PC_C:null)||document.querySelector('#nbhang canvas');
+  if(cv){const r=cv.getBoundingClientRect(),room=innerHeight-h-70;if(r.bottom>innerHeight-h-10){const need=Math.min(r.top-100,r.bottom-(innerHeight-h-10));if(need>0)window.scrollBy({top:need,behavior:'smooth'})}}}}catch(e){}}
+setInterval(ptPad,400);
 function ptDecFloat(){const tx=ptTray();ptDecFloat0();ptTrayBack(tx)}
 function ptDecFloat0(){let f=document.getElementById('ptdecf');if(!UI.dec.on||ptDecRoom()==='lounge'){if(f)f.remove();return}
   if(!f){f=document.createElement('div');f.id='ptdecf';document.body.appendChild(f)}f.innerHTML=ptDecPanel();ptDecFab()}
@@ -5593,9 +5652,10 @@ function ptDecAttach(room,o,unit,skip){if(!o||!o.S||!o.cam||!o.dom||!ptOn()||!pg
 function ptLitFloat(){let f=document.getElementById('ptlitf');const act=UI.lit;if(!act||UI.dec.on||!PT_DKIT[act]||!PT_DKIT[act].cv.isConnected){if(f)f.remove();if(act&&(!PT_DKIT[act]||!PT_DKIT[act].cv.isConnected))UI.lit=null;return}
   if(!f){f=document.createElement('div');f.id='ptlitf';document.body.appendChild(f)}f.innerHTML=ptLightCard(act).replace('</small></div>','</small><button class="cl-pill" data-a="ptLit" style="margin:0">Done</button></div>')}
 A.ptLit=el=>{const r=(document.getElementById('ptfab2')||{dataset:{}}).dataset.r;UI.lit=UI.lit?null:r;ptLitFloat();ptDecFab()};
-function ptDecFab(){let b=document.getElementById('ptfab'),b2=document.getElementById('ptfab2');const act=Object.keys(PT_DKIT).find(r=>{const k=PT_DKIT[r];return k&&k.cv.isConnected&&k.cv.offsetParent!==null});
-  if(!act||(UI.dec.on&&ptDecRoom()===act)||!ptOn()||document.getElementById('sheet')){if(b)b.remove();if(b2)b2.remove();const lf=document.getElementById('ptlitf');if(lf)lf.remove();return}
-  if(!b2){b2=document.createElement('button');b2.id='ptfab2';b2.className='ptupd';b2.style.cssText='left:140px;right:auto;width:auto;padding:9px 14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surf);color:var(--txt);border:1px solid var(--line)';b2.textContent='💡 Lights';document.body.appendChild(b2);b2.onclick=()=>A.ptLit()}b2.dataset.r=act;b2.style.display=UI.lit?'none':'';if(UI.lit&&UI.lit!==act){UI.lit=null}ptLitFloat();
+function ptDecFab(){let b=document.getElementById('ptfab'),b2=document.getElementById('ptfab2'),b3=document.getElementById('ptfab3');const act=Object.keys(PT_DKIT).find(r=>{const k=PT_DKIT[r];return k&&k.cv.isConnected&&k.cv.offsetParent!==null});
+  if(!act||(UI.dec.on&&ptDecRoom()===act)||!ptOn()||document.getElementById('sheet')){if(b)b.remove();if(b2)b2.remove();if(b3)b3.remove();const lf=document.getElementById('ptlitf');if(lf)lf.remove();return}
+  if(!b2){b2=document.createElement('button');b2.id='ptfab2';b2.className='ptupd';b2.style.cssText='left:140px;right:auto;width:auto;padding:9px 14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surf);color:var(--txt);border:1px solid var(--line)';b2.textContent='💡 Lights';document.body.appendChild(b2);b2.onclick=()=>A.ptLit()}
+  if(act==='closet'&&!b3){b3=document.createElement('button');b3.id='ptfab3';b3.className='ptupd';b3.style.cssText='left:262px;right:auto;width:auto;padding:9px 14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surf);color:var(--txt);border:1px solid var(--line)';b3.textContent='🎨 Design';document.body.appendChild(b3);b3.onclick=()=>A.clDs()}if(b3){if(act!=='closet')b3.remove();else b3.style.display=UI.lit?'none':''}b2.dataset.r=act;b2.style.display=UI.lit?'none':'';if(UI.lit&&UI.lit!==act){UI.lit=null}ptLitFloat();
   if(!b){b=document.createElement('button');b.id='ptfab';b.className='ptupd';b.style.cssText='left:12px;right:auto;width:auto;padding:9px 14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surf);color:var(--txt);border:1px solid var(--line)';b.textContent='🪴 Decorate';document.body.appendChild(b);b.onclick=()=>{A.ptDecOn({dataset:{r:b.dataset.r}})}}b.dataset.r=act}
 setInterval(()=>{try{ptDecFab();if(UI.dec.on&&ptDecRoom()!=='lounge'){const k=PT_DKIT[ptDecRoom()];if(!k||!k.cv.isConnected){UI.dec.on=0;ptDecFloat()}}}catch(e){}},1000);
 
