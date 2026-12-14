@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.51.8';
+const APP_VER='2.51.9';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5055,7 +5055,9 @@ function ptPrayer(){const vis=!!(document.getElementById('pccv')&&PC_P);const p=
   PC_P.then(o=>{if(o&&document.getElementById('pccv'))ptAttach('prayer',o)})}
 A.pgShoo=()=>{const p=PT();if(!p.sn)return;const i=p.sn.i;p.sn=null;ptBond('shoo');save();const h=PT_RUN.prayer;if(h){h.ids=h.ids.filter(x=>x!==i);h.run.leave(i,-3)}const b=document.querySelector('.pgsn');if(b)b.remove();toast(ptName(i)+' ran off 🐾')};
 /* ---- Closet ---- */
-function ptCloset(n){const ok=S.ui.tab==='closet'&&typeof CL_C!=='undefined'&&CL_C&&document.body.contains(CL_C)&&CL_P;if(!ok){if(S.ui.tab==='closet'&&UI.clview==='rack'&&(n||0)<12){setTimeout(()=>ptCloset((n||0)+1),500);return}ptStop('closet');return}CL_P.then(o=>{if(o&&CL_C&&document.body.contains(CL_C))ptAttach('closet',o)})}
+let PT_WARM=0;function ptWarm(){if(PT_WARM)return;try{if(!ptOn())return}catch(e){return}PT_WARM=1;try{pgModel()}catch(e){PT_WARM=0}}
+try{setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{try{if(PT().on!==0)ptWarm()}catch(e){}},{timeout:6000})},3500)}catch(e){}
+function ptCloset(n){if(!n){try{ptWarm()}catch(e){}}const ok=S.ui.tab==='closet'&&typeof CL_C!=='undefined'&&CL_C&&document.body.contains(CL_C)&&CL_P;if(!ok){if(S.ui.tab==='closet'&&UI.clview==='rack'&&(n||0)<40){setTimeout(()=>ptCloset((n||0)+1),150);return}ptStop('closet');return}CL_P.then(o=>{if(o&&CL_C&&document.body.contains(CL_C))ptAttach('closet',o)})}
 /* ---- Notebooks: hanging 3D shelves ---- */
 const nbHangHTML=()=>`<div id="nbhang" class="nbhang"><div class="mut" style="padding:40px 0;text-align:center">Hanging shelves…</div></div><img alt="" width="1" height="1" style="position:absolute;opacity:0" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" onload="pgHangMount()">`;
 let PG_H=null;
@@ -5687,7 +5689,7 @@ function ptDecFloat(){const tx=ptTray();ptDecFloat0();ptTrayBack(tx)}
 function ptDecFloat0(){let f=document.getElementById('ptdecf');if(!UI.dec.on||ptDecRoom()==='lounge'){if(f)f.remove();return}
   if(!f){f=document.createElement('div');f.id='ptdecf';document.body.appendChild(f)}f.innerHTML=ptDecPanel();ptDecFab()}
 function ptDecAttach(room,o,unit,skip){if(!o||!o.S||!o.cam||!o.dom||!ptOn()||!pgLib()||!PG3.THREE)return;let k=PT_DKIT[room];if(k&&(k.S!==o.S||k.cv!==o.dom)){PT_DKIT[room]=k=null}
-  if(!k){try{PT_DKIT[room]=ptDecKit(room,PG3.THREE,o.S,o.cam,o.dom,o.render,unit,skip)}catch(e){console.error(e)}}else k.sync()}
+  if(!k){try{PT_DKIT[room]=ptDecKit(room,PG3.THREE,o.S,o.cam,o.dom,o.render,unit,skip);setTimeout(()=>{try{ptDecFab()}catch(e){}},0)}catch(e){console.error(e)}}else k.sync()}
 function ptLitFloat(){let f=document.getElementById('ptlitf');const act=UI.lit;if(!act||UI.dec.on||!PT_DKIT[act]||!PT_DKIT[act].cv.isConnected){if(f)f.remove();if(act&&(!PT_DKIT[act]||!PT_DKIT[act].cv.isConnected))UI.lit=null;return}
   if(!f){f=document.createElement('div');f.id='ptlitf';document.body.appendChild(f)}f.innerHTML=ptLightCard(act).replace('</small></div>','</small><button class="cl-pill" data-a="ptLit" style="margin:0">Done</button></div>')}
 A.ptLit=el=>{const r=(document.getElementById('ptfabs')||{dataset:{}}).dataset.r;UI.lit=UI.lit?null:r;if(UI.lit)UI.ds=null;ptLitFloat();clDsFloat();ptDecFab()};
@@ -5700,7 +5702,7 @@ function ptDecFab(){let bar=document.getElementById('ptfabs');const act=Object.k
   if(!bar){bar=document.createElement('div');bar.id='ptfabs';bar.dataset.n=want;bar.innerHTML='<button type="button" data-f="dec">🪴 Decorate</button><button type="button" data-f="lit">💡 Lights</button>'+(act==='closet'?'<button type="button" data-f="ds">🎨 Design</button>':'');
    bar.addEventListener('click',e=>{const x=e.target.closest('[data-f]');if(!x)return;const r=bar.dataset.r;if(x.dataset.f==='dec')A.ptDecOn({dataset:{r}});else if(x.dataset.f==='lit')A.ptLit();else A.clDs()});document.body.appendChild(bar)}
   bar.dataset.r=act;bar.style.display=(UI.lit||UI.ds)?'none':'';ptLitFloat();clDsFloat()}
-setInterval(()=>{try{ptDecFab();if(UI.dec.on&&ptDecRoom()!=='lounge'){const k=PT_DKIT[ptDecRoom()];if(!k||!k.cv.isConnected){UI.dec.on=0;ptDecFloat()}}}catch(e){}},1000);
+setInterval(()=>{try{ptDecFab();if(UI.dec.on&&ptDecRoom()!=='lounge'){const k=PT_DKIT[ptDecRoom()];if(!k||!k.cv.isConnected){UI.dec.on=0;ptDecFloat()}}}catch(e){}},400);
 
 /* decor kit for the other rooms (closet, prayer closet, notebooks) */
 const PT_DKIT={};
