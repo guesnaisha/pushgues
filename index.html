@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.48.0';
+const APP_VER='2.48.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3083,8 +3083,9 @@ function pcFit(){const e=document.querySelector('.pcp');if(!e||e.classList.conta
  if(fs<12.5)e.style.fontSize='12.5px'}
 (function(){let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{pcFit()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})})();
 /* ---- log / undo a period day (tap the date in the Period calendar) ---- */
-const pcEffEnd=q=>q.end||(q.open?(today()>q.start?today():q.start):addDays(q.start,4));
-const pcOpenP=()=>S.period.find(q=>q.open&&!q.end&&q.start<=today());
+const pcLive=q=>!q.end&&q.start<=today()&&diffDays(today(),q.start)<=20;
+const pcEffEnd=q=>q.end||(q.open||pcLive(q)?(today()>q.start?today():q.start):addDays(q.start,4));
+const pcOpenP=()=>S.period.find(q=>!q.end&&(q.open||pcLive(q))&&q.start<=today());
 const pcHas=d=>S.period.some(q=>d>=q.start&&d<=pcEffEnd(q));
 function pcLogDay(d,quiet,open){const ci=cycleInfo(),t=today();
  const q=S.period.find(x=>d>=addDays(x.start,-1)&&d<=addDays(x.end||x.start,1));
@@ -3131,7 +3132,7 @@ A.pcTog=el=>{S.set[el.dataset.k]=el.checked?1:0;save();render()};
  let tmr=0;addEventListener('scroll',()=>{clearTimeout(tmr);tmr=setTimeout(put,250)},{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')put()});
  const _go=A.go;
- const SUBS=['wellness','things','finance','settings'],AUTO=['wellness','things','settings'];
+ const SUBS=['notebooks','wellness','closet','pets','things','finance','settings'],AUTO=['notebooks','wellness','closet','pets','things','settings'];
  A.go=function(el){put();const cur=S.ui.tab,to=el.dataset.t,fromBar=!!(el.closest&&el.closest('#tabbar'));
   if(AUTO.includes(to)&&(cur==='more'||SUBS.includes(cur)))S.ui.moreLast=to;
   else if(to==='more'&&SUBS.includes(cur))S.ui.moreLast=null;
