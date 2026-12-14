@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.51.0';
+const APP_VER='2.51.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5636,7 +5636,7 @@ function ptTrayBack(x,id){requestAnimationFrame(()=>{const t=document.querySelec
 /* ---- closet design: change the closet's colours ---- */
 const CL_DS=[['frame','Shelves & frame',['','#e9e4d8','#d9c3a0','#8a6a4a','#3a3a3a','#6f8f7a','#c9a0a8']],['back','Back panel',['','#f4f1ea','#d9c3a0','#9aa89a','#2c2c2c','#c9a0a8','#a9bcd0']],['wall','Wall',['','#f1ece2','#cfe0d4','#e8d3d8','#c9d6e6','#2a2a2e','#6b5a4a']],['floor','Floor',['','#d8b48a','#b58a5e','#8a6a4a','#e8e0d0','#555a60','#3a2a22']]];
 const CL_MAP={f4f1ea:'frame',eee8dd:'back',e8e2d6:'wall'};
-function clApplyDesign(o){try{const d=S.cld||{},sig=JSON.stringify(d);if(!o||!o.S||o.S.userData.dsig===sig)return;const T=PG3.THREE,seen=new Set();
+function clApplyDesign(o){try{if(S.cld&&!S.cld._v){S.cld={_v:2};save()}const d=S.cld||{},sig=JSON.stringify(d);if(!o||!o.S||o.S.userData.dsig===sig)return;const T=PG3.THREE,seen=new Set();
  o.S.traverse(x=>{if(!x.isMesh||!x.material||!x.material.color)return;
   const gt=x.geometry&&x.geometry.type;if(gt==='CircleGeometry'&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05){x.visible=false;return}if(gt==='TorusGeometry'&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05){x.visible=false;return}
   if(seen.has(x.material))return;if((gt==='TorusGeometry'||gt==='CircleGeometry'||gt==='RingGeometry')&&!x.userData.cl){x.userData.cl=1;x.material=x.material.clone();x.material.userData.o='-'}const m=x.material;let og=m.userData.o;
@@ -5655,11 +5655,12 @@ function clDsFloat(){let f=document.getElementById('ptdsf');const r=UI.ds&&UI.ds
 A.clDs=()=>{const r=(document.getElementById('ptfabs')||{dataset:{}}).dataset.r||'closet';UI.ds=UI.ds?null:{r,k:'frame'};if(UI.ds)UI.lit=null;clDsFloat();ptLitFloat();ptDecFab()};
 A.clDsDone=()=>{UI.ds=null;clDsFloat();ptDecFab()};
 A.clDsK=el=>{UI.ds.k=el.dataset.k;clDsFloat()};
-const clDsSet=(k,c)=>{S.cld=S.cld||{};if(c)S.cld[k]=c;else delete S.cld[k];save();clApplyDesign_all()};
+const clDsSet=(k,c)=>{S.cld=S.cld||{_v:2};if(c)S.cld[k]=c;else delete S.cld[k];save();clApplyDesign_all()};
 function clApplyDesign_all(){try{if(CL_P)CL_P.then(o=>{if(o&&o.S)o.S.userData.dsig='';clApplyDesign(o)})}catch(e){}}
-A.clDsC=el=>{clDsSet(el.dataset.k,el.dataset.c);clDsFloat()};
-A.clDsW=el=>{clDsSet(el.dataset.k,el.value);clDsFloat()};
-A.clDsReset=()=>{S.cld={};save();clApplyDesign_all();clDsFloat()};
+let clWheelAt=0,clSwAt=0;document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=color]'))clWheelAt=Date.now()},true);
+A.clDsC=el=>{clSwAt=Date.now();clDsSet(el.dataset.k,el.dataset.c);clDsFloat()};
+A.clDsW=el=>{if(clSwAt>clWheelAt){clDsFloat();return}clDsSet(el.dataset.k,el.value);clDsFloat()};
+A.clDsReset=()=>{S.cld={_v:2};save();clApplyDesign_all();clDsFloat()};
 /* keep the room scrollable above the floating Decorate / Lights panel */
 let ptPadOn=0;function ptPad(){try{const p=document.getElementById('ptdecf')||document.getElementById('ptlitf')||document.getElementById('ptdsf'),v=document.getElementById('view')||document.body;
  if(!p||document.body.classList.contains('ptformopen')){if(ptPadOn){v.style.paddingBottom='';ptPadOn=0}return}
