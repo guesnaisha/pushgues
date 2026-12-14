@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.51.3';
+const APP_VER='2.51.4';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5642,7 +5642,8 @@ function clApplyDesign(o){try{if(S.cld&&S.cld._v!==3){S.cld={_v:3};save()}const 
  if(has)o.S.userData.cdirty=1;
  if(!has&&!o.S.userData.cdirty){let dbg=[],lt=[];o.S.traverse(x=>{if(x.isLight)lt.push(x.type[0]+x.color.getHexString());if(!x.isMesh)return;const gt=x.geometry&&x.geometry.type;if((gt==='CircleGeometry'||gt==='TorusGeometry')&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05)x.visible=false;
   if(x.material&&x.material.color){const h=x.material.color.getHexString();if(CL_MAP[h]&&!dbg.includes(h))dbg.push(h)}});
-  CL_DBG='no custom colours · '+(dbg.join(',')||'none')+' · '+lt.join(' ');o.S.userData.dsig=sig;clMirrorSeed();const dr0=()=>{try{(o.render||(()=>{}))()}catch(e){}};dr0();requestAnimationFrame(dr0);return}
+  const gr={};o.S.traverse(x=>{if(!x.isMesh||!x.material)return;const ms=Array.isArray(x.material)?x.material:[x.material];ms.forEach(m=>{if(!m.color)return;const c=m.color;if(c.g>c.r+.06&&c.g>c.b+.06){let a=x,dec=0;while(a){if(a.userData&&a.userData.id){dec=1;break}a=a.parent}const k=m.color.getHexString()+(dec?'D':'S')+':'+(x.geometry?x.geometry.type.replace('Geometry',''):'?')+(m.vertexColors?'V':'')+(m.map?'M':'');gr[k]=(gr[k]||0)+1}})});
+  CL_DBG='no custom colours · '+(dbg.join(',')||'none')+' · '+lt.join(' ')+' · green: '+(Object.entries(gr).map(e=>e[0]+'x'+e[1]).join(' ')||'none');o.S.userData.dsig=sig;clMirrorSeed();const dr0=()=>{try{(o.render||(()=>{}))()}catch(e){}};dr0();requestAnimationFrame(dr0);return}
  o.S.traverse(x=>{if(!x.isMesh||!x.material||!x.material.color)return;
   const gt=x.geometry&&x.geometry.type;if(gt==='CircleGeometry'&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05){x.visible=false;return}if(gt==='TorusGeometry'&&x.geometry.parameters.radius>.2&&Math.abs(x.position.x-1.2)<.05){x.visible=false;return}
   if(seen.has(x.material))return;if((gt==='TorusGeometry'||gt==='CircleGeometry'||gt==='RingGeometry')&&!x.userData.cl){x.userData.cl=1;x.material=x.material.clone();x.material.userData.o='-'}const m=x.material;let og=m.userData.o;
@@ -5655,10 +5656,11 @@ function clDsFloat(){let f=document.getElementById('ptdsf');const r=UI.ds&&UI.ds
  if(!r||UI.dec.on||!(PT_DKIT[r]&&PT_DKIT[r].cv.isConnected)){if(f)f.remove();if(r&&!(PT_DKIT[r]&&PT_DKIT[r].cv.isConnected))UI.ds=null;return}
  if(!f){f=document.createElement('div');f.id='ptdsf';document.body.appendChild(f)}
  const k=UI.ds.k||'frame',d=S.cld||{},row=CL_DS.find(x=>x[0]===k)||CL_DS[0],cur=d[k]||'';
- f.innerHTML=`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Closet design</b><span style="display:flex;gap:6px"><button class="chip" data-a="clDsReset" style="margin:0">Reset</button><button class="cl-pill" data-a="clDsDone" style="margin:0">Done</button></span></div>
+ f.innerHTML=`<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Closet design</b><span style="display:flex;gap:6px"><button class="chip" data-a="clDsTest" style="margin:0">Test</button><button class="chip" data-a="clDsReset" style="margin:0">Reset</button><button class="cl-pill" data-a="clDsDone" style="margin:0">Done</button></span></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px">${CL_DS.map(x=>`<button class="chip${x[0]===k?' acc':''}" data-a="clDsK" data-k="${x[0]}" style="margin:0">${x[1]}</button>`).join('')}</div>
  <div style="font-size:10px;color:var(--mut);margin-top:6px;word-break:break-all">Check: ${esc(CL_DBG||'-')}</div><div class="nbcols" style="margin-top:8px">${row[2].map(c=>`<button type="button" class="nbsw ${c===cur?'on':''}" data-a="clDsC" data-k="${k}" data-c="${c}" style="background:${c||'linear-gradient(135deg,#eee 50%,#bbb 50%)'}" aria-label="${c||'default'}"></button>`).join('')}<label class="nbsw nbwheel ${row[2].includes(cur)?'':'on'}" aria-label="Any colour"><input type="color" value="${cur||'#cccccc'}" data-ch="clDsW" data-k="${k}"></label></div></div>`}
 A.clDs=()=>{const r=(document.getElementById('ptfabs')||{dataset:{}}).dataset.r||'closet';UI.ds=UI.ds?null:{r,k:'frame'};if(UI.ds)UI.lit=null;clDsFloat();ptLitFloat();ptDecFab()};
+A.clDsTest=()=>{CL_P&&CL_P.then(o=>{if(!o||!o.S)return;UI.cltest=((UI.cltest||0)+1)%3;const m=UI.cltest;o.S.traverse(x=>{if(x.userData&&x.userData.id&&x.parent&&x.parent.type==='Group'&&x.type==='Group'&&!x.isMesh)x.visible=m!==1});toast(m===1?'Decor hidden':m===2?'Decor back':'Decor back');try{o.render()}catch(e){}})};
 A.clDsDone=()=>{UI.ds=null;clDsFloat();ptDecFab()};
 A.clDsK=el=>{UI.ds.k=el.dataset.k;clDsFloat()};
 const clDsSet=(k,c)=>{S.cld=S.cld||{_v:3};if(c)S.cld[k]=c;else delete S.cld[k];save();clApplyDesign_all()};
