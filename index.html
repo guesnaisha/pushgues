@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.51.6';
+const APP_VER='2.51.7';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -4964,7 +4964,7 @@ const PT_RN={closet:'Closet',notebooks:'Notebook shelves',prayer:'Prayer closet'
 function ptBond(type,a,b){const B=PT().b;B[type]=(B[type]||0)+1;if(b!==undefined&&b!==null){if(type==='cuddle'){B.cc=B.cc||[0,0,0,0];B.cc[a]++;B.cc[b]++}const k=Math.min(a,b)+'-'+Math.max(a,b);B.pair[k]=(B.pair[k]||0)+1}clearTimeout(ptBond.t);ptBond.t=setTimeout(save,1500)}
 /* ---- loading ---- */
 let PG_LIB=false,PG_MP=null;
-function pgLib(){if(PG_LIB)return true;if(!clWebgl())return false;try{(0,eval)(document.getElementById('pg-cat').textContent);PG_LIB=!!window.PG3;if(PG_LIB)PG3.POSES.eat=Object.assign({},PG3.POSES.stand,{Neck:[.55,0],Head:[.5,0]})}catch(e){console.error(e)}return PG_LIB}
+function pgLib(){if(PG_LIB)return true;if(!clWebgl())return false;try{(0,eval)(document.getElementById('pg-cat').textContent);PG_LIB=!!window.PG3;if(PG_LIB){try{const T=PG3.THREE;for(let i=0;i<20000;i++){new T.BufferGeometry();new T.Object3D();new T.Material();new T.Texture()}}catch(e){}}if(PG_LIB)PG3.POSES.eat=Object.assign({},PG3.POSES.stand,{Neck:[.55,0],Head:[.5,0]})}catch(e){console.error(e)}return PG_LIB}
 function pgModel(){if(PG_MP)return PG_MP;const mp=PG_MP=new Promise(async res=>{try{if(!pgLib())return res(false);const bin=Uint8Array.from(atob(document.getElementById('pg-glb').textContent.trim()),c=>c.charCodeAt(0));await PG3.loadModel(bin.buffer);res(true)}catch(e){console.error(e);res(false)}});mp.then(ok=>{if(!ok&&PG_MP===mp)PG_MP=null});return mp}
 /* ---- roaming engine ---- */
 const PT_OB={lounge:{r:[[1.95,3.2,-.25,2.0],[2.1,3.2,-2.55,-1.35],[-.65,.65,-2.2,-.9],[-2.6,-2.0,-1.7,-1.0],[1.4,2.0,2.45,3.15],[.3,.9,1.1,1.7]],door:[1.5,-2.5]}};
