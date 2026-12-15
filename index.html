@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.51.9';
+const APP_VER='2.51.10';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -4544,7 +4544,7 @@ A.clPlus=()=>{const t=UI.clo;if(UI.clsec){const s=UI.clsec;if(s==='nails')return
 A.clQuickGo=()=>{closeSheet();A.clQuick()};A.clAddGo=()=>{closeSheet();clItemSheet(null)};
 /* ---- tab views ---- */
 const CLV={};
-CLV.closet=()=>{const c=C(),vw=UI.clview||(c.set.d3?c.set.view:'grid'),cat=UI.clcat||'',q=(UI.clq||'').toLowerCase();
+CLV.closet=()=>{const c=C(),vw=UI.clview||(c.set.d3?(c.set.view||'rack'):'grid'),cat=UI.clcat||'',q=(UI.clq||'').toLowerCase();
   const bar=`<div class="cl-bar" style="justify-content:space-between;margin-bottom:6px"><span class="cl-seg sm" style="display:flex;margin:0;flex:none">${[['grid','▦'],['rack','🚪'],['buy','🛍']].filter(x=>x[0]!=='rack'||c.set.d3).map(([k,l])=>`<button style="padding:2px 9px;flex:none" class="${vw===k?'on':''}" data-a="clView" data-v="${k}">${l}</button>`).join('')}</span><button class="cl-ib" style="margin-left:auto" data-a="clSearch">🔍</button></div>`;
   if(vw==='rack')return bar+`<div class="cl-cv" id="clcv" style="min-height:420px;display:flex;align-items:center;justify-content:center;color:#8a8a84">Loading closet…</div><div class="mut" style="font-size:12.5px;text-align:center;margin:6px 0 4px">👆 Tap any section to open it · 🧺 hamper = Laundry</div>`+clSelBar();
   if(vw==='buy')return bar+clBuyView();
@@ -4553,7 +4553,7 @@ CLV.closet=()=>{const c=C(),vw=UI.clview||(c.set.d3?c.set.view:'grid'),cat=UI.cl
   +(list.length?`<div class="cl-g">${list.map(i=>clTile(i,`data-a="clSelT" data-id="${i.id}"`).replace('class="cl-t ',UI.clsel.includes(i.id)?'class="cl-t sel ':'class="cl-t ')).join('')}</div>`:`<div class="mut" style="text-align:center;padding:26px 8px">${c.items.length?'Nothing here.':'Your closet is empty.'}<br><button class="btn" style="margin-top:10px" data-a="clQuick">📷 Quick add photos</button></div>`)
   +(st.length?`<div class="cl-r" style="margin-top:8px;border:0"><span>🗃 In storage (${st.length}) · out of season</span><b style="color:var(--acc)" data-a="clSwap">Swap seasons ›</b></div>`:'')+clSelBar()};
 const clSelBar=()=>UI.clsel.length?`<div class="cl-bottom"><span><b>${UI.clsel.length} picked</b> · ${clMini(UI.clsel,26)}</span><span><button class="cl-pill" style="background:#fff;margin:0 4px 0 0" data-a="clComplete">✨ Complete the look</button><button class="cl-pill" style="background:#fff;margin:0" data-a="clSelX">✕</button></span></div>`:'';
-A.clView=el=>{UI.clview=el.dataset.v;render()};
+A.clView=el=>{UI.clview=el.dataset.v;if(el.dataset.v==='grid'||el.dataset.v==='rack'){C().set.view=el.dataset.v;save()}render()};
 A.clCat=el=>{UI.clcat=el.dataset.v;render()};
 A.clSearch=async()=>{const v=await dlg('Search your closet',{input:1,ph:'name, color, brand',def:UI.clq||'',ok:'Search'});if(v!=null){UI.clq=String(v).trim();UI.clview='grid';render()}};
 A.clSearchX=()=>{UI.clq='';render()};
@@ -4801,7 +4801,7 @@ function clAfterRender(){if(!S)return;const c=C();if(c.set.on&&c.set.chip&&S.ui.
 let CL_P=null,CL_C=null,CL_FAIL=false;
 let CL_WGL=false;function clWebgl(){if(CL_WGL)return true;try{const c=document.createElement('canvas');const g=window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl'));if(!g)return false;try{const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}CL_WGL=true;return true}catch(e){return false}}
 function clLoad3d(){if(window.buildCloset)return true;try{window.TURN=1;(0,eval)(document.getElementById('clo-ward').textContent);(0,eval)(document.getElementById('clo-3d').textContent);return !!window.buildCloset}catch(e){console.error(e);return false}}
-function clMount3d(){const c=C(),vw=UI.clview||(c.set.d3?c.set.view:'grid');const host=document.getElementById('clcv');if(!host||vw!=='rack')return;if(CL_FAIL)return;
+function clMount3d(){const c=C(),vw=UI.clview||(c.set.d3?(c.set.view||'rack'):'grid');const host=document.getElementById('clcv');if(!host||vw!=='rack')return;if(CL_FAIL)return;
   if(!CL_C){if(!clWebgl()||!clLoad3d()){CL_FAIL=true;host.innerHTML='<div class="mut" style="padding:20px;text-align:center">3D view isn’t available on this device.</div>';setTimeout(()=>{UI.clview='grid';c.set.d3=false;render()},900);return}
     CL_C=document.createElement('canvas');CL_C.width=786;CL_C.height=1000;CL_C.style.cssText='width:100%;height:500px';try{window.WARD()}catch(e){}
     CL_P=window.buildCloset(CL_C).then(o=>{let d=null;CL_C.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY]});CL_C.addEventListener('pointerup',e=>{if(!d)return;const mv=Math.hypot(e.clientX-d[0],e.clientY-d[1]);d=null;if(mv>8)return;const n=o.pick(e.clientX,e.clientY);if(n){o.flash(n);setTimeout(()=>A.clSec({dataset:{v:n}}),380)}});return o}).catch(e=>{console.error(e);CL_FAIL=true;return null})}
@@ -5057,7 +5057,7 @@ A.pgShoo=()=>{const p=PT();if(!p.sn)return;const i=p.sn.i;p.sn=null;ptBond('shoo
 /* ---- Closet ---- */
 let PT_WARM=0;function ptWarm(){if(PT_WARM)return;try{if(!ptOn())return}catch(e){return}PT_WARM=1;try{pgModel()}catch(e){PT_WARM=0}}
 try{setTimeout(()=>{(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{try{if(PT().on!==0)ptWarm()}catch(e){}},{timeout:6000})},3500)}catch(e){}
-function ptCloset(n){if(!n){try{ptWarm()}catch(e){}}const ok=S.ui.tab==='closet'&&typeof CL_C!=='undefined'&&CL_C&&document.body.contains(CL_C)&&CL_P;if(!ok){if(S.ui.tab==='closet'&&UI.clview==='rack'&&(n||0)<40){setTimeout(()=>ptCloset((n||0)+1),150);return}ptStop('closet');return}CL_P.then(o=>{if(o&&CL_C&&document.body.contains(CL_C))ptAttach('closet',o)})}
+function ptCloset(n){if(!n){try{ptWarm()}catch(e){}}const ok=S.ui.tab==='closet'&&typeof CL_C!=='undefined'&&CL_C&&document.body.contains(CL_C)&&CL_P;if(!ok){if(S.ui.tab==='closet'&&(UI.clview||(C().set.d3?(C().set.view||'rack'):'grid'))==='rack'&&(n||0)<40){setTimeout(()=>ptCloset((n||0)+1),150);return}ptStop('closet');return}CL_P.then(o=>{if(o&&CL_C&&document.body.contains(CL_C))ptAttach('closet',o)})}
 /* ---- Notebooks: hanging 3D shelves ---- */
 const nbHangHTML=()=>`<div id="nbhang" class="nbhang"><div class="mut" style="padding:40px 0;text-align:center">Hanging shelves…</div></div><img alt="" width="1" height="1" style="position:absolute;opacity:0" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" onload="pgHangMount()">`;
 let PG_H=null;
