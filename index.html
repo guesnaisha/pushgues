@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.53.0';
+const APP_VER='2.54.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5292,7 +5292,7 @@ const DK={
 };
 const DEF={plant:['Plant',0],candle:['Candle',0],fairy:['Fairy lights',1],frame:['Picture frame',1],mirror:['Mirror',1],vase:['Flower vase',0],music:['Music box',0],jewel:['Vintage jewelry',0],books:['Books',0],lamp:['Lamp',0],globe:['Snow globe',0],cust:['Custom',0]};
 const dSync=()=>{const arr=((P().decor||{}).lounge)||[],ids=new Set(arr.map(i=>i.id));DEC.forEach((v,id)=>{if(!ids.has(id)){DG.remove(v.g);DEC.delete(id)}});
- arr.forEach(it=>{const cu=it.k==='cust'?(P().cust||[]).find(x=>x.id===it.c):null,sig=JSON.stringify([it.k,it.c,cu&&[cu.e,cu.h,!!cu.photo,cu.n,cu.parts?JSON.stringify(cu.parts):0,cu.glb?[cu.glb.length,cu.gtint,JSON.stringify(cu.gcols||0),PT_GLBC[ptGlbKey(cu)]?1:0]:0],it.col,it.sh]);let v=DEC.get(it.id);if(v&&v.sig!==sig){DG.remove(v.g);DEC.delete(it.id);v=null}
+ arr.forEach(it=>{const cu=it.k==='cust'?(P().cust||[]).find(x=>x.id===it.c):null,sig=JSON.stringify([it.k,it.c,cu&&[cu.e,cu.h,!!cu.photo,cu.n,cu.parts?JSON.stringify(cu.parts):0,cu.glb?[cu.glb.length,cu.gtint,JSON.stringify(cu.gcols||0),cu.gstrip?1:0,JSON.stringify(cu.gtex||0),PT_GLBC[ptGlbKey(cu)]?1:0]:0],it.col,it.sh]);let v=DEC.get(it.id);if(v&&v.sig!==sig){DG.remove(v.g);DEC.delete(it.id);v=null}
   if(!v){const g=new T.Group();(DK[it.k]||DK.plant)(g,it);g.userData.id=it.id;DG.add(g);v={g,sig};DEC.set(it.id,v)}
   v.g.position.set(it.x,it.y,it.z);v.g.rotation.y=it.r||0;v.g.scale.setScalar(it.s||1)});
  if(selId&&!ids.has(selId))selId=null};
@@ -5371,7 +5371,7 @@ const PT_MC=['#e0b84c','#c0c0c8','#8a5a3a','#222222','#f4f1ea','#c9a0a8'];
 function ptSelTools(sel,cs){if(!sel)return '';
  if(sel.k==='led'){const c=sel.col||'#ffd9a0',m=sel.sh||'steady';return `<div class="ptcl">${[['steady','● Steady'],['pulse','◉ Pulse'],['rainbow','🌈 Rainbow']].map(([v,l])=>`<button class="chip${m===v?' acc':''}" data-a="ptMirSh" data-v="${v}" style="margin:0">${l}</button>`).join('')}<button class="chip" data-a="ptLedV" style="margin:0">${sel.v?'↕ Vertical':'↔ Horizontal'}</button>${['#ffd9a0','#ff9ac8','#7fd4ff','#a98bff','#7dffb2','#ffffff'].map(x=>`<button type="button" class="nbsw ${x===c?'on':''}" data-a="ptMirC" data-c="${x}" style="background:${x};width:28px;height:28px"></button>`).join('')}<label class="nbsw nbwheel" style="width:28px;height:28px"><input type="color" value="${c}" data-ch="ptMirW"></label></div>`}
  if(sel.k==='mirror'){const c=sel.col||'#e0b84c';return `<div class="ptcl"><button class="chip${(sel.sh||'round')==='round'?' acc':''}" data-a="ptMirSh" data-v="round" style="margin:0">○ Round</button><button class="chip${sel.sh==='rect'?' acc':''}" data-a="ptMirSh" data-v="rect" style="margin:0">▭ Tall</button>${PT_MC.map(x=>`<button type="button" class="nbsw ${x===c?'on':''}" data-a="ptMirC" data-c="${x}" style="background:${x};width:28px;height:28px"></button>`).join('')}<label class="nbsw nbwheel" style="width:28px;height:28px"><input type="color" value="${c}" data-ch="ptMirW"></label></div>`}
- if(sel.k==='cust'){const c0=cs.find(x=>x.id===sel.c);if(c0&&c0.glb){const e=PT_GLBC[ptGlbKey(c0)],cols=(e&&e.cols)||[],gc=c0.gcols||{},tn=c0.gtint||'';return `<div class="ptcl"><span class="mut" style="font-size:12px">Tint</span><button type="button" class="nbsw ${!tn?'on':''}" data-a="ptGlbTint" data-c="" style="width:28px;height:28px;background:linear-gradient(135deg,#fff 50%,#bbb 50%)"></button>${['#ffd9a0','#ff9ac8','#7fd4ff','#a98bff','#7dffb2','#e0b84c','#8a5a3a','#222222'].map(x=>`<button type="button" class="nbsw ${x===tn?'on':''}" data-a="ptGlbTint" data-c="${x}" style="background:${x};width:28px;height:28px"></button>`).join('')}<label class="nbsw nbwheel" style="width:28px;height:28px"><input type="color" value="${tn||'#ffffff'}" data-ch="ptGlbTintW"></label></div>${cols.length?`<div class="ptcl"><span class="mut" style="font-size:12px">Parts</span>${cols.map((x,i)=>`<label class="nbsw nbwheel" style="width:28px;height:28px;background:${gc[x]||x}"><input type="color" value="${gc[x]||x}" data-ch="ptGlbPart" data-i="${i}"></label>`).join('')}<button type="button" class="chip" data-a="ptGlbReset" style="margin:0">Reset colours</button></div>`:''}`}}
+ if(sel.k==='cust'){const c0=cs.find(x=>x.id===sel.c);if(c0&&c0.glb){const e=PT_GLBC[ptGlbKey(c0)],cols=(e&&e.cols)||[],pal=(e&&e.pal)||[],gc=c0.gcols||{},gt=c0.gtex||{},st=!!c0.gstrip,tn=c0.gtint||'';return `<div class="ptcl"><button type="button" class="chip ${st?'on':''}" data-a="ptGlbStrip" style="margin:0">Strip colour</button><button type="button" class="chip" data-a="ptGlbReset" style="margin:0">Reset colours</button></div>${pal.length?`<div class="ptcl"><span class="mut" style="font-size:12px">Parts</span>${pal.map((x,i)=>{const v=gt[x]||(st?'#b0b0b0':x);return `<label class="nbsw nbwheel" style="width:28px;height:28px;background:${v}"><input type="color" value="${v}" data-ch="ptGlbTex" data-i="${i}"></label>`}).join('')}</div>`:''}${cols.length?`<div class="ptcl"><span class="mut" style="font-size:12px">Parts</span>${cols.map((x,i)=>`<label class="nbsw nbwheel" style="width:28px;height:28px;background:${gc[x]||x}"><input type="color" value="${gc[x]||x}" data-ch="ptGlbPart" data-i="${i}"></label>`).join('')}</div>`:''}<div class="ptcl"><span class="mut" style="font-size:12px">Tint all</span><button type="button" class="nbsw ${!tn?'on':''}" data-a="ptGlbTint" data-c="" style="width:28px;height:28px;background:linear-gradient(135deg,#fff 50%,#bbb 50%)"></button>${['#ffd9a0','#ff9ac8','#7fd4ff','#a98bff','#7dffb2','#e0b84c','#8a5a3a','#222222'].map(x=>`<button type="button" class="nbsw ${x===tn?'on':''}" data-a="ptGlbTint" data-c="${x}" style="background:${x};width:28px;height:28px"></button>`).join('')}<label class="nbsw nbwheel" style="width:28px;height:28px"><input type="color" value="${tn||'#ffffff'}" data-ch="ptGlbTintW"></label></div>`}}
  if(sel.k==='cust'&&UI.dec.cols){const c=cs.find(x=>x.id===sel.c);if(!c||!c.parts)return '';const u=[...new Set(c.parts.map(p=>String(p[7]).toLowerCase()))];return `<div style="font-size:11px;color:var(--mut);margin-top:6px">Tap a colour to change it everywhere it appears</div><div class="ptcl">${u.map((x,i)=>`<label style="background:${x}"><input type="color" value="${x}" data-ch="ptPartCol" data-i="${i}"></label>`).join('')}</div>`}
  return ''}
 const ptGlbC=()=>{const sel=ptDecItem();return sel&&(PT().cust||[]).find(x=>x.id===sel.c)};
@@ -5379,7 +5379,9 @@ const ptGlbSet=()=>{save();(ptDecO()&&ptDecO().sync());ptDecRefresh()};
 A.ptGlbTint=el=>{const c=ptGlbC();if(!c)return;c.gtint=el.dataset.c||'';ptGlbSet()};
 A.ptGlbTintW=el=>{const c=ptGlbC();if(!c)return;c.gtint=el.value;ptGlbSet()};
 A.ptGlbPart=el=>{const c=ptGlbC(),e=c&&PT_GLBC[ptGlbKey(c)];if(!c||!e)return;const k=e.cols[+el.dataset.i];if(!k)return;(c.gcols=c.gcols||{})[k]=el.value;ptGlbSet()};
-A.ptGlbReset=()=>{const c=ptGlbC();if(!c)return;c.gtint='';c.gcols={};ptGlbSet()};
+A.ptGlbReset=()=>{const c=ptGlbC();if(!c)return;c.gtint='';c.gcols={};c.gstrip=false;c.gtex={};ptGlbSet()};
+A.ptGlbStrip=()=>{const c=ptGlbC();if(!c)return;c.gstrip=!c.gstrip;ptGlbSet()};
+A.ptGlbTex=el=>{const c=ptGlbC(),e=c&&PT_GLBC[ptGlbKey(c)];if(!c||!e)return;const k=e.pal[+el.dataset.i];if(!k)return;(c.gtex=c.gtex||{})[k]=el.value;ptGlbSet()};
 A.ptCustCols=()=>{UI.dec.cols=!UI.dec.cols;ptDecRefresh()};
 A.ptPartCol=el=>{const sel=ptDecItem();const c=sel&&(PT().cust||[]).find(x=>x.id===sel.c);if(!c||!c.parts)return;const u=[...new Set(c.parts.map(p=>String(p[7]).toLowerCase()))],old=u[+el.dataset.i];if(!old)return;c.parts.forEach(p=>{if(String(p[7]).toLowerCase()===old)p[7]=el.value});save();(ptDecO()&&ptDecO().sync());ptDecRefresh()};
 const ptMirSet=(k,v)=>{const it=ptDecItem();if(!it||(it.k!=='mirror'&&it.k!=='led'))return;it[k]=v;save();(ptDecO()&&ptDecO().sync());ptDecRefresh()};
@@ -5430,7 +5432,7 @@ async function ptMakeGlb(c){
  const buf=await f.arrayBuffer();if(String.fromCharCode(...new Uint8Array(buf,0,4))!=='glTF'){toast('That isn’t a .glb file. Download the model as GLB.');return false}
  let sc;try{sc=await ptGlbParse(buf)}catch(e){console.error(e);toast('Couldn’t read that 3D file.');return false}
  const a=await ptPreview3D(null,c.n,sc);
- if(a==='use'){const u8=new Uint8Array(buf);let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));c.glb=btoa(b);delete c.parts;c.photo='';c.gtint='';c.gcols={};save();toast('3D trinket saved');return true}
+ if(a==='use'){const u8=new Uint8Array(buf);let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));c.glb=btoa(b);delete c.parts;c.photo='';c.gtint='';c.gcols={};c.gstrip=false;c.gtex={};save();toast('3D trinket saved');return true}
  return false}
 async function ptMake3D(c,mode,desc){
  if(mode==='glb')return ptMakeGlb(c);
@@ -5735,19 +5737,36 @@ function ptPinch(host,apply){if(!host||host._pz)return;host._pz=1;const M=new Ma
  on('pointerdown',e=>{M.set(e.pointerId,{x:e.clientX,y:e.clientY});if(M.size===2){const m=mid();g={d0:m.d,z0:z,x0:m.x,y0:m.y,cx0:cx,cy0:cy}}if(g)e.stopPropagation()});
  on('pointermove',e=>{if(!M.has(e.pointerId))return;M.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!g)return;e.stopPropagation();if(M.size>=2){const m=mid(),r=host.getBoundingClientRect();z=g.z0*m.d/g.d0;const zz=Math.max(1,z);cx=g.cx0-(m.x-g.x0)/(r.width*zz);cy=g.cy0-(m.y-g.y0)/(r.height*zz);clamp();apply(z,cx,cy)}});
  const up=e=>{M.delete(e.pointerId);if(g){e.stopPropagation();if(!M.size)g=null}};on('pointerup',up);on('pointercancel',up)}
-const PT_GLBC={},PT_GLBP={};
+const PT_GLBC={},PT_GLBP={},PT_GLBT={};
+const ptHx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+function ptGlbCv(im,mx){const w0=im.width||1,h0=im.height||1,k=Math.min(1,mx/Math.max(w0,h0)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w0*k));cv.height=Math.max(1,Math.round(h0*k));cv.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,cv.width,cv.height);return cv}
+function ptGlbPal(im){const cv=ptGlbCv(im,96),d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,B=new Map();let n=0;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;n++;const k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4),b=B.get(k)||[0,0,0,0];b[0]++;b[1]+=d[i];b[2]+=d[i+1];b[3]+=d[i+2];B.set(k,b)}
+ const L=[...B.values()].filter(b=>b[0]>=n*.006).sort((a,b)=>b[0]-a[0]),out=[];
+ for(const b of L){const c=[b[1]/b[0],b[2]/b[0],b[3]/b[0]];if(out.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1],o[2]-c[2])>46)){out.push(c);if(out.length>=8)break}}
+ return out.map(c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''))}
+function ptGlbTex(key,idx,im,pal,strip,tx){const ck=key+'|'+idx+'|'+(strip?1:0)+'|'+JSON.stringify(tx||{});if(PT_GLBT[ck])return PT_GLBT[ck];
+ const cv=ptGlbCv(im,1024),x=cv.getContext('2d'),id=x.getImageData(0,0,cv.width,cv.height),d=id.data;
+ const P=pal.map(h=>{const s=ptHx(h),t=tx&&tx[h]?ptHx(tx[h]):null;return {s,t,l:.3*s[0]+.59*s[1]+.11*s[2]}});
+ for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],lp=.3*r+.59*g+.11*b;let bi=-1,bd=1e9;
+  for(let j=0;j<P.length;j++){const s=P[j].s,dd=Math.hypot(r-s[0],g-s[1],b-s[2]);if(dd<bd){bd=dd;bi=j}}
+  const w=bd<=60?1:bd>=110?0:(110-bd)/50,t=bi>=0?P[bi].t:null;let R=r,G=g,B2=b;
+  if(strip){const q=255*(.4+.6*Math.min(1,lp/200));R=G=B2=q}
+  if(t&&w>0){const k=(lp+14)/(P[bi].l+14),a=Math.min(255,t[0]*k),b2=Math.min(255,t[1]*k),c2=Math.min(255,t[2]*k);R=R*(1-w)+a*w;G=G*(1-w)+b2*w;B2=B2*(1-w)+c2*w}
+  d[i]=R;d[i+1]=G;d[i+2]=B2}
+ x.putImageData(id,0,0);PT_GLBT[ck]=cv;return cv}
 const ptGlbKey=c=>c.id+':'+(c.glb?c.glb.length:0);
 async function ptGlbParse(buf){if(typeof pgLib==='function')await pgLib();if(!window.PG3||!PG3.GLTF)throw new Error('no loader');return (await new PG3.GLTF().parseAsync(buf,'')).scene}
 async function ptGlbLoad(c){const bin=atob(c.glb),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const sc=await ptGlbParse(u.buffer),T=PG3.THREE;
  const bb=new T.Box3().setFromObject(sc),sz=bb.getSize(new T.Vector3()),ct=bb.getCenter(new T.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z,1e-3);
  sc.position.set(-ct.x,-bb.min.y,-ct.z);const pv=new T.Group();pv.add(sc);pv.scale.setScalar(k);const root=new T.Group();root.add(pv);
- const cols=[];sc.traverse(m=>{if(!m.isMesh||!m.material)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.color){const h='#'+x.color.getHexString();if(!cols.includes(h)&&cols.length<8)cols.push(h)}})});
- PT_GLBC[ptGlbKey(c)]={root,cols}}
+ const cols=[];let pal=[];sc.traverse(m=>{if(!m.isMesh||!m.material)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.map&&x.map.image&&!pal.length){try{pal=ptGlbPal(x.map.image)}catch(e){}}if(x.color&&!x.map){const h='#'+x.color.getHexString();if(!cols.includes(h)&&cols.length<8)cols.push(h)}})});
+ PT_GLBC[ptGlbKey(c)]={root,cols,pal,ids:new Map()}}
 function ptGlbAdd(g,c,h,T,done){const key=ptGlbKey(c),e=PT_GLBC[key];
  const fin=()=>{try{done&&done()}catch(x){}try{if(UI.dec&&UI.dec.sel)ptDecRefresh()}catch(x){}};
  if(!e){if(!PT_GLBP[key])PT_GLBP[key]=ptGlbLoad(c).then(fin).catch(()=>{PT_GLBC[key]={err:1};fin()});return}
  if(e.err)return;const o=e.root.clone(true),tint=c.gtint?new T.Color(c.gtint):null,gc=c.gcols||{};
- o.traverse(m=>{if(!m.isMesh)return;const one=x=>{const y=x.clone();if(y.color){const o0='#'+y.color.getHexString();if(gc[o0])y.color.set(gc[o0]);else if(tint)y.color.copy(tint)}if('metalness' in y)y.metalness=Math.min(y.metalness,.35);if('roughness' in y)y.roughness=Math.max(y.roughness,.45);return y};m.material=Array.isArray(m.material)?m.material.map(one):one(m.material);m.castShadow=true});
+ o.traverse(m=>{if(!m.isMesh)return;const one=x=>{const y=x.clone();const hasTx=c.gtex&&Object.keys(c.gtex).length;if(y.map&&y.map.image&&e.pal.length&&(c.gstrip||hasTx)){try{const im=y.map.image;let ix=e.ids.get(im);if(ix==null){ix=e.ids.size;e.ids.set(im,ix)}const t0=y.map,t=new T.CanvasTexture(ptGlbTex(key,ix,im,e.pal,c.gstrip,c.gtex));t.flipY=t0.flipY;t.colorSpace=t0.colorSpace;t.wrapS=t0.wrapS;t.wrapT=t0.wrapT;t.anisotropy=4;y.map=t;y.needsUpdate=true}catch(er){}}if(y.color){const o0='#'+y.color.getHexString();if(gc[o0]&&!y.map)y.color.set(gc[o0]);else if(tint)y.color.copy(tint);else if(c.gstrip&&!y.map)y.color.set('#d9d9d9')}if('metalness' in y)y.metalness=Math.min(y.metalness,.35);if('roughness' in y)y.roughness=Math.max(y.roughness,.45);return y};m.material=Array.isArray(m.material)?m.material.map(one):one(m.material);m.castShadow=true});
  o.scale.setScalar(h*1.7);g.add(o)}
 const PT_DKIT={};
 function ptDecKit(room,T,S,cam,cv,render,unit,skipList){
@@ -5784,7 +5803,7 @@ DK.lamp=(f=>(g,it)=>{f(g,it);g.userData.lampf=1})(DK.lamp);
 DK.mirror=(f=>(g,it)=>{f(g,it);const rect=it.sh==='rect',hh=rect?.3:.23,sm=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}),sh=new T.Mesh(new T.PlaneGeometry(.035,hh),sm);sh.rotation.z=-.35;sh.position.set(0,.16,.008);g.add(sh);g.userData.shine={m:sh,mat:sm,w:rect?.075:.115,round:!rect}})(DK.mirror);
 DEF.led=['LED strip',1];
 const dSync=()=>{const arr=((P().decor||{})[room])||[],ids=new Set(arr.map(i=>i.id));DEC.forEach((v,id)=>{if(!ids.has(id)){DG.remove(v.g);DEC.delete(id)}});
- arr.forEach(it=>{const cu=it.k==='cust'?(P().cust||[]).find(x=>x.id===it.c):null,sig=JSON.stringify([it.k,it.c,cu&&[cu.e,cu.h,!!cu.photo,cu.n,cu.parts?JSON.stringify(cu.parts):0,cu.glb?[cu.glb.length,cu.gtint,JSON.stringify(cu.gcols||0),PT_GLBC[ptGlbKey(cu)]?1:0]:0],it.col,it.sh,it.v]);let v=DEC.get(it.id);if(v&&v.sig!==sig){DG.remove(v.g);DEC.delete(it.id);v=null}
+ arr.forEach(it=>{const cu=it.k==='cust'?(P().cust||[]).find(x=>x.id===it.c):null,sig=JSON.stringify([it.k,it.c,cu&&[cu.e,cu.h,!!cu.photo,cu.n,cu.parts?JSON.stringify(cu.parts):0,cu.glb?[cu.glb.length,cu.gtint,JSON.stringify(cu.gcols||0),cu.gstrip?1:0,JSON.stringify(cu.gtex||0),PT_GLBC[ptGlbKey(cu)]?1:0]:0],it.col,it.sh,it.v]);let v=DEC.get(it.id);if(v&&v.sig!==sig){DG.remove(v.g);DEC.delete(it.id);v=null}
   if(!v){const g=new T.Group();(DK[it.k]||DK.plant)(g,it);g.userData.id=it.id;DG.add(g);v={g,sig};DEC.set(it.id,v)}
   v.g.position.set(it.x,it.y,it.z);v.g.rotation.y=it.r||0;v.g.scale.setScalar((it.s||1)*unit)});
  if(selId&&!ids.has(selId))selId=null};
