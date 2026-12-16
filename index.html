@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.55.0';
+const APP_VER='2.57.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1402,7 +1402,10 @@ FT_DEF.fast={compact:1,col:'fasts',key:'name',title:'Fasting Journey',ph:'Fast n
   o.items=items;o.scriptures=li(FAST_BOX[2]).join('\n');o.declaration=li(FAST_BOX[3]).join('\n');
   if(ex){const old=ex.items||[];if(old.length!==items.length||old.some((x,i)=>x.t!==items[i].t))o.chk={}}}};
 function ftTpl(k){if(/^nb:/.test(k))return nbTplK(k);const d=FT_DEF[k];if(d.boxes)return d;return Object.assign({},d,{boxes:COLS[FT_COL[k]].f.filter(f=>f.t!=='images'&&!d.skip.includes(f.k)).map(f=>f.t==='h'?'#'+f.l:f.l)})}
-A.ftNew=el=>openJournal(null,'',ftTpl(el.dataset.k));
+function ftPick(k){const t=ftTpl(k);if(/^nb:/.test(k)||!t.boxes){openJournal(null,'',t);return}const n=t.boxes.filter(x=>x.trim()).length;
+  sheet('New · '+t.title,`<div class="nbtp"><button type="button" data-a="ftGo" data-k="${k}" data-b="0"><b>Standard layout</b><small>${n} boxes</small><span class="mut">›</span></button><button type="button" data-a="ftGo" data-k="${k}" data-b="1"><b>Start blank</b><small>Empty page</small><span class="mut">›</span></button></div>`,{noSave:1})}
+A.ftGo=el=>{closeSheet();let t=ftTpl(el.dataset.k);if(el.dataset.b==='1')t=Object.assign({},t,{boxes:[]});openJournal(null,'',t)};
+A.ftNew=el=>ftPick(el.dataset.k);
 A.ftOpen=el=>openJournal(el.dataset.id,'',ftTpl(el.dataset.k));
 
 
@@ -1508,7 +1511,7 @@ function fastDash(){
      return `<div class="row tap" data-a="openFast" data-id="${f.id}">${th(f)}<div class="g"><b>${esc(f.name||f.type)}</b><span>${fmtDate(f.start)} – ${f.end?fmtDate(f.end):'ongoing'} · ${esc(f.type)}</span><div class="bar"><i style="width:${Math.round(dn/Math.max(tot,1)*100)}%"></i></div></div><div class="r">${f.done?'<span class="chip ok">Complete</span>':act?'<span class="chip acc">Active</span>':''}<br><small>${dn}/${tot}</small></div></div>`}).join(''):empty('No fasts yet. Tap “Fasting Journey” to set up your first one.'))}
 A.openFast=el=>{UI.fast=el.dataset.id;UI.dates.fast=today();scrollTo(0,0);render()};
 A.fastBack=()=>{UI.fast=null;render()};
-A.newFast=()=>{S.ui.tab='faith';S.ui.seg.faith='fast';openJournal(null,'',ftTpl('fast'))};
+A.newFast=()=>{S.ui.tab='faith';S.ui.seg.faith='fast';ftPick('fast')};
 A.editFast=el=>{const f=S.fasts.find(x=>x.id===el.dataset.id);f&&f.board?openJournal(f.id,'',ftTpl('fast')):openFast(el.dataset.id)};
 function openFast(id){
   const ex=id?S.fasts.find(f=>f.id===id):null,v=ex||{start:today(),end:addDays(today(),6),type:'Partial fast',items:[],scriptures:'',declaration:'',imgs:[]};
@@ -4083,7 +4086,7 @@ A.nbPinT=el=>{const b=nbBook(el.dataset.id);if(!b)return;b.pin=!b.pin;save();ren
 A.nbOpen=el=>{const e=(S.nbe||[]).find(x=>x.id===el.dataset.id);if(!e)return;const b=nbBook(e.nb);
   openJournal(e.id,'',nbTplK('nb:'+e.nb+':'+(e.tp||(b&&b.tpls[0]&&b.tpls[0].id)||'')))};
 A.nbNewE=()=>{const b=nbBook(UI.nbk);if(!b)return;if(b.tpls.length<=1){openJournal(null,'',nbTplK('nb:'+b.id+':'+(b.tpls[0]?b.tpls[0].id:'')));return}
-  sheet('New entry · '+b.name,`<p class="mut" style="margin:0 0 8px;font-size:.88em">Pick a template. Each one is editable.</p><div class="nbtp">${b.tpls.map(t=>`<button type="button" data-a="nbTpl" data-id="${t.id}"><b>${esc(t.n)}</b><small>${t.boxes.filter(x=>x.trim()).length?t.boxes.filter(x=>x.trim()).length+' boxes':'Empty page'}${t.stars?' · ★ rating':''}${t.author?' · author':''}</small><span class="mut">›</span></button>`).join('')}</div><button type="button" class="btn ghost block" style="margin-top:10px" data-a="nbEditTpl" data-id="${b.id}">✎ Edit templates</button>`,{noSave:1})};
+  sheet('New entry · '+b.name,`<div class="nbtp">${b.tpls.map(t=>`<button type="button" data-a="nbTpl" data-id="${t.id}"><b>${esc(t.n)}</b><small>${t.boxes.filter(x=>x.trim()).length?t.boxes.filter(x=>x.trim()).length+' boxes':'Empty page'}${t.stars?' · ★ rating':''}${t.author?' · author':''}</small><span class="mut">›</span></button>`).join('')}</div><button type="button" class="btn ghost block" style="margin-top:6px;padding:6px" data-a="nbEditTpl" data-id="${b.id}">✎ Edit templates</button>`,{noSave:1})};
 A.nbTpl=el=>{const b=nbBook(UI.nbk);if(!b)return;closeSheet();openJournal(null,'',nbTplK('nb:'+b.id+':'+el.dataset.id))};
 A.nbEditTpl=el=>{closeSheet();nbEditSheet(el.dataset.id,true)};
 A.nbNew=()=>nbEditSheet(null);
@@ -4242,7 +4245,7 @@ mark{background:color-mix(in srgb,#f2c14e 55%,transparent);color:inherit;border-
 .nbar b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nbh{flex:none;touch-action:none;color:var(--mut);font-size:22px;line-height:1;padding:6px 8px;margin:-6px -4px -6px -8px;cursor:grab;user-select:none;-webkit-user-select:none}
 .nbdot{flex:none;width:10px;height:22px;border-radius:3px}.nbpb{flex:none;opacity:.3;font-size:16px;padding:4px 6px}.nbpb.on{opacity:1}
 .nbar.drag{position:relative;z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.3);border-radius:14px;opacity:.96;pointer-events:none}.nbdrop{position:absolute;left:8px;right:8px;height:3px;border-radius:2px;background:var(--acc);z-index:6;pointer-events:none}
-.nbtp button{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;background:var(--sub);border-radius:16px}.nbtp b,.nbtp small{grid-column:1;display:block}.nbtp small{color:var(--mut);font-size:.78em}.nbtp .mut{grid-column:2;grid-row:1/3}
+.nbtp button{display:grid;grid-template-columns:1fr auto auto;column-gap:8px;align-items:center;width:100%;text-align:left;padding:8px 12px;margin-bottom:5px;background:var(--sub);border-radius:12px;min-height:0}.nbtp b{grid-column:1;display:block;font-size:.95em}.nbtp small{grid-column:2;display:block;color:var(--mut);font-size:.74em;white-space:nowrap}.nbtp .mut{grid-column:3;grid-row:1}
 .nbic{width:76px!important;height:44px;text-align:center;font-size:20px!important;box-sizing:border-box}.nbics{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.nbics button{width:34px;height:34px;border-radius:10px;background:var(--sub);font-size:18px}
 .nbtcs{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;color:#888}.nbtcs small{font-size:10px;font-weight:700;color:#777}.nbtcs.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--surf) inset}.nbtcs.nbwheel{margin:0}
 .nbcols{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nbsw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;box-sizing:border-box;position:relative}.nbsw.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--surf) inset}
@@ -5576,7 +5579,7 @@ async function ptRoomMount(){const host=document.getElementById('ptroomw');if(!h
     cv.addEventListener('pointerup',e=>{if(dragIt){end();return}if(!d)return;const mv=Math.hypot(e.clientX-d[0],e.clientY-d[1]);d=null;if(mv>8)return;
       if(UI.dec.on){const r=o.ray(e.clientX,e.clientY);if(!r){UI.dec.sel=null;o.sel(null);render();return}if(r.item){ptDecSel(r.item);return}if(UI.dec.arm){ptPlace(r);return}UI.dec.sel=null;o.sel(null);render();return}
       const rr=cv.getBoundingClientRect(),px=e.clientX-rr.left,py=e.clientY-rr.top;
-      for(const c of o.getCats()){const v=o.project(c.x,c.y+.3,c.z);if(Math.hypot((v.x+1)/2*rr.width-px,(1-v.y)/2*rr.height-py)<40){UI.rcat=c.i;render();return}}
+      {let bc=null,bd=48;for(const c of o.getCats()){const v=o.project(c.x,c.y+.25*(c.sc||1),c.z),dd=Math.hypot((v.x+1)/2*rr.width-px,(1-v.y)/2*rr.height-py);if(dd<bd){bd=dd;bc=c}}if(bc){UI.rcat=bc.i;render();return}}
       for(const [tx,w] of [[3.05,1],[-3.05,2]]){const t=o.project(tx,1.55,2.1);if(Math.hypot((t.x+1)/2*rr.width-px,(1-t.y)/2*rr.height-py)<55){A.ptTv({dataset:{w:String(w)}});return}}})}
   catch(e){console.error(e);PT_ROOM=null;h2.innerHTML='<div class="mut" style="padding:36px 16px;text-align:center">The lounge couldn’t start.<br><button class="btn" style="margin-top:12px" data-a="ptRetry">Try again</button></div>'}}
 A.ptRetry=()=>{PT_ROOM=null;render()};
@@ -5797,6 +5800,24 @@ function ptDecFab(){let bar=document.getElementById('ptfabs');const act=Object.k
   bar.dataset.r=act;bar.style.display=(UI.lit||UI.ds)?'none':'';ptLitFloat();clDsFloat()}
 setInterval(()=>{try{ptDecFab();if(UI.dec.on&&ptDecRoom()!=='lounge'){const k=PT_DKIT[ptDecRoom()];if(!k||!k.cv.isConnected){UI.dec.on=0;ptDecFloat()}}}catch(e){}},400);
 
+
+/* ---- v2.57: pet / treat / play in every room, nearest cat wins, message bar above the buttons ---- */
+(()=>{const st=document.createElement('style');st.textContent=`#toast{z-index:1300}body:has(#ptfabs) #toast{bottom:calc(142px + env(safe-area-inset-bottom))}body:has(#ptcatf) #toast{bottom:calc(250px + env(safe-area-inset-bottom))}#ptcatf{position:fixed;left:8px;right:8px;bottom:calc(132px + env(safe-area-inset-bottom,0px));z-index:910}#ptcatf .card{background:var(--surf);box-shadow:0 8px 30px rgba(0,0,0,.45);margin:0!important}.pthrt.fx{position:fixed}`;document.head.appendChild(st)})();
+function ptRoomRun(r){return r==='notebooks'?(PG_H&&PG_H.run):(PT_RUN[r]&&PT_RUN[r].run)}
+function ptRoomInfo(cv){for(const r of ['closet','prayer','notebooks']){const k=PT_DKIT[r];if(k&&k.cv===cv){const run=ptRoomRun(r),cam=k.cam||(r==='notebooks'&&PG_H&&PG_H.cam);return run&&cam?{r,run,cam,cv}:null}}return null}
+function ptPickCat(info,e){const T=PG3.THREE,r=info.cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=56;for(const c of info.run.cats){if(c.out)continue;const v=new T.Vector3(c.x,c.y+.25*(c.sc||1),c.z).project(info.cam),d=Math.hypot((v.x+1)/2*r.width-px,(1-v.y)/2*r.height-py);if(d<bd){bd=d;best=c}}return best}
+let ptTapD=null;document.addEventListener('pointerdown',e=>{ptTapD=[e.clientX,e.clientY]},true);
+document.addEventListener('pointerup',e=>{const d=ptTapD;ptTapD=null;if(!d||UI.dec.on||UI.ds||UI.lit)return;if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>8)return;const cv=e.target;if(!cv||cv.tagName!=='CANVAS')return;const info=ptRoomInfo(cv);if(!info)return;const c=ptPickCat(info,e);if(!c)return;e.stopPropagation();ptRoomCat(info.r,c.i)},true);
+function ptRoomCatF(){let f=document.getElementById('ptcatf');const s=UI.rc;if(!s){if(f)f.remove();return}if(!f){f=document.createElement('div');f.id='ptcatf';document.body.appendChild(f)}
+  const h=ptCatAct(s.i).replace(/data-a="ptAct"/g,`data-a="ptRAct" data-r="${s.r}"`).replace('data-a="ptActX"','data-a="ptRX"');if(f._h!==h){f._h=h;f.innerHTML=h}}
+function ptRoomCat(r,i){UI.rc={r,i};clearTimeout(ptRoomCat.t);ptRoomCat.t=setTimeout(()=>{UI.rc=null;ptRoomCatF()},14000);ptRoomCatF()}
+A.ptRX=()=>{UI.rc=null;ptRoomCatF()};
+A.ptRAct=el=>{const i=+el.dataset.i,w=el.dataset.w,r=el.dataset.r,k=PT_DKIT[r],run=ptRoomRun(r);if(!run||!run.cmd(i,w)){toast(ptName(i)+' isn’t in the room');return}
+  ptBond(w);const c=run.cats.find(x=>x.i===i);clearTimeout(ptRoomCat.t);ptRoomCat.t=setTimeout(()=>{UI.rc=null;ptRoomCatF()},14000);
+  if(w==='pet'&&c&&k){const v=new PG3.THREE.Vector3(c.x,c.y+.4*(c.sc||1),c.z).project(k.cam),rr=k.cv.getBoundingClientRect();for(let n=0;n<3;n++){const e=document.createElement('div');e.className='pthrt fx';e.textContent=['💗','💖','💕'][n];e.style.left=(rr.left+(v.x+1)/2*rr.width+(n-1)*16)+'px';e.style.top=(rr.top+(1-v.y)/2*rr.height-10)+'px';e.style.animationDelay=n*.2+'s';e.style.zIndex=1200;document.body.appendChild(e);setTimeout(()=>e.remove(),2000)}toast(ptName(i)+' purrs')}
+  else if(w==='treat')toast(ptName(i)+' is on the way to the treats');else if(w==='play')toast(ptName(i)+' has the zoomies')};
+setInterval(()=>{if(UI.rc){const k=PT_DKIT[UI.rc.r];if(!k||!k.cv.isConnected||k.cv.offsetParent===null){UI.rc=null;ptRoomCatF()}}},1000);
+
 /* decor kit for the other rooms (closet, prayer closet, notebooks) */
 function ptPinch(host,apply){if(!host||host._pz)return;host._pz=1;const M=new Map();let g=null,z=1,cx=.5,cy=.5;
  const mid=()=>{const a=[...M.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1}};
@@ -5898,7 +5919,7 @@ cv.addEventListener('pointermove',e=>{if(!on())return;stp(e);if(!dragIt)return;c
 cv.addEventListener('pointerup',e=>{if(!on())return;stp(e);if(dragIt){dragIt=null;save();return}if(!d)return;const mv=Math.hypot(e.clientX-d[0],e.clientY-d[1]);d=null;if(mv>8)return;const r=ray(e.clientX,e.clientY);if(!r){UI.dec.sel=null;sel(null);ptDecRefresh();return}if(r.item){ptDecSel(r.item);return}if(UI.dec.arm){ptPlace(r);return}UI.dec.sel=null;sel(null);ptDecRefresh()},true);
 ['click','pointercancel','mousedown','mouseup','touchstart','touchend'].forEach(t=>cv.addEventListener(t,e=>{if(on())stp(e)},true));
 sync0();
-return {S,cv,sync:sync0,sel,ray,get selId(){return selId}}}
+return {S,cv,cam,sync:sync0,sel,ray,get selId(){return selId}}}
 
 </script>
 <script type="text/plain" id="clo-ward">// returns SVG string of a realistic wardrobe
