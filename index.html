@@ -664,7 +664,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.58.2';
+const APP_VER='2.59.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2892,6 +2892,22 @@ async function dcall(url,arg,body,ctype){const t=await dTok();if(!t)throw{auth:1
  let r;const ac=new AbortController(),tm=setTimeout(()=>{gsTo=1;ac.abort()},300000);gsAbort=ac;try{r=await fetch(url,{method:'POST',signal:ac.signal,headers:{Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify(arg),'Content-Type':ctype||'application/octet-stream'},body})}catch(e){clearTimeout(tm);throw{net:1,to:gsTo}}clearTimeout(tm)
  if(r.status===401){lsd('pg_dtok');throw{auth:1}}
  if(!r.ok){const m=await r.text().catch(()=>'');throw{status:r.status,msg:m.slice(0,160),nf:r.status===409&&/not_found/.test(m)}}return r}
+/* big photos / files travel as separate small files in /blobs so a tiny edit no longer re-sends everything */
+const GS_BIG=20000,gsHC=new Map();
+function gsBH(s){let h=gsHC.get(s);if(h)return h;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);h=(4294967296*(2097151&b)+(a>>>0)).toString(36)+'_'+s.length;gsHC.set(s,h);return h}
+function gsSlim(v,bl){if(typeof v==='string'){if(v.length>GS_BIG){const h=gsBH(v);bl.set(h,v);return 'pgblob:'+h}return v}if(Array.isArray(v))return v.map(x=>gsSlim(x,bl));if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=gsSlim(v[k],bl);return o}return v}
+function gsWalk(v,f){if(typeof v==='string')f(v);else if(Array.isArray(v))v.forEach(x=>gsWalk(x,f));else if(v&&typeof v==='object')for(const k in v)gsWalk(v[k],f)}
+function gsInfl(v,m){if(typeof v==='string')return v.startsWith('pgblob:')&&m.has(v.slice(7))?m.get(v.slice(7)):v;if(Array.isArray(v))return v.map(x=>gsInfl(x,m));if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=gsInfl(v[k],m);return o}return v}
+async function gsList(){const t=await dTok();if(!t)throw{auth:1};const names=new Set();let url='https://api.dropboxapi.com/2/files/list_folder',body={path:'/blobs',limit:2000};
+ for(let n=0;n<60;n++){let r;try{r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw{net:1}}
+  if(r.status===409)return names;if(r.status===401){lsd('pg_dtok');throw{auth:1}}if(!r.ok)throw{status:r.status};
+  const j=await r.json();(j.entries||[]).forEach(e=>names.add(e.name));if(!j.has_more)break;url='https://api.dropboxapi.com/2/files/list_folder/continue';body={cursor:j.cursor}}
+ return names}
+/* turn pgblob: references back into the real photos (local copy first, then Dropbox) */
+async function gsInflate(trees,localTree){const need=new Set();trees.forEach(t=>gsWalk(t,x=>{if(x.startsWith('pgblob:'))need.add(x.slice(7))}));if(!need.size)return trees;
+ const m=new Map();gsWalk(localTree,x=>{if(x.length>GS_BIG)m.set(gsBH(x),x)});
+ const miss=[...need].filter(h=>!m.has(h));let i=0;for(const h of miss){i++;UI.gsMsg=`Syncing… getting photos ${i}/${miss.length}`;gsPaint();const r=await dcall(DB.dl,{path:'/blobs/'+h+'.txt'});m.set(h,await r.text())}
+ return trees.map(t=>gsInfl(t,m))}
 let gsBusy=false,gsAbort=null,gsTo=0,gsT0=0,gsId=0;
 const gsPaint=()=>{if(S&&S.ui&&S.ui.tab==='settings'&&!document.querySelector('.sheet,#dlg,.dlg'))render()};
 async function gsRun(manual){if(gsBusy){if(manual&&Date.now()-gsT0>45000){try{gsAbort&&gsAbort.abort()}catch(e){}gsBusy=false;UI.gsMsg='Restarted. Syncing…';gsPaint();setTimeout(()=>gsRun(true),400)}else if(manual)toast('Still syncing — big files take a while on cellular');return}
@@ -2901,9 +2917,14 @@ async function gsRun(manual){if(gsBusy){if(manual&&Date.now()-gsT0>45000){try{gs
   await flush();
   const loc=gsData(),base=(await kvGet('syncbase'))||{};let remote=null;
   try{const r=await dcall(DB.dl,{path:'/pushgues-sync.json'});remote=JSON.parse(await r.text())}catch(e){if(!(e&&e.nf))throw e}
-  const NB={},merged=gm('',loc,remote?remote.data:undefined,base,NB,!!remote&&(remote.savedAt||0)>(S.savedAt||0),true),changed=gh(merged)!==gh(loc);
+  const locH=gh(loc);let loc2=loc;
+  {const had=[];gsWalk(loc,x=>{if(x.startsWith('pgblob:'))had.push(1)});const ts=[loc];if(remote&&remote.data)ts.push(remote.data);const hasTok=had.length||(remote&&remote.v===2);if(hasTok){const out=await gsInflate(ts,loc);loc2=out[0];if(remote&&remote.data)remote.data=out[1]}}
+  const NB={},merged=gm('',loc2,remote?remote.data:undefined,base,NB,!!remote&&(remote.savedAt||0)>(S.savedAt||0),true),changed=gh(merged)!==locH;
   if(changed){try{await kvSet('snap_before_sync',JSON.parse(JSON.stringify(S)))}catch(e){}Object.keys(merged).forEach(k=>{S[k]=merged[k]});await flush()}
-  if(!remote||gh(merged)!==gh(remote.data))await dcall(DB.ul,{path:'/pushgues-sync.json',mode:'overwrite',mute:true},JSON.stringify({v:1,savedAt:Date.now(),data:merged}));
+  if(!remote||remote.v!==2||gh(merged)!==gh(remote.data)){const bl=new Map(),slim=gsSlim(merged,bl);let need=[];if(bl.size){const have=await gsList();need=[...bl.keys()].filter(h=>!have.has(h+'.txt'))}
+   let i=0;for(const h of need){i++;UI.gsMsg=`Syncing… uploading photos ${i}/${need.length}`;gsPaint();await dcall(DB.ul,{path:'/blobs/'+h+'.txt',mode:'overwrite',mute:true},bl.get(h))}
+   await dcall(DB.ul,{path:'/pushgues-sync.json',mode:'overwrite',mute:true},JSON.stringify({v:2,savedAt:Date.now(),data:slim}))}
+  gsHC.clear();
   await kvSet('syncbase',NB);lss('pg_glast',Date.now());UI.gsMsg=changed?'Synced. Updated from your other device.':'Synced.';
   gsBusy=false;if(changed)render();else gsPaint();if(manual)toast(UI.gsMsg)
  }catch(e){if(my!==gsId)return;gsBusy=false;UI.gsMsg=e&&e.net?(e.to?'Sync timed out (slow connection). Try again on Wi-Fi.':'No connection. It will sync next time you’re online.'):e&&e.auth?'Dropbox needs to be reconnected. Tap Connect Dropbox.':'Couldn’t sync'+(e&&e.status?' ('+e.status+')':'')+'. Check the app key and permissions.';gsPaint();if(manual)toast(UI.gsMsg)}}
@@ -2931,6 +2952,7 @@ function syncCard(){
  ${UI.gsMsg?`<p style="margin:8px 0 0;font-size:.88em">${esc(UI.gsMsg)}</p>`:''}
  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" data-a="${cid?(on?'gsSync':'gsConnect'):'gsHelp'}">${cid?(on?'Sync now':'Connect Dropbox'):'Set up'}</button></div>
  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="gsCid">${cid?'Change App key':'Add App key'}</button><button class="btn ghost block" data-a="gsHelp">Setup steps</button>${on?'<button class="btn ghost block" data-a="gsOff">Disconnect</button>':''}</div>
+ <div style="margin-top:8px"><button class="btn ghost block" data-a="gsSizes">What takes space?</button></div>
  <p class="mut" style="font-size:.8em;margin:8px 0 0">Before each merge that changes your data, the app keeps a safety copy.</p>`}
 async function gsReturn(){const p=new URLSearchParams(location.search),code=p.get('code'),st=p.get('state');
  const clean=()=>history.replaceState(null,'',location.pathname);
@@ -2943,6 +2965,10 @@ async function gsReturn(){const p=new URLSearchParams(location.search),code=p.ge
 (function gsBoot(){const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function')return;clearInterval(t);
  (async()=>{try{if(await gsReturn()){toast('Dropbox connected');setTimeout(()=>gsRun(false),300);return}}catch(e){}
   if(gHas()&&Date.now()-(+lsg('pg_glast')||0)>60000)setTimeout(()=>gsRun(false),1200)})()},300)})();
+
+A.gsSizes=()=>{const rows=[];Object.keys(S).forEach(k=>{if(GS_SKIP.has(k))return;let tot=0,big=0,n=0;try{tot=JSON.stringify(S[k]).length}catch(e){}gsWalk(S[k],x=>{if(x.length>GS_BIG){big+=x.length;n++}});if(tot>2000)rows.push([k,tot,big,n])});rows.sort((a,b)=>b[1]-a[1]);
+ const mb=x=>x>=1e6?(x/1e6).toFixed(1)+' MB':Math.max(1,Math.round(x/1e3))+' KB',all=rows.reduce((a,r)=>a+r[1],0),bg=rows.reduce((a,r)=>a+r[2],0);
+ sheet('What takes space',`<p class="mut" style="margin:0 0 8px;font-size:.88em">Everything that syncs: <b>${mb(all)}</b>. Photos and big files: <b>${mb(bg)}</b>.</p>`+rows.slice(0,12).map(r=>`<div class="setr"><span>${esc(r[0])}</span><b>${mb(r[1])}${r[3]?` · ${r[3]} photo${r[3]>1?'s':''}`:''}</b></div>`).join(''),{noSave:1})};
 
 /* ===== Apple Health import (text lines from an iPhone Shortcut) ===== */
 /* line format:  type|start|end|value|extra   (ISO 8601 dates, local time) */
