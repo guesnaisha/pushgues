@@ -648,6 +648,7 @@ body.tagon #app{padding-top:12px}body.tagon .tbar{top:var(--tgh,40px)}
 .kqa{display:flex;gap:6px}.kqa input{flex:1}.kprev{background:var(--sub);border-radius:12px;padding:10px;margin:8px 0}.kprev pre{white-space:pre-wrap;font:12px/1.4 inherit;margin:6px 0 0}.ksw{width:20px;height:20px;flex:none}
 .ktp{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:30;background:var(--acc);color:var(--acc-t);padding:7px 12px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.ktime{text-align:center;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
 .kvr{display:flex;gap:8px;align-items:center;margin-bottom:8px}.kvr .kva{width:84px;flex:none}.kvr .kvs{flex:1;min-width:0}.kres{margin-top:12px}.kans{font-size:17px;font-weight:700;margin:2px 0 6px}
+.hsr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);margin-top:6px}.hsr .g{flex:1;display:flex;flex-direction:column}.hsr small{color:var(--mut);font-size:12px}.hsd{margin-top:10px}.hsd summary{cursor:pointer;color:var(--mut);font-size:13px}ol.hsl{padding-left:20px;margin:0;line-height:1.5}ol.hsl li{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -698,7 +699,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.62.2';
+const APP_VER='2.62.6';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1075,9 +1076,9 @@ A.openFastId=el=>{S.ui.tab='faith';S.ui.seg.faith='fast';UI.fast=el.dataset.id;s
 A.fastDay=el=>{const f=S.fasts.find(x=>x.id===el.dataset.f);f.chk=f.chk||{};const d=el.dataset.d,i=el.dataset.i;f.chk[d]=f.chk[d]||{};f.chk[d][i]=!f.chk[d][i];save();render()};
 
 PAGES.home=()=>{
-  const t=today(),y=addDays(t,-1),a=stats(t),b=stats(y),v=dailyVerse(),st=streak(),[ce,ct]=companion(a,b);
+  const t=today(),sd=dateOf('way'),sy=addDays(sd,-1),a=stats(sd),b=stats(sy),v=dailyVerse(),st=streak(),[ce,ct]=companion(a,b);
   const tile=(k,l,val,cur,prev,fmt,mode)=>{const d=cur-prev;let cls='',txt='';
-    if(cur||prev){txt=d===0?'= yday':`${d>0?'▲':'▼'} ${fmt(Math.abs(d))}`;if(mode!=='n'&&d!==0)cls=d>0?'up':'dn'}else txt='yday —';
+    if(cur||prev){txt=d===0?(sd===t?'= yday':'= prev'):`${d>0?'▲':'▼'} ${fmt(Math.abs(d))}`;if(mode!=='n'&&d!==0)cls=d>0?'up':'dn'}else txt=(sd===t?'yday':'prev')+' —';
     return `<button class="tile" data-a="tile" data-k="${k}"><small class="mut">${l}</small><b>${val}</b><i class="${cls}">${txt}</i></button>`};
   const tadas=S.tada.filter(x=>x.date===t).slice().reverse(),tasks=S.tasks.filter(x=>!x.done&&x.due&&x.due>=t).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9')||(p.pri==='High'?-1:0)-(q.pri==='High'?-1:0));
   const bdAll=S.tasks.filter(x=>!x.done).slice().sort((p,q)=>(p.due?0:1)-(q.due?0:1)||(p.due||'').localeCompare(q.due||'')||(p.pri==='High'?-1:0)-(q.pri==='High'?-1:0));
@@ -1119,12 +1120,12 @@ A.addTask=(f,d)=>{if(!String(d.text).trim())return;S.tasks.push({id:uid(),ts:Dat
 A.tadaAll=()=>{const l=S.tada.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);let last='',o='';
   l.slice(0,100).forEach(x=>{if(x.date!==last){o+=`<div class="sub-h">${x.date===today()?'Today':fmtDate(x.date,{weekday:'long',month:'short',day:'numeric'})}</div>`;last=x.date}o+=`<div class="row tap" data-a="edit" data-c="tada" data-id="${x.id}" style="padding:7px 0"><div class="g"><b style="white-space:normal;font-weight:450">✓ ${esc(x.text)}</b></div>${th(x)}</div>`});
   sheet('Ta-Da list',`<p class="mut" style="font-size:.88em">What you did, not what you owe.</p>${o||empty('Nothing yet.')}`,{noSave:true})};
-A.tile=el=>{const k=el.dataset.k,t=today();
+A.tile=el=>{const k=el.dataset.k,t=dateOf('way');
   if(k==='streak'){toast(`${streak()}-day streak · any log, workout, meal, ta-da or reflection counts`);return}
   if(k==='workouts'){S.ui.tab='push';S.ui.seg.push='work';UI.dates.push=t;save();scrollTo(0,0);render();return}
   if(k==='mood')return openCol('mood',null,{date:t});
   if(k==='sleep')return sheet('Sleep',fields([{k:'h',l:'Hours slept',t:'number',af:1},{k:'q',l:'Quality',t:'pills',o:[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],d:3}]),{on:d=>{S.sleep=S.sleep.filter(x=>!(x.date===t&&!x.bed&&!x.wake));S.sleep.push({id:uid(),ts:Date.now(),date:t,h:num(d.h),q:+d.q,bed:'',wake:'',notes:''});save()}});
-  if(k==='steps')return sheet('Steps today',fields([{k:'steps',l:'Total steps so far',t:'number',af:1}],S.day[t]||{}),{on:d=>{(S.day[t]=S.day[t]||{}).steps=num(d.steps);save()}});
+  if(k==='steps')return sheet(t===today()?'Steps today':'Steps · '+fmtDate(t,{month:'short',day:'numeric'}),fields([{k:'steps',l:'Total steps so far',t:'number',af:1}],S.day[t]||{}),{on:d=>{(S.day[t]=S.day[t]||{}).steps=num(d.steps);save()}});
   if(k==='cal'){UI.dates.meals=t;S.ui.tab='push';S.ui.seg.push='meals';S.ui.seg.hf='track';save();scrollTo(0,0);render()}};
 COLS.tada={p:'tada',t:'Ta-Da',f:[{k:'text',l:'What did you do?',req:1,af:1},{k:'date',l:'Date',t:'date'}],d:()=>({date:today()})};
 COLS.mood={p:'moods',t:'Mood',f:[{k:'v',l:'How are you feeling?',t:'pills',o:[[1,'😞'],[2,'😕'],[3,'😐'],[4,'🙂'],[5,'😄']],d:4},{k:'date',l:'Date',t:'date'},{k:'note',l:'Note',t:'area',r:2}],d:()=>({date:today()}),pre:d=>{d.v=+d.v}};
@@ -1935,7 +1936,7 @@ function hkApply(txt){const m={};String(txt||'').replace(/^\s*pg:?/i,'').split(/
   if(num(m.water)){(S.day[date]=S.day[date]||{}).water=Math.min(20,Math.round(num(m.water)));out.push('water')}
   if(m.workout){m.workout.split(';').forEach(x=>{const p=x.split('|').map(y=>y.trim());if(!p[0])return;if(S.work.some(w=>w.src==='health'&&w.date===date&&w.name===p[0]&&String(w.min)===String(num(p[1])||'')))return;S.work.push({id:uid(),ts:Date.now(),kind:'c',date,name:p[0],min:num(p[1])||'',dist:num(p[2])||'',part:'Cardio',src:'health'});out.push(p[0])})}
   return out}
-A.hkSheet=()=>sheet('Apple Health',`<div class="callout">A web app can’t read Apple Health directly (Apple only allows that for App Store apps). The workaround: a one-time <b>Shortcut</b> copies your numbers, and this button pulls them in.</div>
+A.hkSheet=()=>sheet('Health sync',`<div class="callout">A web app can’t read Apple Health directly (Apple only allows that for App Store apps). The workaround: a one-time <b>Shortcut</b> copies your numbers, and this button pulls them in.</div>
   <button type="button" class="btn block" data-a="hkImport">⬇ Import from clipboard</button><button type="button" class="btn ghost block" style="margin-top:8px" data-a="hkSteps">👟 Enter steps by hand</button>
   <h4 class="fh">One-time setup</h4>
   <div class="md"><p>1. Open the <b>Shortcuts</b> app → ＋ new shortcut, name it “Health → PushGues”.</p><p>2. Add <b>Find Health Samples</b> (Steps, Start date is Today) → <b>Calculate Statistics</b> (Sum). Repeat for Body Weight (Latest) and Sleep if you want.</p><p>3. Add <b>Text</b>: <code>pg:steps=[Steps sum]&amp;weight=[Weight]&amp;sleep=[Hours]</code> using the magic variables.</p><p>4. Add <b>Copy to Clipboard</b>. Add the shortcut to your Home Screen, or make it a daily Automation.</p><p>5. Run it, open PushGues, tap <b>Health → Import</b>.</p><p class="mut">Also understood: <code>water=</code> (glasses), <code>date=YYYY-MM-DD</code>, and <code>workout=Run|30|3.1;Walk|45|2</code> (name|minutes|distance). Importing twice won’t duplicate.</p></div>`,{noSave:true});
@@ -2104,7 +2105,7 @@ function kScanSheet(){const s=UI.ks,b=kBoard(s.b),M=kScanModes(b);
   const intro={one:'Take a photo of one item.',many:'Take one photo with several items in it.',receipt:'Take a photo of the receipt.',ing:'Take a photo of your ingredients.',rec:'Take a photo of a recipe page.',bar:'Take a photo of the barcode, or type the number.'}[s.mode];
   let h=`<div class="seg">${M.map(([v,l])=>`<button type="button" class="${s.mode===v?'on':''}" data-a="kScanMode" data-v="${v}">${l}</button>`).join('')}</div><p class="mut" style="font-size:13px;margin:6px 0">${intro}</p>
    <label class="btn block ghost" style="margin-bottom:8px">${s.busy?'Reading…':'Take or choose photo'}<input type="file" accept="image/*" ${s.mode==='many'||s.mode==='ing'?'multiple':''} hidden data-ch="kScanPick"></label>`;
-  if(s.mode==='bar')h+=`<div class="kqa"><input id="kbar" inputmode="numeric" placeholder="Barcode number"><button type="button" class="btn sm" data-a="kBarGo">Look up</button></div>`;
+  if(s.mode==='bar')h+=`<div class="kqa"><input id="kbar" inputmode="numeric" placeholder="Barcode number"><button type="button" class="btn sm" data-a="kBarGo">Look up</button></div><button type="button" class="btn block" style="margin-top:8px" data-a="kLive">Scan with camera</button>`;
   if(s.msg)h+=`<p class="mut" style="font-size:13px">${esc(s.msg)}</p>`;
   if(s.rec){const r=s.rec;h+=`<div class="kprev"><b>${esc(r.name||'Recipe')}</b>${r.time?`<small> · ${esc(r.time)} min</small>`:''}<pre>${esc((r.ing||'').slice(0,400))}</pre></div><button type="button" class="btn block" data-a="kRecSave">Save recipe</button>`}
   else if(s.items.length)h+=`<div class="mdl">Found ${s.items.length}</div>${s.items.map((x,i)=>`<label class="kr"><div class="g"><b>${esc(x.name)}</b>${x.qty?`<small>${esc(x.qty)}</small>`:''}</div><input type="checkbox" class="ksw" data-ch="kScanSw" data-i="${i}" ${x.on!==false?'checked':''}></label>`).join('')}<button type="button" class="btn block" style="margin-top:8px" data-a="kScanAdd">Add ${s.items.filter(x=>x.on!==false).length} items</button>`;
@@ -2135,6 +2136,20 @@ function kDestOpts(sel){return `<option value="">Skip</option>`+K().boards.filte
 A.kPutAway=()=>{const done=S.shop.filter(i=>i.done);if(!done.length)return;
   sheet('Put away',`<p class="mut" style="font-size:13px;margin:0 0 6px">Pick where each item goes. Items you already have get their amounts added together.</p>${done.map(i=>{const ex=kAllItems().find(x=>x.i.name.toLowerCase()===String(i.name).toLowerCase()),g=ex?ex.b.id+'|'+ex.c.id:(kBoard('fridge').cards[0]?'fridge|'+kBoard('fridge').cards[0].id:'');return `<div class="kr"><div class="g"><b>${esc(i.name)}</b></div><select class="kls" name="d_${i.id}">${kDestOpts(g)}</select></div>`}).join('')}`,{save:'Put away',on:d=>{let n=0;done.forEach(i=>{const v=d['d_'+i.id];if(!v)return;const[bid,cid]=v.split('|'),b=kBoard(bid),c=b&&b.cards.find(x=>x.id===cid);if(!c)return;
       const ex=kAllItems().find(x=>x.i.name.toLowerCase()===String(i.name).toLowerCase());const q=i.qty||'';if(ex){ex.i.qty=qMerge(ex.i.qty,q||'1');ex.i.low=false}else c.items.push({id:uid(),name:i.name,qty:q});n++;S.shop=S.shop.filter(x=>x!==i)});save();toast(n+' put away')}})};
+
+/* live camera barcode scan (needs a browser with BarcodeDetector, e.g. Android Chrome) */
+A.kLive=async()=>{const s=UI.ks;
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){s.msg='Live scanning isn’t supported in this browser. Use “Take or choose photo” or type the number.';kScanSheet();return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}catch(e){s.msg='Camera blocked. Allow camera access for this site, or use a photo.';kScanSheet();return}
+ let det;try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})}catch(e){st.getTracks().forEach(t=>t.stop());s.msg='Live scanning isn’t supported here. Use a photo.';kScanSheet();return}
+ const ov=document.createElement('div');ov.id='klive';ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column';
+ ov.innerHTML='<video playsinline muted autoplay style="flex:1;min-height:0;width:100%;object-fit:cover"></video><div style="position:absolute;left:12%;right:12%;top:38%;height:22%;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.35)"></div><div style="padding:14px;text-align:center;color:#fff;font-size:14px">Point at the barcode<br><button type="button" id="klx" class="btn" style="margin-top:10px">Cancel</button></div>';
+ document.body.appendChild(ov);const v=ov.querySelector('video');v.srcObject=st;v.play().catch(()=>{});
+ let on=1;const stop=()=>{on=0;st.getTracks().forEach(t=>t.stop());ov.remove()};
+ ov.querySelector('#klx').onclick=()=>{stop()};
+ const loop=async()=>{if(!on)return;try{const r=await det.detect(v);if(r&&r.length&&r[0].rawValue){const code=r[0].rawValue;stop();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+   s.busy=1;s.msg='Looking up…';kScanSheet();const o=await kBarLookup(code);s.busy=0;if(o.name){s.items=[o];s.msg=''}else s.msg='Read '+code+' but it isn’t in the product list. Add it by hand.';kScanSheet();return}}catch(e){}
+  setTimeout(loop,200)};loop()};
 
 /* ===== Kitchen: Baking (recipes, bake notes, gallery, timer, conversions) ===== */
 const kRec=id=>K().recipes.find(r=>r.id===id),kBakeOf=id=>K().bakes.find(r=>r.id===id);
@@ -2848,7 +2863,7 @@ PAGES.settings=()=>{const s=S.set,ago=S.lastBackup?Math.floor((Date.now()-S.last
    <div class="setr"><span>Corners</span><input type="range" min="0" max="28" value="${s.radius}" data-in="radius" style="width:150px"></div>
    <div class="setr"><span>Units</span><select data-ch="setv" data-k="units"><option value="lb" ${s.units==='lb'?'selected':''}>lb</option><option value="kg" ${s.units==='kg'?'selected':''}>kg</option></select></div>
    <p class="mut" style="font-size:.8em;margin-top:6px">Power tweaks: all colors, spacing and fonts live in the <code>:root</code> block at the top of this file.</p>`)
-  +card('Apple Health','',hkCard())
+  +card('Health sync','',hkCard())
   +card('Sync (Dropbox)','',syncCard())
   +card('Widgets','',wdCard())
   +card('Period countdown','',pcCard())
@@ -3219,6 +3234,7 @@ function gm(path,l,r,B,NB,rNew,top){
   const o={};new Set([...Object.keys(l||{}),...Object.keys(r||{})]).forEach(k=>{if(top&&GS_SKIP.has(k))return;const v=gm(path+'.'+k,l?l[k]:undefined,r?r[k]:undefined,B,NB,rNew);if(v!==undefined)o[k]=v});return o}
  if(Array.isArray(l)||Array.isArray(r)){
   const L=Array.isArray(l)?l:[],R=Array.isArray(r)?r:[];
+  if(path==='.pets.names'){const D=['Orange A','Orange B','Tuxedo','Tabby'],out=[];for(let i=0;i<Math.max(L.length,R.length,4);i++){const a=L[i],b=R[i],da=!a||a===D[i],db=!b||b===D[i];let v;if(da&&!db)v=b;else if(db&&!da)v=a;else if(a===b||da)v=a||D[i];else{const k=path+'['+i+']',bh=B[k]===undefined?null:B[k];v=gPick(gh(a),gh(b),bh,rNew)==='l'?a:b}out[i]=v;NB[path+'['+i+']']=gh(v)}NB[path]=gh(out);return out}
   if(path==='.plan'){const out=[];for(let i=0;i<Math.max(L.length,R.length);i++){const k=path+'['+i+']',bh=B[k]===undefined?null:B[k],w=gPick(gh(L[i]),gh(R[i]),bh,rNew),p=w==='l'?L[i]:R[i];out[i]=p===undefined?'':p;NB[k]=gh(out[i])}return out}
   const lh=gh(l),rh=gh(r),bh=B[path]===undefined?null:B[path];let res;
   if(lh===rh||rh===bh)res=l;else if(lh===bh)res=r;else{const seen=new Set(L.map(x=>JSON.stringify(x)));res=L.concat(R.filter(x=>!seen.has(JSON.stringify(x))))}
@@ -3298,7 +3314,7 @@ function syncCard(){
  ${UI.gsMsg?`<p style="margin:8px 0 0;font-size:.88em">${esc(UI.gsMsg)}</p>`:''}
  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" data-a="${cid?(on?'gsSync':'gsConnect'):'gsHelp'}">${cid?(on?'Sync now':'Connect Dropbox'):'Set up'}</button></div>
  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="gsCid">${cid?'Change App key':'Add App key'}</button><button class="btn ghost block" data-a="gsHelp">Setup steps</button>${on?'<button class="btn ghost block" data-a="gsOff">Disconnect</button>':''}</div>
- <div style="margin-top:8px"><button class="btn ghost block" data-a="gsSizes">What takes space?</button></div>
+ <div style="margin-top:8px"><button class="btn ghost block" data-a="gsSizes">What takes space?</button>${on?'<button class="btn ghost block" data-a="gsClean">Clean up Dropbox photos</button>':''}</div>
  <p class="mut" style="font-size:.8em;margin:8px 0 0">Before each merge that changes your data, the app keeps a safety copy.</p>`}
 async function gsReturn(){const p=new URLSearchParams(location.search),code=p.get('code'),st=p.get('state');
  const clean=()=>history.replaceState(null,'',location.pathname);
@@ -3315,6 +3331,27 @@ async function gsReturn(){const p=new URLSearchParams(location.search),code=p.ge
 A.gsSizes=()=>{const rows=[];Object.keys(S).forEach(k=>{if(GS_SKIP.has(k))return;let tot=0,big=0,n=0;try{tot=JSON.stringify(S[k]).length}catch(e){}gsWalk(S[k],x=>{if(x.length>GS_BIG){big+=x.length;n++}});if(tot>2000)rows.push([k,tot,big,n])});rows.sort((a,b)=>b[1]-a[1]);
  const mb=x=>x>=1e6?(x/1e6).toFixed(1)+' MB':Math.max(1,Math.round(x/1e3))+' KB',all=rows.reduce((a,r)=>a+r[1],0),bg=rows.reduce((a,r)=>a+r[2],0);
  sheet('What takes space',`<p class="mut" style="margin:0 0 8px;font-size:.88em">Everything that syncs: <b>${mb(all)}</b>. Photos and big files: <b>${mb(bg)}</b>.</p>`+rows.slice(0,12).map(r=>`<div class="setr"><span>${esc(r[0])}</span><b>${mb(r[1])}${r[3]?` · ${r[3]} photo${r[3]>1?'s':''}`:''}</b></div>`).join(''),{noSave:1})};
+
+/* remove photo files in Dropbox /blobs that no synced data points to any more */
+A.gsClean=async()=>{if(!gHas()){A.gsHelp();return}if(gsBusy){toast('Wait for the sync to finish');return}
+ toast('Checking Dropbox…');
+ try{
+  const t=await dTok();if(!t)throw{auth:1};
+  let r0;try{r0=await dcall(DB.dl,{path:'/pushgues-sync.json'})}catch(e){if(e&&e.nf){toast('Nothing synced yet');return}throw e}
+  const remote=JSON.parse(await r0.text()),keep=new Set();
+  gsWalk(remote.data,x=>{if(x.startsWith('pgblob:'))keep.add(x.slice(7))});
+  gsWalk(gsData(),x=>{if(x.length>GS_BIG)keep.add(gsBH(x));else if(x.startsWith('pgblob:'))keep.add(x.slice(7))});
+  const all=[];let url='https://api.dropboxapi.com/2/files/list_folder',body={path:'/blobs',limit:2000};
+  for(let n=0;n<60;n++){const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   if(r.status===409){break}if(!r.ok)throw{status:r.status};const j=await r.json();(j.entries||[]).forEach(e=>all.push(e));if(!j.has_more)break;url='https://api.dropboxapi.com/2/files/list_folder/continue';body={cursor:j.cursor}}
+  const old=Date.now()-2*864e5,junk=all.filter(e=>e['.tag']==='file'&&/\.txt$/.test(e.name)&&!keep.has(e.name.replace(/\.txt$/,''))&&new Date(e.client_modified||e.server_modified).getTime()<old);
+  const sz=junk.reduce((a,e)=>a+(e.size||0),0),mb=sz>=1e6?(sz/1e6).toFixed(1)+' MB':Math.max(1,Math.round(sz/1e3))+' KB';
+  if(!junk.length){toast('Nothing to clean — '+all.length+' photo files, all in use');return}
+  if(!await askOk('Delete '+junk.length+' unused photo file'+(junk.length>1?'s':'')+' ('+mb+') from Dropbox? Photos you still use are kept. Sync every device first.','Delete'))return;
+  let done=0;for(let i=0;i<junk.length;i+=200){const ch=junk.slice(i,i+200).map(e=>({path:e.path_lower||('/blobs/'+e.name)}));
+   const r=await fetch('https://api.dropboxapi.com/2/files/delete_batch',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({entries:ch})});if(!r.ok)throw{status:r.status};done+=ch.length}
+  toast('Cleaned '+done+' files ('+mb+')')
+ }catch(e){toast(e&&e.auth?'Reconnect Dropbox first':'Couldn’t clean up — try again')}};
 
 /* ===== Apple Health import (text lines from an iPhone Shortcut) ===== */
 /* line format:  type|start|end|value|extra   (ISO 8601 dates, local time) */
@@ -3360,14 +3397,14 @@ function hkApply(p){const r={steps:0,sleep:0,weight:0,work:0,period:0,meds:0,bra
   (S.medlog[x.date]=S.medlog[x.date]||{})[m.id+'|'+t]=true;r.meds++});
  save();return r}
 async function hkRun(text,fromUrl,auto){const p=hkParse(text),sm=hkSummary(p);
- if(!sm.length){toast(fromUrl?'Apple Health import: nothing found in that data.':'Nothing from Apple Health found. Run the shortcut first, then try again.');return}
- if(!auto&&!await askOk('Import from Apple Health?\n\n'+sm.join('\n'),'Import'))return;
+ if(!sm.length){toast(fromUrl?'Health sync: nothing found in that data.':'Nothing found to import. Run your health Shortcut first, then try again.');return}
+ if(!auto&&!await askOk('Import health data?\n\n'+sm.join('\n'),'Import'))return;
  const r=hkApply(p);render();
  const L=[];if(r.steps)L.push(r.steps+' day'+(r.steps>1?'s':'')+' of steps');if(r.sleep)L.push(r.sleep+' night'+(r.sleep>1?'s':'')+' of sleep');if(r.weight)L.push(r.weight+' weight'+(r.weight>1?'s':''));if(r.work)L.push(r.work+' workout'+(r.work>1?'s':''));if(r.period)L.push(r.period+' period'+(r.period>1?'s':''));if(r.meds)L.push(r.meds+' med dose'+(r.meds>1?'s':''));if(r.brain)L.push(r.brain+' BrainDirt item'+(r.brain>1?'s':''));if(r.brainDone)L.push(r.brainDone+' BrainDirt item'+(r.brainDone>1?'s':'')+' checked off');
  toast('Imported: '+(L.join(' · ')||'nothing new')+(r.medMiss.length?' (not in your meds list: '+r.medMiss.join(', ')+')':''))}
 A.hkClip=async()=>{let t='';try{t=await Promise.race([navigator.clipboard.readText(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),6000))])}catch(e){}if(t&&t.trim()){hkRun(t,false,true);return}toast('iPhone didn’t let the app read the clipboard. Tap the box, then Paste.');A.hkPaste()};
 A.hkPaste=async()=>{const t=await dlg('Paste the text from your Shortcut (tap the box, then Paste. It reviews by itself):',{input:1,auto:1,ph:'steps|2026-12-09T00:00:00-05:00||8123',ok:'Review'});if(t)hkRun(t,false)};
-A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Apple Health → <b>Paste from clipboard</b>. It imports straight away and shows what it added. (iPhone may ask you to allow the paste the first time.) Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.<br><br><b>Good to know:</b> a night of sleep that crosses midnight counts as one night, dated the day you woke up. Period flow of “Unspecified” is saved as Medium. If steps look too high, filter the Steps block in the Shortcut to one Source (your Apple Watch) so iPhone and Watch aren’t added together. Shortcuts cannot read the Health <b>Medications</b> list, so log doses in PushGues; a A med line only imports when its name matches a medication in your meds list. If a paste loses its line breaks, PushGues still splits it correctly.</div>`,{});
+A.hkHelp=()=>sheet('Apple Health import',`<div class="callout" style="font-size:.9em;line-height:1.5"><b>How it works:</b> an iPhone Shortcut reads your Health data, turns it into a few lines of text, and copies it. Then you open PushGues → Settings → Health sync → <b>Manual import → Paste from clipboard</b>. It imports straight away and shows what it added. (iPhone may ask you to allow the paste the first time.) Nothing is written back to Health.<br><br><b>Line format</b> (one per line, pipe-separated):<br><code>steps|2026-12-09T00:00:00-05:00||8123</code><br><code>sleep|start|end|Asleep</code> (one line per sleep stage)<br><code>weight|2026-12-09T07:00:00-05:00||152.4</code><br><code>workout|start|end|Running|3.1</code> (name, then distance)<br><code>flow|2026-12-09T08:00:00-05:00||Medium</code> (one per day)<br><code>med|2026-12-09T08:05:00-05:00||Vitamin D</code> (a dose you took)<br><br>Dates are ISO 8601 (Format Date → ISO 8601 in Shortcuts). Re-importing the same day just updates it, so nothing doubles.<br><br><b>Good to know:</b> a night of sleep that crosses midnight counts as one night, dated the day you woke up. Period flow of “Unspecified” is saved as Medium. If steps look too high, filter the Steps block in the Shortcut to one Source (your Apple Watch) so iPhone and Watch aren’t added together. Shortcuts cannot read the Health <b>Medications</b> list, so log doses in PushGues; a A med line only imports when its name matches a medication in your meds list. If a paste loses its line breaks, PushGues still splits it correctly.</div>`,{});
 function hkCard(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Bring steps, sleep, weight, workouts, cycle and medications from the Apple Health app through an iPhone Shortcut. One-way. Run the shortcut, then tap <b>Paste from clipboard</b>: it imports in one tap (importing again never doubles anything). Use <b>Paste text</b> if you want to review first.</p><div style="display:flex;gap:8px"><button class="btn block" data-a="hkClip">Paste from clipboard</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="hkPaste">Paste text</button><button class="btn ghost block" data-a="hkHelp">How it works</button></div>`}
 (function hkBoot(){const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function')return;clearInterval(t);
  try{const p=new URLSearchParams(location.search);if(p.has('hk')){const v=p.get('hk');history.replaceState(null,'',location.pathname);setTimeout(()=>hkRun(v,true),600)}}catch(e){}},300)})();
@@ -3427,6 +3464,43 @@ A.hcDbx=()=>hcDbx(true);
 (function(){const go=()=>{try{if(gHas()&&Date.now()-(+lsg('pg_hclast')||0)>10*60000){try{localStorage.setItem('pg_hclast',String(Date.now()))}catch(e){}hcDbx(false)}}catch(e){}};
  setTimeout(go,6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(go,2500)})})();
 const _hkCard2=hkCard;hkCard=function(){return _hkCard2().replace('Import from Dropbox</button>','Import from Dropbox</button><button class="btn ghost block" data-a="hcDbx">Android: Health Connect</button>')};
+
+/* ===== Health sync: one section for iPhone (Shortcut file) and Android (Health Connect export) ===== */
+const hsWhen=k=>{const v=+lsg(k)||0;return v?'Last import: '+new Date(v).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not set up yet'};
+async function hkDbx(manual){if(!gHas()){if(manual===true)toast('Connect Dropbox in Settings first');return 'auth'}
+ if(UI.hkBusy)return 'busy';UI.hkBusy=1;let res='none';
+ try{const r=await dcall(DB.dl,{path:'/pushgues-health.txt'}),t=await r.text();
+  if(!t||!t.trim()){if(manual===true)toast('The health file is empty. Run the Shortcut first.')}
+  else{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;const key=String(h)+':'+t.length;
+   if(manual||lsg('pg_hkhash')!==key){await hkRun(t,false,true);try{localStorage.setItem('pg_hkhash',key);localStorage.setItem('pg_hkt',String(Date.now()));localStorage.setItem('pg_hklast',String(Date.now()))}catch(e){}res='ok'}else res='same'}
+ }catch(e){res=e&&e.nf?'none':'err';if(manual===true)toast(e&&e.nf?'No health file in Dropbox yet. Run the Shortcut once.':'Couldn’t reach Dropbox. Try again.')}
+ finally{UI.hkBusy=0}return res}
+A.hkDbx=()=>hkDbx(true);
+async function hcDbx(manual){if(!gHas()){if(manual===true)toast('Connect Dropbox in Settings first');return 'auth'}
+ if(UI.hcBusy)return 'busy';UI.hcBusy=1;let res='none';
+ try{const t=await dTok();if(!t)throw{auth:1};
+  const lr=await fetch('https://api.dropboxapi.com/2/files/list_folder',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({path:'',limit:200})});
+  if(!lr.ok)throw{net:1};const ents=(await lr.json()).entries.filter(x=>x['.tag']==='file'&&/health.?connect.*\.zip$/i.test(x.name)).sort((a,b)=>String(b.server_modified).localeCompare(String(a.server_modified)));
+  if(ents.length){const f=ents[0],key=f.name+'|'+f.server_modified;
+   if(manual||lsg('pg_hczip')!==key){const r=await dcall(DB.dl,{path:f.path_lower||'/'+f.name}),txt=await hcToText(await r.arrayBuffer());
+    try{localStorage.setItem('pg_hczip',key)}catch(e){}
+    if(!txt.trim()){if(manual===true)toast('That export has no steps, weight or sleep. Check Samsung Health may write to Health Connect.');res='empty'}
+    else{await hkRun(txt,false,true);try{localStorage.setItem('pg_hcz',String(Date.now()));localStorage.setItem('pg_hklast',String(Date.now()))}catch(e){}res='ok'}}else res='same'}
+ }catch(e){res=e&&e.net?'err':'err';if(manual===true)toast(e&&e.auth?'Connect Dropbox in Settings first':e&&e.net?'Couldn’t reach Dropbox. Try again.':'Couldn’t read the export: '+(e&&e.message||'unknown'))}
+ finally{UI.hcBusy=0}return res}
+A.hcDbx=()=>hcDbx(true);
+A.hsNow=async()=>{if(!gHas()){toast('Connect Dropbox first (Settings → Sync)');return}toast('Checking Dropbox…');
+ const a=await hkDbx('q'),b=await hcDbx('q');
+ if(a!=='ok'&&b!=='ok'){toast(a==='err'||b==='err'?'Couldn’t reach Dropbox. Try again.':b==='empty'?'The Android export has no data yet. Check Samsung Health may write to Health Connect.':'No health files in Dropbox yet. Use Set up under iPhone or Android.')}render()};
+A.hsGuide=el=>{const ios=el.dataset.p==='ios';
+ sheet(ios?'Set up on iPhone':'Set up on Android',ios?
+ `<ol class="hsl"><li>Build the <b>PushGues Health</b> Shortcut (full steps: Setup Guide, Part 6).</li><li>At the end add <b>Save File</b> (Dropbox): path <b>/Apps/PushGues/pushgues-health.txt</b>, Replace Existing Files on, Ask Where to Save off.</li><li>Shortcuts → Automation → Time of Day (for example 11:30 PM) → run PushGues Health, <b>Run Immediately</b>.</li><li>Open PushGues. It imports by itself, or tap <b>Import now</b>.</li></ol>`:
+ `<ol class="hsl"><li>Samsung Health must send data to Health Connect: Health Connect → App permissions → Samsung Health → allow <b>Steps</b>, <b>Weight</b> and <b>Sleep</b>.</li><li>Health Connect → Settings → Backup and restore → <b>Scheduled export</b> → Daily, and save it to Dropbox in <b>Apps → PushGues</b>.</li><li>Check Health Connect → Data and activity shows your steps.</li><li>Open PushGues. It imports by itself, or tap <b>Import now</b>.</li></ol><p class="mut" style="font-size:12.5px">The export is daily, so today’s steps arrive tomorrow.</p>`,{noSave:true})};
+hkCard=function(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Steps, sleep, weight, workouts, cycle and meds from your phone’s health app, on <b>iPhone</b> or <b>Android</b>, through Dropbox. One-way. Importing again never doubles anything. It also checks by itself when you open the app.</p>
+ <button class="btn block" data-a="hsNow">Import now</button>
+ <div class="hsr"><div class="g"><b>iPhone</b> · Shortcut<small>${hsWhen('pg_hkt')}</small></div><button class="lnk" data-a="hsGuide" data-p="ios">Set up</button></div>
+ <div class="hsr"><div class="g"><b>Android</b> · Health Connect<small>${hsWhen('pg_hcz')}</small></div><button class="lnk" data-a="hsGuide" data-p="and">Set up</button></div>
+ <details class="hsd"><summary>Manual import (iPhone Shortcut)</summary><p class="mut" style="font-size:.82em;margin:6px 0">Run the Shortcut, then paste its text here. Use <b>Paste text</b> to review first.</p><div style="display:flex;gap:8px"><button class="btn ghost block" data-a="hkClip">Paste from clipboard</button><button class="btn ghost block" data-a="hkPaste">Paste text</button></div><button class="btn ghost block" style="margin-top:8px" data-a="hkHelp">How the manual import works</button></details>`};
 
 /* ===== Home Screen widgets: summary file for the Scriptable widgets + Settings → Widgets ===== */
 const WD_DEF={
