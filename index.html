@@ -709,7 +709,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.62.7';
+const APP_VER='2.62.8';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2885,8 +2885,8 @@ PAGES.settings=()=>{const s=S.set,ago=S.lastBackup?Math.floor((Date.now()-S.last
    <div class="setr"><span><span class="dot ${ago!=null&&ago<8?'':'warn'}"></span>Last backup</span><small>${ago==null?'Never':ago===0?'Today':ago+' d ago'}</small></div>
    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" data-a="exportBackup">Back up now</button><button class="btn ghost block" data-a="importBackup">Restore…</button></div>
    <input type="file" id="impf" accept=".json,application/json" class="hide" data-ch="doImport">
-   <div class="callout">Your data lives in this browser’s storage on your iPhone. To keep it safe: <b>Add to Home Screen</b> (Share → Add to Home Screen), then tap <b>Back up now</b> weekly and save the file to iCloud Drive. That file is your real guarantee.</div>
-   ${PERSISTED?'':'<button class="btn ghost sm" data-a="persist">Ask iOS to protect storage</button>'}
+   <div class="callout">${/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'Your data lives in this browser’s storage on your iPhone or iPad. To keep it safe: <b>Add to Home Screen</b> (Share → Add to Home Screen), then tap <b>Back up now</b> weekly and save the file to iCloud Drive. That file is your real guarantee.':'Your data lives in this browser’s storage on your phone. To keep it safe: <b>Add to Home screen</b> or <b>Install app</b> (browser menu ⋮), then tap <b>Back up now</b> weekly and save the file to Google Drive or Dropbox. That file is your real guarantee.'}</div>
+   ${PERSISTED?'':'<button class="btn ghost sm" data-a="persist">Protect storage</button>'}
    <div class="setr" style="margin-top:8px"><span>Daily auto-snapshots</span><button class="btn ghost sm" data-a="snaps">View</button></div>`)
   +card('Danger zone','',`<button class="btn ghost bad block" data-a="wipe">Erase everything</button>`)};
 A.accent=el=>{S.set.accent=el.dataset.c;applyDesign();save();render()};
@@ -2900,7 +2900,7 @@ A.bdayPick=()=>{if($('.bdpk'))return;const b=S.set.bday||'',[y0,m0,d0]=b?b.split
   f.onsubmit=e=>{e.preventDefault();const m=+f.m.value,dd=+f.d.value,y=+f.y.value;if(!m&&!dd&&!y){S.set.bday=''}else if(m&&dd&&y){const t=new Date(y,m-1,dd);if(t.getMonth()!==m-1){toast('That date doesn’t exist');return}S.set.bday=`${y}-${String(m).padStart(2,'0')}-${String(dd).padStart(2,'0')}`}else{toast('Pick month, day and year — or Clear');return}save();d.remove();render()}};
 A.setClear=el=>{S.set[el.dataset.k]='';save();render();toast('Cleared')};
 A.radius=el=>{S.set.radius=+el.value;applyDesign();save()};
-A.persist=async()=>{try{PERSISTED=await navigator.storage.persist()}catch(e){}toast(PERSISTED?'Storage protected':'iOS decides this — add the app to your Home Screen');render()};
+A.persist=async()=>{try{PERSISTED=await navigator.storage.persist()}catch(e){}toast(PERSISTED?'Storage protected':'Your phone decides this — add the app to your Home screen');render()};
 A.exportBackup=async()=>{const name=`pushgues-backup-${today()}.json`;const ok=await saveFile(name,JSON.stringify(S),'application/json');if(ok){S.lastBackup=Date.now();save();render();toast('Backup saved — keep it in iCloud Drive')}};
 A.importBackup=()=>$('#impf').click();
 A.doImport=async el=>{const f=el.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.set||!Array.isArray(j.journal))throw 0;
@@ -3317,15 +3317,14 @@ function gsAgo(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now'
 function syncCard(){
  if(!location.protocol.startsWith('http'))return `<p class="mut" style="margin:0;font-size:.88em">Sync works from your hosted web address, not from the preview file.</p>`;
  const cid=lsg('pg_dcid')||'',on=gHas(),last=+lsg('pg_glast')||0;
- return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Keeps your devices in step through one private file in your own Dropbox (an app folder only PushGues can see). It syncs when you open the app or tap Sync now.</p>
- <div class="setr"><span>App key</span><b>${cid?'Added ✓':'Not set'}</b></div>
- <div class="setr"><span>Dropbox</span><b>${on?'Connected ✓':'Not connected'}</b></div>
- ${last?`<div class="setr"><span>Last sync</span><b>${gsAgo(last)}</b></div>`:''}
- ${UI.gsMsg?`<p style="margin:8px 0 0;font-size:.88em">${esc(UI.gsMsg)}</p>`:''}
- <div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" data-a="${cid?(on?'gsSync':'gsConnect'):'gsHelp'}">${cid?(on?'Sync now':'Connect Dropbox'):'Set up'}</button></div>
- <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost block" data-a="gsCid">${cid?'Change App key':'Add App key'}</button><button class="btn ghost block" data-a="gsHelp">Setup steps</button>${on?'<button class="btn ghost block" data-a="gsOff">Disconnect</button>':''}</div>
- <div style="margin-top:8px"><button class="btn ghost block" data-a="gsSizes">What takes space?</button>${on?'<button class="btn ghost block" data-a="gsClean">Clean up Dropbox photos</button>':''}</div>
- <p class="mut" style="font-size:.8em;margin:8px 0 0">Before each merge that changes your data, the app keeps a safety copy.</p>`}
+ return `<p class="mut" style="font-size:.82em;margin:0 0 6px">Keeps your devices in step through a private file in your Dropbox. Syncs when you open the app or tap Sync now.</p>
+ <div class="setr"><span>Dropbox</span><b>${on?'Connected ✓':'Not connected'}${on&&last?' · '+gsAgo(last):''}</b></div>
+ ${cid?'':'<div class="setr"><span>App key</span><b>Not set</b></div>'}
+ ${UI.gsMsg?`<p style="margin:6px 0 0;font-size:.85em">${esc(UI.gsMsg)}</p>`:''}
+ <button class="btn block" style="margin-top:8px" data-a="${cid?(on?'gsSync':'gsConnect'):'gsHelp'}">${cid?(on?'Sync now':'Connect Dropbox'):'Set up'}</button>
+ <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn ghost sm" style="flex:1" data-a="gsCid">${cid?'App key':'Add App key'}</button><button class="btn ghost sm" style="flex:1" data-a="gsHelp">Setup steps</button>${on?'<button class="btn ghost sm" style="flex:1" data-a="gsSizes">Space used</button>':''}${on?'<button class="btn ghost sm" style="flex:1" data-a="gsOff">Disconnect</button>':''}</div>
+ ${on?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><button class="btn ghost sm block" data-a="gsClean">Clean up Dropbox photos</button><p class="mut" style="font-size:.78em;margin:5px 0 0">Frees space by deleting old photo copies in Dropbox that no synced photo uses any more. Your photos in the app are untouched. Sync all your devices first, and you confirm before anything is deleted.</p></div>`:''}
+ <p class="mut" style="font-size:.78em;margin:8px 0 0">The app keeps a safety copy before each merge that changes your data.</p>`}
 async function gsReturn(){const p=new URLSearchParams(location.search),code=p.get('code'),st=p.get('state');
  const clean=()=>history.replaceState(null,'',location.pathname);
  if(p.get('error')){clean();UI.gsMsg='Dropbox sign-in was cancelled or blocked.';return false}
@@ -3476,7 +3475,8 @@ A.hcDbx=()=>hcDbx(true);
 const _hkCard2=hkCard;hkCard=function(){return _hkCard2().replace('Import from Dropbox</button>','Import from Dropbox</button><button class="btn ghost block" data-a="hcDbx">Android: Health Connect</button>')};
 
 /* ===== Health sync: one section for iPhone (Shortcut file) and Android (Health Connect export) ===== */
-const hsWhen=k=>{const v=+lsg(k)||0;return v?'Last import: '+new Date(v).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not set up yet'};
+const hsOther=(k,o)=>!(+lsg(k))&&(+lsg(o))?'opacity:.55':'';
+const hsWhen=(k,o,n)=>{const v=+lsg(k)||0;if(!v&&o&&+lsg(o))return 'Not needed — you use '+n;return v?'Last import: '+new Date(v).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not set up yet'};
 async function hkDbx(manual){if(!gHas()){if(manual===true)toast('Connect Dropbox in Settings first');return 'auth'}
  if(UI.hkBusy)return 'busy';UI.hkBusy=1;let res='none';
  try{const r=await dcall(DB.dl,{path:'/pushgues-health.txt'}),t=await r.text();
@@ -3508,8 +3508,8 @@ A.hsGuide=el=>{const ios=el.dataset.p==='ios';
  `<ol class="hsl"><li>Samsung Health must send data to Health Connect: Health Connect → App permissions → Samsung Health → allow <b>Steps</b>, <b>Weight</b> and <b>Sleep</b>.</li><li>Health Connect → Settings → Backup and restore → <b>Scheduled export</b> → Daily, and save it to Dropbox in <b>Apps → PushGues</b>.</li><li>Check Health Connect → Data and activity shows your steps.</li><li>Open PushGues. It imports by itself, or tap <b>Import now</b>.</li></ol><p class="mut" style="font-size:12.5px">The export is daily, so today’s steps arrive tomorrow.</p>`,{noSave:true})};
 hkCard=function(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">Steps, sleep, weight, workouts, cycle and meds from your phone’s health app, on <b>iPhone</b> or <b>Android</b>, through Dropbox. One-way. Importing again never doubles anything. It also checks by itself when you open the app.</p>
  <button class="btn block" data-a="hsNow">Import now</button>
- <div class="hsr"><div class="g"><b>iPhone</b> · Shortcut<small>${hsWhen('pg_hkt')}</small></div><button class="lnk" data-a="hsGuide" data-p="ios">Set up</button></div>
- <div class="hsr"><div class="g"><b>Android</b> · Health Connect<small>${hsWhen('pg_hcz')}</small></div><button class="lnk" data-a="hsGuide" data-p="and">Set up</button></div>
+ <div class="hsr" style="${hsOther('pg_hkt','pg_hcz')}"><div class="g"><b>iPhone</b> · Shortcut<small>${hsWhen('pg_hkt','pg_hcz','Android')}</small></div><button class="lnk" data-a="hsGuide" data-p="ios">Set up</button></div>
+ <div class="hsr" style="${hsOther('pg_hcz','pg_hkt')}"><div class="g"><b>Android</b> · Health Connect<small>${hsWhen('pg_hcz','pg_hkt','iPhone')}</small></div><button class="lnk" data-a="hsGuide" data-p="and">Set up</button></div>
  <details class="hsd"><summary>Manual import (iPhone Shortcut)</summary><p class="mut" style="font-size:.82em;margin:6px 0">Run the Shortcut, then paste its text here. Use <b>Paste text</b> to review first.</p><div style="display:flex;gap:8px"><button class="btn ghost block" data-a="hkClip">Paste from clipboard</button><button class="btn ghost block" data-a="hkPaste">Paste text</button></div><button class="btn ghost block" style="margin-top:8px" data-a="hkHelp">How the manual import works</button></details>`};
 
 /* ===== Home Screen widgets: summary file for the Scriptable widgets + Settings → Widgets ===== */
