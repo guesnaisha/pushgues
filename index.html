@@ -694,6 +694,10 @@ input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-famil
 .hpg{border-top:1px solid var(--line)}.hpg summary{color:var(--txt);display:flex;justify-content:space-between;align-items:center;padding:13px 0;cursor:pointer;list-style:none;font-size:15px}.hpg summary::-webkit-details-marker{display:none}.hpg summary b{font-weight:600}.hpn{font-size:12px}
 .hps{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:8px 0 0}
 .hpk{display:flex!important;flex-direction:row;align-items:center;gap:12px;padding:10px 0;font-size:15px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt)}.hpk input{width:22px;height:22px;flex:none;margin:0}
+.imgf .pgcam{margin:0}.pgcam{display:inline-flex;align-items:center;position:relative;border:1px solid var(--line);background:var(--sub);color:var(--txt);border-radius:99px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;flex:none;margin-left:6px;white-space:nowrap}.pgcam input[type=file]{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;font-size:16px!important;padding:0;margin:0;max-width:none!important}
+#qafab{position:fixed;right:14px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:30px;line-height:1;display:none;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0 0 3px}
+.qag{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qab{border:1px solid var(--line);background:var(--sub);color:var(--txt);border-radius:16px;padding:16px 10px;font-size:15px;font-weight:600}
+.rcr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rcr:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -744,7 +748,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.68.0';
+const APP_VER='2.69.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -809,8 +813,14 @@ A.cropImg=async el=>{const w=el.closest('.imgf'),v=$('.imgval',w);if(!v||!v.valu
 A.clearImg=el=>{const w=el.closest('.imgf');$('.imgval',w).value='';const im=$('img',w);if(im)im.remove()};
 A.filter=el=>{const q=el.value.toLowerCase();$$(el.dataset.t).forEach(n=>n.classList.toggle('hide',!n.textContent.toLowerCase().includes(q)))};
 
-async function pgBmp(file){try{if(window.createImageBitmap)return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
- return await new Promise(r=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{r(im)};im.onerror=()=>r(null);im.src=u;setTimeout(()=>URL.revokeObjectURL(u),60000)})}
+async function pgBmp(file){
+ const tb=async b=>{try{return await createImageBitmap(b,{imageOrientation:'from-image'})}catch(e){}try{return await createImageBitmap(b)}catch(e){}return null};
+ const ti=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth?im:null);im.onerror=()=>r(null);im.src=src});
+ let r=window.createImageBitmap?await tb(file):null;if(r)return r;
+ try{const u=URL.createObjectURL(file);r=await ti(u);setTimeout(()=>URL.revokeObjectURL(u),60000);if(r)return r}catch(e){}
+ try{const buf=await file.arrayBuffer(),bl=new Blob([buf],{type:/^image\//.test(file.type||'')?file.type:'image/jpeg'});if(window.createImageBitmap){r=await tb(bl);if(r)return r}const u=URL.createObjectURL(bl);r=await ti(u);if(r)return r}catch(e){}
+ try{const d=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej();fr.readAsDataURL(file)});r=await ti(d);if(r)return r}catch(e){}
+ return null}
 async function imgToData(file,max=900,q=.72,png){try{const im=await pgBmp(file);if(!im)return '';const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();return (png||file.type==='image/png'&&max<=1000)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q)}catch(e){console.error(e);return ''}}
 
 /* ================= forms & sheets ================= */
@@ -2919,7 +2929,7 @@ PAGES.settings=()=>{const s=S.set,ago=S.lastBackup?Math.floor((Date.now()-S.last
   +card('Videos','',vidCard())
   +card('Data safety','',`<div class="setr"><span><span class="dot ${STORE_OK?'':'warn'}"></span>Saved on this device</span><small>${S.savedAt?new Date(S.savedAt).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'}):'—'}</small></div>
    <div class="setr"><span><span class="dot ${PERSISTED?'':'warn'}"></span>Protected from auto-clear</span><small>${PERSISTED?'Yes':'Not yet'}</small></div>
-   <div class="setr"><span><span class="dot ${ago!=null&&ago<8?'':'warn'}"></span>Last backup</span><small>${ago==null?'Never':ago===0?'Today':ago+' d ago'}</small></div>
+   <div class="setr"><span><span class="dot ${ago!=null&&ago<7?'':'warn'}"></span>Last backup</span><small>${ago==null?'Never':ago===0?'Today':ago+' d ago'}</small></div>
    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn block" data-a="exportBackup">Back up now</button><button class="btn ghost block" data-a="importBackup">Restore…</button></div>
    <input type="file" id="impf" accept=".json,application/json" class="hide" data-ch="doImport">
    <div class="callout">${/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'Your data lives in this browser’s storage on your iPhone or iPad. To keep it safe: <b>Add to Home Screen</b> (Share → Add to Home Screen), then tap <b>Back up now</b> weekly and save the file to iCloud Drive. That file is your real guarantee.':'Your data lives in this browser’s storage on your phone. To keep it safe: <b>Add to Home screen</b> or <b>Install app</b> (browser menu ⋮), then tap <b>Back up now</b> weekly and save the file to Google Drive or Dropbox. That file is your real guarantee.'}</div>
@@ -3326,17 +3336,17 @@ async function gsRun(manual){if(gsBusy){if(manual&&Date.now()-gsT0>45000){try{gs
   await flush();
   const loc=gsData(),base=(await kvGet('syncbase'))||{};let remote=null;
   try{const r=await dcall(DB.dl,{path:'/pushgues-sync.json'});remote=JSON.parse(await r.text())}catch(e){if(!(e&&e.nf))throw e}
-  const locH=gh(loc);let loc2=loc;
+  const locH=gh(loc);let loc2=loc;const rdev=remote&&remote.dev||null;let wrote=0;
   {const had=[];gsWalk(loc,x=>{if(x.startsWith('pgblob:'))had.push(1)});const ts=[loc];if(remote&&remote.data)ts.push(remote.data);const hasTok=had.length||(remote&&remote.v===2);if(hasTok){const out=await gsInflate(ts,loc);loc2=out[0];if(remote&&remote.data)remote.data=out[1]}}
   const NB={},merged=gm('',loc2,remote?remote.data:undefined,base,NB,!!remote&&(remote.savedAt||0)>(S.savedAt||0),true),changed=gh(merged)!==locH;
   if(changed){try{await kvSet('snap_before_sync',JSON.parse(JSON.stringify(S)))}catch(e){}Object.keys(merged).forEach(k=>{S[k]=merged[k]});await flush()}
-  if(!remote||remote.v!==2||gh(merged)!==gh(remote.data)){const bl=new Map(),slim=gsSlim(merged,bl);let need=[];if(bl.size){const have=await gsList();need=[...bl.keys()].filter(h=>!have.has(h+'.txt'))}
+  if(!remote||remote.v!==2||gh(merged)!==gh(remote.data)){wrote=1;const bl=new Map(),slim=gsSlim(merged,bl);let need=[];if(bl.size){const have=await gsList();need=[...bl.keys()].filter(h=>!have.has(h+'.txt'))}
    let i=0;for(const h of need){i++;UI.gsMsg=`Syncing… uploading photos ${i}/${need.length}`;gsPaint();await dcall(DB.ul,{path:'/blobs/'+h+'.txt',mode:'overwrite',mute:true},bl.get(h))}
-   await dcall(DB.ul,{path:'/pushgues-sync.json',mode:'overwrite',mute:true},JSON.stringify({v:2,savedAt:Date.now(),data:slim}))}
+   await dcall(DB.ul,{path:'/pushgues-sync.json',mode:'overwrite',mute:true},JSON.stringify({v:2,savedAt:Date.now(),dev:{n:gsDev(),t:Date.now()},data:slim}))}
   gsHC.clear();
-  await kvSet('syncbase',NB);lss('pg_glast',Date.now());UI.gsMsg=changed?'Synced. Updated from your other device.':'Synced.';
+  await kvSet('syncbase',NB);lss('pg_glast',Date.now());try{lss('pg_gwho',JSON.stringify(wrote?{n:gsDev(),t:Date.now()}:(rdev?{n:rdev.n,t:rdev.t}:{n:'unknown',t:Date.now()})));gsLog(changed?'Updated from '+(rdev&&rdev.n||'another device'):wrote?'Sent your changes':'Already up to date')}catch(e){}UI.gsMsg=changed?'Synced. Updated from your other device.':'Synced.';
   gsBusy=false;if(changed)render();else gsPaint();if(manual)toast(UI.gsMsg)
- }catch(e){if(my!==gsId)return;gsBusy=false;UI.gsMsg=e&&e.net?(e.to?'Sync timed out (slow connection). Try again on Wi-Fi.':'No connection. It will sync next time you’re online.'):e&&e.auth?'Dropbox needs to be reconnected. Tap Connect Dropbox.':'Couldn’t sync'+(e&&e.status?' ('+e.status+')':'')+'. Check the app key and permissions.';gsPaint();if(manual)toast(UI.gsMsg)}}
+ }catch(e){if(my!==gsId)return;gsBusy=false;try{gsLog('Couldn’t sync')}catch(e2){}UI.gsMsg=e&&e.net?(e.to?'Sync timed out (slow connection). Try again on Wi-Fi.':'No connection. It will sync next time you’re online.'):e&&e.auth?'Dropbox needs to be reconnected. Tap Connect Dropbox.':'Couldn’t sync'+(e&&e.status?' ('+e.status+')':'')+'. Check the app key and permissions.';gsPaint();if(manual)toast(UI.gsMsg)}}
 A.gsSync=()=>gsRun(true);
 A.gsConnect=async()=>{const cid=lsg('pg_dcid');if(!cid){A.gsHelp();return}
  const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=uid(),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));lss('pg_dver',v);lss('pg_dstate',st);
@@ -3361,6 +3371,7 @@ function syncCard(){
  <button class="btn block" style="margin-top:8px" data-a="${cid?(on?'gsSync':'gsConnect'):'gsHelp'}">${cid?(on?'Sync now':'Connect Dropbox'):'Set up'}</button>
  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn ghost sm" style="flex:1" data-a="gsCid">${cid?'App key':'Add App key'}</button><button class="btn ghost sm" style="flex:1" data-a="gsHelp">Setup steps</button>${on?'<button class="btn ghost sm" style="flex:1" data-a="gsSizes">Space used</button>':''}${on?'<button class="btn ghost sm" style="flex:1" data-a="gsOff">Disconnect</button>':''}</div>
  ${on?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><button class="btn ghost sm block" data-a="gsClean">Clean up Dropbox photos</button><p class="mut" style="font-size:.78em;margin:5px 0 0">Frees space by deleting old photo copies in Dropbox that no synced photo uses any more. Your photos in the app are untouched. Sync all your devices first, and you confirm before anything is deleted.</p></div>`:''}
+ ${window.gsStatus?gsStatus():''}
  <p class="mut" style="font-size:.78em;margin:8px 0 0">The app keeps a safety copy before each merge that changes your data.</p>`}
 async function gsReturn(){const p=new URLSearchParams(location.search),code=p.get('code'),st=p.get('state');
  const clean=()=>history.replaceState(null,'',location.pathname);
@@ -6984,8 +6995,14 @@ A.kyEdit=el=>{const k=el.dataset.k,d=KY.find(x=>x[0]===k);if(!d)return;
  sheet(d[1],`<label class="f"><span>Paste the key</span><textarea name="v" rows="3" style="font-size:16px" placeholder="${esc(d[2])}">${esc(kyGet(k))}</textarea></label><small class="mut">Leave it empty and save to remove it.</small>`,{on:f=>{const v=(f.v||'').trim();try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){toast('Couldn’t save');return}toast(v?'Saved':'Removed')}})};
 
 /* meal photo button: straight to the photo library, then the meal form with the photo filled in */
-A.mealPhoto=el=>{const d=el.dataset.d||today();let i=document.getElementById('mlph');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='mlph';i.hidden=true;document.body.appendChild(i)}i.value='';i.dataset.d=d;i.click()};
+A.mealPhoto=el=>{const d=el.dataset.d||today();if(/Android/i.test(navigator.userAgent)&&!el.dataset.go){sheet('Add meal photo',`<div style="display:flex;flex-direction:column;gap:10px"><button type="button" class="btn" data-a="mealPick" data-d="${d}" data-cam="1">Take photo</button><button type="button" class="btn ghost" data-a="mealPick" data-d="${d}">Choose from gallery</button></div>`,{noSave:true});return}let i=document.getElementById('mlph');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='mlph';i.hidden=true;document.body.appendChild(i)}i.value='';i.dataset.d=d;if(el.dataset.cam)i.setAttribute('capture','environment');else i.removeAttribute('capture');i.click()};
+A.mealPick=el=>{closeSheet();A.mealPhoto({dataset:{d:el.dataset.d,cam:el.dataset.cam||'',go:'1'}})};
 document.addEventListener('change',async e=>{const el=e.target;if(el&&el.id==='mlph'&&el.files&&el.files[0]){const d=el.dataset.d||today(),u=await imgToData(el.files[0],900,.72);el.value='';if(!u){toast('Couldn’t read that photo. Try another one.');return}openCol('meal',null,{date:d,photo:u})}});
+
+/* Camera button next to every visible photo chooser on touch phones (Samsung/Android often shows no camera in the normal picker) */
+(function(){const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;if(!touch)return;let q=0;
+ function add(){q=0;document.querySelectorAll('input[type=file][accept*="image"]:not([capture]):not([hidden]):not([data-camd])').forEach(i=>{i.dataset.camd=1;if(i.closest('.hide,[hidden],label')||getComputedStyle(i).display==='none')return;const c=i.cloneNode(false);c.setAttribute('capture','environment');c.removeAttribute('multiple');c.removeAttribute('id');const l=document.createElement('label');l.className='pgcam';l.append('Take photo');l.appendChild(c);i.after(l)})}
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(add)}).observe(document.body,{childList:true,subtree:true})})();
 
 /* ===== Home: pin ANY card from any page, in your order. Verse, Streak and Fun fact always stay. ===== */
 const HP=[['mood','Mood'],['sleep','Sleep'],['steps','Steps'],['workouts','Workouts'],['cal','Calories'],['way','The Way'],['tada','Ta-Da'],['braindirt','BrainDirt'],['plan','Week plan']];
@@ -7024,15 +7041,81 @@ A.homePin=()=>{const cat=hpCatalog(),inx=new Set(hpX());
  sheet('Home cards',`<small class="mut" style="display:block;margin-bottom:8px">Pin any card to Home and put them in your order. Your verse, streak and fun fact always stay.</small><div class="hph">ON HOME NOW</div><div id="hplist">${hpListHTML()}</div><div class="hph" style="margin-top:16px">ADD FROM EACH PAGE</div>${secs}<button type="button" class="btn" data-a="hpDone" style="width:100%;margin-top:16px">Done</button>`,{noSave:true})};
 window.hpCard=()=>card('Home cards','',`<div class="setr" data-a="homePin" style="cursor:pointer"><span>Pin and arrange cards<br><small class="mut">${HP.filter(x=>hpOn(x[0])).length} of ${HP.length} built-in showing${hpX().length?' · +'+hpX().length+' pinned':''}</small></span><span class="mut">›</span></div>`);
 
+/* ===== Quick add +, Weekly recap, Closet search, Sync status ===== */
+/* --- Closet search --- */
+USRC.push(['cl.items','Closet','closet','','',r=>{try{clItemSheet(r.id)}catch(e){}}]);
+USRC.push(['cl.outfits','Outfits','closet','','',()=>{}]);
+USRC.push(['cl.buy','Closet wish list','closet','','',()=>{}]);
+
+/* --- Quick add --- */
+const QA_LBL={meal:'Meal',water:'Water glass',journal:'Journal entry',prayer:'Prayer request',tasks:'BrainDirt',tada:'Ta-Da',weight:'Weigh-in',mood:'Mood',bill:'Bill',exp:'Expense',remind:'Reminder',strength:'Strength workout',cardio:'Cardio',sleep:'Sleep',med:'Medication',study:'Bible study',works:'Faith in works',topics:'Study topic',give:'Giving',sunday:'Sunday’s Best',shop:'Shopping item',goal:'Savings goal',debt:'Debt',wroutine:'Workout routine',routine:'Routine',where:'Where is it',leave:'Leave-by',period:'Period',psym:'Check-in'};
+const QA_SKIP=new Set(['dhab','dreward','rm','sb','cat','recx','card','after']);
+const QA_DEF=['meal','water','journal','prayer'];
+const qaS=()=>{S.set=S.set||{};const q=S.set.qa=S.set.qa||{};if(q.on===undefined)q.on=1;if(!Array.isArray(q.items))q.items=QA_DEF.slice();return q};
+const qaCat=()=>[['water','Water glass'],['journal','Journal entry'],...Object.keys(COLS).filter(k=>!QA_SKIP.has(k)&&k!=='journal').map(k=>[k,QA_LBL[k]||COLS[k].t])];
+const qaLab=k=>(qaCat().find(x=>x[0]===k)||[0,k])[1];
+function qaGo(k){const d=today();if(k==='water'){const dd=dateOf('meals'),o=S.day[dd]=S.day[dd]||{};o.water=num(o.water)+1;save();render();toast('Water: '+o.water+(o.water===1?' glass':' glasses'));return}
+ if(k==='journal'){try{openJournal(null,'')}catch(e){toast('Couldn’t open that')}return}try{openCol(k,null,k==='meal'?{date:d,type:mealGuess()}:{})}catch(e){toast('Couldn’t open that')}}
+A.qaOpen=()=>{const q=qaS();sheet('Quick add',`<div class="qag">${q.items.length?q.items.map(k=>`<button type="button" class="qab" data-a="qaGo" data-k="${hpEsc(k)}">${esc(qaLab(k))}</button>`).join(''):'<small class="mut">No buttons yet.</small>'}</div><button type="button" class="btn ghost" data-a="qaEdit" style="width:100%;margin-top:12px">Edit buttons</button>`,{noSave:true})};
+A.qaGo=el=>{closeSheet();setTimeout(()=>qaGo(el.dataset.k),30)};
+function qaListHTML(){const q=qaS();return q.items.length?q.items.map((k,i)=>`<div class="hpr"><span class="hpt"><b>${esc(qaLab(k))}</b></span><button type="button" class="hpb" data-a="qaMv" data-k="${hpEsc(k)}" data-d="-1" ${i?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="qaMv" data-k="${hpEsc(k)}" data-d="1" ${i<q.items.length-1?'':'disabled'}>▼</button><button type="button" class="hpb" data-a="qaRm" data-k="${hpEsc(k)}">✕</button></div>`).join(''):'<small class="mut">Nothing shown. Tick some below.</small>'}
+function qaRef(){const b=document.getElementById('qalist');if(b)b.innerHTML=qaListHTML();save()}
+A.qaMv=el=>{const q=qaS(),i=q.items.indexOf(el.dataset.k),j=i+(+el.dataset.d);if(i<0||j<0||j>=q.items.length)return;[q.items[i],q.items[j]]=[q.items[j],q.items[i]];qaRef()};
+A.qaRm=el=>{const q=qaS();q.items=q.items.filter(x=>x!==el.dataset.k);document.querySelectorAll('#sheet input[data-qk]').forEach(i=>{if(i.dataset.qk===el.dataset.k)i.checked=false});qaRef()};
+A.qaTg=el=>{const q=qaS(),k=el.dataset.qk;q.items=q.items.filter(x=>x!==k);if(el.checked)q.items.push(k);qaRef()};
+A.qaEdit=()=>{const q=qaS();sheet('Quick add buttons',`<small class="mut" style="display:block;margin-bottom:8px">Choose what the + button offers and put them in your order.</small><div class="hph">SHOWN</div><div id="qalist">${qaListHTML()}</div><div class="hph" style="margin-top:16px">ADD ANY</div>${qaCat().map(([k,l])=>`<label class="hpk"><input type="checkbox" data-ch="qaTg" data-qk="${hpEsc(k)}" ${q.items.includes(k)?'checked':''}><span>${esc(l)}</span></label>`).join('')}<button type="button" class="btn" data-a="closeSheet" style="width:100%;margin-top:16px">Done</button>`,{noSave:true})};
+A.qaSet=el=>{const q=qaS(),k=el.dataset.k;q[k]=q[k]?0:1;save();qaFab();render()};
+window.qaCard=()=>{const q=qaS();return card('Quick add','',`<div class="setr" data-a="qaSet" data-k="on" style="cursor:pointer"><span>Quick add button<br><small class="mut">A + that adds a meal, water, note and more</small></span>${clSw(q.on)}</div><div class="setr" data-a="qaSet" data-k="all" style="cursor:pointer"><span>Show on every page<br><small class="mut">Off means Home only</small></span>${clSw(q.all)}</div><div class="setr" data-a="qaEdit" style="cursor:pointer"><span>Choose buttons<br><small class="mut">${q.items.length} shown · add any</small></span><span class="mut">›</span></div>`)};
+function qaFab(){let b=document.getElementById('qafab');if(!b){b=document.createElement('button');b.id='qafab';b.setAttribute('data-a','qaOpen');b.setAttribute('aria-label','Quick add');b.textContent='+';document.body.appendChild(b)}const q=qaS();b.style.display=q.on&&(q.all||S.ui.tab==='home')?'grid':'none'}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{qaFab()}catch(e){}return r}}
+setTimeout(()=>{try{qaFab()}catch(e){}},300);
+
+/* --- Weekly recap --- */
+const RC_M=[
+ ['steps','Steps / day',(a,b)=>{const v=ds=>{const x=ds.map(stepsOf).filter(Boolean);return x.length?sum(x)/x.length:0};return [v(a),v(b),k1]}],
+ ['workouts','Workouts',(a,b)=>{const v=ds=>S.work.filter(w=>ds.includes(w.date)).length;return [v(a),v(b),x=>String(Math.round(x))]}],
+ ['meals','Meals logged',(a,b)=>{const v=ds=>S.meals.filter(m=>ds.includes(m.date)).length;return [v(a),v(b),x=>String(Math.round(x))]}],
+ ['cal','Calories / day',(a,b)=>{const v=ds=>{const x=ds.map(calOf).filter(Boolean);return x.length?sum(x)/x.length:0};return [v(a),v(b),k1]}],
+ ['mood','Mood (1–5)',(a,b)=>{const v=ds=>{const x=ds.map(moodOf).filter(Boolean);return x.length?sum(x)/x.length:0};return [v(a),v(b),x=>x.toFixed(1)]}],
+ ['sleep','Sleep / night',(a,b)=>{const v=ds=>{const x=ds.map(sleepOf).filter(Boolean);return x.length?sum(x)/x.length:0};return [v(a),v(b),x=>x.toFixed(1)+'h']}],
+ ['water','Water / day',(a,b)=>{const v=ds=>{const x=ds.map(d=>num((S.day[d]||{}).water)).filter(Boolean);return x.length?sum(x)/x.length:0};return [v(a),v(b),x=>x.toFixed(1)]}],
+ ['tada','Ta-Das',(a,b)=>{const v=ds=>S.tada.filter(t=>ds.includes(t.date)).length;return [v(a),v(b),x=>String(Math.round(x))]}],
+ ['journal','Journal entries',(a,b)=>{const v=ds=>S.journal.filter(j=>ds.includes(j.date)).length;return [v(a),v(b),x=>String(Math.round(x))]}],
+ ['streak','Day streak',()=>[streak(),null,x=>x+' d']]];
+const RC_DEF=['steps','workouts','meals','mood','streak'];
+const rcS=()=>{S.set=S.set||{};const r=S.set.rc=S.set.rc||{};if(r.on===undefined)r.on=1;if(!Array.isArray(r.m))r.m=RC_DEF.slice();return r};
+function rcHTML(){const r=rcS();if(!r.on)return '';const t=today(),A7=[...Array(7)].map((_,i)=>addDays(t,-i)),B7=[...Array(7)].map((_,i)=>addDays(t,-7-i));
+ const rows=r.m.map(k=>{const m=RC_M.find(x=>x[0]===k);if(!m)return '';try{const [a,b,f]=m[2](A7,B7),dl=b==null?'':a>b?`<span class="up" style="color:var(--acc)">▲ ${f(Math.abs(a-b))}</span>`:a<b?`<span class="mut">▼ ${f(Math.abs(a-b))}</span>`:'<span class="mut">same</span>';return `<div class="rcr"><span>${m[1]}</span><span><b>${a?f(a):'–'}</b> ${dl}</span></div>`}catch(e){return ''}}).join('');
+ return `<section class="card"><div class="ch"><h3>Weekly recap</h3><button type="button" class="more-r" data-a="rcEdit">Edit</button></div><small class="mut" style="display:block;margin:-4px 0 4px">Last 7 days, compared with the 7 before</small>${rows||'<small class="mut">Tap Edit to choose what to show.</small>'}</section>`}
+{const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const c=rcHTML();if(c){const at=h.lastIndexOf('<div style="text-align:center;margin:4px 0 10px">');h=at>=0?h.slice(0,at)+c+h.slice(at):h+c}}catch(e){console.error(e)}return h}}
+A.rcEdit=()=>{const r=rcS();sheet('Weekly recap',`<small class="mut" style="display:block;margin-bottom:8px">Choose what the recap shows.</small>${RC_M.map(([k,l])=>`<label class="hpk"><input type="checkbox" data-ch="rcTg" data-k="${k}" ${r.m.includes(k)?'checked':''}><span>${l}</span></label>`).join('')}<button type="button" class="btn" data-a="closeSheet" style="width:100%;margin-top:14px">Done</button>`,{noSave:true})};
+A.rcTg=el=>{const r=rcS(),k=el.dataset.k;r.m=RC_M.map(x=>x[0]).filter(x=>x===k?el.checked:r.m.includes(x));save();window.__rcD=1};
+A.rcSet=()=>{const r=rcS();r.on=r.on?0:1;save();render()};
+{const _cs=A.closeSheet;A.closeSheet=()=>{const d=window.__rcD&&SHEET&&SHEET.title==='Weekly recap';_cs();if(d){window.__rcD=0;render()}}}
+window.rcCard=()=>{const r=rcS();return card('Weekly recap','',`<div class="setr" data-a="rcSet" style="cursor:pointer"><span>Weekly recap on Home<br><small class="mut">This week compared with last</small></span>${clSw(r.on)}</div><div class="setr" data-a="rcEdit" style="cursor:pointer"><span>Choose what it shows<br><small class="mut">${r.m.length} of ${RC_M.length}</small></span><span class="mut">›</span></div>`)};
+
+/* --- Sync status --- */
+window.gsDev=()=>{const n=lsg('pg_devname');if(n)return n;const u=navigator.userAgent;return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android phone':'Computer'};
+window.gsLog=t=>{let l=[];try{l=JSON.parse(lsg('pg_glog')||'[]')}catch(e){}l.unshift({t:Date.now(),m:t});lss('pg_glog',JSON.stringify(l.slice(0,6)))};
+A.gsDevName=async()=>{const v=((await dlg('Name this device:',{input:1,ph:gsDev(),val:gsDev(),ok:'Save'}))||'').trim();if(!v)return;lss('pg_devname',v);render()};
+A.gsUndo=async()=>{let snap=null;try{snap=await kvGet('snap_before_sync')}catch(e){}if(!snap){toast('No earlier copy to go back to');return}
+ if(!await askOk('Go back to how this device looked just before the last sync that changed it? Changes made since may be lost, and the next sync can bring the other device’s changes back.','Go back'))return;
+ try{await kvSet('snap_after_undo',JSON.parse(JSON.stringify(S)))}catch(e){}Object.keys(snap).forEach(k=>{S[k]=snap[k]});save();render();toast('Went back to the copy before the last sync')};
+window.gsStatus=()=>{if(!gHas())return '';let w=null,l=[];try{w=JSON.parse(lsg('pg_gwho')||'null')}catch(e){}try{l=JSON.parse(lsg('pg_glog')||'[]')}catch(e){}
+ return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)"><div class="setr" data-a="gsDevName" style="cursor:pointer"><span>This device<br><small class="mut">Tap to rename</small></span><b>${esc(gsDev())}</b></div>
+ <div class="setr"><span>Last written by</span><b>${w?esc(w.n)+' · '+gsAgo(w.t):'–'}</b></div>
+ ${l.length?`<div style="margin-top:6px;font-size:.82em" class="mut">${l.map(x=>esc(x.m)+' · '+gsAgo(x.t)).join('<br>')}</div>`:''}
+ <button class="btn ghost sm block" style="margin-top:8px" data-a="gsUndo">Go back to before last sync</button></div>`};
+
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const SG_MAP={'About this version':'look','Time zone':'look','Profile':'look','Design':'look','Health sync':'sync','Sync (Dropbox)':'sync','Widgets':'sync','Meal photo AI':'ai','Ask & Eating guide':'ai','Period countdown':'media','Videos':'media','Data safety':'data','Danger zone':'data'};
 const _sgPrev=PAGES.settings;
 PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),head=parts[0],cards=parts.slice(1);
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
- const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());
+ const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());if(window.qaCard)G.look.push(qaCard());if(window.rcCard)G.look.push(rcCard());
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
- {const R=['About this version','Profile','Time zone','Design','Home cards'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
+ {const R=['About this version','Profile','Time zone','Design','Home cards','Quick add','Weekly recap'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
  const D={
   look:['You and the look','v'+APP_VER+' · '+(S.set.theme||'auto'),0],
@@ -7041,7 +7124,7 @@ PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),
   sync:['Sync and devices',gHas()?'Dropbox connected'+(gl?' · synced '+gsAgo(gl):''):'Dropbox not connected',!gHas()],
   ai:['AI helpers',aiKey()?'Key saved · meal photos, Ask':'No key yet',!aiKey()],
   media:['Media and extras','Period countdown · Videos',0],
-  data:['Data and safety',ago==null?'No backup yet':ago===0?'Last backup today':'Last backup '+ago+' d ago',ago==null||ago>=8]};
+  data:['Data and safety',ago==null?'No backup yet':ago===0?'Last backup today':'Last backup '+ago+' d ago',ago==null||ago>=7]};
  return head+['look','sync','notify','pages','ai','media','data'].filter(k=>G[k].length).map(k=>{const o=op===k,[t,sub,dot]=D[k];
   return `<section class="sg ${o?'open':''}"><button type="button" class="sgh" data-a="sgTog" data-g="${k}" aria-expanded="${o}"><span class="sgi"><svg viewBox="0 0 24 24">${SG_ICO[k]}</svg></span><span class="sgt"><b>${t}</b><small>${esc(String(sub))}</small></span>${dot?'<span class="sgd" title="Needs attention"></span>':''}<svg class="sgc" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sgb">${G[k].join('')}</div></section>`}).join('')};
 A.sgTog=el=>{S.ui=S.ui||{};S.ui.sg=S.ui.sg===el.dataset.g?'':el.dataset.g;render();try{save()}catch(e){}};
