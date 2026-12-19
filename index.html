@@ -659,6 +659,12 @@ body.tagon #app{padding-top:12px}body.tagon .tbar{top:var(--tgh,40px)}
 .sgc{width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2;flex:none;transition:transform .15s}.sg.open .sgc{transform:rotate(90deg)}
 .sgb{display:none;padding:0 var(--pad,12px) 4px;border-top:1px solid var(--line)}.sg.open .sgb{display:block}
 .sgb>.card{box-shadow:none;background:var(--sub);margin:8px 0}
+
+.ntr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:.93em}.ntr.top{border-top:0}.ntr .l{flex:1;min-width:0}.ntr .l small{display:block;color:var(--mut);font-size:.84em}.ntr .v{color:var(--mut);font-size:.9em;white-space:nowrap}
+.ntg{font-size:.72em;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);margin:10px 0 2px}
+.ntt{all:unset;cursor:pointer;color:var(--mut);font-size:.92em;white-space:nowrap}.ntt .tag{font-size:.75em;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:5px}
+.ntopts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.ntopts .chip{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:.85em;cursor:pointer;background:var(--surf)}.ntopts .chip.acc{border-color:var(--acc);color:var(--acc)}
+.ntsw{position:relative;width:36px;height:20px;flex:none}.ntsw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1;width:100%;height:100%}.ntsw i{position:absolute;inset:0;background:var(--line);border-radius:10px;transition:.15s}.ntsw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.ntsw input:checked+i{background:var(--acc)}.ntsw input:checked+i::after{left:18px}
 </style>
 </head>
 <body>
@@ -709,7 +715,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.62.8';
+const APP_VER='2.63.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -6484,23 +6490,156 @@ cv.addEventListener('pointerup',e=>{if(!on())return;stp(e);if(dragIt){dragIt=nul
 sync0();
 return {S,cv,cam,sync:sync0,sel,ray,get selId(){return selId}}}
 
+/* ===== Notifications (push through your own small Worker; see the Worker setup guide) ===== */
+const NT=()=>{const n=S.nt=S.nt||{};n.quiet=n.quiet||[1320,420];if(n.cap==null)n.cap=4;n.st=n.st||{};n.adj=n.adj||{};n.custom=n.custom||[];n.gen=n.gen||0;return n};
+const ntTz=()=>S.set.tz||(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return 'UTC'}})();
+const ntHm=m=>{m=+m||0;const h=Math.floor(m/60),mm=m%60,ap=h>=12?'PM':'AM';return ((h%12)||12)+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap};
+const ntParse=t=>{const m=/^(\d{1,2}):(\d\d)/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const ntT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const ntDow=d=>new Date(d+'T12:00:00').getDay();
+const ntTodayEntry=a=>(a||[]).some(x=>x.date===today());
+const ntTs=a=>(a||[]).map(x=>x.ts).filter(Boolean);
+const ntAny=a=>Array.isArray(a)&&a.length>0;
+const ntBook=()=>((S.nb&&S.nb.books)||[]).find(b=>/gratitude/i.test(b.name||''));
+const ntDays=n=>{const t=new Date(today()+'T12:00:00');t.setDate(t.getDate()-n);return t.toISOString().slice(0,10)};
+/* catalog: k key, g group, l label, m message, h default minute, d days, used(), done(), learn() timestamps, def on/off, aw away hours */
+const NT_CAT=()=>[
+ {k:'tag',g:'Faith',l:'Time alone with God',m:'Take your time alone with God.',h:450,def:1,used:()=>!!S.tag&&(ntAny(S.tag.sess)||Object.keys(S.tag.days||{}).length>0),done:()=>{const t=S.tag;return !!t&&(t.days[today()]||0)>=((t.goals[today()]||t.min||15)*60)},learn:()=>ntTs(S.tag&&S.tag.sess)},
+ {k:'study',g:'Faith',l:'Bible study',m:'Read your Bible today.',h:480,def:1,used:()=>ntAny(S.studies),done:()=>ntTodayEntry(S.studies),learn:()=>ntTs(S.studies)},
+ {k:'prayer',g:'Faith',l:'Prayer',m:'Take a moment to pray.',h:495,def:1,used:()=>ntAny(S.prayers),done:()=>ntTodayEntry(S.prayers),learn:()=>ntTs(S.prayers)},
+ {k:'fast',g:'Faith',l:'Fasting',m:'Check on your fast today.',h:540,def:0,used:()=>ntAny(S.fasts),done:()=>false},
+ {k:'tithe5',g:'Faith',l:'Tithe (Friday)',m:'Tithe tomorrow.',h:1020,d:[5],def:1,used:()=>ntAny(S.give),done:()=>(S.give||[]).some(x=>x.date>=ntDays(6))},
+ {k:'tithe0',g:'Faith',l:'Tithe (Sunday)',m:'Tithe today.',h:1020,d:[0],def:1,used:()=>ntAny(S.give),done:()=>(S.give||[]).some(x=>x.date>=ntDays(6))},
+ {k:'sunday',g:'Faith',l:'Sunday’s Best log',m:'Log your Sunday’s Best.',h:1020,d:[0],def:1,used:()=>ntAny(S.sunday),done:()=>ntTodayEntry(S.sunday)},
+ {k:'journal',g:'Daily',l:'Journal',m:'Write in your journal today.',h:1230,def:1,used:()=>ntAny(S.journal),done:()=>ntTodayEntry(S.journal),learn:()=>ntTs(S.journal)},
+ {k:'mood',g:'Daily',l:'Mood',m:'How are you feeling today?',h:1140,def:0,used:()=>ntAny(S.moods),done:()=>ntTodayEntry(S.moods),learn:()=>ntTs(S.moods)},
+ {k:'tada',g:'Daily',l:'Ta-Da',m:'What did you get done today?',h:1110,def:1,used:()=>ntAny(S.tada),done:()=>ntTodayEntry(S.tada),learn:()=>ntTs(S.tada)},
+ {k:'grat',g:'Daily',l:'Gratitude notebook',m:'Have you opened Gratitude today?',h:1200,def:1,used:()=>!!ntBook(),done:()=>{const b=ntBook(),t0=new Date(today()+'T00:00:00').getTime();return !!b&&(S.nbe||[]).some(e=>e.nb===b.id&&e.ts>=t0)}},
+ {k:'openme',g:'Daily',l:'Open me (if away)',m:'Don’t forget to open PushGues.',h:1140,aw:8,def:1,used:()=>true,done:()=>false},
+ {k:'sleep',g:'Health',l:'Wind down',m:'Time to wind down for bed.',h:1290,def:1,used:()=>ntAny(S.sleep),done:()=>false},
+ {k:'weight',g:'Health',l:'Weigh in',m:'Weigh in today.',h:450,def:0,used:()=>(S.weights||[]).length>=3,done:()=>ntTodayEntry(S.weights),learn:()=>ntTs(S.weights)},
+ {k:'meals',g:'Health',l:'Log meals',m:'Log your meals today.',h:1140,def:0,used:()=>ntAny(S.meals),done:()=>(S.meals||[]).filter(x=>x.date===today()).length>=2,learn:()=>[]},
+ {k:'work',g:'Push',l:'Workout',m:'Time for your workout.',h:1080,def:0,used:()=>ntAny(S.work),done:()=>ntTodayEntry(S.work),learn:()=>ntTs(S.work)},
+ {k:'dg',g:'Push',l:'Don’t guess',m:'Stop guessing. Start pushing.',h:540,def:0,used:()=>true,done:()=>false},
+ {k:'plan',g:'Plans',l:'Week plan',m:'Plan your week.',h:1140,d:[0],def:1,used:()=>ntAny(S.plan)||Object.keys(S.planH||{}).length>0,done:()=>false},
+ {k:'brain',g:'Plans',l:'Brain Dirt check-in',m:'Check in on your Brain Dirt.',h:1140,d:[4],def:0,used:()=>Object.keys(S.brainSeen||{}).length>0,done:()=>false},
+ {k:'backup',g:'Plans',l:'Backup',m:'Back up your data.',h:1080,d:[0],def:1,used:()=>true,done:()=>!!S.lastBackup&&Date.now()-S.lastBackup<7*864e5},
+ {k:'fact',g:'Fun',l:'Fun fact',m:'Learn a fun fact today.',h:720,def:0,used:()=>true,done:()=>false}];
+const ntOn=c=>{const v=NT().st[c.k];return v===undefined?!!c.def:!!v};
+function ntLearn(c){const a=NT().adj[c.k];if(a!=null)return{h:a,learned:0};const L=c.learn?c.learn().slice(-14):[];if(L.length<5)return{h:c.h,learned:0};
+ const z=ntTz(),mins=L.map(t=>{try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)),g=k=>+p.find(x=>x.type===k).value;return g('hour')*60+g('minute')}catch(e){return null}}).filter(x=>x!=null).sort((a,b)=>a-b);
+ if(mins.length<5)return{h:c.h,learned:0};return{h:Math.max(360,Math.min(1320,mins[Math.floor(mins.length/2)])),learned:1}}
+const ntMuted=k=>NT().st['x_'+k]===0;
+function ntRem(){/* reminders from the Reminders page */const out=[],t=today(),n=NT();
+ (S.remind||[]).forEach(r=>{if(!r.title)return;const h=ntParse(r.time||'09:00');if(h==null)return;const m=n.gen?'Reminder':r.title,base={k:'rm_'+r.id,m,h,p:0};
+  if(r.rep==='daily')out.push(base);else if(r.rep==='weekly'&&r.date)out.push({...base,d:[ntDow(r.date)]});
+  else if(r.rep==='monthly'&&r.date){const day=+r.date.slice(8,10);for(let i=0;i<3;i++){const d=new Date(t+'T12:00:00');d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,28));const s=d.toISOString().slice(0,10);if(s>=t)out.push({...base,k:base.k+'_'+s,dt:s})}}
+  else if(r.date&&r.date>=t&&!r.ack)out.push({...base,dt:r.date})});return out}
+function ntMeds(){const out=[],n=NT(),t=today(),ml=(S.medlog||{})[t]||{};
+ (S.meds||[]).forEach(m=>{if(!m.active||m.prn)return;(m.slots||[]).forEach(s=>{const h=ntParse(s.t);if(h==null)return;const key='med_'+m.id+'_'+s.t;
+  out.push({k:key,m:n.gen?'Time for your meds.':'Time for your '+(m.name||'medicine')+(m.dose?' ('+m.dose+')':'')+'.',h,d:(m.days&&m.days.length<7)?m.days:undefined,p:0,_done:!!ml[m.id+'|'+s.t]})})});return out}
+function ntDates(){const out=[],n=NT(),t=today(),yr=+t.slice(0,4),addDay=(s,k)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return d.toISOString().slice(0,10)};
+ const next=md=>{let s=yr+'-'+md;if(s<t)s=(yr+1)+'-'+md;return s};
+ const ppl=[];if(S.set.bday)ppl.push([S.set.uname?S.set.uname+'’s':'Your',S.set.bday.slice(5),1]);
+ try{(S.pets&&S.pets.p||[]).forEach((p,i)=>{if(p&&p.bday)ppl.push([ptName(i)+'’s',p.bday.slice(5)])})}catch(e){}
+ ppl.forEach(([nm,md])=>{const s=next(md),h=540;if(addDay(s,0)<=addDay(t,60)){out.push({k:'bd_'+nm+s,dt:s,h:480,m:n.gen?'It’s a birthday today.':(nm==='Your'?'Happy birthday!':nm+' birthday is today.'),p:3});const b=addDay(s,-1);if(b>=t)out.push({k:'bd1_'+nm+s,dt:b,h,m:n.gen?'A birthday is tomorrow.':(nm==='Your'?'Your birthday is tomorrow.':nm+' birthday is tomorrow.'),p:3})}});return out}
+function ntKit(){const out=[],n=NT(),t=today();try{const seen=new Set();kAllItems().forEach(({i})=>{if(!i||!i.exp||i.exp<t||seen.has(i.id))return;seen.add(i.id);const d=new Date(i.exp+'T12:00:00');d.setDate(d.getDate()-1);const s=d.toISOString().slice(0,10),dd=s>=t?s:t;if(i.exp>addD(t,7))return;out.push({k:'kit_'+i.id,dt:dd,h:540,m:n.gen?'Something is expiring soon.':(i.name||'An item')+' expires '+(i.exp===dd?'today':'tomorrow')+'.',p:4})})}catch(e){}return out.slice(0,10)}
+const addD=(s,k)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+k);return d.toISOString().slice(0,10)};
+function ntBills(){const out=[],n=NT(),t=today();try{(S.fin.bills||[]).forEach(b=>{for(const m of [t.slice(0,7),addD(t,31).slice(0,7)]){if(b.rep==='o'&&!(b.date||'').startsWith(m))continue;const due=billDue(b,m);if(!due||due<t||billPaid(b,m)||due>addD(t,10))continue;const s=addD(due,-1),dd=s>=t?s:t;out.push({k:'bill_'+b.id+'_'+due,dt:dd,h:540,m:n.gen?'A bill is due soon.':(b.name||'A bill')+' is due '+(due===dd?'today':'tomorrow')+'.',p:2})}})}catch(e){}return out.slice(0,10)}
+function ntTimer(){const t=UI.ktm;return t&&t.run&&t.end>Date.now()?[{k:'ktimer',at:t.end,m:'Your timer is done.',p:0}]:[]}
+function ntCustom(){const out=[],n=NT(),t=today();(n.custom||[]).forEach(c=>{if(!c.on||!c.msg||c.h==null)return;const base={k:'cu_'+c.id,m:c.msg,h:c.h,p:2};
+ if(c.rep==='once'){if(c.date&&c.date>=t)out.push({...base,dt:c.date})}else out.push({...base,d:c.rep==='week'&&c.days&&c.days.length?c.days:undefined,_skip:c.skip||''})});return out}
+function ntCompile(){const n=NT(),items=[],done={},t=today(),cat=NT_CAT();
+ cat.forEach(c=>{if(!c.used()||!ntOn(c))return;const L=ntLearn(c);const o={k:'n_'+c.k,m:n.gen&&c.k!=='openme'?'A gentle reminder from PushGues.':c.m,h:L.h,p:5};if(c.d)o.d=c.d;if(c.aw)o.aw=c.aw;items.push(o);if(c.done())done[o.k]=t});
+ const grp=(key,list)=>{if(n.st['x_'+key]===0)return;list.forEach(o=>{const d=o._done;delete o._done;items.push(o);if(d)done[o.k]=t})};
+ grp('remind',ntRem());grp('meds',ntMeds());grp('bday',ntDates());grp('kit',ntKit());grp('bills',ntBills());
+ ntTimer().forEach(o=>items.push(o));
+ ntCustom().forEach(o=>{const sk=o._skip;delete o._skip;items.push(o);if(sk){const c=cat.find(x=>x.k===sk);if(c&&c.done())done[o.k]=t}});
+ return{items,quiet:n.quiet,cap:n.cap,done}}
+/* ---- device + server ---- */
+let ntURL,ntURLp=null;
+function ntServer(){if(ntURLp)return ntURLp;ntURLp=(async()=>{try{if(!location.protocol.startsWith('http'))return null;const r=await fetch('push.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();ntURL=String(j.url||'').replace(/\/+$/,'')||null}catch(e){ntURL=null}return ntURL})();return ntURLp}
+const ntId=()=>{let i=lsg('pg_ntid');if(!i){const a=crypto.getRandomValues(new Uint8Array(24));i=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');lss('pg_ntid',i)}return i};
+const ntDevOn=()=>lsg('pg_nton')==='1'&&!!lsg('pg_ntsub');
+const ntStandalone=()=>(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const ntIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ntUb=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+let ntLast=0,ntLastH='';
+async function ntPost(path,body){const u=await ntServer();if(!u)throw new Error('nourl');const r=await fetch(u+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<60000});return r.json()}
+async function ntSync(force){if(!ntDevOn())return;let sub;try{sub=JSON.parse(lsg('pg_ntsub'))}catch(e){return}
+ const cfg=ntCompile(),body={id:ntId(),sub,tz:ntTz(),cfg},h=JSON.stringify(cfg);
+ if(!force&&h===ntLastH&&Date.now()-ntLast<30*6e4)return;
+ try{const r=await ntPost('/reg',body);if(r&&r.ok){ntLast=Date.now();ntLastH=h;UI.ntErr=''}else UI.ntErr=(r&&r.err)||'error'}catch(e){UI.ntErr='net'}}
+let ntTm=0;const ntSoon=()=>{clearTimeout(ntTm);ntTm=setTimeout(()=>ntSync(1),1200)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'||document.visibilityState==='visible')ntSync()});
+setTimeout(()=>{ntServer().then(()=>{ntSync();if(S.ui&&S.ui.tab==='settings')render()})},4000);
+setInterval(()=>{if(document.visibilityState==='visible')ntSync()},5*6e4);
+async function ntSubscribe(){const u=await ntServer();if(!u)return 'Notifications aren’t set up for this app yet.';
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return ntIOS()&&!ntStandalone()?'On iPhone, first add PushGues to your Home Screen (Share → Add to Home Screen, with Open as Web App on), then open it from there.':'This browser doesn’t support notifications.';
+ if(ntIOS()&&!ntStandalone())return 'On iPhone, first add PushGues to your Home Screen (Share → Add to Home Screen, with Open as Web App on), then open it from there.';
+ const p=await Notification.requestPermission();if(p!=='granted')return 'Notifications are blocked. Allow them for PushGues in your phone’s settings.';
+ let pub;try{pub=(await (await fetch(u+'/pub')).json()).pub}catch(e){return 'Couldn’t reach the notification server.'}
+ if(!pub)return 'Couldn’t reach the notification server.';
+ try{const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntUb(pub)});lss('pg_ntsub',JSON.stringify(s.toJSON()));lss('pg_nton','1')}catch(e){return 'Couldn’t turn on notifications on this device.'}
+ return ''}
+A.ntMaster=async el=>{if(ntDevOn()){try{await ntPost('/unreg',{id:ntId()})}catch(e){}try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();s&&await s.unsubscribe()}catch(e){}lsd('pg_nton');lsd('pg_ntsub');render();return}
+ toast('Turning on…');const err=await ntSubscribe();if(err){UI.ntMsg=err;toast(err.length>60?'Couldn’t turn on':err)}else{UI.ntMsg='';await ntSync(1);toast('Notifications on')}render()};
+A.ntTest=async()=>{try{const r=await ntPost('/test',{id:ntId()});toast(r&&r.ok?'Sent. It should arrive in a few seconds.':'Couldn’t send. Open Settings and try again.')}catch(e){toast('Couldn’t reach the server')}};
+A.ntSw=el=>{const k=el.dataset.k,n=NT();const c=NT_CAT().find(x=>x.k===k);if(c){n.st[k]=ntOn(c)?0:1}else n.st['x_'+k]=n.st['x_'+k]===0?1:0;save();render();ntSoon()};
+A.ntTime=el=>{const k=el.dataset.k,c=NT_CAT().find(x=>x.k===k);if(!c)return;const L=ntLearn(c);
+ sheet(c.l,`<label class="f">Time<input type="time" name="t" value="${ntT(L.h)}"></label><p class="mut" style="font-size:.85em">${NT().adj[k]!=null?'Set by you.':L.learned?'Based on when you usually do this.':'Default time. It adjusts to your habits after a few days.'}</p>${NT().adj[k]!=null?'<button type="button" class="btn ghost sm" data-a="ntAuto" data-k="'+k+'">Back to automatic</button>':''}`,{on:d=>{const m=ntParse(d.t);if(m!=null){NT().adj[k]=m;save();ntSoon()}}})};
+A.ntAuto=el=>{delete NT().adj[el.dataset.k];save();closeSheet();render();ntSoon()};
+A.ntQuiet=()=>{const q=NT().quiet;sheet('Quiet hours',`<p class="mut" style="font-size:.85em">No alerts between these times.</p><div style="display:flex;gap:10px"><label class="f" style="flex:1">From<input type="time" name="a" value="${ntT(q[0])}"></label><label class="f" style="flex:1">Until<input type="time" name="b" value="${ntT(q[1])}"></label></div>`,{on:d=>{const a=ntParse(d.a),b=ntParse(d.b);if(a!=null&&b!=null){NT().quiet=[a,b];save();ntSoon()}}})};
+A.ntCap=()=>{sheet('Daily limit',`<p class="mut" style="font-size:.85em">Most alerts per day. Reminders and meds come first.</p><select name="c">${[[0,'No limit'],[2,'2 a day'],[4,'4 a day'],[6,'6 a day'],[8,'8 a day']].map(([v,l])=>`<option value="${v}" ${NT().cap===v?'selected':''}>${l}</option>`).join('')}</select>`,{on:d=>{NT().cap=+d.c;save();ntSoon()}})};
+A.ntGen=()=>{NT().gen=NT().gen?0:1;save();render();ntSoon()};
+function ntEdit(id){const n=NT(),c=id?n.custom.find(x=>x.id===id):{id:'c'+Date.now().toString(36),msg:'',h:900,rep:'day',days:[1,2,3,4,5],on:1,skip:''};const dn=['S','M','T','W','T','F','S'];
+ const doneOpts=NT_CAT().filter(x=>x.used()&&x.done).map(x=>`<option value="${x.k}" ${c.skip===x.k?'selected':''}>Already done: ${esc(x.l)}</option>`).join('');
+ sheet(id?'Edit notification':'Add notification',`<label class="f">Message<input type="text" name="msg" value="${esc(c.msg)}" placeholder="Drink water" autofocus></label>
+ <div style="display:flex;gap:10px"><label class="f" style="flex:1">Time<input type="time" name="t" value="${ntT(c.h)}"></label><label class="f" style="flex:1">Repeat<select name="rep"><option value="day" ${c.rep==='day'?'selected':''}>Every day</option><option value="week" ${c.rep==='week'?'selected':''}>Chosen days</option><option value="once" ${c.rep==='once'?'selected':''}>Once</option></select></label></div>
+ <label class="f">Date (for once)<input type="date" name="date" value="${esc(c.date||today())}"></label>
+ <div class="f">Days (for chosen days)<div style="display:flex;gap:4px;margin-top:4px">${dn.map((x,i)=>`<label style="flex:1;text-align:center"><input type="checkbox" name="d${i}" ${(c.days||[]).includes(i)?'checked':''} style="display:block;margin:0 auto 2px">${x}</label>`).join('')}</div></div>
+ <label class="f">Skip if<select name="skip"><option value="">Never skip</option>${doneOpts}</select></label>`,{del:!!id,req:['msg'],on:d=>{const o={id:c.id,msg:d.msg.trim(),h:ntParse(d.t)??900,rep:d.rep,date:d.date,days:[0,1,2,3,4,5,6].filter(i=>d['d'+i]),skip:d.skip,on:1};const i=n.custom.findIndex(x=>x.id===c.id);if(i>=0){o.on=n.custom[i].on;n.custom[i]=o}else n.custom.push(o);save();ntSoon()}});
+ if(id&&SHEET)SHEET.o.del=()=>{n.custom=n.custom.filter(x=>x.id!==id);ntSoon()}}
+A.ntAdd=()=>ntEdit();A.ntEdit=el=>ntEdit(el.dataset.id);
+A.ntCuSw=el=>{const c=NT().custom.find(x=>x.id===el.dataset.id);if(c){c.on=c.on?0:1;save();render();ntSoon()}};
+window.ntInfo=()=>{const on=ntDevOn();let n=0;try{n=ntCompile().items.length}catch(e){}return{sub:ntURL===null?'Not set up yet':on?'On · '+n+' scheduled':'Off',dot:0}};
+window.ntCard=()=>{const on=ntDevOn(),n=NT(),sw=(a,k,chk,extra='')=>`<span class="ntsw"><input type="checkbox" ${chk?'checked':''} data-ch="${a}" data-k="${k}" ${extra} aria-label="toggle"><i></i></span>`;
+ const row=(l,sub,right)=>`<div class="ntr"><div class="l">${l}${sub?`<small>${sub}</small>`:''}</div>${right}</div>`;
+ let h='';
+ if(ntURL===undefined){ntServer().then(()=>render());return `<section class="card"><p class="mut" style="margin:0;font-size:.88em">Checking…</p></section>`}
+ if(ntURL===null){return `<section class="card"><p class="mut" style="margin:0;font-size:.88em">Notifications aren’t set up for this app yet. The app owner adds a small free server once (see the Worker setup guide), then this switch appears.</p></section>`}
+ h+=`<div class="ntr top"><div class="l"><b>Notifications</b><small>${on?'On for this phone':'Off for this phone'}</small></div><span class="ntsw"><input type="checkbox" ${on?'checked':''} data-ch="ntMaster" aria-label="Notifications"><i></i></span></div>`;
+ if(UI.ntMsg)h+=`<p class="mut" style="font-size:.82em;margin:4px 0 0">${esc(UI.ntMsg)}</p>`;
+ if(UI.ntErr&&on)h+=`<p class="mut" style="font-size:.82em;margin:4px 0 0">Couldn’t reach the server (${esc(UI.ntErr)}). It will retry.</p>`;
+ if(!on)return `<section class="card ntc">${h}<p class="mut" style="font-size:.82em;margin:6px 0 0">Gentle nudges and reminders, even when the app is closed. Only for pages you use. Each phone turns it on once.</p></section>`;
+ const q=n.quiet;h+=`<div class="ntopts"><button type="button" class="chip" data-a="ntQuiet">Quiet ${ntHm(q[0])}–${ntHm(q[1])}</button><button type="button" class="chip" data-a="ntCap">${n.cap?'Max '+n.cap+' a day':'No limit'}</button><button type="button" class="chip" data-a="ntTest">Send test</button><button type="button" class="chip${n.gen?' acc':''}" data-a="ntGen">${n.gen?'Private text on':'Private text'}</button></div>`;
+ const cat=NT_CAT().filter(c=>c.used()),groups=[...new Set(cat.map(c=>c.g))];
+ groups.forEach(g=>{h+=`<div class="ntg">${g}</div>`;cat.filter(c=>c.g===g).forEach(c=>{const L=ntLearn(c);h+=`<div class="ntr"><div class="l">${esc(c.l)}</div><button type="button" class="ntt" data-a="ntTime" data-k="${c.k}">${c.d&&c.d.length===1?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][c.d[0]]+' ':''}${c.aw?'after '+c.aw+'h away':ntHm(L.h)}${L.learned?'<span class="tag">learned</span>':''}</button>${sw('ntSw',c.k,ntOn(c))}</div>`})});
+ const auto=[['remind','Reminders',(S.remind||[]).length],['meds','Meds',(S.meds||[]).filter(m=>m.active&&!m.prn).length],['bday','Birthdays',((S.set.bday?1:0)+((S.pets&&S.pets.p)||[]).filter(p=>p&&p.bday).length)],['kit','Kitchen: use soon',1],['bills','Bills',((S.fin&&S.fin.bills)||[]).length]].filter(x=>x[2]);
+ if(auto.length){h+=`<div class="ntg">From your pages</div>`;auto.forEach(([k,l])=>{h+=row(l,'',sw('ntSw',k,n.st['x_'+k]!==0))})}
+ h+=`<div class="ntg">Yours</div>`;
+ n.custom.forEach(c=>{h+=`<div class="ntr"><div class="l"><button type="button" class="ntt" style="text-align:left" data-a="ntEdit" data-id="${c.id}">${esc(c.msg||'(no message)')}</button></div><span class="v">${ntHm(c.h)}</span>${sw('ntCuSw',c.id,c.on).replace('data-k="'+c.id+'"','data-id="'+c.id+'"')}</div>`});
+ h+=`<button type="button" class="btn ghost sm block" style="margin-top:8px" data-a="ntAdd">+ Add notification</button>`;
+ return `<section class="card ntc">${h}</section>`};
+
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
-const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
+const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const SG_MAP={'About this version':'look','Time zone':'look','Profile':'look','Design':'look','Health sync':'sync','Sync (Dropbox)':'sync','Widgets':'sync','Meal photo AI':'ai','Ask & Eating guide':'ai','Period countdown':'media','Videos':'media','Data safety':'data','Danger zone':'data'};
 const _sgPrev=PAGES.settings;
 PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),head=parts[0],cards=parts.slice(1);
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
- const G={look:[],pages:[],sync:[],ai:[],media:[],data:[]};
+ const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
  const D={
   look:['You and the look','v'+APP_VER+' · '+(S.set.theme||'auto'),0],
   pages:['Pages, pets and rooms',G.pages.map(ttl).join(' · '),0],
+  notify:['Notifications',window.ntInfo?ntInfo().sub:'',0],
   sync:['Sync and devices',gHas()?'Dropbox connected'+(gl?' · synced '+gsAgo(gl):''):'Dropbox not connected',!gHas()],
   ai:['AI helpers',aiKey()?'Key saved · meal photos, Ask':'No key yet',!aiKey()],
   media:['Media and extras','Period countdown · Videos',0],
   data:['Data and safety',ago==null?'No backup yet':ago===0?'Last backup today':'Last backup '+ago+' d ago',ago==null||ago>=8]};
- return head+['look','pages','sync','ai','media','data'].filter(k=>G[k].length).map(k=>{const o=op===k,[t,sub,dot]=D[k];
+ return head+['look','sync','notify','pages','ai','media','data'].filter(k=>G[k].length).map(k=>{const o=op===k,[t,sub,dot]=D[k];
   return `<section class="sg ${o?'open':''}"><button type="button" class="sgh" data-a="sgTog" data-g="${k}" aria-expanded="${o}"><span class="sgi"><svg viewBox="0 0 24 24">${SG_ICO[k]}</svg></span><span class="sgt"><b>${t}</b><small>${esc(String(sub))}</small></span>${dot?'<span class="sgd" title="Needs attention"></span>':''}<svg class="sgc" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sgb">${G[k].join('')}</div></section>`}).join('')};
 A.sgTog=el=>{S.ui=S.ui||{};S.ui.sg=S.ui.sg===el.dataset.g?'':el.dataset.g;render();try{save()}catch(e){}};
 
