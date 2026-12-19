@@ -665,6 +665,19 @@ body.tagon #app{padding-top:12px}body.tagon .tbar{top:var(--tgh,40px)}
 .ntt{all:unset;cursor:pointer;color:var(--mut);font-size:.92em;white-space:nowrap}.ntt .tag{font-size:.75em;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:5px}
 .ntopts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.ntopts .chip{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:.85em;cursor:pointer;background:var(--surf)}.ntopts .chip.acc{border-color:var(--acc);color:var(--acc)}
 .ntsw{position:relative;width:36px;height:20px;flex:none}.ntsw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1;width:100%;height:100%}.ntsw i{position:absolute;inset:0;background:var(--line);border-radius:10px;transition:.15s}.ntsw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.ntsw input:checked+i{background:var(--acc)}.ntsw input:checked+i::after{left:18px}
+
+.rmw{padding-bottom:10px}.rmroom{position:relative;width:100%;aspect-ratio:393/320;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--rw,#e9d8e6);transition:background .2s}
+.rmroom.night{filter:brightness(.5) saturate(.9)}.rmfl{position:absolute;left:0;right:0;bottom:0;background:var(--rf,#c9a27a)}
+.rmfl.carpet{background-image:radial-gradient(#0002 1px,transparent 1.5px);background-size:6px 6px}.rmfl.tile{background-image:linear-gradient(#0002 1px,transparent 1px),linear-gradient(90deg,#0002 1px,transparent 1px);background-size:34px 34px}.rmfl.wood,.rmfl.dark{background-image:repeating-linear-gradient(90deg,transparent 0 38px,#0002 38px 39px)}
+.rmbase{position:absolute;left:0;right:0;height:5px;background:#0003}.rmi{position:absolute;transform:translateX(-50%);line-height:0}.rmi svg{width:100%;height:auto;display:block;pointer-events:none}
+.rmroom.ed .rmi{touch-action:none;cursor:grab}.rmi.sel{outline:2px dashed var(--acc);outline-offset:3px;border-radius:6px}.rmi.lk{cursor:pointer}
+.rmi em{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);font-style:normal;font-size:10px;line-height:1.2;background:#000b;color:#fff;border-radius:7px;padding:2px 6px;white-space:nowrap;pointer-events:none}
+.rmi u{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.rmempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px;font-size:12.5px;color:#0007;pointer-events:none}
+.rmbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.rmtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.rmtabs::-webkit-scrollbar,.rmtray::-webkit-scrollbar{display:none}
+.rmtray{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rmt{flex:none;width:68px;border:1px solid var(--line);background:var(--sub);border-radius:11px;padding:6px 2px;text-align:center;font-size:10.5px;color:var(--txt)}.rmt span{display:block;height:38px;margin-bottom:3px}.rmt svg{width:100%;height:100%}
+.rmsw{display:flex;gap:7px;flex-wrap:wrap}.rmsw i,.rmcol{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:block;cursor:pointer;position:relative;overflow:hidden}.rmsw i.on,.rmcol.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.rmcol input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.rmchips{display:flex;gap:6px;flex-wrap:wrap}.rmx{border:0;background:none;color:var(--mut);font-size:20px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -715,7 +728,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.63.1';
+const APP_VER='2.64.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1573,7 +1586,7 @@ const fastTotal=f=>f.end?diffDays(f.end,f.start)+1:rangeDays(f).length;
 PAGES.faith=()=>{
   if(UI.fast){const f=S.fasts.find(x=>x.id===UI.fast);if(f)return fastDetail(f);UI.fast=null}
   const opts=window.pcOpts?pcOpts():[['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']],c=segOf('faith',opts);
-  const body=({closet:window.pcDash,fast:fastDash,study:studyDash,give:givingDash,sunday:sundayDash}[c])();return phead('Faith')+(UI.tag&&c==='closet'?'':seg('faith',opts))+(c==='give'||c==='closet'?body:`<div class="nbx">${body}</div>`)};
+  const body=({closet:window.pcDash,room:window.rmDash,fast:fastDash,study:studyDash,give:givingDash,sunday:sundayDash}[c])();return phead('Faith')+(UI.tag&&c==='closet'?'':seg('faith',opts))+(c==='give'||c==='closet'||c==='room'?body:`<div class="nbx">${body}</div>`)};
 
 /* ---- Fasting ---- */
 function fastDash(){
@@ -5540,14 +5553,14 @@ function pcAfter(){if(!S)return;const on=S.ui.tab==='faith'&&pcOn()&&!UI.fast&&!
   if(S.ui.tab==='faith'&&UI.tag&&TG().run&&TG().run.t0){if(!PC_TI)PC_TI=setInterval(tagTick,1000)}else if(PC_TI){clearInterval(PC_TI);PC_TI=0}}
 const _pcRender=render;render=function(){const r=_pcRender.apply(this,arguments);try{pcAfter();tagBan()}catch(e){console.error(e)}return r};
 const _pcSeg=A.seg;A.seg=el=>{UI.tag=0;_pcSeg(el)};
-const PC_OPTS=()=>[...(pcOn()?[['closet','Prayer closet']]:[]),['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']];
+const PC_OPTS=()=>[...(pcOn()?[['closet','Prayer closet']]:[]),...(window.rmOn&&rmOn()?[['room','My room']]:[]),['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']];
 window.pcOpts=PC_OPTS;window.pcDash=pcDash;
 /* ---- Settings card ---- */
 A.pcSet=el=>{const p=PCx();if(el.dataset.k==='on')p.on=!p.on;save();render()};
 A.pcTxt=el=>{PCx()[el.dataset.k]=el.value.trim();save()};
 A.pcPhX=()=>{PCx().photo='';save();render()};
 document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-pcph]')&&el.files[0]){const d=await imgToData(el.files[0],640,.7);if(d){PCx().photo=d;save();render();toast('Photo set')}}});
-window.prCard=()=>{const p=PCx();return card('Prayer closet','',`<div class="setr" data-a="pcSet" data-k="on" style="cursor:pointer"><span>Prayer closet in Faith<br><small class="mut">The 3D corner as the first Faith dashboard</small></span>${clSw(p.on)}</div>
+window.prCard=()=>{const p=PCx();return card('Prayer closet','',`<div class="setr" data-a="pcSet" data-k="on" style="cursor:pointer"><span>Prayer closet in Faith<br><small class="mut">The 3D corner as the first Faith dashboard</small></span>${clSw(p.on)}</div>${window.rmSetRow?rmSetRow():''}
   <div class="setr"><span>Photo on the table<br><small class="mut">Framed next to the mug${p.photo?' · set':''}</small></span><span style="display:flex;gap:6px;align-items:center">${p.photo?`<img src="${p.photo}" alt="" style="width:40px;height:30px;object-fit:cover;border-radius:6px"><button class="cl-pill" style="margin:0" data-a="pcPhX">Remove</button>`:''}<input type="file" accept="image/*" data-pcph style="max-width:120px;font-size:12px"></span></div>
   <div class="setr"><span>Name on certificate</span><input data-ch="pcTxt" data-k="name" value="${esc(p.name)}" placeholder="Your name" style="max-width:55%;font-size:16px"></div>
   <div class="setr"><span>Baptism date</span><input data-ch="pcTxt" data-k="date" value="${esc(p.date)}" placeholder="March 22, 2026" style="max-width:55%;font-size:16px"></div>`)};
@@ -6489,6 +6502,129 @@ cv.addEventListener('pointerup',e=>{if(!on())return;stp(e);if(dragIt){dragIt=nul
 ['click','pointercancel','mousedown','mouseup','touchstart','touchend'].forEach(t=>cv.addEventListener(t,e=>{if(on())stp(e)},true));
 sync0();
 return {S,cv,cam,sync:sync0,sel,ray,get selId(){return selId}}}
+
+/* ===== My room (Faith): an empty room you build; items open dashboards ===== */
+const RM_WALLS=['#e9d8e6','#f1e5cf','#d7e6df','#d6e2f1','#f4d9d6','#e8e8e4','#3a3a4a','#2f4a3d'];
+const RM_FLOORS=[['wood','Wood','#c9a27a'],['dark','Dark wood','#6b4a35'],['carpet','Carpet','#b9a9c9'],['tile','Tile','#d9d6cf']];
+const RM_FH=38;
+const rmP=(a,b)=>`<path d="${a}" ${b||''}/>`;
+const RM_ART={
+ win:[100,110,'<rect x="4" y="4" width="92" height="96" rx="3" fill="#f4f1ea" stroke="#8a7a66" stroke-width="3"/><rect x="11" y="11" width="78" height="82" fill="#bcd9ee"/><path d="M50 11v82M11 52h78" stroke="#f4f1ea" stroke-width="4"/><path d="M11 93L40 60 11 70z" fill="#fff" opacity=".35"/><rect x="0" y="98" width="100" height="9" rx="2" fill="#d8d2c6"/>'],
+ bigwin:[150,100,'<rect x="4" y="4" width="142" height="88" rx="3" fill="#f4f1ea" stroke="#8a7a66" stroke-width="3"/><rect x="11" y="11" width="128" height="74" fill="#bcd9ee"/><path d="M54 11v74M97 11v74" stroke="#f4f1ea" stroke-width="4"/><rect x="0" y="90" width="150" height="9" rx="2" fill="#d8d2c6"/>'],
+ roundwin:[90,90,'<circle cx="45" cy="45" r="41" fill="#f4f1ea" stroke="#8a7a66" stroke-width="3"/><circle cx="45" cy="45" r="33" fill="#bcd9ee"/><path d="M45 12v66M12 45h66" stroke="#f4f1ea" stroke-width="4"/>'],
+ door:[70,140,'<rect x="3" y="3" width="64" height="134" rx="3" fill="#a67c52" stroke="#6f5233" stroke-width="3"/><rect x="12" y="13" width="46" height="50" rx="2" fill="none" stroke="#6f5233" stroke-width="2.5"/><rect x="12" y="73" width="46" height="55" rx="2" fill="none" stroke="#6f5233" stroke-width="2.5"/><circle cx="54" cy="72" r="4" fill="#e7c76a"/>'],
+ arch:[80,150,'<path d="M4 148V42a36 36 0 0 1 72 0v106z" fill="#f4f1ea" stroke="#8a7a66" stroke-width="3"/><path d="M12 148V42a28 28 0 0 1 56 0v106z" fill="#8c6a4a"/><path d="M40 14v134" stroke="#6f5233" stroke-width="2.5"/><circle cx="33" cy="94" r="3" fill="#e7c76a"/><circle cx="47" cy="94" r="3" fill="#e7c76a"/>'],
+ bed:[190,105,'<rect x="6" y="6" width="22" height="88" rx="4" fill="#8c6a4a"/><rect x="22" y="48" width="160" height="38" rx="6" fill="#f3efe7" stroke="#d8d2c6" stroke-width="2"/><rect x="26" y="34" width="44" height="24" rx="8" fill="#fff" stroke="#d8d2c6" stroke-width="2"/><path d="M80 48h98a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H80z" fill="#7d9cc4"/><rect x="170" y="80" width="14" height="22" fill="#8c6a4a"/><rect x="26" y="86" width="10" height="16" fill="#8c6a4a"/>'],
+ sofa:[180,90,'<rect x="10" y="24" width="160" height="44" rx="12" fill="#9b7fb0"/><rect x="2" y="40" width="30" height="40" rx="10" fill="#8a6ea0"/><rect x="148" y="40" width="30" height="40" rx="10" fill="#8a6ea0"/><rect x="30" y="46" width="120" height="32" rx="8" fill="#ad92c0"/><rect x="14" y="78" width="8" height="10" fill="#5a4a66"/><rect x="158" y="78" width="8" height="10" fill="#5a4a66"/>'],
+ chair:[64,100,'<rect x="12" y="6" width="40" height="52" rx="6" fill="#c08a5a"/><rect x="8" y="50" width="48" height="14" rx="4" fill="#a67c52"/><rect x="12" y="64" width="6" height="32" fill="#8c6a4a"/><rect x="46" y="64" width="6" height="32" fill="#8c6a4a"/>'],
+ dresser:[110,90,'<rect x="4" y="6" width="102" height="72" rx="4" fill="#b88a5e" stroke="#8c6a4a" stroke-width="2.5"/><path d="M6 32h98M6 55h98" stroke="#8c6a4a" stroke-width="2.5"/><circle cx="55" cy="19" r="3" fill="#e7c76a"/><circle cx="55" cy="43" r="3" fill="#e7c76a"/><circle cx="55" cy="66" r="3" fill="#e7c76a"/><rect x="10" y="78" width="8" height="10" fill="#8c6a4a"/><rect x="92" y="78" width="8" height="10" fill="#8c6a4a"/>'],
+ shelf:[96,150,'<rect x="4" y="4" width="88" height="142" rx="3" fill="#a67c52" stroke="#6f5233" stroke-width="2.5"/><path d="M8 40h80M8 76h80M8 112h80" stroke="#6f5233" stroke-width="3"/><rect x="12" y="14" width="9" height="26" fill="#c0504d"/><rect x="23" y="18" width="8" height="22" fill="#4f81bd"/><rect x="33" y="12" width="10" height="28" fill="#9bbb59"/><rect x="14" y="52" width="12" height="24" fill="#f2c14e"/><rect x="28" y="56" width="8" height="20" fill="#8064a2"/><rect x="58" y="90" width="22" height="22" rx="3" fill="#7fb59a"/><rect x="14" y="126" width="26" height="20" fill="#d9d6cf"/>'],
+ desk:[150,100,'<rect x="4" y="30" width="142" height="9" rx="3" fill="#b88a5e" stroke="#8c6a4a" stroke-width="2"/><rect x="10" y="39" width="8" height="56" fill="#8c6a4a"/><rect x="132" y="39" width="8" height="56" fill="#8c6a4a"/><rect x="96" y="39" width="36" height="40" rx="2" fill="#a67c52"/><rect x="42" y="8" width="42" height="24" rx="2" fill="#3b3f46"/><rect x="46" y="12" width="34" height="16" fill="#9ec5e6"/>'],
+ mirror:[64,130,'<ellipse cx="32" cy="64" rx="27" ry="58" fill="#b88a5e"/><ellipse cx="32" cy="64" rx="22" ry="53" fill="#cfe3ee"/><path d="M18 40l24-12" stroke="#fff" stroke-width="4" opacity=".6"/>'],
+ rround:[170,50,'<ellipse cx="85" cy="25" rx="82" ry="22" fill="#c7a5c9"/><ellipse cx="85" cy="25" rx="62" ry="16" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cx="85" cy="25" rx="38" ry="9" fill="#a883ab"/>'],
+ rrect:[190,50,'<path d="M24 4h150l14 42H10z" fill="#7d9cc4"/><path d="M30 10h138l10 30H20z" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>'],
+ pic:[64,54,'<rect x="3" y="3" width="58" height="48" fill="#f4f1ea" stroke="#8c6a4a" stroke-width="3"/><rect x="9" y="9" width="46" height="36" fill="#cfe3ee"/><path d="M9 45l16-18 10 10 8-8 12 16z" fill="#7fb59a"/><circle cx="44" cy="19" r="4" fill="#f2c14e"/>'],
+ clock:[54,54,'<circle cx="27" cy="27" r="24" fill="#f4f1ea" stroke="#8c6a4a" stroke-width="3"/><path d="M27 12v16l10 6" stroke="#3b3f46" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+ curt:[110,130,'<rect x="2" y="4" width="106" height="5" rx="2" fill="#8c6a4a"/><path d="M6 10h34c-4 30-4 70 0 112H6z" fill="#c9778f"/><path d="M104 10H70c4 30 4 70 0 112h34z" fill="#c9778f"/><path d="M20 10v112M90 10v112" stroke="#b25e77" stroke-width="2"/>'],
+ poster:[56,76,'<rect x="3" y="3" width="50" height="70" fill="#f4f1ea" stroke="#8a7a66" stroke-width="2.5"/><rect x="9" y="9" width="38" height="36" fill="#f2c14e"/><path d="M12 56h32M12 63h22" stroke="#6f6f69" stroke-width="3"/>'],
+ cross:[44,66,'<rect x="17" y="3" width="10" height="60" rx="2" fill="#a67c52"/><rect x="5" y="17" width="34" height="10" rx="2" fill="#a67c52"/>'],
+ tv:[130,95,'<rect x="4" y="6" width="122" height="70" rx="5" fill="#2b2d33"/><rect x="10" y="12" width="110" height="58" fill="#4b5a73"/><path d="M10 70l40-30 24 18 20-14 26 26z" fill="#6f87a8" opacity=".6"/><rect x="50" y="76" width="30" height="8" fill="#2b2d33"/><rect x="36" y="84" width="58" height="6" rx="3" fill="#2b2d33"/>'],
+ fridge:[66,140,'<rect x="4" y="4" width="58" height="132" rx="5" fill="#e9edf0" stroke="#b9c2c9" stroke-width="2.5"/><path d="M6 50h54" stroke="#b9c2c9" stroke-width="2.5"/><rect x="48" y="18" width="5" height="22" rx="2" fill="#9aa5ad"/><rect x="48" y="62" width="5" height="36" rx="2" fill="#9aa5ad"/>'],
+ lamp:[46,120,'<path d="M10 8h26l8 34H2z" fill="#f2d9a0" stroke="#d1b370" stroke-width="2"/><rect x="21" y="42" width="4" height="64" fill="#6f5233"/><ellipse cx="23" cy="108" rx="14" ry="5" fill="#6f5233"/>'],
+ plant:[56,100,'<path d="M28 58C14 50 8 32 14 14c12 6 18 22 14 44zM28 58C42 50 48 32 42 14c-12 6-18 22-14 44zM28 58C24 40 26 22 28 6c4 18 4 36 0 52z" fill="#5a9a6b"/><path d="M12 60h32l-5 34H17z" fill="#c1704f"/><rect x="10" y="56" width="36" height="7" rx="2" fill="#a85d3f"/>'],
+ fan:[56,110,'<circle cx="28" cy="28" r="24" fill="#e9edf0" stroke="#9aa5ad" stroke-width="3"/><path d="M28 28c-4-14 6-18 8-10zM28 28c14-4 18 6 10 8zM28 28c4 14-6 18-8 10zM28 28c-14 4-18-6-10-8z" fill="#9aa5ad"/><rect x="25" y="52" width="6" height="46" fill="#9aa5ad"/><ellipse cx="28" cy="102" rx="16" ry="5" fill="#9aa5ad"/>'],
+ spk:[44,80,'<rect x="4" y="4" width="36" height="72" rx="5" fill="#2b2d33"/><circle cx="22" cy="24" r="6" fill="#4b5a73"/><circle cx="22" cy="54" r="11" fill="#4b5a73"/><circle cx="22" cy="54" r="5" fill="#2b2d33"/>'],
+ candle:[26,46,'<rect x="4" y="20" width="18" height="22" rx="4" fill="#d8c8e0" stroke="#b3a0c0" stroke-width="2"/><path d="M13 5c5 6 5 10 0 12-5-2-5-6 0-12z" fill="#f2a33e"/>'],
+ vase:[40,60,'<path d="M20 52c-12 0-14-14-8-24h16c6 10 4 24-8 24z" fill="#7d9cc4"/><path d="M20 28V10M20 28l-9-12M20 28l9-14" stroke="#5a9a6b" stroke-width="2"/><circle cx="20" cy="9" r="4" fill="#e66a8b"/><circle cx="11" cy="14" r="4" fill="#f2c14e"/><circle cx="29" cy="12" r="4" fill="#e66a8b"/>'],
+ bible:[46,34,'<rect x="3" y="4" width="40" height="26" rx="3" fill="#5a3e2b"/><rect x="3" y="26" width="40" height="5" fill="#f4f1ea"/><rect x="10" y="10" width="26" height="3" fill="#e7c76a"/>'],
+ globe:[40,48,'<circle cx="20" cy="18" r="15" fill="#cfe3ee" stroke="#9aa5ad" stroke-width="2"/><path d="M10 14c6 0 6 8 12 6s2-10 8-8" fill="#7fb59a"/><path d="M8 44c0-8 24-8 24 0z" fill="#8c6a4a"/>'],
+ mbox:[44,34,'<rect x="3" y="12" width="38" height="20" rx="3" fill="#b88a5e"/><path d="M3 12h38l-4-9H7z" fill="#8c6a4a"/><circle cx="22" cy="22" r="4" fill="#e7c76a"/>'],
+ fairy:[150,34,'<path d="M2 6c20 28 40 28 74 6s54 12 72 0" fill="none" stroke="#6f6f69" stroke-width="1.5"/><circle cx="14" cy="20" r="4" fill="#f2c14e"/><circle cx="34" cy="26" r="4" fill="#e66a8b"/><circle cx="56" cy="24" r="4" fill="#f2c14e"/><circle cx="78" cy="14" r="4" fill="#7fb59a"/><circle cx="100" cy="20" r="4" fill="#f2c14e"/><circle cx="122" cy="16" r="4" fill="#e66a8b"/>']
+};
+/* key, label, kind (w wall, d door, f floor, r rug, t trinket), default width % of room */
+const RM_CATS=[['Windows & doors',[['win','Window','w',24],['bigwin','Wide window','w',36],['roundwin','Round window','w',20],['door','Door','d',17],['arch','Arch door','d',19]]],
+ ['Furniture',[['bed','Bed','f',46],['sofa','Sofa','f',42],['chair','Chair','f',16],['dresser','Dresser','f',27],['shelf','Bookshelf','f',23],['desk','Desk','f',36],['mirror','Mirror','w',15]]],
+ ['Rugs & wall art',[['rround','Round rug','r',44],['rrect','Rug','r',48],['pic','Picture','w',16],['clock','Clock','w',13],['curt','Curtains','w',26],['poster','Poster','w',14],['cross','Cross','w',11],['fairy','Fairy lights','w',36]]],
+ ['Appliances',[['tv','TV','f',32],['fridge','Fridge','f',17],['lamp','Lamp','f',11],['plant','Plant','f',14],['fan','Fan','f',13],['spk','Speaker','f',10]]],
+ ['Trinkets',[['candle','Candle','t',7],['vase','Vase','t',9],['bible','Bible','t',11],['globe','Snow globe','t',9],['mbox','Music box','t',10]]]];
+const rmDef=k=>{for(const [,l] of RM_CATS){const x=l.find(y=>y[0]===k);if(x)return x}return null};
+function RM(){if(!S.rm)S.rm={on:true,wall:RM_WALLS[0],floor:'wood',light:'day',items:[],boards:[],labels:true};const r=S.rm;if(!Array.isArray(r.items))r.items=[];if(!Array.isArray(r.boards))r.boards=[];if(r.labels==null)r.labels=true;return r}
+window.rmOn=()=>RM().on!==false;
+const rmSvg=(k,fl)=>{const a=RM_ART[k];return a?`<svg viewBox="0 0 ${a[0]} ${a[1]}" ${fl?'style="transform:scaleX(-1)"':''} preserveAspectRatio="xMidYMax meet">${a[2]}</svg>`:''};
+const rmAsp=k=>{const a=RM_ART[k];return a?a[1]/a[0]:1};
+const rmNight=()=>{const l=RM().light;if(l==='night')return true;if(l==='auto'){const h=new Date().getHours();return h>=19||h<6}return false};
+const rmFloor=()=>RM_FLOORS.find(f=>f[0]===RM().floor)||RM_FLOORS[0];
+const RM_FAITH=[['closet','Prayer closet'],['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']];
+function rmTargets(){const o=[['','No link']];RM_FAITH.forEach(([v,l])=>{if(v==='closet'&&!(window.pcOn&&pcOn()))return;o.push(['f:'+v,'Faith · '+l])});RM().boards.forEach(b=>o.push(['d:'+b.id,'Dashboard · '+b.name]));[['journal','Journal'],['push','Push'],['wellness','Wellness'],['notebooks','Notebooks']].forEach(([v,l])=>o.push(['p:'+v,'Page · '+l]));return o}
+const rmTName=v=>{const t=rmTargets().find(x=>x[0]===v);return t&&v?t[1].replace(/^[^·]*· /,''):''};
+function rmClamp(it){const d=rmDef(it.k)||[0,0,'f'],kind=d[2];it.x=Math.max(4,Math.min(96,it.x));
+ if(kind==='d')it.b=RM_FH-2;else if(kind==='w')it.b=Math.max(RM_FH+2,Math.min(92,it.b));else if(kind==='r')it.b=Math.max(1,Math.min(30,it.b));else if(kind==='f')it.b=Math.max(2,Math.min(RM_FH-4,it.b));else it.b=Math.max(2,Math.min(88,it.b));return it}
+function rmRoomHTML(ed){const r=RM(),f=rmFloor(),night=rmNight();
+ const its=r.items.map((it,i)=>[it,i]).sort((a,b)=>{const za=(rmDef(a[0].k)||[0,0,'f'])[2],zb=(rmDef(b[0].k)||[0,0,'f'])[2];const z=x=>x[1]==='r'?0:(x[1]==='w'||x[1]==='d')?1:2;return z([0,za])-z([0,zb])||b[0].b-a[0].b});
+ const body=its.map(([it,i],n)=>{const w=it.s,h=w*rmAsp(it.k)*(393/320);const lk=it.lk&&rmTName(it.lk);
+  return `<div class="rmi${ed&&UI.rmsel===it.id?' sel':''}${!ed&&it.lk?' lk':''}" data-id="${it.id}" ${!ed&&it.lk?`data-a="rmGo" data-v="${esc(it.lk)}"`:''} style="left:${it.x}%;bottom:${it.b}%;width:${w}%;z-index:${n+1}">${rmSvg(it.k,it.f)}${!ed&&lk&&r.labels?`<em>${esc(lk)}</em>`:''}${ed&&it.lk?'<u></u>':''}</div>`}).join('');
+ return `<div class="rmroom${night?' night':''}${ed?' ed':''}" id="rmroom" style="--rw:${r.wall};--rf:${f[2]}"><div class="rmfl ${f[0]}" style="height:${RM_FH}%"></div><div class="rmbase" style="bottom:${RM_FH}%"></div>${body}${r.items.length?'':`<div class="rmempty">${ed?'Empty room. Add items from the tray below.':'Empty room. Tap Edit room to start.'}</div>`}</div>`}
+function rmEditHTML(){const r=RM(),cat=UI.rmcat||RM_CATS[0][0],sel=r.items.find(x=>x.id===UI.rmsel);
+ const list=(RM_CATS.find(c=>c[0]===cat)||RM_CATS[0])[1];
+ return `<div class="rmbar">${sel?`<button class="chip" data-a="rmSz" data-d="1">Bigger</button><button class="chip" data-a="rmSz" data-d="-1">Smaller</button><button class="chip" data-a="rmFlip">Flip</button><button class="chip" data-a="rmLink">${sel.lk?'Link: '+esc(rmTName(sel.lk)||'none'):'Link'}</button><button class="chip" data-a="rmDel" style="color:#c0392b">Delete</button>`:`<small class="mut">Add an item, then drag it. Tap an item to select it.</small>`}</div>
+ ${card('Add to room',`<button class="btn sm" data-a="rmClear">Clear</button>`,`<div class="rmtabs">${RM_CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-a="rmCat" data-v="${esc(c[0])}">${c[0]}</button>`).join('')}</div><div class="rmtray">${list.map(x=>`<button class="rmt" data-a="rmAdd" data-k="${x[0]}"><span>${rmSvg(x[0])}</span>${x[1]}</button>`).join('')}</div>`)}
+ ${card('Room','',`<div class="setr"><span>Walls</span></div><div class="rmsw">${RM_WALLS.map(c=>`<i data-a="rmWall" data-v="${c}" class="${c===r.wall?'on':''}" style="background:${c}"></i>`).join('')}<label class="rmcol${RM_WALLS.includes(r.wall)?'':' on'}" style="background:${RM_WALLS.includes(r.wall)?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':r.wall}"><input type="color" value="${r.wall.length===7?r.wall:'#e9d8e6'}" data-ch="rmWallC"></label></div>
+ <div class="setr" style="margin-top:8px"><span>Floor</span></div><div class="rmchips">${RM_FLOORS.map(f=>`<button class="chip${r.floor===f[0]?' on':''}" data-a="rmFloor" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
+ <div class="setr" style="margin-top:8px"><span>Light</span></div><div class="rmchips">${[['day','Day'],['night','Night'],['auto','Auto']].map(([v,l])=>`<button class="chip${r.light===v?' on':''}" data-a="rmLight" data-v="${v}">${l}</button>`).join('')}<button class="chip${r.labels?' on':''}" data-a="rmLabels">Link names</button></div>`)}`}
+window.rmDash=()=>{const r=RM();if(UI.rmdb){const b=r.boards.find(x=>x.id===UI.rmdb);if(b)return rmBoardHTML(b);UI.rmdb=null}
+ const ed=!!UI.rmed;
+ return `<div class="rmw">${rmRoomHTML(ed)}<div class="rmbar" style="margin-top:8px"><button class="chip${ed?' on':''}" data-a="rmEd">${ed?'Done':'Edit room'}</button>${ed?'':`<small class="mut" style="margin-left:6px">Tap an item to open its link</small>`}</div>${ed?rmEditHTML():''}
+ ${card('My dashboards',`<button class="btn sm" data-a="rmBNew">＋ New</button>`,r.boards.length?r.boards.map(b=>`<div class="row tap" data-a="rmGo" data-v="d:${b.id}"><div class="g"><b>${esc(b.name)}</b><span>${b.cards.length} card${b.cards.length===1?'':'s'}</span></div><span class="mut">›</span></div>`).join(''):`<small class="mut">Make a dashboard of cards, then link it to an item in your room.</small>`)}</div>`};
+/* ---- actions ---- */
+const rmSel=()=>RM().items.find(x=>x.id===UI.rmsel);
+A.rmEd=()=>{UI.rmed=!UI.rmed;UI.rmsel=null;render()};
+A.rmCat=el=>{UI.rmcat=el.dataset.v;render()};
+A.rmAdd=el=>{const d=rmDef(el.dataset.k);if(!d)return;const it=rmClamp({id:uid(),k:d[0],x:50,b:d[2]==='w'?60:d[2]==='d'?RM_FH-2:d[2]==='t'?RM_FH-6:14,s:d[3]});RM().items.push(it);UI.rmsel=it.id;save();render()};
+A.rmSz=el=>{const it=rmSel();if(!it)return;it.s=Math.max(5,Math.min(80,it.s*(+el.dataset.d>0?1.15:1/1.15)));save();render()};
+A.rmFlip=()=>{const it=rmSel();if(!it)return;it.f=!it.f;save();render()};
+A.rmDel=()=>{const r=RM(),i=r.items.findIndex(x=>x.id===UI.rmsel);if(i<0)return;r.items.splice(i,1);UI.rmsel=null;save();render()};
+A.rmClear=async()=>{if(!RM().items.length)return;if(!await askOk('Remove everything from your room?','Clear'))return;RM().items=[];UI.rmsel=null;save();render()};
+A.rmWall=el=>{RM().wall=el.dataset.v;save();render()};
+A.rmWallC=el=>{RM().wall=el.value;save();render()};
+A.rmFloor=el=>{RM().floor=el.dataset.v;save();render()};
+A.rmLight=el=>{RM().light=el.dataset.v;save();render()};
+A.rmLabels=()=>{RM().labels=!RM().labels;save();render()};
+A.rmLink=()=>{const it=rmSel();if(!it)return;const o=rmTargets();sheet('Link this item',`<label class="f"><span>Opens</span><select name="lk">${o.map(([v,l])=>`<option value="${esc(v)}" ${it.lk===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label><small class="mut">Make dashboards under “My dashboards”.</small>`,{on:d=>{it.lk=d.lk||'';save()}})};
+A.rmGo=el=>{const v=el.dataset.v||'';if(!v)return;const [t,id]=[v.slice(0,1),v.slice(2)];UI.rmdb=null;
+ if(t==='f'){S.ui.tab='faith';S.ui.seg.faith=id}
+ else if(t==='d'){S.ui.tab='faith';S.ui.seg.faith='room';UI.rmdb=id;UI.rmed=0}
+ else if(t==='p'){S.ui.tab=id}
+ save();scrollTo(0,0);render()};
+A.rmBack=()=>{UI.rmdb=null;render()};
+A.rmSet=()=>{RM().on=!RM().on;if(!RM().on&&S.ui.seg.faith==='room')S.ui.seg.faith='';UI.rmdb=null;save();render()};
+const _rmSeg=A.seg;A.seg=el=>{UI.rmdb=null;_rmSeg(el)};
+/* ---- dragging in edit mode ---- */
+(()=>{let dr=null;
+ document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#rmroom.ed .rmi');if(!t)return;const room=document.getElementById('rmroom'),it=RM().items.find(x=>x.id===t.dataset.id);if(!it)return;
+  const r=room.getBoundingClientRect();dr={t,it,room,r,sx:e.clientX,sy:e.clientY,x0:it.x,b0:it.b,moved:0,was:UI.rmsel};UI.rmsel=it.id;document.querySelectorAll('#rmroom .rmi.sel').forEach(n=>n.classList.remove('sel'));t.classList.add('sel');try{t.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(Math.abs(dx)+Math.abs(dy)>4)dr.moved=1;if(!dr.moved)return;dr.it.x=dr.x0+dx/dr.r.width*100;dr.it.b=dr.b0-dy/dr.r.height*100;rmClamp(dr.it);dr.t.style.left=dr.it.x+'%';dr.t.style.bottom=dr.it.b+'%';e.preventDefault()},{passive:false});
+ const end=()=>{if(!dr)return;const m=dr.moved,was=dr.was,id=dr.it.id;dr=null;if(m)save();if(m||was!==id)render()};
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
+/* ---- dashboards of cards ---- */
+function rmBoardHTML(b){return `<div class="rmw"><button class="back" data-a="rmBack">‹ My room</button><div class="ph"><div><h2>${esc(b.name)}</h2></div><button class="btn sm" data-a="rmBMenu" data-b="${b.id}">⋯</button></div>
+ ${b.cards.map(c=>rmCardHTML(b,c)).join('')}<button class="btn" style="width:100%;margin-top:6px" data-a="rmCNew" data-b="${b.id}">＋ Add card</button></div>`}
+function rmCardHTML(b,c){const at=`data-b="${b.id}" data-c="${c.id}"`;let body='';
+ if(c.t==='note')body=`<textarea rows="4" data-ch="rmNote" ${at} placeholder="Write here…" style="width:100%;font-size:16px">${esc(c.text||'')}</textarea>`;
+ else if(c.t==='link')body=(c.items||[]).map(i=>`<div class="row"><a class="g" href="${esc(/^https?:/i.test(i.u)?i.u:'https://'+i.u)}" target="_blank" rel="noopener"><b>${esc(i.t)}</b></a><button class="rmx" data-a="rmIDel" ${at} data-i="${i.id}">×</button></div>`).join('')+`<button class="btn sm" data-a="rmINew" ${at}>＋ Link</button>`;
+ else body=(c.items||[]).map(i=>`<div class="row" style="padding:6px 0">${chk(i.d,`data-a="rmTk" ${at} data-i="${i.id}"`)}<div class="g"><span style="${i.d?'text-decoration:line-through;opacity:.6':''}">${esc(i.t)}</span></div><button class="rmx" data-a="rmIDel" ${at} data-i="${i.id}">×</button></div>`).join('')+`<button class="btn sm" data-a="rmINew" ${at}>＋ Item</button>`;
+ return card(esc(c.name),`<button class="btn sm" data-a="rmCMenu" ${at}>⋯</button>`,body)}
+const rmB=id=>RM().boards.find(x=>x.id===id),rmC=(b,id)=>b&&b.cards.find(x=>x.id===id);
+A.rmBNew=()=>sheet('New dashboard',`<label class="f"><span>Name</span><input name="name" autofocus placeholder="Sleep, Study, Home"></label>`,{req:['name'],on:d=>{const b={id:uid(),name:d.name.trim(),cards:[]};RM().boards.push(b);UI.rmdb=b.id;save()}});
+A.rmBMenu=el=>{const b=rmB(el.dataset.b);if(!b)return;sheet('Dashboard',`<label class="f"><span>Name</span><input name="name" value="${esc(b.name)}"></label>`,{req:['name'],del:()=>{const r=RM();r.boards=r.boards.filter(x=>x!==b);r.items.forEach(i=>{if(i.lk==='d:'+b.id)i.lk=''});UI.rmdb=null},on:d=>{b.name=d.name.trim();save()}})};
+A.rmCNew=el=>{const b=rmB(el.dataset.b);if(!b)return;const T=[['chk','Checklist','Things to tick off'],['note','Note','Free text'],['link','Links','Websites you open often']];
+ sheet('New card',`<label class="f"><span>Name</span><input name="name" autofocus placeholder="Bedtime routine"></label><div class="f"><span>Type</span><div class="ktiles">${T.map(([v,l,s],n)=>`<label class="ktile"><input type="radio" name="t" value="${v}" ${n===0?'checked':''}><span><b>${l}</b><small>${s}</small></span></label>`).join('')}</div></div>`,{req:['name'],on:d=>{b.cards.push({id:uid(),name:d.name.trim(),t:d.t||'chk',items:[],text:''});save()}})};
+A.rmCMenu=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;sheet('Card',`<label class="f"><span>Name</span><input name="name" value="${esc(c.name)}"></label>`,{req:['name'],del:()=>{b.cards=b.cards.filter(x=>x!==c)},on:d=>{c.name=d.name.trim();save()}})};
+A.rmINew=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;const lk=c.t==='link';
+ sheet(lk?'New link':'New item',`<label class="f"><span>${lk?'Title':'Text'}</span><input name="t" autofocus></label>${lk?'<label class="f"><span>Web address</span><input name="u" placeholder="example.com" inputmode="url"></label>':''}`,{req:lk?['t','u']:['t'],on:d=>{(c.items=c.items||[]).push({id:uid(),t:d.t.trim(),u:(d.u||'').trim(),d:false});save()}})};
+A.rmIDel=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;c.items=(c.items||[]).filter(x=>x.id!==el.dataset.i);save();render()};
+A.rmTk=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c),i=c&&(c.items||[]).find(x=>x.id===el.dataset.i);if(!i)return;i.d=!i.d;save();render()};
+A.rmNote=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;c.text=el.value;save()};
+window.rmSetRow=()=>`<div class="setr" data-a="rmSet" style="cursor:pointer"><span>My room in Faith<br><small class="mut">Build your own room. Items open dashboards</small></span>${clSw(RM().on!==false)}</div>`;
 
 /* ===== Notifications (push through your own small Worker; see the Worker setup guide) ===== */
 const NT=()=>{const n=S.nt=S.nt||{};n.quiet=n.quiet||[1320,420];if(n.cap==null)n.cap=4;n.st=n.st||{};n.adj=n.adj||{};n.custom=n.custom||[];n.gen=n.gen||0;return n};
