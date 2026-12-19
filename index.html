@@ -734,7 +734,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.66.0';
+const APP_VER='2.66.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -799,7 +799,9 @@ A.cropImg=async el=>{const w=el.closest('.imgf'),v=$('.imgval',w);if(!v||!v.valu
 A.clearImg=el=>{const w=el.closest('.imgf');$('.imgval',w).value='';const im=$('img',w);if(im)im.remove()};
 A.filter=el=>{const q=el.value.toLowerCase();$$(el.dataset.t).forEach(n=>n.classList.toggle('hide',!n.textContent.toLowerCase().includes(q)))};
 
-function imgToData(file,max=900,q=.72,png){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res((png||file.type==='image/png'&&max<=1000)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q))};im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(file)})}
+async function pgBmp(file){try{if(window.createImageBitmap)return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+ return await new Promise(r=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{r(im)};im.onerror=()=>r(null);im.src=u;setTimeout(()=>URL.revokeObjectURL(u),60000)})}
+async function imgToData(file,max=900,q=.72,png){try{const im=await pgBmp(file);if(!im)return '';const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();return (png||file.type==='image/png'&&max<=1000)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q)}catch(e){console.error(e);return ''}}
 
 /* ================= forms & sheets ================= */
 let FKEY='';const OPTFN={};
@@ -3936,7 +3938,7 @@ setTimeout(planSnap,600);
 #cropov .crh{text-align:center;color:#9aa;font-size:12.5px;padding:2px 12px;min-height:16px}`;
  document.head.appendChild(css);
  const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
- const fileSrc=f=>new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result);d.onerror=()=>r('');d.readAsDataURL(f)});
+ const fileSrc=async f=>{try{const im=await pgBmp(f);if(!im)return '';const k=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();return f.type==='image/png'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.92)}catch(e){console.error(e);return ''}};
  async function scaleTo(url,max,q,png){const im=await loadImg(url);if(!im)return '';const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q||.75)}
  /* returns {url,png} when cropped, 'skip' to keep the original, or null when cancelled */
  window.cropOpen=async function(src,opt){
@@ -3996,7 +3998,7 @@ setTimeout(planSnap,600);
     else if(c==='done'){if(mode==='free'&&path.length<8)return;finish(out())}});
    window.addEventListener('resize',lay);lay();setMode('box')})};
  /* add flow: crop each chosen photo in turn, then shrink like before. Skip = keep as is, Cancel = leave that photo out. */
- window.cropPhoto=async function(file,max,q){const src=await fileSrc(file);if(!src)return '';const r=await cropOpen(src);if(r===null)return '';if(r==='skip')return imgToData(file,max,q);return scaleTo(r.url,max||1000,q||.75,r.png)};
+ window.cropPhoto=async function(file,max,q){const src=await fileSrc(file);if(!src){try{toast('Couldn’t read that photo. Try another one.')}catch(e){}return ''}const r=await cropOpen(src);if(r===null)return '';if(r==='skip')return imgToData(file,max,q);return scaleTo(r.url,max||1000,q||.75,r.png)};
  window.cropMany=async function(files,max,q){const o=[];for(const f of files){const d=await cropPhoto(f,max,q);if(d)o.push(d)}return o};
  /* crop a photo that is already added */
  window.cropExisting=async function(url,max){const r=await cropOpen(url);if(r===null||r==='skip')return '';return scaleTo(r.url,max||1000,.8,r.png)};
@@ -6893,7 +6895,7 @@ async function ntSync(force){if(!ntDevOn())return;let sub;try{sub=JSON.parse(lsg
  try{const r=await ntPost('/reg',body);if(r&&r.ok){ntLast=Date.now();ntLastH=h;UI.ntErr=''}else UI.ntErr=(r&&r.err)||'error'}catch(e){UI.ntErr='net'}}
 let ntTm=0;const ntSoon=()=>{clearTimeout(ntTm);ntTm=setTimeout(()=>ntSync(1),1200)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'||document.visibilityState==='visible')ntSync()});
-setTimeout(()=>{ntServer().then(()=>{ntSync();if(S.ui&&S.ui.tab==='settings')render()})},4000);
+setTimeout(()=>{ntServer().then(async()=>{try{if(ntDevOn()&&'serviceWorker' in navigator&&window.Notification&&Notification.permission==='granted'){const reg=await navigator.serviceWorker.ready,cur=await reg.pushManager.getSubscription();let old={};try{old=JSON.parse(lsg('pg_ntsub'))||{}}catch(e){}if(!cur||(old.endpoint&&cur.endpoint!==old.endpoint)){const e=await ntSubscribe();if(!e)await ntSync(1)}}}catch(e){}ntSync();if(S.ui&&S.ui.tab==='settings')render()})},4000);
 setInterval(()=>{if(document.visibilityState==='visible')ntSync()},5*6e4);
 async function ntSubscribe(){const u=await ntServer();if(!u)return 'Notifications aren’t set up for this app yet.';
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return ntIOS()&&!ntStandalone()?'On iPhone, first add PushGues to your Home Screen (Share → Add to Home Screen, with Open as Web App on), then open it from there.':'This browser doesn’t support notifications.';
@@ -6901,14 +6903,14 @@ async function ntSubscribe(){const u=await ntServer();if(!u)return 'Notification
  const p=await Notification.requestPermission();if(p!=='granted')return 'Notifications are blocked. Allow them for PushGues in your phone’s settings.';
  let pub;try{pub=(await (await fetch(u+'/pub')).json()).pub}catch(e){return 'Couldn’t reach the notification server.'}
  if(!pub)return 'Couldn’t reach the notification server.';
- try{const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntUb(pub)});lss('pg_ntsub',JSON.stringify(s.toJSON()));lss('pg_nton','1')}catch(e){return 'Couldn’t turn on notifications on this device.'}
+ try{const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(s){try{await s.unsubscribe()}catch(e){}s=null}s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntUb(pub)});lss('pg_ntsub',JSON.stringify(s.toJSON()));lss('pg_nton','1')}catch(e){return 'Couldn’t turn on notifications on this device.'}
  return ''}
 A.ntMaster=async el=>{if(ntDevOn()){try{await ntPost('/unreg',{id:ntId()})}catch(e){}try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();s&&await s.unsubscribe()}catch(e){}lsd('pg_nton');lsd('pg_ntsub');render();return}
  toast('Turning on…');const err=await ntSubscribe();if(err){UI.ntMsg=err;toast(err.length>60?'Couldn’t turn on':err)}else{UI.ntMsg='';await ntSync(1);toast('Notifications on')}render()};
 A.ntCheck=async()=>{try{const r=await ntPost('/dbg',{id:ntId()});if(!r||!r.ok){UI.ntMsg=r&&r.err==='unknown'?'This phone isn’t registered. Turn the switch off and on.':'Server has no details. Update the Worker (worker.js).';render();return}
  const hm=m=>{const h=Math.floor(m/60),n=m%60;return (h%12||12)+':'+String(n).padStart(2,'0')+(h<12?' AM':' PM')},q=r.quiet?hm(r.quiet[0])+'–'+hm(r.quiet[1]):'none';
  UI.ntMsg='Server clock '+hm(r.min)+' ('+r.tz+') · timer ran '+(r.cron==null?'never':r.cron+' min ago')+' · '+r.n+' scheduled · due now '+r.due+' · sent today '+r.sent+' · quiet '+q+' · next: '+(r.up.length?r.up.map(x=>{const p=x.split(' ');return p[0]+' '+hm(+p[1])}).join(', '):'none today')+(r.err?' · error: '+r.err:'');render()}catch(e){UI.ntMsg='Couldn’t reach the server';render()}};
-A.ntTest=async()=>{try{const r=await ntPost('/test',{id:ntId()});if(r&&r.ok)toast('Sent. It should arrive in a few seconds.');else{const m=r&&r.err==='unknown'?'This phone isn’t registered yet. Turn the switch off and on.':'Push service said '+((r&&r.status)||'no reply')+(r&&r.reason?' · '+String(r.reason).slice(0,90):'');UI.ntMsg=m;toast('Couldn’t send');render()}}catch(e){toast('Couldn’t reach the server')}};
+A.ntTest=async()=>{try{const r=await ntPost('/test',{id:ntId()});if(r&&r.ok)toast('Sent. It should arrive in a few seconds.');else if(r&&(r.status===410||r.status===404)&&!A._ntHeal){A._ntHeal=1;toast('Refreshing this phone…');const e2=await ntSubscribe();if(!e2){await ntSync(1);A._ntHeal=0;return A.ntTest()}A._ntHeal=0;UI.ntMsg=e2;render()}else{const m=r&&r.err==='unknown'?'This phone isn’t registered yet. Turn the switch off and on.':'Push service said '+((r&&r.status)||'no reply')+(r&&r.reason?' · '+String(r.reason).slice(0,90):'');UI.ntMsg=m;toast('Couldn’t send');render()}}catch(e){toast('Couldn’t reach the server')}};
 A.ntSw=el=>{const k=el.dataset.k,n=NT();const c=NT_CAT().find(x=>x.k===k);if(c){n.st[k]=ntOn(c)?0:1}else n.st['x_'+k]=n.st['x_'+k]===0?1:0;save();render();ntSoon()};
 A.ntTime=el=>{const k=el.dataset.k,c=NT_CAT().find(x=>x.k===k);if(!c)return;const L=ntLearn(c);
  sheet(c.l,`<label class="f">Time<input type="time" name="t" value="${ntT(L.h)}"></label><p class="mut" style="font-size:.85em">${NT().adj[k]!=null?'Set by you.':L.learned?'Based on when you usually do this.':'Default time. It adjusts to your habits after a few days.'}</p>${NT().adj[k]!=null?'<button type="button" class="btn ghost sm" data-a="ntAuto" data-k="'+k+'">Back to automatic</button>':''}`,{on:d=>{const m=ntParse(d.t);if(m!=null){NT().adj[k]=m;save();ntSoon()}}})};
