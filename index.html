@@ -666,7 +666,7 @@ body.tagon #app{padding-top:12px}body.tagon .tbar{top:var(--tgh,40px)}
 .ntopts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.ntopts .chip{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:.85em;cursor:pointer;background:var(--surf)}.ntopts .chip.acc{border-color:var(--acc);color:var(--acc)}
 .ntsw{position:relative;width:36px;height:20px;flex:none}.ntsw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1;width:100%;height:100%}.ntsw i{position:absolute;inset:0;background:var(--line);border-radius:10px;transition:.15s}.ntsw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.ntsw input:checked+i{background:var(--acc)}.ntsw input:checked+i::after{left:18px}
 
-.rmw{padding-bottom:10px}.rmroom{position:relative;width:100%;aspect-ratio:393/320;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--rw,#e9d8e6);transition:background .2s}
+.rmw{padding-bottom:10px}.rmstage{position:relative}.rmfab{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;z-index:20}.rmfab button{border:0;background:var(--surf);color:var(--txt);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;box-shadow:0 2px 10px #0004}.rmseg{overflow-x:auto;white-space:nowrap}.rmroom{position:relative;width:100%;aspect-ratio:393/520;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--rw,#e9d8e6);transition:background .2s}
 .rmroom.night{filter:brightness(.5) saturate(.9)}.rmfl{position:absolute;left:0;right:0;bottom:0;background:var(--rf,#c9a27a)}
 .rmfl.carpet{background-image:radial-gradient(#0002 1px,transparent 1.5px);background-size:6px 6px}.rmfl.tile{background-image:linear-gradient(#0002 1px,transparent 1px),linear-gradient(90deg,#0002 1px,transparent 1px);background-size:34px 34px}.rmfl.wood,.rmfl.dark{background-image:repeating-linear-gradient(90deg,transparent 0 38px,#0002 38px 39px)}
 .rmbase{position:absolute;left:0;right:0;height:5px;background:#0003}.rmi{position:absolute;transform:translateX(-50%);line-height:0}.rmi svg{width:100%;height:auto;display:block;pointer-events:none}
@@ -728,7 +728,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.64.0';
+const APP_VER='2.64.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5548,12 +5548,12 @@ function pcMount(){const host=document.getElementById('pccv');if(!host){if(PC_O)
       cv.addEventListener('pointerup',e=>{if(!d)return;const mv=Math.hypot(e.clientX-d[0],e.clientY-d[1]);d=null;if(mv>8)return;const n=o.pick(e.clientX,e.clientY);if(n){o.flash(n);setTimeout(()=>A.pcGo({dataset:{v:n}}),380)}});return o}).catch(e=>{console.error(e);PC_FAIL=true;PC_C=null;const h=document.getElementById('pccv');if(h)pcFlat(h);return null})}
   else if(!host.contains(PC_C))host.appendChild(PC_C);
   PC_P.then(o=>{const h=document.getElementById('pccv');if(!o||!h)return;o.resize(h.clientWidth||393,520);o.setLabels(!!PCx().labels);o.flicker()})}
-function pcAfter(){if(!S)return;const on=S.ui.tab==='faith'&&pcOn()&&!UI.fast&&!UI.tag&&segOf('faith',PC_OPTS())==='closet';
+function pcAfter(){if(!S)return;const on=S.ui.tab==='faith'&&pcOn()&&!(window.rmMine&&rmMine())&&!UI.fast&&!UI.tag&&segOf('faith',PC_OPTS())==='closet';
   if(on)pcMount();else if(PC_O)PC_O.stop();
   if(S.ui.tab==='faith'&&UI.tag&&TG().run&&TG().run.t0){if(!PC_TI)PC_TI=setInterval(tagTick,1000)}else if(PC_TI){clearInterval(PC_TI);PC_TI=0}}
 const _pcRender=render;render=function(){const r=_pcRender.apply(this,arguments);try{pcAfter();tagBan()}catch(e){console.error(e)}return r};
 const _pcSeg=A.seg;A.seg=el=>{UI.tag=0;_pcSeg(el)};
-const PC_OPTS=()=>[...(pcOn()?[['closet','Prayer closet']]:[]),...(window.rmOn&&rmOn()?[['room','My room']]:[]),['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']];
+const PC_OPTS=()=>[...(pcOn()?[['closet','Prayer closet']]:[]),['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']];
 window.pcOpts=PC_OPTS;window.pcDash=pcDash;
 /* ---- Settings card ---- */
 A.pcSet=el=>{const p=PCx();if(el.dataset.k==='on')p.on=!p.on;save();render()};
@@ -6548,14 +6548,14 @@ const RM_CATS=[['Windows & doors',[['win','Window','w',24],['bigwin','Wide windo
  ['Appliances',[['tv','TV','f',32],['fridge','Fridge','f',17],['lamp','Lamp','f',11],['plant','Plant','f',14],['fan','Fan','f',13],['spk','Speaker','f',10]]],
  ['Trinkets',[['candle','Candle','t',7],['vase','Vase','t',9],['bible','Bible','t',11],['globe','Snow globe','t',9],['mbox','Music box','t',10]]]];
 const rmDef=k=>{for(const [,l] of RM_CATS){const x=l.find(y=>y[0]===k);if(x)return x}return null};
-function RM(){if(!S.rm)S.rm={on:true,wall:RM_WALLS[0],floor:'wood',light:'day',items:[],boards:[],labels:true};const r=S.rm;if(!Array.isArray(r.items))r.items=[];if(!Array.isArray(r.boards))r.boards=[];if(r.labels==null)r.labels=true;return r}
-window.rmOn=()=>RM().on!==false;
+function RM(){if(!S.rm)S.rm={mine:false,name:'My room',wall:RM_WALLS[0],floor:'wood',light:'day',items:[],boards:[],labels:true};if(S.rm.name==null)S.rm.name='My room';const r=S.rm;if(!Array.isArray(r.items))r.items=[];if(!Array.isArray(r.boards))r.boards=[];if(r.labels==null)r.labels=true;return r}
+window.rmMine=()=>!!S.rm&&S.rm.mine===true;
 const rmSvg=(k,fl)=>{const a=RM_ART[k];return a?`<svg viewBox="0 0 ${a[0]} ${a[1]}" ${fl?'style="transform:scaleX(-1)"':''} preserveAspectRatio="xMidYMax meet">${a[2]}</svg>`:''};
 const rmAsp=k=>{const a=RM_ART[k];return a?a[1]/a[0]:1};
 const rmNight=()=>{const l=RM().light;if(l==='night')return true;if(l==='auto'){const h=new Date().getHours();return h>=19||h<6}return false};
 const rmFloor=()=>RM_FLOORS.find(f=>f[0]===RM().floor)||RM_FLOORS[0];
 const RM_FAITH=[['closet','Prayer closet'],['fast','Fasting'],['study','Study & Prayer'],['give','Giving'],['sunday','Sunday’s Best']];
-function rmTargets(){const o=[['','No link']];RM_FAITH.forEach(([v,l])=>{if(v==='closet'&&!(window.pcOn&&pcOn()))return;o.push(['f:'+v,'Faith · '+l])});RM().boards.forEach(b=>o.push(['d:'+b.id,'Dashboard · '+b.name]));[['journal','Journal'],['push','Push'],['wellness','Wellness'],['notebooks','Notebooks']].forEach(([v,l])=>o.push(['p:'+v,'Page · '+l]));return o}
+function rmTargets(){const o=[['','No link']];if(!rmMine())RM_FAITH.forEach(([v,l])=>{if(v==='closet'&&!(window.pcOn&&pcOn()))return;o.push(['f:'+v,'Faith · '+l])});RM().boards.forEach(b=>o.push(['d:'+b.id,'Dashboard · '+b.name]));[['journal','Journal'],['push','Push'],['wellness','Wellness'],['notebooks','Notebooks']].forEach(([v,l])=>o.push(['p:'+v,'Page · '+l]));return o}
 const rmTName=v=>{const t=rmTargets().find(x=>x[0]===v);return t&&v?t[1].replace(/^[^·]*· /,''):''};
 function rmClamp(it){const d=rmDef(it.k)||[0,0,'f'],kind=d[2];it.x=Math.max(4,Math.min(96,it.x));
  if(kind==='d')it.b=RM_FH-2;else if(kind==='w')it.b=Math.max(RM_FH+2,Math.min(92,it.b));else if(kind==='r')it.b=Math.max(1,Math.min(30,it.b));else if(kind==='f')it.b=Math.max(2,Math.min(RM_FH-4,it.b));else it.b=Math.max(2,Math.min(88,it.b));return it}
@@ -6568,18 +6568,22 @@ function rmEditHTML(){const r=RM(),cat=UI.rmcat||RM_CATS[0][0],sel=r.items.find(
  const list=(RM_CATS.find(c=>c[0]===cat)||RM_CATS[0])[1];
  return `<div class="rmbar">${sel?`<button class="chip" data-a="rmSz" data-d="1">Bigger</button><button class="chip" data-a="rmSz" data-d="-1">Smaller</button><button class="chip" data-a="rmFlip">Flip</button><button class="chip" data-a="rmLink">${sel.lk?'Link: '+esc(rmTName(sel.lk)||'none'):'Link'}</button><button class="chip" data-a="rmDel" style="color:#c0392b">Delete</button>`:`<small class="mut">Add an item, then drag it. Tap an item to select it.</small>`}</div>
  ${card('Add to room',`<button class="btn sm" data-a="rmClear">Clear</button>`,`<div class="rmtabs">${RM_CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-a="rmCat" data-v="${esc(c[0])}">${c[0]}</button>`).join('')}</div><div class="rmtray">${list.map(x=>`<button class="rmt" data-a="rmAdd" data-k="${x[0]}"><span>${rmSvg(x[0])}</span>${x[1]}</button>`).join('')}</div>`)}
- ${card('Room','',`<div class="setr"><span>Walls</span></div><div class="rmsw">${RM_WALLS.map(c=>`<i data-a="rmWall" data-v="${c}" class="${c===r.wall?'on':''}" style="background:${c}"></i>`).join('')}<label class="rmcol${RM_WALLS.includes(r.wall)?'':' on'}" style="background:${RM_WALLS.includes(r.wall)?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':r.wall}"><input type="color" value="${r.wall.length===7?r.wall:'#e9d8e6'}" data-ch="rmWallC"></label></div>
+ ${card('Room','',`<div class="setr"><span>Room name</span><input data-ch="rmName" value="${esc(r.name||'')}" placeholder="My room" style="max-width:55%;font-size:16px"></div><div class="setr" style="margin-top:8px"><span>Walls</span></div><div class="rmsw">${RM_WALLS.map(c=>`<i data-a="rmWall" data-v="${c}" class="${c===r.wall?'on':''}" style="background:${c}"></i>`).join('')}<label class="rmcol${RM_WALLS.includes(r.wall)?'':' on'}" style="background:${RM_WALLS.includes(r.wall)?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':r.wall}"><input type="color" value="${r.wall.length===7?r.wall:'#e9d8e6'}" data-ch="rmWallC"></label></div>
  <div class="setr" style="margin-top:8px"><span>Floor</span></div><div class="rmchips">${RM_FLOORS.map(f=>`<button class="chip${r.floor===f[0]?' on':''}" data-a="rmFloor" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
- <div class="setr" style="margin-top:8px"><span>Light</span></div><div class="rmchips">${[['day','Day'],['night','Night'],['auto','Auto']].map(([v,l])=>`<button class="chip${r.light===v?' on':''}" data-a="rmLight" data-v="${v}">${l}</button>`).join('')}<button class="chip${r.labels?' on':''}" data-a="rmLabels">Link names</button></div>`)}`}
-window.rmDash=()=>{const r=RM();if(UI.rmdb){const b=r.boards.find(x=>x.id===UI.rmdb);if(b)return rmBoardHTML(b);UI.rmdb=null}
- const ed=!!UI.rmed;
- return `<div class="rmw">${rmRoomHTML(ed)}<div class="rmbar" style="margin-top:8px"><button class="chip${ed?' on':''}" data-a="rmEd">${ed?'Done':'Edit room'}</button>${ed?'':`<small class="mut" style="margin-left:6px">Tap an item to open its link</small>`}</div>${ed?rmEditHTML():''}
- ${card('My dashboards',`<button class="btn sm" data-a="rmBNew">＋ New</button>`,r.boards.length?r.boards.map(b=>`<div class="row tap" data-a="rmGo" data-v="d:${b.id}"><div class="g"><b>${esc(b.name)}</b><span>${b.cards.length} card${b.cards.length===1?'':'s'}</span></div><span class="mut">›</span></div>`).join(''):`<small class="mut">Make a dashboard of cards, then link it to an item in your room.</small>`)}</div>`};
+ <div class="setr" style="margin-top:8px"><span>Light</span></div><div class="rmchips">${[['day','Day'],['night','Night'],['auto','Auto']].map(([v,l])=>`<button class="chip${r.light===v?' on':''}" data-a="rmLight" data-v="${v}">${l}</button>`).join('')}</div><div class="setr" style="margin-top:8px"><span>Page shows</span></div><div class="rmchips"><button class="chip" data-a="rmMode" data-v="faith">Prayer closet (Faith)</button><button class="chip on" data-a="rmMode" data-v="mine">My room</button></div><small class="mut">Your Faith data stays saved.</small>`)}`}
+const RM_LIGHT=['day','night','auto'];
+function rmPills(){const r=RM(),c=UI.rmdb||'';return `<div class="seg rmseg"><button class="${c?'':'on'}" data-a="rmTab" data-v="">Room</button>${r.boards.map(b=>`<button class="${c===b.id?'on':''}" data-a="rmTab" data-v="${b.id}">${esc(b.name)}</button>`).join('')}<button data-a="rmBNew">＋</button></div>`}
+window.rmPage=()=>{const r=RM(),b=UI.rmdb&&r.boards.find(x=>x.id===UI.rmdb);if(UI.rmdb&&!b)UI.rmdb=null;
+ return phead(esc(r.name||'My room'))+rmPills()+(b?rmBoardHTML(b):rmRoomView())};
+function rmRoomView(){const r=RM(),ed=!!UI.rmed,lt={day:'Day',night:'Night',auto:'Auto'}[r.light]||'Day';
+ return `<div class="rmw"><div class="rmstage">${rmRoomHTML(ed)}<div class="rmfab"><button data-a="rmEd">${ed?'Done':'✏️ Edit room'}</button><button data-a="rmLights">💡 ${lt}</button></div></div>
+ ${ed?rmEditHTML():`<div style="display:flex;justify-content:center;gap:10px;align-items:center;margin:8px 0"><small class="mut">${r.items.some(i=>i.lk)?'Tap an item to open its link':'Tap Edit room to add items'}</small><button class="chip" data-a="rmLabels">${r.labels?'Hide names':'Show names'}</button></div>
+ <section class="card"><div class="ch"><h3>Your corner</h3><button class="btn sm" data-a="rmBNew">＋ New</button></div>${r.boards.length?r.boards.map(b=>`<div class="row tap" data-a="rmTab" data-v="${b.id}"><div class="g"><b>${esc(b.name)}</b><br><small class="mut">${b.cards.length} card${b.cards.length===1?'':'s'}</small></div><span class="mut">›</span></div>`).join(''):`<small class="mut">Make a dashboard of cards, then link it to an item in your room.</small>`}</section>`}</div>`}
 /* ---- actions ---- */
 const rmSel=()=>RM().items.find(x=>x.id===UI.rmsel);
 A.rmEd=()=>{UI.rmed=!UI.rmed;UI.rmsel=null;render()};
 A.rmCat=el=>{UI.rmcat=el.dataset.v;render()};
-A.rmAdd=el=>{const d=rmDef(el.dataset.k);if(!d)return;const it=rmClamp({id:uid(),k:d[0],x:50,b:d[2]==='w'?60:d[2]==='d'?RM_FH-2:d[2]==='t'?RM_FH-6:14,s:d[3]});RM().items.push(it);UI.rmsel=it.id;save();render()};
+A.rmAdd=el=>{const d=rmDef(el.dataset.k);if(!d)return;const it=rmClamp({id:uid(),k:d[0],x:50+((RM().items.length%5)-2)*14,b:d[2]==='w'?60:d[2]==='d'?RM_FH-2:d[2]==='t'?RM_FH-6:14,s:d[3]});RM().items.push(it);UI.rmsel=it.id;save();render()};
 A.rmSz=el=>{const it=rmSel();if(!it)return;it.s=Math.max(5,Math.min(80,it.s*(+el.dataset.d>0?1.15:1/1.15)));save();render()};
 A.rmFlip=()=>{const it=rmSel();if(!it)return;it.f=!it.f;save();render()};
 A.rmDel=()=>{const r=RM(),i=r.items.findIndex(x=>x.id===UI.rmsel);if(i<0)return;r.items.splice(i,1);UI.rmsel=null;save();render()};
@@ -6592,12 +6596,15 @@ A.rmLabels=()=>{RM().labels=!RM().labels;save();render()};
 A.rmLink=()=>{const it=rmSel();if(!it)return;const o=rmTargets();sheet('Link this item',`<label class="f"><span>Opens</span><select name="lk">${o.map(([v,l])=>`<option value="${esc(v)}" ${it.lk===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label><small class="mut">Make dashboards under “My dashboards”.</small>`,{on:d=>{it.lk=d.lk||'';save()}})};
 A.rmGo=el=>{const v=el.dataset.v||'';if(!v)return;const [t,id]=[v.slice(0,1),v.slice(2)];UI.rmdb=null;
  if(t==='f'){S.ui.tab='faith';S.ui.seg.faith=id}
- else if(t==='d'){S.ui.tab='faith';S.ui.seg.faith='room';UI.rmdb=id;UI.rmed=0}
+ else if(t==='d'){S.ui.tab='faith';UI.rmdb=id;UI.rmed=0}
  else if(t==='p'){S.ui.tab=id}
  save();scrollTo(0,0);render()};
-A.rmBack=()=>{UI.rmdb=null;render()};
-A.rmSet=()=>{RM().on=!RM().on;if(!RM().on&&S.ui.seg.faith==='room')S.ui.seg.faith='';UI.rmdb=null;save();render()};
-const _rmSeg=A.seg;A.seg=el=>{UI.rmdb=null;_rmSeg(el)};
+
+A.rmTab=el=>{UI.rmdb=el.dataset.v||null;UI.rmed=0;UI.rmsel=null;save();scrollTo(0,0);render()};
+A.rmLights=()=>{const r=RM();r.light=RM_LIGHT[(RM_LIGHT.indexOf(r.light)+1)%3];save();render()};
+A.rmName=el=>{RM().name=el.value.trim()||'My room';save()};
+A.rmMode=el=>{RM().mine=el.dataset.v==='mine';UI.rmdb=null;UI.rmed=0;S.ui.tab='faith';save();scrollTo(0,0);render()};
+
 /* ---- dragging in edit mode ---- */
 (()=>{let dr=null;
  document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('#rmroom.ed .rmi');if(!t)return;const room=document.getElementById('rmroom'),it=RM().items.find(x=>x.id===t.dataset.id);if(!it)return;
@@ -6606,7 +6613,7 @@ const _rmSeg=A.seg;A.seg=el=>{UI.rmdb=null;_rmSeg(el)};
  const end=()=>{if(!dr)return;const m=dr.moved,was=dr.was,id=dr.it.id;dr=null;if(m)save();if(m||was!==id)render()};
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 /* ---- dashboards of cards ---- */
-function rmBoardHTML(b){return `<div class="rmw"><button class="back" data-a="rmBack">‹ My room</button><div class="ph"><div><h2>${esc(b.name)}</h2></div><button class="btn sm" data-a="rmBMenu" data-b="${b.id}">⋯</button></div>
+function rmBoardHTML(b){return `<div class="rmw"><div class="ph" style="margin-top:2px"><div><h3 style="margin:0">${esc(b.name)}</h3></div><button class="btn sm" data-a="rmBMenu" data-b="${b.id}">⋯</button></div>
  ${b.cards.map(c=>rmCardHTML(b,c)).join('')}<button class="btn" style="width:100%;margin-top:6px" data-a="rmCNew" data-b="${b.id}">＋ Add card</button></div>`}
 function rmCardHTML(b,c){const at=`data-b="${b.id}" data-c="${c.id}"`;let body='';
  if(c.t==='note')body=`<textarea rows="4" data-ch="rmNote" ${at} placeholder="Write here…" style="width:100%;font-size:16px">${esc(c.text||'')}</textarea>`;
@@ -6624,7 +6631,11 @@ A.rmINew=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;const
 A.rmIDel=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;c.items=(c.items||[]).filter(x=>x.id!==el.dataset.i);save();render()};
 A.rmTk=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c),i=c&&(c.items||[]).find(x=>x.id===el.dataset.i);if(!i)return;i.d=!i.d;save();render()};
 A.rmNote=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c);if(!c)return;c.text=el.value;save()};
-window.rmSetRow=()=>`<div class="setr" data-a="rmSet" style="cursor:pointer"><span>My room in Faith<br><small class="mut">Build your own room. Items open dashboards</small></span>${clSw(RM().on!==false)}</div>`;
+window.rmSetRow=()=>`<div class="setr"><span>Faith page<br><small class="mut">My room = build your own room and hide Faith</small></span><span class="rmchips"><button class="chip${rmMine()?'':' on'}" data-a="rmMode" data-v="faith">Faith</button><button class="chip${rmMine()?' on':''}" data-a="rmMode" data-v="mine">My room</button></span></div>`;
+/* tab label + icon follow the page */
+const RM_ICF=IC.faith;
+const _rmRender=render;render=function(){try{const mi=rmMine();IC.faith=mi?'<path d="M4 20V9l8-5 8 5v11zM9 20v-6h6v6"/>':RM_ICF;PG_LBL.faith=mi?(RM().name||'My room'):'Faith'}catch(e){}return _rmRender.apply(this,arguments)};
+const _rmPF=PAGES.faith;PAGES.faith=()=>rmMine()?rmPage():_rmPF();
 
 /* ===== Notifications (push through your own small Worker; see the Worker setup guide) ===== */
 const NT=()=>{const n=S.nt=S.nt||{};n.quiet=n.quiet||[1320,420];if(n.cap==null)n.cap=4;n.st=n.st||{};n.adj=n.adj||{};n.custom=n.custom||[];n.gen=n.gen||0;return n};
@@ -6660,7 +6671,7 @@ const NT_CAT=()=>[
  {k:'plan',g:'Plans',l:'Week plan',m:'Plan your week.',h:1140,d:[0],def:1,used:()=>ntAny(S.plan)||Object.keys(S.planH||{}).length>0,done:()=>false},
  {k:'brain',g:'Plans',l:'Brain Dirt check-in',m:'Check in on your Brain Dirt.',h:1140,d:[4],def:0,used:()=>Object.keys(S.brainSeen||{}).length>0,done:()=>false},
  {k:'backup',g:'Plans',l:'Backup',m:'Back up your data.',h:1080,d:[0],def:1,used:()=>true,done:()=>!!S.lastBackup&&Date.now()-S.lastBackup<7*864e5},
- {k:'fact',g:'Fun',l:'Fun fact',m:'Learn a fun fact today.',h:720,def:0,used:()=>true,done:()=>false}];
+ {k:'fact',g:'Fun',l:'Fun fact',m:'Learn a fun fact today.',h:720,def:0,used:()=>true,done:()=>false}].map(x=>x.g==='Faith'?{...x,used:()=>x.used()&&!(window.rmMine&&rmMine())}:x);
 const ntOn=c=>{const v=NT().st[c.k];return v===undefined?!!c.def:!!v};
 function ntLearn(c){const a=NT().adj[c.k];if(a!=null)return{h:a,learned:0};const L=c.learn?c.learn().slice(-14):[];if(L.length<5)return{h:c.h,learned:0};
  const z=ntTz(),mins=L.map(t=>{try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)),g=k=>+p.find(x=>x.type===k).value;return g('hour')*60+g('minute')}catch(e){return null}}).filter(x=>x!=null).sort((a,b)=>a-b);
@@ -6694,7 +6705,7 @@ function ntCompile(){const n=NT(),items=[],done={},t=today(),cat=NT_CAT();
  return{items,quiet:n.quiet,cap:n.cap,done}}
 /* ---- device + server ---- */
 let ntURL,ntURLp=null;
-function ntServer(){if(ntURLp)return ntURLp;ntURLp=(async()=>{try{if(!location.protocol.startsWith('http'))return null;const r=await fetch('push.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();ntURL=String(j.url||'').replace(/\/+$/,'')||null}catch(e){ntURL=null}return ntURL})();return ntURLp}
+function ntServer(){if(ntURLp)return ntURLp;ntURLp=(async()=>{try{if(!location.protocol.startsWith('http')){ntURL=null;return null}const r=await fetch('push.json?'+Date.now(),{cache:'no-store'});if(!r.ok){ntURL=null;return null}const j=await r.json();ntURL=String(j.url||'').replace(/\/+$/,'')||null}catch(e){ntURL=null}return ntURL})();return ntURLp}
 const ntId=()=>{let i=lsg('pg_ntid');if(!i){const a=crypto.getRandomValues(new Uint8Array(24));i=btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');lss('pg_ntid',i)}return i};
 const ntDevOn=()=>lsg('pg_nton')==='1'&&!!lsg('pg_ntsub');
 const ntStandalone=()=>(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
@@ -6742,7 +6753,7 @@ window.ntInfo=()=>{const on=ntDevOn();let n=0;try{n=ntCompile().items.length}cat
 window.ntCard=()=>{const on=ntDevOn(),n=NT(),sw=(a,k,chk,extra='')=>`<span class="ntsw"><input type="checkbox" ${chk?'checked':''} data-ch="${a}" data-k="${k}" ${extra} aria-label="toggle"><i></i></span>`;
  const row=(l,sub,right)=>`<div class="ntr"><div class="l">${l}${sub?`<small>${sub}</small>`:''}</div>${right}</div>`;
  let h='';
- if(ntURL===undefined){ntServer().then(()=>render());return `<section class="card"><p class="mut" style="margin:0;font-size:.88em">Checking…</p></section>`}
+ if(ntURL===undefined){ntServer().then(()=>{if(ntURL===undefined)ntURL=null;render()});return `<section class="card"><p class="mut" style="margin:0;font-size:.88em">Checking…</p></section>`}
  if(ntURL===null){return `<section class="card"><p class="mut" style="margin:0;font-size:.88em">Notifications aren’t set up for this app yet. The app owner adds a small free server once (see the Worker setup guide), then this switch appears.</p></section>`}
  h+=`<div class="ntr top"><div class="l"><b>Notifications</b><small>${on?'On for this phone':'Off for this phone'}</small></div><span class="ntsw"><input type="checkbox" ${on?'checked':''} data-ch="ntMaster" aria-label="Notifications"><i></i></span></div>`;
  if(UI.ntMsg)h+=`<p class="mut" style="font-size:.82em;margin:4px 0 0">${esc(UI.ntMsg)}</p>`;
