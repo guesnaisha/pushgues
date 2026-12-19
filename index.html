@@ -688,6 +688,12 @@ input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-famil
 .imgf input[type=file]{flex:none;padding:0}
 .rmwh{display:inline-flex;width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;flex:none;background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);box-shadow:0 0 0 2px var(--line)}.rmwh i{position:absolute;inset:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}.rmwh input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 .rmchips{display:flex;gap:6px;flex-wrap:wrap}.rmx{border:0;background:none;color:var(--mut);font-size:20px;padding:0 6px}
+.hph{font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--mut);margin:4px 0 4px}
+.hpr{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.hpt{flex:1;min-width:0;display:flex;flex-direction:column}.hpt b{font-size:15px;font-weight:600}.hpt small{font-size:12px}
+.hpb{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:14px;padding:0}.hpb:disabled{opacity:.25}
+.hpg{border-top:1px solid var(--line)}.hpg summary{color:var(--txt);display:flex;justify-content:space-between;align-items:center;padding:13px 0;cursor:pointer;list-style:none;font-size:15px}.hpg summary::-webkit-details-marker{display:none}.hpg summary b{font-weight:600}.hpn{font-size:12px}
+.hps{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:8px 0 0}
+.hpk{display:flex!important;flex-direction:row;align-items:center;gap:12px;padding:10px 0;font-size:15px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt)}.hpk input{width:22px;height:22px;flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -738,7 +744,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.67.1';
+const APP_VER='2.68.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1767,7 +1773,7 @@ function overloadDash(){const data=overloadData();
 
 /* ---- meals (fast calorie counting) ---- */
 DBM.meals=d=>S.meals.some(m=>m.date===d);
-A.mealQuick=(f,d)=>{const c=num(d.cal);if(!c){toast('Enter calories');return}S.meals.push({id:uid(),ts:Date.now(),date:dateOf('meals'),type:UI.mealTy||mealGuess(),name:(d.name||'').trim()||'Quick add',cal:c,serv:1,protein:d.protein||'',fiber:d.fiber||'',sugar:d.sugar||''});save();render()};
+A.mealQuick=(f,d)=>{const c=num(d.cal);if(!c){openCol('meal',null,{date:dateOf('meals'),type:UI.mealTy||mealGuess(),name:(d.name||'').trim()});return}S.meals.push({id:uid(),ts:Date.now(),date:dateOf('meals'),type:UI.mealTy||mealGuess(),name:(d.name||'').trim()||'Quick add',cal:c,serv:1,protein:d.protein||'',fiber:d.fiber||'',sugar:d.sugar||''});save();render()};
 A.mealRe=el=>{const m=S.meals.find(x=>x.id===el.dataset.id);S.meals.push(Object.assign({},m,{id:uid(),ts:Date.now(),date:dateOf('meals'),type:mealGuess()}));save();render()};
 A.calGoal=()=>sheet('Daily calorie goal',fields([{k:'g',l:'Calories per day',t:'number',d:S.set.calGoal,af:1}]),{on:d=>{S.set.calGoal=num(d.g);save()}});
 
@@ -2000,7 +2006,7 @@ function mealDash(){
   const hT=t=>t?fmtTime(t).replace(':00','').replace(' AM',' am').replace(' PM',' pm'):'';
   return `<section class="card hfc"><div class="hfr">${ring(goal?cal/goal:0,goal&&cal>goal)}<div class="hfrt"><b>${goal?Math.abs(Math.round(goal-cal)):Math.round(cal)}</b><small>${goal?(cal>goal?'over':'left'):'eaten'}</small></div></div>
     <div class="hfst">${st('Eaten',Math.round(cal))}<div><small>Goal</small><button class="lnk" data-a="calGoal">${goal||'set'}</button></div>${st('Protein',Math.round(pr)+'g')}${st('Fiber',Math.round(fb)+'g')}${st('Sugar',Math.round(sg)+'g')}</div></section>
-  <form class="qa" data-s="mealQuick" style="margin-bottom:8px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences"><input name="cal" type="number" inputmode="numeric" placeholder="cal" style="width:70px;flex:none"><input type="hidden" name="protein"><input type="hidden" name="fiber"><input type="hidden" name="sugar"><button type="button" class="ghost" data-a="mealPhoto" data-d="${d}" aria-label="Add meal from photo library" title="Add meal with photo">📷</button><button type="button" class="ghost" data-a="qAI" aria-label="Estimate calories" title="Estimate calories">🪷</button><button aria-label="Add">＋</button></form>
+  <form class="qa" data-s="mealQuick" style="margin-bottom:8px;flex-wrap:wrap;row-gap:8px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences" style="flex:1 1 100%"><input name="cal" type="number" inputmode="numeric" placeholder="Calories" style="flex:1 1 0;min-width:0"><input type="hidden" name="protein"><input type="hidden" name="fiber"><input type="hidden" name="sugar"><button type="button" class="ghost" data-a="mealPhoto" data-d="${d}" aria-label="Add meal from photo library" title="Add meal with photo">📷</button><button type="button" class="ghost" data-a="qAI" aria-label="Estimate calories" title="Estimate calories">🪷</button><button aria-label="Add">＋</button></form>
   <div id="fsug" class="fsug" hidden></div>
   <div class="mty">${['Breakfast','Lunch','Dinner','Snack'].map(x=>`<button type="button" class="${(UI.mealTy||mealGuess())===x?'on':''}" data-a="mealTy" data-v="${x}">${MEMO[x]} ${x}</button>`).join('')}</div>
   <div class="hfrow"><section class="card hfw"><div class="hfh"><b>WATER</b><span>${water}/${WG}</span></div><div class="hfd">${[...Array(WG)].map((_,i)=>`<button type="button" class="${i<water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses">💧</button>`).join('')}</div></section>
@@ -5572,8 +5578,8 @@ A.pcSet=el=>{const p=PCx();if(el.dataset.k==='on')p.on=!p.on;save();render()};
 A.pcTxt=el=>{PCx()[el.dataset.k]=el.value.trim();save()};
 A.pcPhX=()=>{PCx().photo='';save();render()};
 document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-pcph]')&&el.files[0]){const d=await imgToData(el.files[0],640,.7);if(d){PCx().photo=d;save();render();toast('Photo set')}}});
-window.prCard=()=>{const p=PCx();return card('Prayer closet','',`<div class="setr" data-a="pcSet" data-k="on" style="cursor:pointer"><span>Prayer closet in Faith<br><small class="mut">The 3D corner as the first Faith dashboard</small></span>${clSw(p.on)}</div>${window.rmSetRow?rmSetRow():''}
-  <div class="setr" style="flex-wrap:wrap;gap:8px"><span>Photo on the table<br><small class="mut">Framed next to the mug${p.photo?' · set':''}</small></span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${p.photo?`<img src="${p.photo}" alt="" style="width:40px;height:30px;object-fit:cover;border-radius:6px"><button class="cl-pill" style="margin:0" data-a="pcPhX">Remove</button>`:''}<input type="file" accept="image/*" data-pcph></span></div>`)};
+window.prCard=()=>{const p=PCx();return card('Personalized room','',`<div class="setr" data-a="pcSet" data-k="on" style="cursor:pointer"><span>Prayer closet in Faith<br><small class="mut">The 3D corner as the first Faith dashboard</small></span>${clSw(p.on)}</div>${window.rmSetRow?rmSetRow():''}
+  <div class="setr" style="display:block"><div>Photo on the table<br><small class="mut">Framed next to the mug${p.photo?' · set':''}</small></div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-start;flex-wrap:nowrap;margin-top:10px;width:100%">${p.photo?`<img src="${p.photo}" alt="" style="width:48px;height:36px;object-fit:cover;border-radius:6px;flex:none">`:''}<label class="cl-pill" style="margin:0;padding:9px 16px;font-size:14px;flex:none;position:relative;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap">${p.photo?'Change':'Choose photo'}<input type="file" accept="image/*" data-pcph style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px"></label>${p.photo?`<button type="button" class="cl-pill" style="margin:0;padding:9px 16px;font-size:14px;flex:none;white-space:nowrap" data-a="pcPhX">Remove</button>`:''}</div></div>`)};
 /* ================= Arrange pages (everything except Home) ================= */
 Object.assign(IC,{pets:'<circle cx="6.5" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="19" cy="10" r="1.8"/><path d="M12.7 11c-3 0-5.4 3-5.4 5.2 0 1.6 1.6 2.1 3.2 1.6 1.4-.4 2.4-.4 3.8 0 1.6.5 3.2 0 3.2-1.6 0-2.2-2.4-5.2-4.8-5.2z"/>',wellness:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',notebooks:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 8h6"/>',closet:'<path d="M12 7a2 2 0 1 0-2-2"/><path d="M12 7v3l8 5.5a1 1 0 0 1-.6 1.8H4.6A1 1 0 0 1 4 15.5L12 10"/>',things:'<path d="M5 6l2 2 3-3M5 14l2 2 3-3M13 7h7M13 15h7"/>',finance:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/>'});
 const PG_ALL=[['journal','Journal','Notes · entries · history'],['faith','Faith','Prayer closet · fasting · study · giving'],['push','Push','Workouts · goals'],['notebooks','My Notebooks',''],['wellness','Wellness','Meds · sleep · period · mood · shopping · cook ideas'],['closet','Closet','Clothes · outfits · plan · laundry · hair · nails'],['pets','Pets','Cats · care · health · bonding'],['things','Things','BrainDirt · timer · routines · reminders · week plan'],['finance','Finance','Bills · budget · save & invest · debt · roommates']];
@@ -6981,17 +6987,42 @@ A.kyEdit=el=>{const k=el.dataset.k,d=KY.find(x=>x[0]===k);if(!d)return;
 A.mealPhoto=el=>{const d=el.dataset.d||today();let i=document.getElementById('mlph');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='mlph';i.hidden=true;document.body.appendChild(i)}i.value='';i.dataset.d=d;i.click()};
 document.addEventListener('change',async e=>{const el=e.target;if(el&&el.id==='mlph'&&el.files&&el.files[0]){const d=el.dataset.d||today(),u=await imgToData(el.files[0],900,.72);el.value='';if(!u){toast('Couldn’t read that photo. Try another one.');return}openCol('meal',null,{date:d,photo:u})}});
 
-/* ===== Home: pin which cards show (Mood … Week plan). Verse, Streak and Fun fact stay. ===== */
+/* ===== Home: pin ANY card from any page, in your order. Verse, Streak and Fun fact always stay. ===== */
 const HP=[['mood','Mood'],['sleep','Sleep'],['steps','Steps'],['workouts','Workouts'],['cal','Calories'],['way','The Way'],['tada','Ta-Da'],['braindirt','BrainDirt'],['plan','Week plan']];
+const HP_B=[['way','The Way'],['tada','Ta-Da'],['braindirt','BrainDirt'],['plan','Week plan']];
 const hpOn=k=>{const h=(S.set&&S.set.hp)||{};return h[k]!==0};
 window.homeRaw=PAGES.home;
-function hpCut(h,title){/* remove one <section class="card"> by its title */const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));if(i<0)return h;const j=h.indexOf('</section>',i);return j<0?h:h.slice(0,i)+h.slice(j+10)}
+function hpTake(h,title){const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));if(i<0)return {h,piece:''};const j=h.indexOf('</section>',i);if(j<0)return {h,piece:''};return {h:h.slice(0,i)+h.slice(j+10),piece:h.slice(i,j+10)}}
+const HP_PG=[['journal','Journal'],['faith','Faith'],['push','Push'],['wellness','Wellness'],['things','Things'],['finance','Finance'],['pets','Pets']];
+function hpCards(h){const out=[];let i=0;while((i=h.indexOf('<section class="card',i))>=0){const j=h.indexOf('</section>',i);if(j<0)break;const c=h.slice(i,j+10),m=c.match(/<h3>([\s\S]*?)<\/h3>/);if(m)out.push([m[1].replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim(),c]);i=j+10}return out}
+function hpRun(pg,k,v,fn){S.ui.seg=S.ui.seg||{};const o=S.ui.seg[k],tab=S.ui.tab;try{if(k)S.ui.seg[k]=v;return fn((PAGES[pg]||(()=>''))())}finally{if(k){if(o===undefined)delete S.ui.seg[k];else S.ui.seg[k]=o}S.ui.tab=tab}}
+function hpCatalog(){const L=[];HP_PG.forEach(([pg,pl])=>{try{const h0=(PAGES[pg]||(()=>''))(),segs=[],re=/data-a="seg" data-k="(\w+)" data-v="([\w-]+)"[^>]*>([\s\S]*?)<\/button>/g;let m;while((m=re.exec(h0)))segs.push([m[1],m[2],m[3].replace(/<[^>]*>/g,'').trim()]);
+ const add=(k,v,sl,h)=>hpCards(h).forEach(([t])=>{if(!L.some(x=>x.id===pg+'|'+k+'|'+v+'|'+t))L.push({id:pg+'|'+k+'|'+v+'|'+t,pg,pl,sl,t})});
+ if(!segs.length)add('','','',h0);else segs.forEach(([k,v,l])=>{try{hpRun(pg,k,v,h=>add(k,v,l,h))}catch(e){}})}catch(e){}});return L}
+const hpX=()=>((S.set&&S.set.hpx)||[]);
+function hpList(){const bs=HP_B.filter(([k])=>hpOn(k)).map(([k,t])=>({id:'b:'+k,t,pl:'Home'})),xs=hpX().map(id=>{const a=id.split('|');return {id:'x:'+id,t:a[3],pl:(HP_PG.find(x=>x[0]===a[0])||[0,a[0]])[1]}});let L=bs.concat(xs);const o=(S.set&&S.set.hpo)||[];if(o.length){const ix=id=>{const i=o.indexOf(id);return i<0?999:i};L=L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0].id)-ix(b[0].id)||a[1]-b[1]).map(a=>a[0])}return L}
+function hpPiece(id){const [pg,k,v,t]=id.split('|');try{return hpRun(pg,k,v,h2=>{const c=hpCards(h2).find(x=>x[0]===t);return c?c[1]:''})}catch(e){return ''}}
 PAGES.home=function(){let h=homeRaw.apply(this,arguments);try{
  ['mood','sleep','steps','workouts','cal'].forEach(k=>{if(!hpOn(k))h=h.replace(new RegExp('<button class="tile"[^>]*data-k="'+k+'"[\\s\\S]*?</button>'),'')});
- if(!hpOn('way'))h=hpCut(h,'The Way');if(!hpOn('tada'))h=hpCut(h,'Ta-Da');if(!hpOn('braindirt'))h=hpCut(h,'BrainDirt');if(!hpOn('plan'))h=hpCut(h,'Week plan');
- h+=`<div style="text-align:center;margin:4px 0 10px"><button class="more-r" data-a="homePin">Pin cards to Home ›</button></div>`}catch(e){console.error(e)}return h};
-A.homePin=()=>sheet('Pin cards to Home',`<small class="mut" style="display:block;margin-bottom:6px">Choose what shows on your Home page. Your verse, streak and fun fact always stay.</small>`+HP.map(([k,l])=>`<label style="display:flex!important;flex-direction:row;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)"><input type="checkbox" name="${k}" ${hpOn(k)?'checked':''} style="width:22px;height:22px;flex:none;margin:0"><span style="font-size:16px;color:var(--txt);text-transform:none;letter-spacing:0;font-weight:500">${l}</span></label>`).join(''),{save:'Save',on:d=>{S.set=S.set||{};const h=S.set.hp={};HP.forEach(([k])=>{h[k]=d[k]?1:0})}});
-window.hpCard=()=>card('Home cards','',`<div class="setr" data-a="homePin" style="cursor:pointer"><span>Pin cards to Home<br><small class="mut">${HP.filter(x=>hpOn(x[0])).length} of ${HP.length} showing</small></span><span class="mut">›</span></div>`);
+ const cust=!!((S.set&&S.set.hpo)||[]).length,pc={};
+ HP_B.forEach(([k,t])=>{if(!hpOn(k)||cust){const r=hpTake(h,t);h=r.h;pc[k]=r.piece}});
+ let add='';if(cust)hpList().forEach(it=>{add+=it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2))});else hpX().forEach(id=>{add+=hpPiece(id)});
+ h+=add+`<div style="text-align:center;margin:4px 0 10px"><button class="more-r" data-a="homePin">Pin and arrange cards ›</button></div>`}catch(e){console.error(e)}return h};
+const hpEsc=s=>String(s).replace(/"/g,'&quot;');
+function hpListHTML(){const L=hpList();return L.length?L.map((x,i)=>`<div class="hpr"><span class="hpt"><b>${esc(x.t)}</b><small class="mut">${esc(x.pl)}</small></span><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="1" aria-label="Move down" ${i<L.length-1?'':'disabled'}>▼</button><button type="button" class="hpb" data-a="hpRm" data-id="${hpEsc(x.id)}" aria-label="Remove from Home">✕</button></div>`).join(''):'<small class="mut">Nothing extra pinned yet. Tick cards below.</small>'}
+function hpRefresh(){const b=document.getElementById('hplist');if(b)b.innerHTML=hpListHTML();document.querySelectorAll('#sheet details[data-hpg]').forEach(d=>{const n=d.querySelectorAll('input:checked').length,c=d.querySelector('.hpn');if(c)c.textContent=n?n+' on Home':''});window.__hpD=1;save()}
+A.hpMv=el=>{const id=el.dataset.id,d=+el.dataset.d,L=hpList().map(x=>x.id),i=L.indexOf(id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];S.set.hpo=L;hpRefresh()};
+A.hpRm=el=>{const id=el.dataset.id;if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=0}else S.set.hpx=hpX().filter(x=>x!==id.slice(2));document.querySelectorAll('#sheet input[data-hid]').forEach(i=>{if(i.dataset.hid===id)i.checked=false});hpRefresh()};
+A.hpTg=el=>{const id=el.dataset.hid;S.set=S.set||{};if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=el.checked?1:0}else{const x=id.slice(2),a=hpX().filter(y=>y!==x);if(el.checked)a.push(x);S.set.hpx=a}hpRefresh()};
+A.hpDone=()=>A.closeSheet();
+{const _cs=A.closeSheet;A.closeSheet=()=>{const d=window.__hpD&&SHEET&&SHEET.title==='Home cards';_cs();if(d){window.__hpD=0;render()}}}
+A.homePin=()=>{const cat=hpCatalog(),inx=new Set(hpX());
+ const row=(id,on,txt,sub)=>`<label class="hpk"><input type="checkbox" data-ch="hpTg" data-hid="${hpEsc(id)}" ${on?'checked':''}><span>${txt}${sub?` <small class="mut">${sub}</small>`:''}</span></label>`;
+ const grp=(key,title,body,n,open)=>`<details class="hpg" data-hpg="${key}" ${open?'open':''}><summary><b>${esc(title)}</b><span class="hpn mut">${n?n+' on Home':''}</span></summary>${body}</details>`;
+ let secs=grp('home','Home',HP.slice(0,5).map(([k,l])=>row('t:'+k,hpOn(k),l,'tile')).join('').replace(/data-hid="t:(\w+)"/g,'data-hid="b:$1"')+HP_B.map(([k,l])=>row('b:'+k,hpOn(k),l)).join(''),HP.filter(x=>hpOn(x[0])).length,0);
+ HP_PG.forEach(([pg,pl])=>{const L=cat.filter(x=>x.pg===pg);if(!L.length)return;let last='',body='';L.forEach(x=>{if(x.sl&&x.sl!==last){last=x.sl;body+=`<div class="hps">${esc(x.sl)}</div>`}body+=row('x:'+x.id,inx.has(x.id),esc(x.t))});secs+=grp(pg,pl,body,L.filter(x=>inx.has(x.id)).length,0)});
+ sheet('Home cards',`<small class="mut" style="display:block;margin-bottom:8px">Pin any card to Home and put them in your order. Your verse, streak and fun fact always stay.</small><div class="hph">ON HOME NOW</div><div id="hplist">${hpListHTML()}</div><div class="hph" style="margin-top:16px">ADD FROM EACH PAGE</div>${secs}<button type="button" class="btn" data-a="hpDone" style="width:100%;margin-top:16px">Done</button>`,{noSave:true})};
+window.hpCard=()=>card('Home cards','',`<div class="setr" data-a="homePin" style="cursor:pointer"><span>Pin and arrange cards<br><small class="mut">${HP.filter(x=>hpOn(x[0])).length} of ${HP.length} built-in showing${hpX().length?' · +'+hpX().length+' pinned':''}</small></span><span class="mut">›</span></div>`);
 
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
@@ -7001,6 +7032,7 @@ PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
  const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
+ {const R=['About this version','Profile','Time zone','Design','Home cards'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
  const D={
   look:['You and the look','v'+APP_VER+' · '+(S.set.theme||'auto'),0],
