@@ -683,6 +683,10 @@ body.tagon #app{padding-top:12px}body.tagon .tbar{top:var(--tgh,40px)}
 .rmgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.rmcell{min-width:0}.rmcell.full{grid-column:1/-1}.rmcell .tiles{margin-bottom:8px}.rmappm{position:absolute;right:8px;bottom:12px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--mut);font-size:15px;line-height:1;padding:0}
 .rmph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rmph button{aspect-ratio:1;border:0;border-radius:10px;background:var(--sub) center/cover;position:relative;overflow:hidden}.rmph em{position:absolute;left:0;right:0;bottom:0;background:#0009;color:#fff;font-style:normal;font-size:10px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmpadd{font-size:22px;color:var(--mut)}
 .rmpm{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--sub);font-size:22px;color:var(--txt)}.rmbar2{height:8px;border-radius:99px;background:var(--sub);margin-top:10px;overflow:hidden}.rmbar2 i{display:block;height:100%;background:var(--acc)}
+input[type=file]{font-size:0;color:transparent;padding:0;border:0;background:none;width:auto;max-width:100%;min-width:0;flex:none}
+input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-family:inherit;border:1px solid var(--line);background:var(--sub);color:var(--txt);border-radius:99px;padding:9px 14px;margin:0;cursor:pointer}
+.imgf input[type=file]{flex:none;padding:0}
+.rmwh{display:inline-flex;width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;flex:none;background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);box-shadow:0 0 0 2px var(--line)}.rmwh i{position:absolute;inset:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}.rmwh input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 .rmchips{display:flex;gap:6px;flex-wrap:wrap}.rmx{border:0;background:none;color:var(--mut);font-size:20px;padding:0 6px}
 </style>
 </head>
@@ -734,7 +738,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.66.1';
+const APP_VER='2.67.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1996,7 +2000,7 @@ function mealDash(){
   const hT=t=>t?fmtTime(t).replace(':00','').replace(' AM',' am').replace(' PM',' pm'):'';
   return `<section class="card hfc"><div class="hfr">${ring(goal?cal/goal:0,goal&&cal>goal)}<div class="hfrt"><b>${goal?Math.abs(Math.round(goal-cal)):Math.round(cal)}</b><small>${goal?(cal>goal?'over':'left'):'eaten'}</small></div></div>
     <div class="hfst">${st('Eaten',Math.round(cal))}<div><small>Goal</small><button class="lnk" data-a="calGoal">${goal||'set'}</button></div>${st('Protein',Math.round(pr)+'g')}${st('Fiber',Math.round(fb)+'g')}${st('Sugar',Math.round(sg)+'g')}</div></section>
-  <form class="qa" data-s="mealQuick" style="margin-bottom:8px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences"><input name="cal" type="number" inputmode="numeric" placeholder="cal" style="width:70px;flex:none"><input type="hidden" name="protein"><input type="hidden" name="fiber"><input type="hidden" name="sugar"><button type="button" class="ghost" data-a="add" data-c="meal" data-pre='${JSON.stringify({date:d})}' aria-label="Add meal with photo" title="Add meal with photo">📷</button><button type="button" class="ghost" data-a="qAI" aria-label="Estimate calories" title="Estimate calories">🪷</button><button aria-label="Add">＋</button></form>
+  <form class="qa" data-s="mealQuick" style="margin-bottom:8px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences"><input name="cal" type="number" inputmode="numeric" placeholder="cal" style="width:70px;flex:none"><input type="hidden" name="protein"><input type="hidden" name="fiber"><input type="hidden" name="sugar"><button type="button" class="ghost" data-a="mealPhoto" data-d="${d}" aria-label="Add meal from photo library" title="Add meal with photo">📷</button><button type="button" class="ghost" data-a="qAI" aria-label="Estimate calories" title="Estimate calories">🪷</button><button aria-label="Add">＋</button></form>
   <div id="fsug" class="fsug" hidden></div>
   <div class="mty">${['Breakfast','Lunch','Dinner','Snack'].map(x=>`<button type="button" class="${(UI.mealTy||mealGuess())===x?'on':''}" data-a="mealTy" data-v="${x}">${MEMO[x]} ${x}</button>`).join('')}</div>
   <div class="hfrow"><section class="card hfw"><div class="hfh"><b>WATER</b><span>${water}/${WG}</span></div><div class="hfd">${[...Array(WG)].map((_,i)=>`<button type="button" class="${i<water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses">💧</button>`).join('')}</div></section>
@@ -5569,9 +5573,7 @@ A.pcTxt=el=>{PCx()[el.dataset.k]=el.value.trim();save()};
 A.pcPhX=()=>{PCx().photo='';save();render()};
 document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-pcph]')&&el.files[0]){const d=await imgToData(el.files[0],640,.7);if(d){PCx().photo=d;save();render();toast('Photo set')}}});
 window.prCard=()=>{const p=PCx();return card('Prayer closet','',`<div class="setr" data-a="pcSet" data-k="on" style="cursor:pointer"><span>Prayer closet in Faith<br><small class="mut">The 3D corner as the first Faith dashboard</small></span>${clSw(p.on)}</div>${window.rmSetRow?rmSetRow():''}
-  <div class="setr"><span>Photo on the table<br><small class="mut">Framed next to the mug${p.photo?' · set':''}</small></span><span style="display:flex;gap:6px;align-items:center">${p.photo?`<img src="${p.photo}" alt="" style="width:40px;height:30px;object-fit:cover;border-radius:6px"><button class="cl-pill" style="margin:0" data-a="pcPhX">Remove</button>`:''}<input type="file" accept="image/*" data-pcph style="max-width:120px;font-size:12px"></span></div>
-  <div class="setr"><span>Name on certificate</span><input data-ch="pcTxt" data-k="name" value="${esc(p.name)}" placeholder="Your name" style="max-width:55%;font-size:16px"></div>
-  <div class="setr"><span>Baptism date</span><input data-ch="pcTxt" data-k="date" value="${esc(p.date)}" placeholder="March 22, 2026" style="max-width:55%;font-size:16px"></div>`)};
+  <div class="setr" style="flex-wrap:wrap;gap:8px"><span>Photo on the table<br><small class="mut">Framed next to the mug${p.photo?' · set':''}</small></span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${p.photo?`<img src="${p.photo}" alt="" style="width:40px;height:30px;object-fit:cover;border-radius:6px"><button class="cl-pill" style="margin:0" data-a="pcPhX">Remove</button>`:''}<input type="file" accept="image/*" data-pcph></span></div>`)};
 /* ================= Arrange pages (everything except Home) ================= */
 Object.assign(IC,{pets:'<circle cx="6.5" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="15.5" cy="6.5" r="1.8"/><circle cx="19" cy="10" r="1.8"/><path d="M12.7 11c-3 0-5.4 3-5.4 5.2 0 1.6 1.6 2.1 3.2 1.6 1.4-.4 2.4-.4 3.8 0 1.6.5 3.2 0 3.2-1.6 0-2.2-2.4-5.2-4.8-5.2z"/>',wellness:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',notebooks:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 8h6"/>',closet:'<path d="M12 7a2 2 0 1 0-2-2"/><path d="M12 7v3l8 5.5a1 1 0 0 1-.6 1.8H4.6A1 1 0 0 1 4 15.5L12 10"/>',things:'<path d="M5 6l2 2 3-3M5 14l2 2 3-3M13 7h7M13 15h7"/>',finance:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/>'});
 const PG_ALL=[['journal','Journal','Notes · entries · history'],['faith','Faith','Prayer closet · fasting · study · giving'],['push','Push','Workouts · goals'],['notebooks','My Notebooks',''],['wellness','Wellness','Meds · sleep · period · mood · shopping · cook ideas'],['closet','Closet','Clothes · outfits · plan · laundry · hair · nails'],['pets','Pets','Cats · care · health · bonding'],['things','Things','BrainDirt · timer · routines · reminders · week plan'],['finance','Finance','Bills · budget · save & invest · debt · roommates']];
@@ -5615,13 +5617,13 @@ function ptRandP(){const t=PT_TR.slice().sort(()=>Math.random()-.5).slice(0,3),r
 function ptDefP(i){return Object.assign({nick:'',sex:'',coat:['golden orange tabby','orange tabby','tuxedo','brown watercolor tabby'][i],bday:'',gotcha:'',notes:'',photo:'',ph:[],lock:0,spot:'',food:'',toy:'',vet:'',chip:'',allg:'',meals:[{id:uid(),t:'7:30 AM',food:'',amt:''},{id:uid(),t:'6:00 PM',food:'',amt:''}],fed:{},meds:[],vax:[],visits:[]},ptRandP())}
 const PT_CARE=[['🍽','Breakfast'],['💧','Fresh water'],['🧹','Litter'],['🍗','Dinner']];
 function ptSpread(f){const p=PT(),now=Date.now();if(!f&&p.loc.length===4&&now-p.locT<30*60000)return;
-  const rs=['closet','notebooks','lounge'].filter(r=>p.rooms[r]!==0);if(!rs.length)rs.push('lounge');
+  const rs=['closet','notebooks','lounge'].filter(r=>p.rooms[r]!==0).concat(window.rmMine&&rmMine()&&p.rooms.myroom===1?['myroom']:[]);if(!rs.length)rs.push('lounge');
   const h=new Date().getHours(),night=h>=22||h<6;
   const bag=[];while(bag.length<4)bag.push(...rs.slice().sort(()=>Math.random()-.5));
   let l=bag.slice(0,4).sort(()=>Math.random()-.5).map(x=>night&&rs.includes('closet')&&Math.random()<.5?'closet':x);
   if(rs.length>1&&l.every(x=>x===l[0]))l[Math.floor(Math.random()*4)]=rs.find(r=>r!==l[0]);
   p.loc=l;p.locT=now;save()}
-const ptWhere=i=>{const p=PT();return p.sn&&p.sn.i===i?'prayer':(p.loc[i]||'closet')};
+const ptWhere=i=>{const p=PT();if(p.sn&&p.sn.i===i)return 'prayer';const l=p.loc[i]||'closet';return l==='myroom'&&!(window.rmMine&&rmMine())?'closet':l};
 const PT_RN={closet:'Closet',notebooks:'Notebook shelves',prayer:'Prayer closet',lounge:'Lounge'};
 function ptBond(type,a,b){const B=PT().b;B[type]=(B[type]||0)+1;if(b!==undefined&&b!==null){if(type==='cuddle'){B.cc=B.cc||[0,0,0,0];B.cc[a]++;B.cc[b]++}const k=Math.min(a,b)+'-'+Math.max(a,b);B.pair[k]=(B.pair[k]||0)+1}clearTimeout(ptBond.t);ptBond.t=setTimeout(save,1500)}
 /* ---- loading ---- */
@@ -5708,13 +5710,16 @@ async function ptFaces(){const imgs=[...document.querySelectorAll('img[data-pgf]
 const ptAv=(i,sz)=>`<span class="pgav1" style="width:${sz}px;height:${sz}px;background:${PG_CO[i]}"><img data-pgf="${i}" alt="" style="visibility:hidden" ${PG_FC[i]?`src="${PG_FC[i]}"`:''}></span>`;
 /* ---- Prayer closet sneak-ins ---- */
 let PT_PV=false;
-function ptPrayer(){const vis=!!(document.getElementById('pccv')&&PC_P);const p=PT();
+const PT_SP_P0=PT_SP.prayer;
+const ptRmVis=()=>!!(window.rmMine&&rmMine()&&document.getElementById('rm3')&&typeof RM3!=='undefined'&&RM3.po&&RM3.c);
+function ptMyRoom(){const v=ptRmVis();if(!v||!ptOn()){ptStop('myroom');return}PT_SP.myroom=rmSpots();ptAttach('myroom',RM3.po)}
+function ptPrayer(){const rv=ptRmVis(),vis=rv||!!(document.getElementById('pccv')&&PC_P);const p=PT();
   if(vis&&!PT_PV&&ptOn()&&!p.sn){const pr={off:0,rare:.125,sometimes:.28}[p.sneak]||0;if(Math.random()<pr){const w=[0,1,2,3].map(k=>5+((p.p[k]||{}).bo||50));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<3&&(r-=w[i])>0)i++;p.sn={i,t:Date.now()};ptBond('sneak');p.b.by[i]=(p.b.by[i]||0)+1;save()}}
   if(!vis&&PT_PV&&p.sn){p.sn=null;save();ptStop('prayer')}
-  PT_PV=vis;if(!vis){ptStop('prayer');return}
-  const host=document.getElementById('pccv');
-  if(p.sn){host.style.position='relative';if(!host.querySelector('.pgsn'))host.insertAdjacentHTML('beforeend',`<div class="pgsn">${ptAv(p.sn.i,34)}<span><b>${esc(ptName(p.sn.i))}</b> snuck into your prayer closet!</span><button data-a="pgShoo">Shoo</button></div>`);ptFaces()}
-  PC_P.then(o=>{if(o&&document.getElementById('pccv'))ptAttach('prayer',o)})}
+  PT_PV=vis;if(!vis){ptStop('prayer');ptStop('myroom');return}
+  const host=rv?document.getElementById('rm3').parentNode:document.getElementById('pccv');
+  if(p.sn){host.style.position='relative';if(!host.querySelector('.pgsn'))host.insertAdjacentHTML('beforeend',`<div class="pgsn">${ptAv(p.sn.i,34)}<span><b>${esc(ptName(p.sn.i))}</b> snuck into your ${rv?'room':'prayer closet'}!</span><button data-a="pgShoo">Shoo</button></div>`);ptFaces()}
+  if(rv){PT_SP.prayer=rmSpots();ptAttach('prayer',RM3.po)}else{PT_SP.prayer=PT_SP_P0;PC_P.then(o=>{if(o&&document.getElementById('pccv'))ptAttach('prayer',o)})}}
 A.pgShoo=()=>{const p=PT();if(!p.sn)return;const i=p.sn.i;p.sn=null;ptBond('shoo');save();const h=PT_RUN.prayer;if(h){h.ids=h.ids.filter(x=>x!==i);h.run.leave(i,-3)}const b=document.querySelector('.pgsn');if(b)b.remove();toast(ptName(i)+' ran off 🐾')};
 /* ---- Closet ---- */
 let PT_WARM=0;function ptWarm(){if(PT_WARM)return;try{if(!ptOn())return}catch(e){return}PT_WARM=1;try{pgModel()}catch(e){PT_WARM=0}}
@@ -5781,7 +5786,7 @@ PAGES.pets=()=>{const p=PT();
   const t=segOf('pets',PT_TABS);return phead('Pets','4 cats',`<button class="cl-pill" data-a="go" data-t="settings" style="margin:0">⚙︎</button>`,true)+ptSeg()+(t==='over'?ptOver():t==='care'?ptCareTab():t==='health'?ptHealth():t==='bond'?ptBondTab():ptPhotos())};
 A.ptTog=el=>{const p=PT();p.on=!p.on;save();ptSpread(true);render()};
 A.ptCare=el=>{const c=ptTodayCare(),k=+el.dataset.k;c[k]=c[k]?0:1;save();render()};
-A.pgVisit=el=>{const i=+el.dataset.i,w=ptWhere(i);if(w==='lounge'){S.ui.tab='pets';S.ui.seg.pets='room';UI.petcat=null}else if(w==='closet'){S.ui.tab='closet';UI.clo='closet';UI.clview='rack'}else if(w==='notebooks'){NB().view='hang';UI.nbk=null;S.ui.tab='notebooks'}else{S.ui.tab='faith';S.ui.seg.faith='closet';UI.tag=0;UI.fast=null}save();scrollTo(0,0);render()};
+A.pgVisit=el=>{const i=+el.dataset.i,w=ptWhere(i);if(w==='lounge'){S.ui.tab='pets';S.ui.seg.pets='room';UI.petcat=null}else if(w==='closet'){S.ui.tab='closet';UI.clo='closet';UI.clview='rack'}else if(w==='notebooks'){NB().view='hang';UI.nbk=null;S.ui.tab='notebooks'}else if(w==='myroom'){S.ui.tab='faith';UI.rmdb=null;UI.rmed=0}else{S.ui.tab='faith';S.ui.seg.faith='closet';UI.tag=0;UI.fast=null}save();scrollTo(0,0);render()};
 A.ptRemAdd=async()=>{const t=await dlg('Reminder',{input:1,ph:'Vet visit, flea meds…'});if(!t||!t.trim())return;const d=await dlg('When? (optional)',{input:1,ph:'Dec 20'});PT().rem.push({t:t.trim(),d:(d||'').trim()});save();render()};
 A.ptRemX=el=>{PT().rem.splice(+el.dataset.i,1);save();render()};
 A.ptSupLow=el=>{const s=PT().sup[+el.dataset.i];s.low=s.low?0:1;save();render()};
@@ -5792,19 +5797,19 @@ A.ptVet=async()=>{const i=await dlg('Which cat? Type 1 Orange A, 2 Orange B, 3 T
 A.ptPhX=async el=>{if(await dlg('Remove this photo?',{ok:'Remove',bad:1})){PT().ph.splice(+el.dataset.i,1);save();render()}};
 document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-ptph]')&&el.files[0]){const d=await imgToData(el.files[0],700,.7);if(d){PT().ph.push(d);save();render();toast('Photo added')}}});
 /* ---- Settings card ---- */
-A.ptSet=el=>{const p=PT(),k=el.dataset.k,v=el.dataset.v;if(k==='room'){p.rooms[v]=p.rooms[v]===0?1:0;ptSpread(true)}else if(k==='sneak')p.sneak=v;else if(k==='act')p.act=v;save();render()};
+A.ptSet=el=>{const p=PT(),k=el.dataset.k,v=el.dataset.v;if(k==='room'){p.rooms[v]=v==='myroom'?(p.rooms.myroom===1?0:1):(p.rooms[v]===0?1:0);ptSpread(true)}else if(k==='sneak')p.sneak=v;else if(k==='act')p.act=v;save();render()};
 A.ptNm=el=>{PT().names[+el.dataset.i]=el.value.trim()||PG_NM[+el.dataset.i];save()};
 A.ptShuf=()=>{ptSpread(true);render();toast('Cats moved around 🐾')};
 window.ptCard=()=>{const p=PT(),ch=(k,v,l,on)=>`<button class="chip${on?' acc':''}" style="padding:6px 11px" data-a="ptSet" data-k="${k}" data-v="${v}">${l}</button>`;
   return card('Pets','',`<div class="setr" data-a="ptTog" data-k="on" style="cursor:pointer"><span>Show pets<br><small class="mut">4 cats roam your rooms</small></span>${clSw(p.on)}</div>
-  <div class="setr"><span>Rooms they live in</span><span style="display:flex;gap:5px">${ch('room','closet','Closet',p.rooms.closet!==0)}${ch('room','lounge','Lounge',p.rooms.lounge!==0)}${ch('room','notebooks','Notebooks',p.rooms.notebooks!==0)}</span></div>
-  <div class="setr"><span>Prayer closet sneak-ins</span><span style="display:flex;gap:5px">${[['off','Off'],['rare','Rare'],['sometimes','Often']].map(([v,l])=>ch('sneak',v,l,p.sneak===v)).join('')}</span></div>
+  <div class="setr"><span>Rooms they live in</span><span style="display:flex;gap:5px">${ch('room','closet','Closet',p.rooms.closet!==0)}${ch('room','lounge','Lounge',p.rooms.lounge!==0)}${ch('room','notebooks','Notebooks',p.rooms.notebooks!==0)}${window.rmMine&&rmMine()?ch('room','myroom','My room',p.rooms.myroom===1):''}</span></div>
+  <div class="setr"><span>My room sneak-ins<br><small class="mut">Also in the Prayer closet</small></span><span style="display:flex;gap:5px">${[['off','Off'],['rare','Rare'],['sometimes','Often']].map(([v,l])=>ch('sneak',v,l,p.sneak===v)).join('')}</span></div>
   <div class="setr"><span>Activity level</span><span style="display:flex;gap:5px">${[['calm','Calm'],['normal','Normal'],['playful','Playful']].map(([v,l])=>ch('act',v,l,p.act===v)).join('')}</span></div>
   ${[0,1,2,3].map(i=>`<div class="setr"><span>Cat ${i+1}</span><input data-ch="ptNm" data-i="${i}" value="${esc(ptName(i))}" style="max-width:55%;font-size:16px"></div>`).join('')}
   <div class="setr"><span><button class="cl-pill" style="margin:0" data-a="ptShuf">Move the cats around</button></span></div>
   ${ptCredit()}`)};
 /* ---- hooks ---- */
-const _ptRender=render;render=function(){const r=_ptRender.apply(this,arguments);try{if(S){ptSpread(false)}if(PG_H&&PG_H.run)PG_H.run.paused=!document.getElementById('nbhang');if(document.getElementById('nbhang'))pgHangMount();ptPrayer();ptCloset();ptFaces()}catch(e){console.error(e)}return r};
+const _ptRender=render;render=function(){const r=_ptRender.apply(this,arguments);try{if(S){ptSpread(false)}if(PG_H&&PG_H.run)PG_H.run.paused=!document.getElementById('nbhang');if(document.getElementById('nbhang'))pgHangMount();ptPrayer();ptMyRoom();ptCloset();ptFaces()}catch(e){console.error(e)}return r};
 (function(){const st=document.createElement('style');st.textContent=`.pgav1{display:inline-block;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle}.pgav1 img{width:100%;height:100%;object-fit:cover;display:block}
 .pgwho{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 0;background:none;border:0;color:inherit}.pgwho span:nth-child(2){flex:1;display:flex;flex-direction:column}
 .pgcare{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pgcare button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;background:var(--sub);border:0;color:inherit;font-size:12px}.pgcare button span{font-size:20px}.pgcare button.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);font-weight:600}
@@ -6521,7 +6526,7 @@ const RM_CATS=[['Windows & doors',[['win','Window','w'],['bigwin','Wide window',
  ['Furniture',[['bed','Bed','f'],['sofa','Sofa','f'],['chair','Chair','f'],['table','Table','f'],['stool','Stool','f'],['dresser','Dresser','f'],['shelf','Bookshelf','f'],['desk','Desk','f'],['mirror','Mirror','w']]],
  ['Rugs & wall art',[['rround','Round rug','r'],['rrect','Rug','r'],['pic','Picture','w'],['clock','Clock','w'],['poster','Poster','w'],['cross','Cross','w'],['fairy','Fairy lights','w']]],
  ['Appliances',[['tv','TV','f'],['fridge','Fridge','f'],['lamp','Floor lamp','f'],['plant','Plant','f'],['fan','Fan','f'],['spk','Speaker','f']]],
- ['Trinkets',[['candle','Candle','t'],['vase','Vase','t'],['bible','Bible','t'],['globe','Snow globe','t'],['mbox','Music box','t']]]];
+ ['Trinkets',[['candle','Candle','t'],['vase','Vase','t'],['bible','Bible','t'],['globe','Snow globe','t'],['mbox','Music box','t'],['pframe','Photo frame','t']]]];
 const RM_LAMPS=['lamp','candle','fairy'];
 const rmDef=k=>{for(const [,l] of RM_CATS){const x=l.find(y=>y[0]===k);if(x)return x}return k==='photo'?['photo','Picture','w']:k==='gen'?['gen','Made item','f']:k==='cust'?['cust','Shape','f']:null};
 const rmKind=it=>it.k==='gen'?(it.wl?'w':'f'):it.k==='cust'?(it.wl?'w':'f'):(rmDef(it.k)||[0,0,'f'])[2];
@@ -6605,7 +6610,11 @@ function rm3Init(cv){const T=RM3.T,R=new T.WebGLRenderer({canvas:cv,antialias:tr
  const bbM=new T.MeshStandardMaterial({color:'#f3f0ea',roughness:.7}),b1=new T.Mesh(new T.BoxGeometry(E,.1,.04),bbM),b2=new T.Mesh(new T.BoxGeometry(E,.1,.04),bbM);b1.position.set(CX,.05,O+.02);b2.rotation.y=Math.PI/2;b2.position.set(O+.02,.05,CX);
  const hemi=new T.HemisphereLight('#ffffff','#7a6a5a',1.4),sun=new T.DirectionalLight('#fff4e0',2.4);sun.position.set(3,5,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const sc=sun.shadow.camera;sc.left=-5;sc.right=5;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=14;sun.shadow.bias=-.0004;
  const items=new T.Group();scene.add(fl,bk,lf,b1,b2,hemi,sun,items);
- Object.assign(RM3,{R,scene,cam,wallM,floorM,hemi,sun,items,anim:[],lights:[]});}
+ Object.assign(RM3,{R,scene,cam,wallM,floorM,hemi,sun,items,anim:[],lights:[]});RM3.po={S:scene,render(){RM3.dirty=1}}}
+/* spots where cats can rest in your room */
+function rmSpots(){const sp=[],P=['sit','loaf','stand','sit','loaf','sleep'],its=RM().items.filter(i=>!rmIsWall(i));let n=0;for(let x=-1.9;x<=1.95;x+=.95)for(let z=-1.9;z<=1.95;z+=.95){const bad=its.some(o=>{const r=({bed:1.05,sofa:1.1,rround:1.1,rrect:1.0}[o.k]||.55)*(o.s||1);return !['rround','rrect'].includes(o.k)&&Math.hypot((o.x||0)-x,(o.z||0)-z)<r});if(!bad)sp.push({p:[x,0,z],ry:((n*2.3)%6.28)-3.14,pose:P[n%P.length],sc:.95});n++}
+ its.forEach(o=>{if(o.k==='bed')sp.push({p:[o.x||0,.66*(o.s||1),(o.z||0)+.2],f:[o.x||0,(o.z||0)+1.3],ry:.3,pose:'sleep',sc:.9});if(o.k==='sofa')sp.push({p:[o.x||0,.45*(o.s||1),o.z||0],f:[o.x||0,(o.z||0)+1],ry:0,pose:'loaf',sc:.9})});
+ if(sp.length<4)sp.push({p:[0,0,1.5],ry:0,pose:'sit',sc:.95},{p:[1,0,1],ry:-.5,pose:'loaf',sc:.95});return sp}
 function rm3Resize(w,h){if(!RM3.R||!w||!h)return;RM3.R.setSize(w,h,false);RM3.cam.aspect=w/h;RM3.cam.updateProjectionMatrix();RM3.dist=w/h<.8?7.2:6;RM3.dirty=1}
 function rm3Env(){if(!RM3.R)return;const r=RM(),T=RM3.T,night=rmNight(),b=r.bright||1;
  RM3.wallM.color.set(r.wall||RM_WALLS[0]);const f=rmFloor(),fc=r.fcol||f[2];RM3.floorM.map=rm3Tex(f[0],fc);RM3.floorM.needsUpdate=true;
@@ -6618,6 +6627,8 @@ function rm3Place(g,it){const wl=rmIsWall(it);g.rotation.set(0,0,0);g.scale.setS
 function rm3Top(it,x,z){let y=0;const TOP={dresser:.8,desk:.75,table:.72,stool:.45,shelf:.65,tv:0,bed:.68};RM().items.forEach(o=>{if(o===it||!TOP[o.k])return;const rr=(o.k==='table'?.55:o.k==='bed'?.8:.6)*(o.s||1);if(Math.hypot((o.x||0)-x,(o.z||0)-z)<rr)y=Math.max(y,TOP[o.k]*(o.s||1))});return y}
 function rm3Build(it){const T=RM3.T,M=RM3.M,g=new T.Group();g.userData.id=it.id;let inner;
  if(it.k==='photo'){inner=new T.Group();const fr=new T.Mesh(new T.BoxGeometry(.9,.7,.05),new T.MeshStandardMaterial({color:it.col||'#3a2d24',roughness:.7}));fr.position.y=.35;fr.castShadow=true;const pm=new T.MeshStandardMaterial({color:'#ccc',roughness:.6});const pl=new T.Mesh(new T.PlaneGeometry(.8,.6),pm);pl.position.set(0,.35,.03);inner.add(fr,pl);
+  if(it.img){let t=RM3.ph[it.id];if(!t||t.src!==it.img){t=RM3.ph[it.id]={src:it.img,t:new T.TextureLoader().load(it.img,()=>{RM3.dirty=1})};t.t.colorSpace=T.SRGBColorSpace}pm.map=t.t;pm.color.set('#fff')}}
+ else if(it.k==='pframe'){inner=new T.Group();const fg=new T.Group(),fc=it.col||'#b8935a';const fr=new T.Mesh(new T.BoxGeometry(.34,.42,.03),new T.MeshStandardMaterial({color:fc,roughness:.6}));fr.castShadow=true;const pm=new T.MeshStandardMaterial({color:'#d9d4cc',roughness:.6}),pl=new T.Mesh(new T.PlaneGeometry(.27,.35),pm);pl.position.z=.02;const lg=new T.Mesh(new T.BoxGeometry(.04,.3,.02),new T.MeshStandardMaterial({color:fc,roughness:.6}));lg.position.set(0,-.03,-.04);lg.rotation.x=.45;fg.add(fr,pl,lg);fg.position.y=.22;fg.rotation.x=-.12;inner.add(fg);
   if(it.img){let t=RM3.ph[it.id];if(!t||t.src!==it.img){t=RM3.ph[it.id]={src:it.img,t:new T.TextureLoader().load(it.img,()=>{RM3.dirty=1})};t.t.colorSpace=T.SRGBColorSpace}pm.map=t.t;pm.color.set('#fff')}}
  else if(it.k==='cust'){const w=it.dm[0],h=it.dm[1],d=it.dm[2],c=it.col||'#8fb7a0',s=it.sh;let geo;if(s==='ball')geo=new T.SphereGeometry(.5,24,18);else if(s==='round')geo=new T.CylinderGeometry(.5,.5,1,28);else if(s==='cone')geo=new T.ConeGeometry(.5,1,28);else geo=new T.BoxGeometry(1,1,1);const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.7}));m.castShadow=m.receiveShadow=true;m.scale.set(w,h,d);m.position.y=h/2;inner=new T.Group();inner.add(m)}
  else if(it.k==='gen'){inner=new T.Group();(it.parts||[]).forEach(p=>{let geo;if(p.s==='cyl')geo=new T.CylinderGeometry(p.w/2,p.w/2,p.h,20);else if(p.s==='sph')geo=new T.SphereGeometry(p.w/2,18,14);else if(p.s==='cone')geo=new T.ConeGeometry(p.w/2,p.h,20);else geo=new T.BoxGeometry(p.w,p.h,p.d);const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:it.col||p.c,roughness:.7}));m.castShadow=m.receiveShadow=true;m.position.set(p.x,p.y+(p.s==='sph'?0:p.h/2)+(p.s==='sph'?p.w/2:0),p.z);inner.add(m)})}
@@ -6671,17 +6682,18 @@ function rm3Pointer(cv){const T=RM3.T,ray=new T.Raycaster(),pm=new T.Vector2();l
   if(d.mv<6&&e.type==='pointerup'){if(UI.rmed){UI.rmsel=d.it?d.it.id:null;render()}else if(d.it&&d.it.lk)A.rmGo({dataset:{v:d.it.lk}})}};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
 /* ---- edit panel ---- */
+const rmWh=(v,ch,on)=>`<label class="rmwh" aria-label="Colour wheel"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(v||'')?v:'#8fb7a0'}" data-ch="${ch}">${on?`<i style="background:${v}"></i>`:''}</label>`;
 const rmSel=()=>RM().items.find(x=>x.id===UI.rmsel);
 const rmc=(on,a,extra,txt,st)=>`<button class="rmc${on?' on':''}" data-a="${a}" ${extra||''}${st?` style="${st}"`:''}>${txt}</button>`;
 function rmEditHTML(){const r=RM(),cat=UI.rmcat||RM_CATS[0][0],sel=rmSel(),mk=cat==='__mk';
  const list=(RM_CATS.find(c=>c[0]===cat)||RM_CATS[0])[1];const wl=sel&&rmIsWall(sel),isL=sel&&(RM_LAMPS.includes(sel.k)||sel.lamp);
- const bar=sel?`<div class="rmbar"><b style="font-size:.85em;margin-right:2px">${esc(rmItName(sel))}</b>${rmc(0,'rmSz','data-d="1"','Bigger')}${rmc(0,'rmSz','data-d="-1"','Smaller')}${wl?'':rmc(0,'rmTurn','','Turn')}<label class="rmc">Colour<input type="color" value="${/^#[0-9a-f]{6}$/i.test(sel.col||'')?sel.col:'#8fb7a0'}" data-ch="rmItCol"></label>${sel.col?rmc(0,'rmItColX','','Reset colour'):''}${RM_LAMPS.includes(sel.k)?rmc(sel.on!==false,'rmLamp','',sel.on===false?'Light off':'Light on'):''}${rmc(!!sel.lk,'rmLink','',sel.lk?'Opens: '+esc(rmTName(sel.lk)||'none'):'Opens a dashboard')}${sel.lk?rmc(0,'rmDot','','Dot '+['small','medium','large'][(sel.ds||2)-1]):''}${rmc(0,'rmDel','','Delete','color:#c0392b')}</div>`:`<div class="rmbar"><small class="mut">Tap an item to select it, then drag it to move it. Drag empty space to look around.</small></div>`;
+ const bar=sel?`<div class="rmbar"><b style="font-size:.85em;margin-right:2px">${esc(rmItName(sel))}</b>${rmc(0,'rmSz','data-d="1"','Bigger')}${rmc(0,'rmSz','data-d="-1"','Smaller')}${wl?'':rmc(0,'rmTurn','','Turn')}${rmWh(sel.col||'#8fb7a0','rmItCol',!!sel.col)}${sel.col?rmc(0,'rmItColX','','Reset'):''}${sel.k==='pframe'||sel.k==='photo'?rmc(0,'rmPhChg','','Change photo'):''}${RM_LAMPS.includes(sel.k)?rmc(sel.on!==false,'rmLamp','',sel.on===false?'Light off':'Light on'):''}${rmc(!!sel.lk,'rmLink','',sel.lk?'Opens: '+esc(rmTName(sel.lk)||'none'):'Opens a dashboard')}${sel.lk?rmc(0,'rmDot','','Dot '+['small','medium','large'][(sel.ds||2)-1]):''}${rmc(0,'rmDel','','Delete','color:#c0392b')}</div>`:`<div class="rmbar"><small class="mut">Tap an item to select it, then drag it to move it. Drag empty space to look around.</small></div>`;
  const lamps=r.items.filter(i=>RM_LAMPS.includes(i.k));
  return bar+card('Add to room',`<button class="btn sm" data-a="rmClear">Clear</button>`,`<div class="rmtabs">${RM_CATS.map(c=>rmc(c[0]===cat,'rmCat','data-v="'+esc(c[0])+'"',c[0])).join('')}${rmc(mk,'rmCat','data-v="__mk"','Make your own')}</div>`+
   (mk?`<div class="rmchips"><button class="btn sm" data-a="rmShape">Shape</button><button class="btn sm" data-a="rmPhoto">Picture from photo</button><button class="btn sm" data-a="rmGen">Describe and make</button></div><small class="mut" style="display:block;margin-top:6px">Shape: a box, ball, cone or round block in any size and colour. Describe: say what you want and it is built from shapes.</small><input type="file" accept="image/*" id="rmph" hidden>`:
   `<div class="rmchips">${list.map(x=>rmc(0,'rmAdd','data-k="'+x[0]+'"','＋ '+x[1])).join('')}</div>`))+
  card('Room','',`<div class="setr"><span>Room name</span><input data-ch="rmName" value="${esc(r.name||'')}" placeholder="My room" style="max-width:55%;font-size:16px"></div><div class="setr" style="margin-top:8px"><span>Walls</span></div><div class="rmsw">${RM_WALLS.map(c=>`<i data-a="rmWall" data-v="${c}" class="${c===r.wall?'on':''}" style="background:${c}"></i>`).join('')}<label class="rmcol${RM_WALLS.includes(r.wall)?'':' on'}" style="background:${RM_WALLS.includes(r.wall)?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':r.wall}"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(r.wall)?r.wall:'#e9d8e6'}" data-ch="rmWallC"></label></div>
- <div class="setr" style="margin-top:10px"><span>Floor</span></div><div class="rmchips">${RM_FLOORS.map(f=>rmc(r.floor===f[0],'rmFloor','data-v="'+f[0]+'"',f[1])).join('')}<label class="rmc">Colour<input type="color" value="${/^#[0-9a-f]{6}$/i.test(r.fcol||'')?r.fcol:rmFloor()[2]}" data-ch="rmFloorC"></label>${r.fcol?rmc(0,'rmFloorX','','Reset'):''}</div>
+ <div class="setr" style="margin-top:10px"><span>Floor</span></div><div class="rmchips">${RM_FLOORS.map(f=>rmc(r.floor===f[0],'rmFloor','data-v="'+f[0]+'"',f[1])).join('')}${rmWh(r.fcol||rmFloor()[2],'rmFloorC',!!r.fcol)}${r.fcol?rmc(0,'rmFloorX','','Reset'):''}</div>
  <div class="setr" style="margin-top:10px"><span>Page shows</span></div><div class="rmchips">${rmc(0,'rmMode','data-v="faith"','Faith')}${rmc(1,'rmMode','data-v="mine"','My room')}</div><small class="mut">Your Faith data stays saved.</small>`)+
  card('Lights','',`<div class="rmchips">${[['day','Day'],['night','Night'],['auto','Auto']].map(([v,l])=>rmc(r.light===v,'rmLight','data-v="'+v+'"',l)).join('')}</div>
  <div class="setr" style="margin-top:10px"><span>Brightness</span><input type="range" min="40" max="170" value="${Math.round((r.bright||1)*100)}" data-in="rmBright" style="width:55%"></div>
@@ -6700,7 +6712,10 @@ A.rmCat=el=>{UI.rmcat=el.dataset.v;render()};
 const rmNew=(o)=>{const r=RM(),n=r.items.length;const it=Object.assign({id:uid(),v3:1,s:1,ry:0,x:((n%5)-2)*.6,z:.3+((n%3)-1)*.3,y:0},o);const kd=rmKind(it);
  if(kd==='w'||kd==='d'){it.w='b';it.x=((n%3)-1)*1.3;it.z=0;it.y=kd==='d'?0:1.3}else if(kd==='t'){it.y=rm3Top(it,it.x,it.z)}
  r.items.push(it);UI.rmsel=it.id;save();render();return it};
-A.rmAdd=el=>{const d=rmDef(el.dataset.k);if(!d)return;rmNew({k:d[0]})};
+A.rmAdd=el=>{const d=rmDef(el.dataset.k);if(!d)return;const it=rmNew({k:d[0]});if(d[0]==='pframe')rmPickImg(it)};
+function rmPickImg(it){let i=document.getElementById('rmfp');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='rmfp';i.hidden=true;document.body.appendChild(i)}i.value='';RM3.fpFor=it.id;i.click()}
+A.rmPhChg=()=>{const it=rmSel();if(it)rmPickImg(it)};
+document.addEventListener('change',async e=>{const el=e.target;if(el&&el.id==='rmfp'&&el.files&&el.files[0]){const it=RM().items.find(x=>x.id===RM3.fpFor);if(!it)return;const d=await imgToData(el.files[0],700,.72);if(d){it.img=d;save();render()}else toast('Couldn’t read that photo')}});
 A.rmSz=el=>{const it=rmSel();if(!it)return;it.s=Math.max(.4,Math.min(2.6,(it.s||1)*(+el.dataset.d>0?1.15:1/1.15)));save();render()};
 A.rmTurn=()=>{const it=rmSel();if(!it)return;it.ry=((it.ry||0)+Math.PI/4)%(Math.PI*2);save();render()};
 A.rmItCol=el=>{const it=rmSel();if(!it)return;it.col=el.value;save();render()};
@@ -6735,7 +6750,7 @@ A.rmShape=()=>{const S_=[['box','Box'],['round','Round block'],['ball','Ball'],[
  sheet('Make a shape',`<div class="f"><span>Shape</span><div class="ktiles">${S_.map(([v,l],n)=>`<label class="ktile"><input type="radio" name="sh" value="${v}" ${n===0?'checked':''}><span><b>${l}</b></span></label>`).join('')}</div></div>
  <label class="f"><span>Name</span><input name="nm" placeholder="Side table"></label>
  <label class="f"><span>Width (cm)</span><input name="w" inputmode="numeric" value="60"></label><label class="f"><span>Height (cm)</span><input name="h" inputmode="numeric" value="60"></label><label class="f"><span>Depth (cm)</span><input name="d" inputmode="numeric" value="60"></label>
- <label class="f"><span>Colour</span><input type="color" name="c" value="#8fb7a0" style="height:40px"></label>
+ <div class="f"><span>Colour</span><label class="rmwh"><input type="color" name="c" value="#8fb7a0"><i style="background:#8fb7a0"></i></label></div>
  <label class="f" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="wl"><span>Hang it on a wall</span></label>`,{save:'Add',on:d=>{const n=v=>Math.max(5,Math.min(250,+v||60))/100;rmNew({k:'cust',sh:d.sh||'box',nm:(d.nm||'').trim()||'Shape',dm:[n(d.w),n(d.h),n(d.d)],col:d.c||'#8fb7a0',wl:!!d.wl});return false}})};
 A.rmPhoto=()=>{const i=document.getElementById('rmph');if(i)i.click()};
 document.addEventListener('change',async e=>{const el=e.target;if(el&&el.id==='rmph'&&el.files&&el.files[0]){const d=await imgToData(el.files[0],700,.72);if(d){rmNew({k:'photo',img:d,col:'#3a2d24',nm:'Picture'});toast('Picture added')}el.value=''}});
@@ -6757,9 +6772,9 @@ const RM_APPC=[['tiles','Stat tiles','Streak, mood, sleep, steps, workouts, calo
 const RM_MY=[['chk','Checklist','Things to tick off'],['list','List','Rows with a title and a detail'],['photos','Photo cards','A grid of pictures'],['note','Note','Free text'],['count','Counter','Count up, with an optional goal'],['num','Number','One big value you type'],['cd','Countdown','Days until a date'],['link','Links','Websites you open often'],['photo','Single photo','One picture'],['group','Group','Holds other cards, opens and closes']];
 const rmSecs=h=>String(h).split(/(?=<section class="card)/).slice(1).map(s=>{const m=s.match(/<h3>([\s\S]*?)<\/h3>/);let h=s;const bal=x=>(x.match(/<div[\s>]/g)||[]).length-(x.match(/<\/div>/g)||[]).length;while(bal(h)<0){const i=h.lastIndexOf('</div>');h=h.slice(0,i)+h.slice(i+6)}return {t:m?m[1].replace(/<[^>]*>/g,'').trim():'',h}});
 function rmAppHTML(a){try{
- if(a==='tiles'){const h=PAGES.home(),i=h.indexOf('<div class="tiles">'),j=h.indexOf('<div class="comp">',i);return i<0?'':h.slice(i,j<0?undefined:j)}
+ if(a==='tiles'){const h=(window.homeRaw||PAGES.home)(),i=h.indexOf('<div class="tiles">'),j=h.indexOf('<div class="comp">',i);return i<0?'':h.slice(i,j<0?undefined:j)}
  const pick=(h,t)=>{const x=rmSecs(h).find(y=>y.t===t);return x?x.h:''};
- if(a==='way')return pick(PAGES.home(),'The Way');if(a==='tada')return pick(PAGES.home(),'Ta-Da');if(a==='braindirt')return pick(PAGES.home(),'BrainDirt');
+ if(a==='way')return pick((window.homeRaw||PAGES.home)(),'The Way');if(a==='tada')return pick((window.homeRaw||PAGES.home)(),'Ta-Da');if(a==='braindirt')return pick((window.homeRaw||PAGES.home)(),'BrainDirt');
  if(a==='study')return pick(studyDash(),'Bible Study Guide');if(a==='prayers')return pick(studyDash(),'Prayers');if(a==='works')return pick(studyDash(),'Faith with Works');if(a==='topics')return pick(studyDash(),'Study Topics');
  if(a==='upcoming')return pick(sundayDash(),'Upcoming');if(a==='past')return pick(sundayDash(),'Past Sundays');
  }catch(e){console.error(e)}return ''}
@@ -6962,13 +6977,29 @@ A.kyCopy=el=>{const k=el.dataset.k;const t=k==='wid'?kyWid():kyGet(k);if(t)kyCop
 A.kyEdit=el=>{const k=el.dataset.k,d=KY.find(x=>x[0]===k);if(!d)return;
  sheet(d[1],`<label class="f"><span>Paste the key</span><textarea name="v" rows="3" style="font-size:16px" placeholder="${esc(d[2])}">${esc(kyGet(k))}</textarea></label><small class="mut">Leave it empty and save to remove it.</small>`,{on:f=>{const v=(f.v||'').trim();try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){toast('Couldn’t save');return}toast(v?'Saved':'Removed')}})};
 
+/* meal photo button: straight to the photo library, then the meal form with the photo filled in */
+A.mealPhoto=el=>{const d=el.dataset.d||today();let i=document.getElementById('mlph');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='mlph';i.hidden=true;document.body.appendChild(i)}i.value='';i.dataset.d=d;i.click()};
+document.addEventListener('change',async e=>{const el=e.target;if(el&&el.id==='mlph'&&el.files&&el.files[0]){const d=el.dataset.d||today(),u=await imgToData(el.files[0],900,.72);el.value='';if(!u){toast('Couldn’t read that photo. Try another one.');return}openCol('meal',null,{date:d,photo:u})}});
+
+/* ===== Home: pin which cards show (Mood … Week plan). Verse, Streak and Fun fact stay. ===== */
+const HP=[['mood','Mood'],['sleep','Sleep'],['steps','Steps'],['workouts','Workouts'],['cal','Calories'],['way','The Way'],['tada','Ta-Da'],['braindirt','BrainDirt'],['plan','Week plan']];
+const hpOn=k=>{const h=(S.set&&S.set.hp)||{};return h[k]!==0};
+window.homeRaw=PAGES.home;
+function hpCut(h,title){/* remove one <section class="card"> by its title */const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));if(i<0)return h;const j=h.indexOf('</section>',i);return j<0?h:h.slice(0,i)+h.slice(j+10)}
+PAGES.home=function(){let h=homeRaw.apply(this,arguments);try{
+ ['mood','sleep','steps','workouts','cal'].forEach(k=>{if(!hpOn(k))h=h.replace(new RegExp('<button class="tile"[^>]*data-k="'+k+'"[\\s\\S]*?</button>'),'')});
+ if(!hpOn('way'))h=hpCut(h,'The Way');if(!hpOn('tada'))h=hpCut(h,'Ta-Da');if(!hpOn('braindirt'))h=hpCut(h,'BrainDirt');if(!hpOn('plan'))h=hpCut(h,'Week plan');
+ h+=`<div style="text-align:center;margin:4px 0 10px"><button class="more-r" data-a="homePin">Pin cards to Home ›</button></div>`}catch(e){console.error(e)}return h};
+A.homePin=()=>sheet('Pin cards to Home',`<small class="mut" style="display:block;margin-bottom:6px">Choose what shows on your Home page. Your verse, streak and fun fact always stay.</small>`+HP.map(([k,l])=>`<label style="display:flex!important;flex-direction:row;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)"><input type="checkbox" name="${k}" ${hpOn(k)?'checked':''} style="width:22px;height:22px;flex:none;margin:0"><span style="font-size:16px;color:var(--txt);text-transform:none;letter-spacing:0;font-weight:500">${l}</span></label>`).join(''),{save:'Save',on:d=>{S.set=S.set||{};const h=S.set.hp={};HP.forEach(([k])=>{h[k]=d[k]?1:0})}});
+window.hpCard=()=>card('Home cards','',`<div class="setr" data-a="homePin" style="cursor:pointer"><span>Pin cards to Home<br><small class="mut">${HP.filter(x=>hpOn(x[0])).length} of ${HP.length} showing</small></span><span class="mut">›</span></div>`);
+
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const SG_MAP={'About this version':'look','Time zone':'look','Profile':'look','Design':'look','Health sync':'sync','Sync (Dropbox)':'sync','Widgets':'sync','Meal photo AI':'ai','Ask & Eating guide':'ai','Period countdown':'media','Videos':'media','Data safety':'data','Danger zone':'data'};
 const _sgPrev=PAGES.settings;
 PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),head=parts[0],cards=parts.slice(1);
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
- const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());
+ const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
  const D={
