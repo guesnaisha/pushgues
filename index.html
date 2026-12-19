@@ -715,7 +715,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.63.0';
+const APP_VER='2.63.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -6584,7 +6584,7 @@ async function ntSubscribe(){const u=await ntServer();if(!u)return 'Notification
  return ''}
 A.ntMaster=async el=>{if(ntDevOn()){try{await ntPost('/unreg',{id:ntId()})}catch(e){}try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();s&&await s.unsubscribe()}catch(e){}lsd('pg_nton');lsd('pg_ntsub');render();return}
  toast('Turning on…');const err=await ntSubscribe();if(err){UI.ntMsg=err;toast(err.length>60?'Couldn’t turn on':err)}else{UI.ntMsg='';await ntSync(1);toast('Notifications on')}render()};
-A.ntTest=async()=>{try{const r=await ntPost('/test',{id:ntId()});toast(r&&r.ok?'Sent. It should arrive in a few seconds.':'Couldn’t send. Open Settings and try again.')}catch(e){toast('Couldn’t reach the server')}};
+A.ntTest=async()=>{try{const r=await ntPost('/test',{id:ntId()});if(r&&r.ok)toast('Sent. It should arrive in a few seconds.');else{const m=r&&r.err==='unknown'?'This phone isn’t registered yet. Turn the switch off and on.':'Push service said '+((r&&r.status)||'no reply')+(r&&r.reason?' · '+String(r.reason).slice(0,90):'');UI.ntMsg=m;toast('Couldn’t send');render()}}catch(e){toast('Couldn’t reach the server')}};
 A.ntSw=el=>{const k=el.dataset.k,n=NT();const c=NT_CAT().find(x=>x.k===k);if(c){n.st[k]=ntOn(c)?0:1}else n.st['x_'+k]=n.st['x_'+k]===0?1:0;save();render();ntSoon()};
 A.ntTime=el=>{const k=el.dataset.k,c=NT_CAT().find(x=>x.k===k);if(!c)return;const L=ntLearn(c);
  sheet(c.l,`<label class="f">Time<input type="time" name="t" value="${ntT(L.h)}"></label><p class="mut" style="font-size:.85em">${NT().adj[k]!=null?'Set by you.':L.learned?'Based on when you usually do this.':'Default time. It adjusts to your habits after a few days.'}</p>${NT().adj[k]!=null?'<button type="button" class="btn ghost sm" data-a="ntAuto" data-k="'+k+'">Back to automatic</button>':''}`,{on:d=>{const m=ntParse(d.t);if(m!=null){NT().adj[k]=m;save();ntSoon()}}})};
