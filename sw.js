@@ -1,5 +1,5 @@
-/*v2.64.1*/const C='pushgues-v2641';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest']).catch(()=>{})))});
+/*v2.66.0*/const C='pushgues-v2660';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest']).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
-self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={t:'PushGues',b:e.data?e.data.text():''}}e.waitUntil(self.registration.showNotification(d.t||'PushGues',{body:d.b||'',tag:d.k||'pg'}))});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={t:'PushGues',b:e.data?e.data.text():''}}const h=new Date().getHours(),gr=h<5?'Hello':h<12?'Good morning':h<18?'Good afternoon':'Good evening';e.waitUntil(self.registration.showNotification(!d.t||d.t==='PushGues'?gr:d.t,{body:d.b||'',tag:d.k||'pg'}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow('./')}))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{const c2=r.clone();caches.open(C).then(c=>c.put(e.request,c2));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('index.html'))))});
