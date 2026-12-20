@@ -695,9 +695,11 @@ input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-famil
 .hps{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:8px 0 0}
 .hpk{display:flex!important;flex-direction:row;align-items:center;gap:12px;padding:10px 0;font-size:15px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt)}.hpk input{width:22px;height:22px;flex:none;margin:0}
 .imgf .pgcam{margin:0}.pgcam{display:inline-flex;align-items:center;position:relative;border:1px solid var(--line);background:var(--sub);color:var(--txt);border-radius:99px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;flex:none;margin-left:6px;white-space:nowrap}.pgcam input[type=file]{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;font-size:16px!important;padding:0;margin:0;max-width:none!important}
-#qafab{position:fixed;right:14px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:30px;line-height:1;display:none;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0 0 3px}
+#qafab{border-radius:22px 0 0 22px!important;position:fixed;right:58px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:30px;line-height:1;display:none;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:0 0 3px}
 .qag{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qab{border:1px solid var(--line);background:var(--sub);color:var(--txt);border-radius:16px;padding:16px 10px;font-size:15px;font-weight:600}
 .rcr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rcr:first-of-type{border-top:0}
+#usfab{border-radius:0 22px 22px 0!important}
+.qa[data-s=mealQuick] button{width:42px;height:42px;padding:0;flex:none;align-self:center}
 </style>
 </head>
 <body>
@@ -748,7 +750,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.69.0';
+const APP_VER='2.69.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2016,7 +2018,7 @@ function mealDash(){
   const hT=t=>t?fmtTime(t).replace(':00','').replace(' AM',' am').replace(' PM',' pm'):'';
   return `<section class="card hfc"><div class="hfr">${ring(goal?cal/goal:0,goal&&cal>goal)}<div class="hfrt"><b>${goal?Math.abs(Math.round(goal-cal)):Math.round(cal)}</b><small>${goal?(cal>goal?'over':'left'):'eaten'}</small></div></div>
     <div class="hfst">${st('Eaten',Math.round(cal))}<div><small>Goal</small><button class="lnk" data-a="calGoal">${goal||'set'}</button></div>${st('Protein',Math.round(pr)+'g')}${st('Fiber',Math.round(fb)+'g')}${st('Sugar',Math.round(sg)+'g')}</div></section>
-  <form class="qa" data-s="mealQuick" style="margin-bottom:8px;flex-wrap:wrap;row-gap:8px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences" style="flex:1 1 100%"><input name="cal" type="number" inputmode="numeric" placeholder="Calories" style="flex:1 1 0;min-width:0"><input type="hidden" name="protein"><input type="hidden" name="fiber"><input type="hidden" name="sugar"><button type="button" class="ghost" data-a="mealPhoto" data-d="${d}" aria-label="Add meal from photo library" title="Add meal with photo">📷</button><button type="button" class="ghost" data-a="qAI" aria-label="Estimate calories" title="Estimate calories">🪷</button><button aria-label="Add">＋</button></form>
+  <form class="qa" data-s="mealQuick" style="margin-bottom:8px;flex-wrap:nowrap;gap:6px"><input name="name" id="qfood" placeholder="Quick add food" autocomplete="off" autocapitalize="sentences" style="flex:1 1 0;min-width:0"><input name="cal" type="number" inputmode="numeric" placeholder="Cal" style="flex:0 0 64px;width:64px;min-width:0;padding-left:8px;padding-right:8px"><input type="hidden" name="protein"><input type="hidden" name="fiber"><input type="hidden" name="sugar"><button type="button" class="ghost" data-a="mealPhoto" data-d="${d}" aria-label="Add meal from photo library" title="Add meal with photo">📷</button><button type="button" class="ghost" data-a="qAI" aria-label="Estimate calories" title="Estimate calories">🪷</button><button aria-label="Add">＋</button></form>
   <div id="fsug" class="fsug" hidden></div>
   <div class="mty">${['Breakfast','Lunch','Dinner','Snack'].map(x=>`<button type="button" class="${(UI.mealTy||mealGuess())===x?'on':''}" data-a="mealTy" data-v="${x}">${MEMO[x]} ${x}</button>`).join('')}</div>
   <div class="hfrow"><section class="card hfw"><div class="hfh"><b>WATER</b><span>${water}/${WG}</span></div><div class="hfd">${[...Array(WG)].map((_,i)=>`<button type="button" class="${i<water?'on':''}" data-a="water" data-n="${i+1}" aria-label="${i+1} glasses">💧</button>`).join('')}</div></section>
