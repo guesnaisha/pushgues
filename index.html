@@ -763,7 +763,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.71.1';
+const APP_VER='2.72.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7203,7 +7203,7 @@ A.trSet=el=>{TRD[el.dataset.w]=el.dataset.v;PLCB=null;tripSheet()};
 A.trBack=()=>{PLCB=null;tripSheet()};
 A.trSave=()=>{trRead();const t=TRD;if(t.on&&!t.pid)return toast('Choose where you’re going');if(t.days.length)t.dt='';const L=TRS(),i=L.findIndex(x=>x.rid===t.rid);if(i>=0)L[i]=Object.assign(L[i],t);else L.push(Object.assign({id:uid()},t));save();tripSync();closeSheet();render();toast('Trip saved')};
 A.trDel=async()=>{if(!await askOk('Remove the trip from this routine? The routine stays.','Remove'))return;S.trips=TRS().filter(x=>x.rid!==TRD.rid);save();tripSync();closeSheet();render()};
-{const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);return `<button class="btn ghost sm" data-a="tripEdit" data-id="${id}">${t&&t.on?'Trip ✓':'Trip'}</button>${t&&t.on?`<button class="btn sm" data-a="goOpen" data-id="${id}">Go</button>`:''}${m}`})}}
+{const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);const on=t&&t.on&&plOf(t.pid);return `<button class="btn ghost sm" data-a="tripEdit" data-id="${id}">${on?'Trip ✓':'Trip'}</button>${on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Start'}</button>`:m}`})}}
 
 /* --- Go mode --- */
 let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
@@ -7282,9 +7282,10 @@ async function goMap(){const G=GO;if(!G||!G.eta)return;const t=TRS().find(x=>x.i
 if(GO)setTimeout(()=>{try{goStart();goEta()}catch(e){}},600);
 
 /* --- Home: today's trip card, equal-height cards, Fun fact last --- */
-function trHomeCard(){const now=Date.now(),L=TRS().filter(t=>t.on&&plOf(t.pid)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&x.at-now<20*36e5).sort((a,b)=>a.at-b.at);if(!L.length)return '';
+function trHomeCard(){const now=Date.now(),L=TRS().filter(t=>t.on&&plOf(t.pid)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&(x.at-now<20*36e5||(GO&&GO.rid===x.t.rid))).sort((a,b)=>a.at-b.at);if(!L.length)return '';
  return `<section class="card"><div class="ch"><h3>Getting ready</h3></div>${L.slice(0,2).map(({t,at})=>{const r=S.routines.find(x=>x.id===t.rid);if(!r)return '';const rm=sum(parseSteps(r.steps),s=>s.m),dm=(t.lastDur||0)*1000,lb=at-dm-(t.buf||0)*6e4;return `<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${esc(plName(t.pid))} · be there ${fT(at)}${t.lastDur?' · leave by '+fT(lb)+' (est.)':''}</span></div><button class="btn sm" data-a="goOpen" data-id="${t.rid}">${GO&&GO.rid===t.rid?'Open':'Go'}</button></div>`}).join('')}</section>`}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{
+ if(typeof RR!=='undefined'&&RR){const rc=routineDash();if(rc&&rc.indexOf('<section')>=0){const v=h.indexOf('</section>');h=v>=0?h.slice(0,v+10)+rc+h.slice(v+10):rc+h}}
  const c=trHomeCard();let foot=h.lastIndexOf('<div style="text-align:center;margin:4px 0 10px">');if(c){if(foot<0)foot=h.length;h=h.slice(0,foot)+c+h.slice(foot)}
  const lo=h.toLowerCase(),i0=lo.indexOf('fun fact');if(i0>=0){const a=h.lastIndexOf('<section',i0),b=h.indexOf('</section>',i0);if(a>=0&&b>0){const piece=h.slice(a,b+10);h=h.slice(0,a)+h.slice(b+10)+piece}}
  const FT='<div style="text-align:center;margin:4px 0 10px">',f2=h.lastIndexOf(FT);if(f2>=0){const e2=h.indexOf('</div>',f2);if(e2>0){const foot2=h.slice(f2,e2+6);h=h.slice(0,f2)+h.slice(e2+6)+foot2}}
