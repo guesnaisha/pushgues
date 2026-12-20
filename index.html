@@ -700,6 +700,19 @@ input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-famil
 .rcr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rcr:first-of-type{border-top:0}
 #usfab{border-radius:0 22px 22px 0!important}
 .qa[data-s=mealQuick] button{width:42px;height:42px;padding:0;flex:none;align-self:center}
+#goov{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--txt);overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+.goh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.goh b{flex:1;text-align:center;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gor{position:relative;width:min(70vw,240px);aspect-ratio:1;margin:6px auto}.gor svg{position:absolute;inset:0;width:100%;height:100%}.gor>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
+.gol{font-size:12px;color:var(--mut);margin-bottom:2px}.got{font-size:40px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.05}.gos{font-size:12px;color:var(--mut);margin-top:4px}
+.goseg{display:flex;gap:3px;margin:10px 0 4px}.goseg i{height:12px;border-radius:6px;display:block;background:var(--line);min-width:6px}.goseg i.d{background:var(--acc)}.goseg i.cu{background:#e0a24a}.goseg i.tr{background:#4a7fd0}
+.golb{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:10px}
+.goc .gon{font-size:22px;font-weight:700}.goc .gor2{font-size:15px;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.gomap{border-radius:16px;overflow:hidden;margin:10px 0;display:none;border:1px solid var(--line)}.gomap img{display:block;width:100%;height:auto}
+.goeta{margin:6px 0 10px;font-size:14px}.gp{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}.gp.ok{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}.gp.mid{background:#3a2f17;color:#e0a24a}
+.gob{display:flex;gap:8px}.gob .btn{flex:1}
+#gomini{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;max-width:calc(100vw - 140px);border:0;border-radius:99px;padding:10px 16px;color:#04110c;font-size:14px;display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.3)}#gomini span{font-size:11px;opacity:.8;font-weight:500}#gomini b{font-weight:700;font-variant-numeric:tabular-nums}
+.trd{display:flex;gap:6px;flex-wrap:wrap}.trp{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:99px;min-width:40px;padding:8px 14px;font-size:14px}.trp.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.rmgrid{align-items:stretch}.rmcell{display:flex;flex-direction:column}.rmcell>section.card,.rmcell>.card{flex:1}
 </style>
 </head>
 <body>
@@ -7025,12 +7038,13 @@ PAGES.home=function(){let h=homeRaw.apply(this,arguments);try{
  ['mood','sleep','steps','workouts','cal'].forEach(k=>{if(!hpOn(k))h=h.replace(new RegExp('<button class="tile"[^>]*data-k="'+k+'"[\\s\\S]*?</button>'),'')});
  const cust=!!((S.set&&S.set.hpo)||[]).length,pc={};
  HP_B.forEach(([k,t])=>{if(!hpOn(k)||cust){const r=hpTake(h,t);h=r.h;pc[k]=r.piece}});
- let add='';if(cust)hpList().forEach(it=>{add+=it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2))});else hpX().forEach(id=>{add+=hpPiece(id)});
+ let add='';const hz=(S.set&&S.set.hps)||{},cell=(id,pc2)=>pc2?`<div class="rmcell${hz[id]?'':' full'}">${pc2}</div>`:'';if(cust)hpList().forEach(it=>{add+=cell(it.id,it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2)))});else hpX().forEach(id=>{add+=cell('x:'+id,hpPiece(id))});if(add)add='<div class="rmgrid">'+add+'</div>';
  h+=add+`<div style="text-align:center;margin:4px 0 10px"><button class="more-r" data-a="homePin">Pin and arrange cards ›</button></div>`}catch(e){console.error(e)}return h};
 const hpEsc=s=>String(s).replace(/"/g,'&quot;');
-function hpListHTML(){const L=hpList();return L.length?L.map((x,i)=>`<div class="hpr"><span class="hpt"><b>${esc(x.t)}</b><small class="mut">${esc(x.pl)}</small></span><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="1" aria-label="Move down" ${i<L.length-1?'':'disabled'}>▼</button><button type="button" class="hpb" data-a="hpRm" data-id="${hpEsc(x.id)}" aria-label="Remove from Home">✕</button></div>`).join(''):'<small class="mut">Nothing extra pinned yet. Tick cards below.</small>'}
+function hpListHTML(){const L=hpList();return L.length?L.map((x,i)=>`<div class="hpr"><span class="hpt"><b>${esc(x.t)}</b><small class="mut">${esc(x.pl)}</small></span><button type="button" class="hpb" style="width:auto;padding:0 10px;font-size:12px" data-a="hpSz" data-id="${hpEsc(x.id)}" aria-label="Card size">${((S.set&&S.set.hps)||{})[x.id]?'Half':'Full'}</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="1" aria-label="Move down" ${i<L.length-1?'':'disabled'}>▼</button><button type="button" class="hpb" data-a="hpRm" data-id="${hpEsc(x.id)}" aria-label="Remove from Home">✕</button></div>`).join(''):'<small class="mut">Nothing extra pinned yet. Tick cards below.</small>'}
 function hpRefresh(){const b=document.getElementById('hplist');if(b)b.innerHTML=hpListHTML();document.querySelectorAll('#sheet details[data-hpg]').forEach(d=>{const n=d.querySelectorAll('input:checked').length,c=d.querySelector('.hpn');if(c)c.textContent=n?n+' on Home':''});window.__hpD=1;save()}
 A.hpMv=el=>{const id=el.dataset.id,d=+el.dataset.d,L=hpList().map(x=>x.id),i=L.indexOf(id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];S.set.hpo=L;hpRefresh()};
+A.hpSz=el=>{S.set.hps=S.set.hps||{};const id=el.dataset.id;S.set.hps[id]=S.set.hps[id]?0:1;if(!(S.set.hpo||[]).length)S.set.hpo=hpList().map(x=>x.id);hpRefresh()};
 A.hpRm=el=>{const id=el.dataset.id;if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=0}else S.set.hpx=hpX().filter(x=>x!==id.slice(2));document.querySelectorAll('#sheet input[data-hid]').forEach(i=>{if(i.dataset.hid===id)i.checked=false});hpRefresh()};
 A.hpTg=el=>{const id=el.dataset.hid;S.set=S.set||{};if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=el.checked?1:0}else{const x=id.slice(2),a=hpX().filter(y=>y!==x);if(el.checked)a.push(x);S.set.hpx=a}hpRefresh()};
 A.hpDone=()=>A.closeSheet();
@@ -7109,13 +7123,180 @@ window.gsStatus=()=>{if(!gHas())return '';let w=null,l=[];try{w=JSON.parse(lsg('
  ${l.length?`<div style="margin-top:6px;font-size:.82em" class="mut">${l.map(x=>esc(x.m)+' · '+gsAgo(x.t)).join('<br>')}</div>`:''}
  <button class="btn ghost sm block" style="margin-top:8px" data-a="gsUndo">Go back to before last sync</button></div>`};
 
+/* ===== Timer sounds, saved places, getting-ready trips, Go mode ===== */
+/* --- sounds (synthesised, no files) --- */
+const SND_L=[['chime','Chime'],['bell','Bell'],['marimba','Marimba'],['soft','Soft'],['beep','Beep'],['alarm','Alarm']];
+const sndS=()=>{S.set=S.set||{};const s=S.set.snd=S.set.snd||{};if(s.vol==null)s.vol=.8;if(!s.step)s.step='chime';if(!s.warn)s.warn='beep';if(!s.leave)s.leave='alarm';return s};
+function sndTone(f,t0,d,type,g){const v=sndS().vol,o=AC.createOscillator(),n=AC.createGain();o.type=type||'sine';o.frequency.value=f;o.connect(n);n.connect(AC.destination);const t=AC.currentTime+t0,pk=Math.max(.0002,(g||.3)*v);n.gain.setValueAtTime(.0001,t);n.gain.exponentialRampToValueAtTime(pk,t+.02);n.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}
+function playSnd(name){const s=sndS();if(s.mute||s.vol<=0)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+ ({chime:()=>[523.25,659.25,783.99].forEach((f,i)=>sndTone(f,i*.2,.9,'sine',.35)),
+ bell:()=>[[660,.4],[990,.2],[1820,.1]].forEach(([f,g])=>sndTone(f,0,1.8,'sine',g)),
+ marimba:()=>[392,523.25,659.25,783.99].forEach((f,i)=>sndTone(f,i*.14,.35,'triangle',.45)),
+ soft:()=>{sndTone(440,0,.8,'sine',.3);sndTone(587.33,.35,1,'sine',.3)},
+ beep:()=>[0,1,2].forEach(i=>sndTone(880,i*.28,.2,'sine',.35)),
+ alarm:()=>{for(let i=0;i<8;i++)sndTone(i%2?660:880,i*.22,.2,'sawtooth',.22)}}[name]||(()=>{}))()}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate(name==='alarm'?[300,120,300,120,300]:[160,80,160])}catch(e){}}
+beep=function(){playSnd(sndS().step)};
+A.sndSel=el=>{sndS()[el.dataset.ev]=el.value;save();playSnd(el.value)};
+A.sndTest=el=>{unlockAudio();playSnd(sndS()[el.dataset.ev])};
+A.sndMute=()=>{const s=sndS();s.mute=s.mute?0:1;save();render()};
+A.sndVol=el=>{sndS().vol=Math.max(0,Math.min(1,+el.value/100));save()};
+window.sndCard=()=>{const s=sndS(),row=(ev,l)=>`<div class="setr"><span>${l}</span><span style="display:flex;gap:6px;align-items:center"><select data-ch="sndSel" data-ev="${ev}" style="max-width:110px">${SND_L.map(([k,n])=>`<option value="${k}" ${s[ev]===k?'selected':''}>${n}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-a="sndTest" data-ev="${ev}">Test</button></span></div>`;
+ return card('Timer sounds','',`<div class="setr" data-a="sndMute" style="cursor:pointer"><span>Sounds on</span>${clSw(!s.mute)}</div><div class="setr"><span>Volume</span><input type="range" min="0" max="100" value="${Math.round(s.vol*100)}" data-in="sndVol" style="width:55%"></div>${row('step','Step or timer ends')}${row('warn','Warning (10 and 5 min left)')}${row('leave','Time to leave')}<small class="mut" style="display:block;margin-top:6px">Sounds play while the app is open and your screen is on. Silent mode on iPhone mutes them.</small>`)};
+
+/* --- places and trips data --- */
+const PLS=()=>S.places=S.places||[];
+const plOf=id=>PLS().find(p=>p.id===id);
+const TRS=()=>S.trips=S.trips||[];
+const tripOf=rid=>TRS().find(t=>t.rid===rid);
+const fT=ts=>new Date(ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+async function trApi(path,body){try{return await ntPost(path,Object.assign({id:ntId()},body))}catch(e){return {err:e&&e.message==='nourl'?'nourl':'net'}}}
+const trLast=()=>{try{return JSON.parse(lsg('pg_lastpos')||'null')}catch(e){return null}};
+function trPos(){return new Promise(res=>{if(!navigator.geolocation)return res(trLast());navigator.geolocation.getCurrentPosition(p=>{const o={lng:p.coords.longitude,lat:p.coords.latitude,t:Date.now()};lss('pg_lastpos',JSON.stringify(o));res(o)},()=>res(trLast()),{enableHighAccuracy:false,maximumAge:60000,timeout:8000})})}
+function trNext(t,now){now=now||Date.now();const [h,m]=(t.arrive||'09:00').split(':').map(Number);for(let k=0;k<8;k++){const d=new Date(now);d.setDate(d.getDate()+k);d.setHours(h,m,0,0);const ts=d.getTime();if(ts<now-20*6e4)continue;if(t.dt){if(ymd(d)!==t.dt)continue}else if(t.days&&t.days.length&&!t.days.includes(d.getDay()))continue;return ts}return null}
+let trSyncT=0;
+function tripSync(){clearTimeout(trSyncT);trSyncT=setTimeout(async()=>{try{const list=[];for(const t of TRS()){if(!t.on)continue;const d=plOf(t.pid);if(!d)continue;const o=(!t.from||t.from==='cur')?trLast():plOf(t.from),r=S.routines.find(x=>x.id===t.rid);list.push({k:t.id,title:r?r.name:'your trip',d:[d.lng,d.lat],o:o?[o.lng,o.lat]:null,arrive:t.arrive,days:t.days||[],dt:t.dt||'',buf:t.buf||0,rm:r?sum(parseSteps(r.steps),s=>s.m):0,mode:t.mode||'driving'})}
+ if(list.length||lsg('pg_trsent')){await trApi('/trips',{trips:list});lss('pg_trsent',list.length?'1':'')}}catch(e){}},1500)}
+setTimeout(()=>{try{if(TRS().length){trPos().then(tripSync)}}catch(e){}},4000);
+
+/* --- place search / save --- */
+let PLCB=null,PLR=[],plT=0,PLX=null;
+const trBack=()=>{if(PLCB){PLCB=null}closeSheet();render()};
+A.plAdd=()=>{sheet('Add a place',`<input type="search" id="plq" placeholder="Search an address or place" data-in="plQ" autocomplete="off"><div id="plres" style="margin-top:8px"></div><button type="button" class="btn ghost" data-a="plHere" style="width:100%;margin-top:10px">Use where I am now</button><button type="button" class="btn ghost" data-a="plBack" style="width:100%;margin-top:8px">Back</button>`,{noSave:true});setTimeout(()=>{const i=$('#plq');i&&i.focus()},80)};
+A.plBack=()=>{if(PLCB&&window.TRD)tripSheet();else{PLCB=null;closeSheet();render()}};
+A.plQ=el=>{clearTimeout(plT);const q=el.value.trim(),box=$('#plres');if(q.length<3){if(box)box.innerHTML='';return}plT=setTimeout(async()=>{if(!$('#plres'))return;$('#plres').innerHTML='<small class="mut">Searching…</small>';const p=trLast(),r=await trApi('/geo',{q,near:p?[p.lng,p.lat]:null});PLR=(r&&r.res)||[];if(!$('#plres'))return;
+ $('#plres').innerHTML=r&&(r.err==='nokey'||r.err==='nourl')?'<small class="mut">Address search isn’t set up yet. The Worker needs a Mapbox key.</small>':r&&r.err?`<small class="mut">Couldn’t search (${esc(r.err)}). Try again.</small>`:PLR.length?PLR.map((x,i)=>`<button type="button" class="usr" data-a="plSel" data-i="${i}"><b>${esc(x.n)}</b></button>`).join(''):'<small class="mut">Nothing found.</small>'},400)};
+function plNameSheet(x){PLX=x;sheet('Name this place',`<label class="f"><span>Name</span><input id="pln" value="${esc(x.name||'')}" placeholder="Church, Work, Mom’s house"></label><small class="mut" style="display:block;margin:2px 0 12px">${esc(x.n||'')}</small><button type="button" class="btn" data-a="plSave" style="width:100%">Save place</button><button type="button" class="btn ghost" data-a="plAdd" style="width:100%;margin-top:8px">Back</button>`,{noSave:true})}
+A.plSel=el=>{const x=PLR[+el.dataset.i];if(!x)return;plNameSheet({n:x.n,lng:x.lng,lat:x.lat,name:x.n.split(',')[0]})};
+A.plHere=async()=>{toast('Finding you…');const p=await trPos();if(!p)return toast('Allow location for this app in your phone settings');plNameSheet({n:'Your current spot',lng:p.lng,lat:p.lat,name:''})};
+A.plSave=()=>{const x=PLX,n=($('#pln').value||'').trim();if(!x||!n)return toast('Give it a name');const p={id:uid(),name:n,addr:x.n,lng:x.lng,lat:x.lat};PLS().push(p);save();toast('Saved '+n);if(PLCB){const cb=PLCB;PLCB=null;cb(p.id)}else{closeSheet();render()}};
+A.plEdit=el=>{const p=plOf(el.dataset.id);if(!p)return;sheet('Edit place',`<label class="f"><span>Name</span><input id="pln" value="${esc(p.name)}"></label><small class="mut" style="display:block;margin:2px 0 12px">${esc(p.addr||'')}</small><div style="display:flex;gap:8px"><button type="button" class="btn ghost bad" data-a="plDel" data-id="${p.id}">Delete</button><button type="button" class="btn" style="flex:1" data-a="plRen" data-id="${p.id}">Save</button></div>`,{noSave:true})};
+A.plRen=el=>{const p=plOf(el.dataset.id),n=($('#pln').value||'').trim();if(p&&n){p.name=n;save();tripSync()}closeSheet();render()};
+A.plDel=async el=>{if(!await askOk('Delete this place? Trips that use it will need a new place.','Delete'))return;S.places=PLS().filter(p=>p.id!==el.dataset.id);save();tripSync();closeSheet();render()};
+A.plTest=async()=>{const r=await trApi('/eta',{o:[-73.99,40.73],d:[-73.98,40.75],mode:'driving'});toast(r.dur?'Map service is connected':r.err==='nokey'?'Not set up: add MAPBOX_TOKEN to your Worker':r.err==='nourl'?'The notification Worker isn’t connected':r.err==='limit'?'Daily map limit reached':'Map service said: '+r.err)};
+window.plCard=()=>card('Places and trips','',`<small class="mut" style="display:block;margin-bottom:6px">Saved places for “Going somewhere” routines. Set up a trip from Things → Routines → Trip.</small>${PLS().length?PLS().map(p=>`<div class="setr" data-a="plEdit" data-id="${p.id}" style="cursor:pointer"><span>${esc(p.name)}<br><small class="mut">${esc((p.addr||'').slice(0,60))}</small></span><span class="mut">›</span></div>`).join(''):'<small class="mut">No places yet.</small>'}<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" style="flex:1" data-a="plNew">Add a place</button><button type="button" class="btn ghost sm" style="flex:1" data-a="plTest">Check map service</button></div>`);
+A.plNew=()=>{PLCB=null;A.plAdd()};
+
+/* --- trip editor (on a routine) --- */
+let TRD=null;
+const plName=id=>id==='cur'?'Current location':(plOf(id)||{}).name||'Choose…';
+function trRead(){if(!TRD)return;const a=$('#trAr'),d=$('#trDt'),b=$('#trBf');if(a&&a.value)TRD.arrive=a.value;if(d)TRD.dt=d.value||'';if(b)TRD.buf=Math.max(0,Math.round(num(b.value)))}
+function tripSheet(){const t=TRD,r=S.routines.find(x=>x.id===t.rid)||{name:'Routine',steps:''},rm=sum(parseSteps(r.steps),s=>s.m),dn=['S','M','T','W','T','F','S'];
+ const pb=(w,l,v)=>`<button type="button" class="trp ${t[w]===v?'on':''}" data-a="trMode" data-w="${w}" data-v="${v}">${l}</button>`;
+ sheet('Going somewhere',`<div class="setr" data-a="trTg" style="cursor:pointer"><span><b>${esc(r.name)}</b><br><small class="mut">Routine takes ${rm} min</small></span>${clSw(t.on)}</div>
+ <div class="setr" data-a="trPick" data-w="pid" style="cursor:pointer"><span>Where<br><small class="mut">${esc(plName(t.pid))}</small></span><span class="mut">›</span></div>
+ <div class="setr" data-a="trPick" data-w="from" style="cursor:pointer"><span>Start from<br><small class="mut">${esc(plName(t.from||'cur'))}</small></span><span class="mut">›</span></div>
+ <label class="f"><span>Be there by</span><input type="time" id="trAr" value="${esc(t.arrive)}"></label>
+ <div class="f"><span>Repeats on</span><div class="trd">${dn.map((l,i)=>`<button type="button" class="trp ${t.days.includes(i)?'on':''}" data-a="trDay" data-d="${i}">${l}</button>`).join('')}</div></div>
+ <label class="f"><span>Or just one date</span><input type="date" id="trDt" value="${esc(t.dt||'')}"></label>
+ <label class="f"><span>Extra buffer (minutes)</span><input type="number" inputmode="numeric" id="trBf" value="${t.buf}"></label>
+ <div class="f"><span>Travel</span><div class="trd">${pb('mode','Drive','driving')}${pb('mode','Walk','walking')}${pb('mode','Bike','cycling')}</div></div>
+ <small class="mut" style="display:block;margin:8px 0">Turn on Notifications in Settings to get “start getting ready” and “leave now” alerts when the app is closed.</small>
+ <div style="display:flex;gap:8px;margin-top:8px">${tripOf(t.rid)?'<button type="button" class="btn ghost bad" data-a="trDel">Remove</button>':''}<button type="button" class="btn" style="flex:1" data-a="trSave">Save trip</button></div>`,{noSave:true})}
+A.tripEdit=el=>{const rid=el.dataset.id,ex=tripOf(rid);TRD=Object.assign({rid,on:1,pid:'',from:'cur',arrive:'09:00',days:[],dt:'',buf:10,mode:'driving'},ex?JSON.parse(JSON.stringify(ex)):{});tripSheet()};
+A.trTg=()=>{trRead();TRD.on=TRD.on?0:1;tripSheet()};
+A.trDay=el=>{trRead();const d=+el.dataset.d,a=TRD.days;TRD.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d).sort();if(TRD.days.length)TRD.dt='';tripSheet()};
+A.trMode=el=>{trRead();TRD[el.dataset.w]=el.dataset.v;tripSheet()};
+A.trPick=el=>{trRead();const w=el.dataset.w;PLCB=id=>{TRD[w]=id;PLCB=null;tripSheet()};
+ sheet(w==='from'?'Start from':'Where to',`${w==='from'?`<button type="button" class="usr" data-a="trSet" data-w="from" data-v="cur"><b>Current location</b></button>`:''}${PLS().map(p=>`<button type="button" class="usr" data-a="trSet" data-w="${w}" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc((p.addr||'').slice(0,70))}</span></button>`).join('')}<button type="button" class="btn ghost" data-a="plAdd" style="width:100%;margin-top:6px">Search an address</button><button type="button" class="btn ghost" data-a="trBack" style="width:100%;margin-top:8px">Back</button>`,{noSave:true})};
+A.trSet=el=>{TRD[el.dataset.w]=el.dataset.v;PLCB=null;tripSheet()};
+A.trBack=()=>{PLCB=null;tripSheet()};
+A.trSave=()=>{trRead();const t=TRD;if(t.on&&!t.pid)return toast('Choose where you’re going');if(t.days.length)t.dt='';const L=TRS(),i=L.findIndex(x=>x.rid===t.rid);if(i>=0)L[i]=Object.assign(L[i],t);else L.push(Object.assign({id:uid()},t));save();tripSync();closeSheet();render();toast('Trip saved')};
+A.trDel=async()=>{if(!await askOk('Remove the trip from this routine? The routine stays.','Remove'))return;S.trips=TRS().filter(x=>x.rid!==TRD.rid);save();tripSync();closeSheet();render()};
+{const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);return `<button class="btn ghost sm" data-a="tripEdit" data-id="${id}">${t&&t.on?'Trip ✓':'Trip'}</button>${t&&t.on?`<button class="btn sm" data-a="goOpen" data-id="${id}">Go</button>`:''}${m}`})}}
+
+/* --- Go mode --- */
+let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
+try{GO=JSON.parse(lsg('pg_go')||'null')}catch(e){}
+const goSave=()=>lss('pg_go',GO?JSON.stringify(GO):'');
+const isDark=()=>{try{const c=getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number);return (c[0]+c[1]+c[2])/3<128}catch(e){return true}};
+function goFmt(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')}
+function goCalc(){const G=GO,t=TRS().find(x=>x.id===G.tid),r=S.routines.find(x=>x.id===G.rid);if(!t||!r)return null;const st=parseSteps(r.steps),dm=((G.eta&&G.eta.dur)||t.lastDur||1200)*1000,bm=(t.buf||0)*6e4,rm=sum(st,s=>s.m)*6e4,now=Date.now();
+ const leaveBy=G.arrive-dm-bm,startBy=leaveBy-rm,s0=G.startNow||startBy;let s=s0;const segs=st.map((x,i)=>{const e=G.done[i]!=null?G.done[i]:s+x.m*6e4,o={i,n:x.n,s,e};s=e;return o});
+ const stepsEnd=s;let phase,cur=null;
+ if(G.left)phase='drive';else if(now<s0)phase='wait';else if(now<leaveBy){cur=segs.findIndex(x=>now<x.e);phase=cur<0?'slack':'steps';if(cur<0)cur=null}else phase=now<G.arrive?'late':'done';
+ if(phase==='drive'&&now>=G.arrive)phase='done';
+ return {G,t,r,st,segs,dm,bm,rm,now,leaveBy,startBy:s0,stepsEnd,phase,cur,arrive:G.arrive}}
+const goMapsURL=d=>/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1||/iPhone|iPad/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${d.lat},${d.lng}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=driving`;
+A.goOpen=el=>{const rid=el.dataset.id;if(GO&&GO.rid===rid){goShow();return}const t=tripOf(rid);if(!t||!t.on||!plOf(t.pid))return toast('Set up the trip first');const at=trNext(t);if(!at)return toast('No upcoming time. Pick days or a date.');
+ unlockAudio();GO={rid,tid:t.id,arrive:at,t0:Date.now(),done:{},fired:{},eta:null,err:''};goSave();goShow();goEta(1);goStart()};
+A.goMin=()=>{const o=$('#goov');o&&o.remove();goRel();goMini()};
+A.goEnd=async()=>{if(!await askOk('Stop this countdown?','Stop'))return;GO=null;goSave();A.goMin();clearInterval(goIv);goIv=0;clearInterval(goAl);const m=$('#gomini');m&&m.remove()};
+A.goStep=()=>{const c=goCalc();if(!c)return;if(c.phase==='wait'){GO.startNow=Date.now()}else if(c.cur!=null)GO.done[c.cur]=Date.now();goSave();goPaint()};
+A.goLeave=()=>{GO.left=Date.now();clearInterval(goAl);goSave();goPaint()};
+A.goMaps=()=>{const c=goCalc();if(c)window.open(goMapsURL(plOf(c.t.pid)),'_blank')};
+A.goOpenMini=()=>goShow();
+async function goWake(){try{if(navigator.wakeLock&&!goWL){goWL=await navigator.wakeLock.request('screen');goWL.addEventListener('release',()=>{goWL=null})}}catch(e){}}
+function goRel(){try{goWL&&goWL.release()}catch(e){}goWL=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GO){if($('#goov'))goWake();goEta();goPaint()}});
+function goShow(){let o=$('#goov');if(o)return;o=document.createElement('div');o.id='goov';
+ o.innerHTML=`<div class="goh"><button type="button" class="btn ghost sm" data-a="goMin">‹ Back</button><b id="gonm"></b><button type="button" class="btn ghost sm" data-a="goEnd">Stop</button></div>
+ <div class="gor"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="goarc" cx="100" cy="100" r="88" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><div><div class="gol" id="gol"></div><div class="got" id="got"></div><div class="gos" id="gos"></div></div></div>
+ <div class="goseg" id="goseg"></div><div class="golb" id="golb"></div>
+ <div class="c goc" id="gonow"></div>
+ <div class="gomap" id="gomap"><img id="gomapi" alt="Route map"></div>
+ <div class="goeta" id="goeta"></div>
+ <div class="gob"><button type="button" class="btn" id="gostep" data-a="goStep"></button><button type="button" class="btn ghost" data-a="goLeave" id="goleave">Leaving now</button></div>
+ <button type="button" class="btn ghost" style="width:100%;margin-top:8px" data-a="goMaps">Open in Maps</button>`;
+ document.body.appendChild(o);document.body.classList.add('noscroll');const m=$('#gomini');m&&(m.style.display='none');goWake();goPaint();if(goURL)$('#gomapi').src=goURL}
+function goMini(){let m=$('#gomini');if(!GO){m&&m.remove();return}if(!m){m=document.createElement('button');m.id='gomini';m.setAttribute('data-a','goOpenMini');document.body.appendChild(m)}m.style.display=$('#goov')?'none':'flex'}
+function goStart(){goMini();if(!goIv)goIv=setInterval(goTick,1000)}
+function goTick(){if(!GO){clearInterval(goIv);goIv=0;return}const c=goCalc();if(!c)return;const G=c.G,now=c.now,ss=sndS(),k=c.phase+':'+(c.cur==null?'':c.cur);
+ if(G.lk!==undefined&&G.lk!==k&&c.phase!=='done'&&c.phase!=='late')playSnd(ss.step);G.lk=k;
+ if(!G.left&&c.phase!=='done'){const toL=c.leaveBy-now;[600000,300000].forEach(w=>{if(toL<=w&&toL>w-20000&&!G.fired['w'+w]){G.fired['w'+w]=1;playSnd(ss.warn);toast(Math.round(w/60000)+' minutes until you leave')}})}
+ if(c.phase==='late'&&!G.fired.l){G.fired.l=1;goSave();playSnd(ss.leave);let n=0;clearInterval(goAl);goAl=setInterval(()=>{if(!GO||GO.left||++n>25){clearInterval(goAl);return}playSnd(sndS().leave)},3500)}
+ if(c.phase==='done'&&!G.fired.d){G.fired.d=1;goSave();clearInterval(goAl)}
+ if(!G.busy&&(!G.eta||now-G.eta.t>((c.arrive-now)<5400000?120000:300000)))goEta();
+ goPaint(c)}
+function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,r=c.r;let tgt,lab,span,sub='';
+ if(ph==='wait'){tgt=c.startBy;lab='Start getting ready in';span=Math.max(6e4,c.startBy-G.t0);sub='Leave by '+fT(c.leaveBy)}
+ else if(ph==='steps'||ph==='slack'){tgt=c.leaveBy;lab=ph==='slack'?'Free time. Leave in':'Leave in';span=Math.max(6e4,c.leaveBy-c.startBy);sub='Leave by '+fT(c.leaveBy)}
+ else if(ph==='late'){tgt=c.leaveBy;lab='You’re late to leave by';span=1;sub='Go now to arrive near '+fT(c.arrive+0)}
+ else if(ph==='drive'){tgt=c.arrive;lab='Arrive in';span=Math.max(6e4,c.arrive-G.left);sub='Be there by '+fT(c.arrive)}
+ else{tgt=now;lab='Time’s up';span=1;sub='You were due at '+fT(c.arrive)}
+ const rem=ph==='late'?now-tgt:tgt-now,frac=ph==='late'||ph==='done'?1:Math.max(0,Math.min(1,rem/span)),col=ph==='late'||ph==='done'||rem<12e4?'var(--bad)':(frac<.15||rem<3e5)?'#e0a24a':'var(--acc)';
+ const mini=$('#gomini'),txt=(ph==='late'?'Late ':'')+goFmt(Math.abs(rem));
+ if(mini){mini.style.background=col;mini.style.color=col==='var(--acc)'?'var(--acc-t)':col==='var(--bad)'?'#fff':'#1a1204';mini.innerHTML=`<b>${esc(lab.replace('You’re late to leave by','Leave now'))} ${txt}</b>${c.cur!=null?`<span>${esc(c.segs[c.cur].n)}</span>`:''}`}
+ const o=$('#goov');if(!o)return;
+ $('#gonm').textContent=r.name;$('#gol').textContent=lab;$('#got').textContent=txt;$('#gos').textContent=sub;const a=$('#goarc');a.setAttribute('stroke-dashoffset',String(553*(1-frac)));a.setAttribute('stroke',col);
+ const segs=c.segs.map(x=>({n:x.n,w:x.e-x.s,k:now>=x.e?'d':(now>=x.s?'cu':'u')})),free=Math.max(0,c.leaveBy-c.stepsEnd);
+ if(free>6e4)segs.push({n:'Free',w:free,k:now>=c.leaveBy?'d':(now>=c.stepsEnd?'cu':'u')});
+ segs.push({n:'Drive',w:c.dm,k:ph==='drive'?'cu':(now>=c.arrive?'d':'tr')});if(c.bm>0)segs.push({n:'Buffer',w:c.bm,k:'u'});
+ $('#goseg').innerHTML=segs.map(x=>`<i class="${x.k}" style="flex:${Math.max(1,Math.round(x.w/6e4))}"></i>`).join('');
+ $('#golb').innerHTML=`<span>${c.rm?'Get ready '+Math.round(c.rm/6e4)+'m':''}</span><span>Drive ${Math.round(c.dm/6e4)}m</span><span>Arrive ${fT(c.arrive)}</span>`;
+ let nw='';if(ph==='steps'&&c.cur!=null){const sg=c.segs[c.cur],left=sg.e-now,nx=c.segs[c.cur+1];nw=`<h3>NOW <span>Step ${c.cur+1} of ${c.segs.length}</span></h3><div class="gon">${esc(sg.n)}</div><div class="gor2">${goFmt(left)} left</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,100-left/(sg.e-sg.s)*100))}%"></i></div><div class="sm mut" style="margin-top:6px">${nx?'Next: '+esc(nx.n):'Next: leave the house'}</div>`}
+ else if(ph==='wait')nw=`<h3>NEXT</h3><div class="gon">${esc(c.segs[0]?c.segs[0].n:'Leave')}</div><div class="sm mut">Starts at ${fT(c.startBy)}</div>`;
+ else if(ph==='slack')nw=`<h3>READY</h3><div class="gon">Everything done</div><div class="sm mut">You have time until ${fT(c.leaveBy)}</div>`;
+ else if(ph==='late')nw=`<h3 style="color:var(--bad)">GO</h3><div class="gon">Time to leave now</div>`;
+ else if(ph==='drive')nw=`<h3>ON THE WAY</h3><div class="gon">${G.eta?Math.round(G.eta.dur/60)+' min drive':'Driving'}</div>`;
+ else nw=`<h3>DONE</h3><div class="gon">Trip time reached</div>`;
+ $('#gonow').innerHTML=nw;
+ const e=G.eta;let el='';if(e){const slow=e.typ&&e.dur-e.typ>=300?'Heavy traffic':e.typ&&e.dur-e.typ>=120?'Some traffic':'Light traffic',cl=slow==='Heavy traffic'?'mid':'ok';el=`<b>${Math.round(e.dur/60)} min</b> <span class="gp ${cl}">${c.t.mode==='driving'||!c.t.mode?slow:'Live time'}</span> <small class="mut">updated ${Math.max(0,Math.round((now-e.t)/60000))} min ago${e.typ?' · usually '+Math.round(e.typ/60)+' min':''}</small>`}
+ else if(G.err==='loc')el='<small class="mut">Allow location, or pick a start place in the trip, to see traffic.</small>';else if(G.err==='nokey'||G.err==='nourl')el='<small class="mut">Live traffic isn’t set up yet. Using your estimate. “Open in Maps” still works.</small>';else if(G.err)el=`<small class="mut">Couldn’t get traffic (${esc(G.err)}). Using your estimate.</small>`;else el='<small class="mut">Getting traffic…</small>';
+ $('#goeta').innerHTML=el;$('#gomap').style.display=goURL?'block':'none';
+ const sb=$('#gostep');sb.style.display=(ph==='wait'||ph==='steps')?'':'none';sb.textContent=ph==='wait'?'Start now':'Step done';$('#goleave').style.display=(ph==='drive'||ph==='done')?'none':''}
+async function goEta(force){const G=GO;if(!G||G.busy)return;const t=TRS().find(x=>x.id===G.tid),d=t&&plOf(t.pid);if(!d)return;G.busy=1;try{let o;if(!t.from||t.from==='cur'){const p=await trPos();if(!p){G.err='loc';return}o={lng:p.lng,lat:p.lat}}else o=plOf(t.from);if(!o){G.err='from';return}
+ const r=await trApi('/eta',{o:[o.lng,o.lat],d:[d.lng,d.lat],mode:t.mode||'driving'});if(r&&r.dur){G.err='';G.eta={t:Date.now(),dur:r.dur,typ:r.typ,dist:r.dist,geom:r.geom,o:[o.lng,o.lat]};t.lastDur=r.dur;save();goSave();goMap();tripSync()}else G.err=(r&&r.err)||'net'}finally{G.busy=0;goPaint()}}
+async function goMap(){const G=GO;if(!G||!G.eta)return;const t=TRS().find(x=>x.id===G.tid),d=t&&plOf(t.pid);if(!d)return;const key=G.eta.geom+'|'+G.eta.o.map(x=>x.toFixed(3));if(G.mk===key)return;G.mk=key;
+ try{const u=await ntServer();const r=await fetch(u+'/map',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:ntId(),o:G.eta.o,d:[d.lng,d.lat],geom:G.eta.geom,style:isDark()?'dark':'light'})});if(!r.ok)throw 0;const b=await r.blob();if(goURL)URL.revokeObjectURL(goURL);goURL=URL.createObjectURL(b);const i=$('#gomapi');if(i)i.src=goURL;goPaint()}catch(e){G.mk=''}}
+if(GO)setTimeout(()=>{try{goStart();goEta()}catch(e){}},600);
+
+/* --- Home: today's trip card, equal-height cards, Fun fact last --- */
+function trHomeCard(){const now=Date.now(),L=TRS().filter(t=>t.on&&plOf(t.pid)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&x.at-now<20*36e5).sort((a,b)=>a.at-b.at);if(!L.length)return '';
+ return `<section class="card"><div class="ch"><h3>Getting ready</h3></div>${L.slice(0,2).map(({t,at})=>{const r=S.routines.find(x=>x.id===t.rid);if(!r)return '';const rm=sum(parseSteps(r.steps),s=>s.m),dm=(t.lastDur||0)*1000,lb=at-dm-(t.buf||0)*6e4;return `<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${esc(plName(t.pid))} · be there ${fT(at)}${t.lastDur?' · leave by '+fT(lb)+' (est.)':''}</span></div><button class="btn sm" data-a="goOpen" data-id="${t.rid}">${GO&&GO.rid===t.rid?'Open':'Go'}</button></div>`}).join('')}</section>`}
+{const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{
+ const c=trHomeCard();let foot=h.lastIndexOf('<div style="text-align:center;margin:4px 0 10px">');if(c){if(foot<0)foot=h.length;h=h.slice(0,foot)+c+h.slice(foot)}
+ const lo=h.toLowerCase(),i0=lo.indexOf('fun fact');if(i0>=0){const a=h.lastIndexOf('<section',i0),b=h.indexOf('</section>',i0);if(a>=0&&b>0){const piece=h.slice(a,b+10);h=h.slice(0,a)+h.slice(b+10)+piece}}
+ const FT='<div style="text-align:center;margin:4px 0 10px">',f2=h.lastIndexOf(FT);if(f2>=0){const e2=h.indexOf('</div>',f2);if(e2>0){const foot2=h.slice(f2,e2+6);h=h.slice(0,f2)+h.slice(e2+6)+foot2}}
+ }catch(e){console.error(e)}return h}}
+
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const SG_MAP={'About this version':'look','Time zone':'look','Profile':'look','Design':'look','Health sync':'sync','Sync (Dropbox)':'sync','Widgets':'sync','Meal photo AI':'ai','Ask & Eating guide':'ai','Period countdown':'media','Videos':'media','Data safety':'data','Danger zone':'data'};
 const _sgPrev=PAGES.settings;
 PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),head=parts[0],cards=parts.slice(1);
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
- const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());if(window.qaCard)G.look.push(qaCard());if(window.rcCard)G.look.push(rcCard());
+ const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());if(window.qaCard)G.look.push(qaCard());if(window.plCard)G.pages.push(plCard());if(window.sndCard)G.media.push(sndCard());if(window.rcCard)G.look.push(rcCard());
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
  {const R=['About this version','Profile','Time zone','Design','Home cards','Quick add','Weekly recap'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
