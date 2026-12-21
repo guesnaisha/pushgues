@@ -713,6 +713,44 @@ input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-famil
 #gomini{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;max-width:calc(100vw - 140px);border:0;border-radius:99px;padding:10px 16px;color:#04110c;font-size:14px;display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.3)}#gomini span{font-size:11px;opacity:.8;font-weight:500}#gomini b{font-weight:700;font-variant-numeric:tabular-nums}
 .trd{display:flex;gap:6px;flex-wrap:wrap}.trp{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:99px;min-width:40px;padding:8px 14px;font-size:14px}.trp.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
 .rmgrid{align-items:stretch}.rmcell{display:flex;flex-direction:column}.rmcell>section.card,.rmcell>.card{flex:1}
+
+.dgrip{width:26px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);font-size:16px;letter-spacing:-3px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none;border-radius:8px}
+[data-a$="Mv"],[data-a="pgMove"]{display:none!important}
+.dgsh{transition:transform .15s}.dgdrag{position:relative;z-index:30;box-shadow:0 8px 22px rgba(0,0,0,.4);background:var(--card);border-radius:12px;transition:none!important}
+
+/* routines, trips, places, go */
+.trblk{margin-top:12px;padding-top:6px;border-top:1px solid var(--line)}.trr2{display:flex;gap:8px;margin-top:10px}
+.trr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);min-height:36px;font-size:14px}.trr.first{border:0}.trr>span:first-child{min-width:0}
+.trr input[type=time],.trr input[type=date]{width:auto;padding:6px 8px}.trr input.sm{width:62px;padding:6px 8px;text-align:center}
+.trc{padding:6px 0;border-top:1px solid var(--line)}
+.rg3,.rg7{display:grid;gap:4px;margin:4px 0}.rg3{grid-template-columns:repeat(3,1fr)}.rg7{grid-template-columns:repeat(7,1fr)}.rg3.inl{width:62%;margin:0}
+.rg3 button,.rg7 button{border:0;height:32px;border-radius:16px;background:var(--sub);color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:0;min-width:0}.rg3 button.on,.rg7 button.on{background:var(--acc);color:var(--acc-t);font-weight:700}
+.bdb{border-top:1px solid var(--line);padding-top:6px;margin-top:4px}.bdr{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}.bdr span:first-child{color:var(--mut)}.bdr span:last-child{text-align:right}.bdl{border-top:1px solid var(--line);margin:4px 0}
+.star{border:0;background:none;color:#e0a24a;font-size:20px;padding:0 6px 0 0;cursor:pointer;flex:none;line-height:1}.star:not(.on){color:var(--mut)}
+.hsr{padding:7px 0;border-top:1px solid var(--line)}.hsr .rw{display:flex;justify-content:space-between;gap:8px}.hgn{margin-top:4px;font-size:.9em}
+#plov{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}.plbg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.plsh{position:relative;background:var(--card);width:100%;max-width:560px;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.plt{display:flex;justify-content:space-between;align-items:center;font-size:1.05em}.plx{border:0;background:var(--sub);width:30px;height:30px;border-radius:50%;color:var(--txt);cursor:pointer}
+.plr{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}.pli{width:24px;height:24px;border-radius:50%;background:var(--sub);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--acc);flex:none}
+.plg{flex:1;min-width:0;display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.plg b{font-weight:600;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:60%}.plg small{color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.pled{border:0;background:none;color:var(--mut);font:inherit;font-size:12px;padding:6px;cursor:pointer;flex:none}.pled.sv{color:var(--acc);font-weight:700}
+.plh{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:8px 0 2px;cursor:pointer}
+.ple{display:flex;gap:8px;align-items:flex-end}.ple label{flex:1;font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:3px;min-width:0}.ple input{padding:8px 10px}
+.goh{display:flex;justify-content:space-between;align-items:center;gap:8px}.goh b{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gpl{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--sub);color:var(--mut)}.gpl.ok{background:rgba(76,195,143,.16);color:var(--acc)}.gpl.mid{background:rgba(240,180,69,.18);color:#e0a24a}.gpl.bad{background:rgba(239,106,94,.18);color:var(--bad)}
+.gotp{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0}.gobg{font-size:32px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.gotr{text-align:right;font-size:11px;min-width:0;color:var(--mut);line-height:1.5}
+.goblk{display:flex;gap:4px;overflow-x:auto;margin:6px 0}.goblk>div{flex:1 1 0;min-width:58px;height:38px;border-radius:8px;background:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--mut);line-height:1.15;padding:0 4px;overflow:hidden;white-space:nowrap}.goblk b{font-weight:600;font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.goblk small{font-size:9px;opacity:.8}
+.goblk .dn{background:rgba(76,195,143,.14);color:var(--acc)}.goblk .nw{background:var(--gst,var(--acc));color:#06130c;font-weight:700}.goblk .sk{opacity:.35;text-decoration:line-through}
+.gorg{display:flex;gap:8px;justify-content:center;margin:6px 0}.grc{flex:1;min-width:0;text-align:center}.grc .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gring{width:122px;height:122px;margin:4px auto;position:relative;max-width:100%}.gring svg{width:100%;height:100%}.grt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.grt div{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.grt small{font-size:11px}
+.gwn{border-radius:14px;padding:10px 12px;font-size:13px;background:rgba(239,106,94,.12);border:1px solid rgba(239,106,94,.35);margin:6px 0}.gwn.t{background:rgba(240,180,69,.12);border-color:rgba(240,180,69,.4)}.gwb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gomain{width:100%;height:50px;font-size:17px;background:var(--acc);color:var(--acc-t);margin:6px 0}.gobt{display:flex;gap:6px;margin:6px 0}.gobt .btn{flex:1;min-width:0;height:34px;padding:0 6px;font-size:13px}
+.goeta{margin:6px 0;font-size:13px}.gomap{margin:6px 0}.gomap img{width:100%;border-radius:14px;display:block}
+@keyframes goflash{0%,100%{box-shadow:none}30%{box-shadow:inset 0 0 0 6px var(--gst,var(--acc))}}#goov.goflash{animation:goflash .9s}
+/* calendar card */
+.calc .ev{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.calc .ev:first-of-type{border:0}.calc .tm{width:64px;flex:none;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}.calc .eg{flex:1;min-width:0}.calc .eg b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calc .eg small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;flex:none}.tg-c{background:rgba(90,169,255,.16);color:#5aa9ff}.tg-t{background:rgba(76,195,143,.16);color:var(--acc)}.tg-r{background:rgba(240,180,69,.16);color:#e0a24a}.tg-w{background:rgba(180,140,255,.18);color:#b99cff}
+.cdy{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}.cfl{display:flex;gap:5px;overflow-x:auto;margin:6px 0}.cfl button{border:0;height:28px;padding:0 11px;border-radius:14px;background:var(--sub);color:var(--mut);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;flex:none}.cfl button.on{background:var(--acc);color:var(--acc-t);font-weight:700}
 </style>
 </head>
 <body>
@@ -763,7 +801,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.73.0';
+const APP_VER='2.75.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2536,7 +2574,7 @@ COLS.remind={p:'remind',t:'Reminder',f:[{k:'title',l:'Remind me to…',req:1,af:
 COLS.routine={p:'routines',t:'Routine',f:[{k:'name',l:'Name',req:1,af:1,ph:'Morning routine'},{k:'steps',l:'Steps',t:'steps'}],d:()=>({steps:''})};
 const STEP_DEF=['Make bed','Stretch','Pray','Read Bible','Journal','Meditate','Brush teeth','Shower','Get dressed','Breakfast','Workout','Walk','Plan the day','Tidy up','Water / vitamins'];
 const stNames=()=>{const s=new Set(STEP_DEF);((S.set.xo||{})['routine.step']||[]).forEach(n=>s.add(n));S.routines.forEach(r=>parseSteps(r.steps).forEach(x=>s.add(x.n)));return [...s]};
-function stRow(e){e=e||{};const names=stNames();if(e.n&&!names.includes(e.n))names.push(e.n);const hr=e.m>=60&&e.m%60===0;return `<div class="lr str"><select class="rsn" aria-label="Step"><option value="">Choose step…</option>${names.map(n=>`<option ${n===e.n?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new__">＋ New step…</option></select><input class="rsm" inputmode="decimal" placeholder="0" value="${e.m?(hr?e.m/60:e.m):''}"><select class="rsu" aria-label="Unit"><option ${hr?'':'selected'}>min</option><option ${hr?'selected':''}>hr</option></select><button type="button" class="x" data-a="leDel" aria-label="Remove">✕</button></div>`}
+function stRow(e){e=e||{};const names=stNames();if(e.n&&!names.includes(e.n))names.push(e.n);const hr=e.m>=60&&e.m%60===0;return `<div class="lr str"><span class="dgrip" aria-label="Drag to reorder">⋮⋮</span><select class="rsn" aria-label="Step"><option value="">Choose step…</option>${names.map(n=>`<option ${n===e.n?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new__">＋ New step…</option></select><input class="rsm" inputmode="decimal" placeholder="0" value="${e.m?(hr?e.m/60:e.m):''}"><select class="rsu" aria-label="Unit"><option ${hr?'':'selected'}>min</option><option ${hr?'selected':''}>hr</option></select><button type="button" class="x" data-a="leDel" aria-label="Remove">✕</button></div>`}
 function readSteps(f,n){return $$(`.le[data-n="${n}"] .str`,f).map(r=>{const nm=$('.rsn',r).value,v=num($('.rsm',r).value),m=Math.round(v*($('.rsu',r).value==='hr'?60:1)*100)/100;return nm&&nm!=='__new__'?`${nm}, ${m||5}`:''}).filter(Boolean).join('\n')}
 A.stAdd=el=>{const l=$(`.le[data-n="${el.dataset.n}"]`);l.insertAdjacentHTML('beforeend',stRow({}))};
 document.addEventListener('change',async e=>{const t=e.target;if(t.classList&&t.classList.contains('rsn')&&t.value==='__new__'){const n=((await askText('New step:'))||'').trim();if(n){S.set.xo=S.set.xo||{};const L=(S.set.xo['routine.step']=S.set.xo['routine.step']||[]);if(!stNames().includes(n))L.push(n);save();$$('.rsn').forEach(x=>{const cur=x===t?n:x.value;x.innerHTML='<option value="">Choose step…</option>'+stNames().map(q=>`<option ${q===cur?'selected':''}>${esc(q)}</option>`).join('')+'<option value="__new__">＋ New step…</option>'})}else t.value=''}});
@@ -7025,14 +7063,14 @@ const HP_B=[['way','The Way'],['tada','Ta-Da'],['braindirt','BrainDirt'],['plan'
 const hpOn=k=>{const h=(S.set&&S.set.hp)||{};return h[k]!==0};
 window.homeRaw=PAGES.home;
 function hpTake(h,title){const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));if(i<0)return {h,piece:''};const j=h.indexOf('</section>',i);if(j<0)return {h,piece:''};return {h:h.slice(0,i)+h.slice(j+10),piece:h.slice(i,j+10)}}
-const HP_PG=[['journal','Journal'],['faith','Faith'],['push','Push'],['wellness','Wellness'],['things','Things'],['finance','Finance'],['pets','Pets']];
+const HP_PG=[['more','More'],['journal','Journal'],['faith','Faith'],['push','Push'],['wellness','Wellness'],['things','Things'],['finance','Finance'],['pets','Pets']];
 function hpCards(h){const out=[];let i=0;while((i=h.indexOf('<section class="card',i))>=0){const j=h.indexOf('</section>',i);if(j<0)break;const c=h.slice(i,j+10),m=c.match(/<h3>([\s\S]*?)<\/h3>/);if(m)out.push([m[1].replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim(),c]);i=j+10}return out}
 function hpRun(pg,k,v,fn){S.ui.seg=S.ui.seg||{};const o=S.ui.seg[k],tab=S.ui.tab;try{if(k)S.ui.seg[k]=v;return fn((PAGES[pg]||(()=>''))())}finally{if(k){if(o===undefined)delete S.ui.seg[k];else S.ui.seg[k]=o}S.ui.tab=tab}}
 function hpCatalog(){const L=[];HP_PG.forEach(([pg,pl])=>{try{const h0=(PAGES[pg]||(()=>''))(),segs=[],re=/data-a="seg" data-k="(\w+)" data-v="([\w-]+)"[^>]*>([\s\S]*?)<\/button>/g;let m;while((m=re.exec(h0)))segs.push([m[1],m[2],m[3].replace(/<[^>]*>/g,'').trim()]);
  const add=(k,v,sl,h)=>hpCards(h).forEach(([t])=>{if(!L.some(x=>x.id===pg+'|'+k+'|'+v+'|'+t))L.push({id:pg+'|'+k+'|'+v+'|'+t,pg,pl,sl,t})});
  if(!segs.length)add('','','',h0);else segs.forEach(([k,v,l])=>{try{hpRun(pg,k,v,h=>add(k,v,l,h))}catch(e){}})}catch(e){}});return L}
 const hpX=()=>((S.set&&S.set.hpx)||[]);
-function hpList(){const bs=HP_B.filter(([k])=>hpOn(k)).map(([k,t])=>({id:'b:'+k,t,pl:'Home'})),xs=hpX().map(id=>{const a=id.split('|');return {id:'x:'+id,t:a[3],pl:(HP_PG.find(x=>x[0]===a[0])||[0,a[0]])[1]}});let L=bs.concat(xs);const o=(S.set&&S.set.hpo)||[];if(o.length){const ix=id=>{const i=o.indexOf(id);return i<0?999:i};L=L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0].id)-ix(b[0].id)||a[1]-b[1]).map(a=>a[0])}return L}
+function hpList(){const bs=HP_B.filter(([k])=>hpOn(k)).map(([k,t])=>({id:'b:'+k,t,pl:'Home'})),xs=hpX().map(id=>{const a=id.split('|');return {id:'x:'+id,t:a[3],pl:(HP_PG.find(x=>x[0]===a[0])||[0,a[0]])[1]}});const ex=[];try{if(typeof rcS==='function'&&rcS().on)ex.push({id:'e:rc',t:'Weekly recap',pl:'Home'});if(typeof trHomeOn==='function'&&trHomeOn())ex.push({id:'e:go',t:'Getting ready',pl:'Home'});if(typeof favList==='function'&&favList().length&&!(S.set&&S.set.fvOff))ex.push({id:'e:fv',t:'Favorite routines',pl:'Home'})}catch(e){}let L=bs.concat(xs,ex);const o=(S.set&&S.set.hpo)||[];if(o.length){const ix=id=>{const i=o.indexOf(id);return i<0?999:i};L=L.map((x,i)=>[x,i]).sort((a,b)=>ix(a[0].id)-ix(b[0].id)||a[1]-b[1]).map(a=>a[0])}return L}
 function hpPiece(id){const [pg,k,v,t]=id.split('|');try{return hpRun(pg,k,v,h2=>{const c=hpCards(h2).find(x=>x[0]===t);return c?c[1]:''})}catch(e){return ''}}
 PAGES.home=function(){let h=homeRaw.apply(this,arguments);try{
  ['mood','sleep','steps','workouts','cal'].forEach(k=>{if(!hpOn(k))h=h.replace(new RegExp('<button class="tile"[^>]*data-k="'+k+'"[\\s\\S]*?</button>'),'')});
@@ -7045,7 +7083,7 @@ function hpListHTML(){const L=hpList();return L.length?L.map((x,i)=>`<div class=
 function hpRefresh(){const b=document.getElementById('hplist');if(b)b.innerHTML=hpListHTML();document.querySelectorAll('#sheet details[data-hpg]').forEach(d=>{const n=d.querySelectorAll('input:checked').length,c=d.querySelector('.hpn');if(c)c.textContent=n?n+' on Home':''});window.__hpD=1;save()}
 A.hpMv=el=>{const id=el.dataset.id,d=+el.dataset.d,L=hpList().map(x=>x.id),i=L.indexOf(id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];S.set.hpo=L;hpRefresh()};
 A.hpSz=el=>{S.set.hps=S.set.hps||{};const id=el.dataset.id;S.set.hps[id]=S.set.hps[id]?0:1;if(!(S.set.hpo||[]).length)S.set.hpo=hpList().map(x=>x.id);hpRefresh()};
-A.hpRm=el=>{const id=el.dataset.id;if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=0}else S.set.hpx=hpX().filter(x=>x!==id.slice(2));document.querySelectorAll('#sheet input[data-hid]').forEach(i=>{if(i.dataset.hid===id)i.checked=false});hpRefresh()};
+A.hpRm=el=>{const id=el.dataset.id;if(id[0]==='e'){S.set=S.set||{};if(id==='e:rc'){S.set.rc=S.set.rc||{};S.set.rc.on=0}else if(id==='e:go')S.set.goOff=1;else S.set.fvOff=1;hpRefresh();return}if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=0}else S.set.hpx=hpX().filter(x=>x!==id.slice(2));document.querySelectorAll('#sheet input[data-hid]').forEach(i=>{if(i.dataset.hid===id)i.checked=false});hpRefresh()};
 A.hpTg=el=>{const id=el.dataset.hid;S.set=S.set||{};if(id[0]==='b'){S.set.hp=S.set.hp||{};S.set.hp[id.slice(2)]=el.checked?1:0}else{const x=id.slice(2),a=hpX().filter(y=>y!==x);if(el.checked)a.push(x);S.set.hpx=a}hpRefresh()};
 A.hpDone=()=>A.closeSheet();
 {const _cs=A.closeSheet;A.closeSheet=()=>{const d=window.__hpD&&SHEET&&SHEET.title==='Home cards';_cs();if(d){window.__hpD=0;render()}}}
@@ -7150,176 +7188,375 @@ const plOf=id=>PLS().find(p=>p.id===id);
 const TRS=()=>S.trips=S.trips||[];
 const tripOf=rid=>TRS().find(t=>t.rid===rid);
 const fT=ts=>new Date(ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const m12=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return ((h%12)||12)+':'+String(mm).padStart(2,'0')+' '+(h>=12?'PM':'AM')};
+const hm2m=t=>{const a=String(t||'09:00').split(':').map(Number);return (a[0]||0)*60+(a[1]||0)};
+function tN(t){if(!t)return t;if(!Array.isArray(t.stops))t.stops=t.pid?[t.pid]:[];t.pid=t.stops[0]||'';if(!t.starts)t.starts=t.arrive||'09:00';t.dayT=t.dayT||{};t.days=t.days||[];if(t.early==null)t.early=0;if(t.smart==null)t.smart=0;return t}
+const tp1=t=>plOf(tN(t).stops[0])||null;
+const tEarly=t=>Math.max(t.early||0,(tp1(t)||{}).early||0);
+const tPark=t=>(tp1(t)||{}).park||0;
+const tBuf=t=>(t.buf||0)+tEarly(t)+tPark(t);
+const DOWN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 async function trApi(path,body){try{return await ntPost(path,Object.assign({id:ntId()},body))}catch(e){return {err:e&&e.message==='nourl'?'nourl':'net'}}}
 const trLast=()=>{try{return JSON.parse(lsg('pg_lastpos')||'null')}catch(e){return null}};
 function trPos(){return new Promise(res=>{if(!navigator.geolocation)return res(trLast());navigator.geolocation.getCurrentPosition(p=>{const o={lng:p.coords.longitude,lat:p.coords.latitude,t:Date.now()};lss('pg_lastpos',JSON.stringify(o));res(o)},()=>res(trLast()),{enableHighAccuracy:false,maximumAge:60000,timeout:8000})})}
-function trNext(t,now){now=now||Date.now();const [h,m]=(t.arrive||'09:00').split(':').map(Number);for(let k=0;k<8;k++){const d=new Date(now);d.setDate(d.getDate()+k);d.setHours(h,m,0,0);const ts=d.getTime();if(ts<now-20*6e4)continue;if(t.dt){if(ymd(d)!==t.dt)continue}else if(t.days&&t.days.length&&!t.days.includes(d.getDay()))continue;return ts}return null}
+function trTime(t,d){const k=ymd(d);if(t.one&&t.one.d===k&&t.one.t)return t.one.t;const w=t.dayT&&t.dayT[d.getDay()];return w||t.starts||t.arrive||'09:00'}
+function trOccs(t,now,n,days){tN(t);const out=[];now=now||Date.now();for(let k=0;k<days&&out.length<n;k++){const d=new Date(now);d.setDate(d.getDate()+k);const [h,m]=trTime(t,d).split(':').map(Number);d.setHours(h,m,0,0);const ts=d.getTime();if(ts<now-20*6e4)continue;const key=ymd(d);if(t.skipD===key)continue;if(t.dt){if(key!==t.dt)continue}else if(t.days.length&&!t.days.includes(d.getDay()))continue;out.push(ts)}return out}
+const trNext=(t,now)=>trOccs(t,now,1,9)[0]||null;
+function trNextDate(t){const c=Object.assign({},tN(t),{one:null,skipD:''}),a=trOccs(c,Date.now(),1,9)[0];return a?ymd(new Date(a)):''}
 let trSyncT=0;
-function tripSync(){clearTimeout(trSyncT);trSyncT=setTimeout(async()=>{try{const list=[];for(const t of TRS()){if(!t.on)continue;const d=plOf(t.pid);if(!d)continue;const o=(!t.from||t.from==='cur')?trLast():plOf(t.from),r=S.routines.find(x=>x.id===t.rid);list.push({k:t.id,title:r?r.name:'your trip',d:[d.lng,d.lat],o:o?[o.lng,o.lat]:null,arrive:t.arrive,days:t.days||[],dt:t.dt||'',buf:t.buf||0,rm:r?sum(parseSteps(r.steps),s=>s.m):0,mode:t.mode||'driving'})}
+function tripSync(){clearTimeout(trSyncT);trSyncT=setTimeout(async()=>{try{const list=[];for(const t0 of TRS()){const t=tN(t0);if(!t.on)continue;const d=tp1(t);if(!d)continue;const o=(!t.from||t.from==='cur')?trLast():plOf(t.from),r=S.routines.find(x=>x.id===t.rid);if(!r)continue;const ats=trOccs(t,Date.now(),14,60);if(!ats.length)continue;
+  list.push({k:t.id,title:r.name,d:[d.lng,d.lat],o:o?[o.lng,o.lat]:null,arrive:trTime(t,new Date(ats[0])),ats,smart:t.smart?1:0,days:t.days||[],dt:t.dt||'',buf:tBuf(t),rm:rmUsual(r),mode:t.mode||'driving'})}
  if(list.length||lsg('pg_trsent')){await trApi('/trips',{trips:list});lss('pg_trsent',list.length?'1':'')}}catch(e){}},1500)}
 setTimeout(()=>{try{if(TRS().length){trPos().then(tripSync)}}catch(e){}},4000);
-
-/* --- place search / save --- */
-let PLCB=null,PLR=[],plT=0,PLX=null;
-const trBack=()=>{if(PLCB){PLCB=null}closeSheet();render()};
-A.plAdd=()=>{sheet('Add a place',`<input type="search" id="plq" placeholder="Search an address or place" data-in="plQ" autocomplete="off"><div id="plres" style="margin-top:8px"></div><button type="button" class="btn ghost" data-a="plHere" style="width:100%;margin-top:10px">Use where I am now</button><button type="button" class="btn ghost" data-a="plBack" style="width:100%;margin-top:8px">Back</button>`,{noSave:true});setTimeout(()=>{const i=$('#plq');i&&i.focus()},80)};
-A.plBack=()=>{if(PLCB&&window.TRD)tripSheet();else{PLCB=null;closeSheet();render()}};
-A.plQ=el=>{clearTimeout(plT);const q=el.value.trim(),box=$('#plres');if(q.length<3){if(box)box.innerHTML='';return}plT=setTimeout(async()=>{if(!$('#plres'))return;$('#plres').innerHTML='<small class="mut">Searching…</small>';const p=trLast(),r=await trApi('/geo',{q,near:p?[p.lng,p.lat]:null});PLR=(r&&r.res)||[];if(!$('#plres'))return;
- $('#plres').innerHTML=r&&(r.err==='nokey'||r.err==='nourl')?'<small class="mut">Address search isn’t set up yet. The Worker needs a Mapbox key.</small>':r&&r.err?`<small class="mut">Couldn’t search (${esc(r.err)}). Try again.</small>`:PLR.length?PLR.map((x,i)=>`<button type="button" class="usr" data-a="plSel" data-i="${i}"><b>${esc(x.n)}</b></button>`).join(''):'<small class="mut">Nothing found.</small>'},400)};
-function plNameSheet(x){PLX=x;sheet('Name this place',`<label class="f"><span>Name</span><input id="pln" value="${esc(x.name||'')}" placeholder="Church, Work, Mom’s house"></label><small class="mut" style="display:block;margin:2px 0 12px">${esc(x.n||'')}</small><button type="button" class="btn" data-a="plSave" style="width:100%">Save place</button><button type="button" class="btn ghost" data-a="plAdd" style="width:100%;margin-top:8px">Back</button>`,{noSave:true})}
-A.plSel=el=>{const x=PLR[+el.dataset.i];if(!x)return;plNameSheet({n:x.n,lng:x.lng,lat:x.lat,name:x.n.split(',')[0]})};
-A.plHere=async()=>{toast('Finding you…');const p=await trPos();if(!p)return toast('Allow location for this app in your phone settings');plNameSheet({n:'Your current spot',lng:p.lng,lat:p.lat,name:''})};
-A.plSave=()=>{const x=PLX,n=($('#pln').value||'').trim();if(!x||!n)return toast('Give it a name');const p={id:uid(),name:n,addr:x.n,lng:x.lng,lat:x.lat};PLS().push(p);save();toast('Saved '+n);if(PLCB){const cb=PLCB;PLCB=null;cb(p.id)}else{closeSheet();render()}};
-A.plEdit=el=>{const p=plOf(el.dataset.id);if(!p)return;sheet('Edit place',`<label class="f"><span>Name</span><input id="pln" value="${esc(p.name)}"></label><small class="mut" style="display:block;margin:2px 0 12px">${esc(p.addr||'')}</small><div style="display:flex;gap:8px"><button type="button" class="btn ghost bad" data-a="plDel" data-id="${p.id}">Delete</button><button type="button" class="btn" style="flex:1" data-a="plRen" data-id="${p.id}">Save</button></div>`,{noSave:true})};
-A.plRen=el=>{const p=plOf(el.dataset.id),n=($('#pln').value||'').trim();if(p&&n){p.name=n;save();tripSync()}closeSheet();render()};
-A.plDel=async el=>{if(!await askOk('Delete this place? Trips that use it will need a new place.','Delete'))return;S.places=PLS().filter(p=>p.id!==el.dataset.id);save();tripSync();closeSheet();render()};
+/* --- places: picker + editor (overlay, so a routine you are editing is never lost) --- */
+let PLP=null,PLE=null,plT=0;
+const plIc=p=>String(p.ic||p.name||'?').slice(0,2).toUpperCase();
+const plSaved=()=>PLS().filter(p=>!p.tmp).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const plRecent=()=>PLS().filter(p=>p.tmp).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8);
+const plName=id=>id==='cur'?'Where I am now':(plOf(id)||{}).name||'Choose';
+function placeUsed(id){return TRS().some(t=>(t.stops||[t.pid]).includes(id)||t.from===id)||(typeof TRX!=='undefined'&&TRX&&((TRX.stops||[]).includes(id)||TRX.from===id))}
+function plFromResult(x,saved){let p=PLS().find(q=>q.addr===x.n&&Math.abs((q.lng||0)-x.lng)<1e-4);if(!p){p={id:uid(),name:String(x.n).split(',')[0].slice(0,40),addr:x.n,lng:x.lng,lat:x.lat,tmp:saved?0:1,early:0,park:0};PLS().push(p)}else if(saved)p.tmp=0;p.ts=Date.now();
+ PLS().filter(q=>q.tmp&&!placeUsed(q.id)).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(10).forEach(q=>{S.places=PLS().filter(z=>z!==q)});save();return p}
+function plOv(inner){let o=$('#plov');if(!o){o=document.createElement('div');o.id='plov';document.body.appendChild(o)}o.innerHTML=`<div class="plbg" data-a="plClose"></div><div class="plsh">${inner}</div>`;return o}
+A.plClose=()=>{const o=$('#plov');o&&o.remove();PLP=null;PLE=null};
+function plRow(p){return `<div class="plr" data-a="plPick" data-id="${p.id}"><span class="pli">${esc(plIc(p))}</span><span class="plg"><b>${esc(p.name)}</b><small>${esc(String(p.addr||'').split(',')[0])}</small></span>${p.tmp?`<button type="button" class="pled sv" data-a="plSv" data-id="${p.id}">Save</button>`:`<button type="button" class="pled" data-a="plEd" data-id="${p.id}">Edit</button>`}</div>`}
+function plSecHTML(){const P=PLP;if(!P||P.w==='add'||P.w==='addr')return '';const q=(P.q||'').toLowerCase().trim(),mt=p=>!q||p.name.toLowerCase().includes(q)||String(p.addr||'').toLowerCase().includes(q),sv=plSaved().filter(mt),rc=plRecent().filter(mt);
+ const hd=(k,l,n,o)=>`<div class="plh" data-a="plSec" data-k="${k}"><span>${l} · ${n}</span><span>${o?'▾':'▸'}</span></div>`;
+ return hd('S','Saved places',sv.length,P.oS!==0)+(P.oS!==0?sv.map(plRow).join('')||'<small class="mut">None yet</small>':'')+hd('R','Recent',rc.length,P.oR!==0)+(P.oR!==0?rc.map(plRow).join('')||'<small class="mut">None</small>':'')}
+function plResHTML(){const P=PLP;if(P.res===undefined)return '';if(P.res==='load')return '<small class="mut">Searching…</small>';if(P.err)return P.err==='nokey'||P.err==='nourl'?'<small class="mut">Address search isn’t set up yet. The Worker needs a Mapbox key.</small>':`<small class="mut">Couldn’t search (${esc(P.err)}). Try again.</small>`;
+ return `<div class="plh"><span>Search results</span></div>`+(P.res.length?P.res.map((x,i)=>`<div class="plr" data-a="plSel" data-i="${i}"><span class="pli">${esc((x.n||'?')[0].toUpperCase())}</span><span class="plg"><b>${esc(String(x.n).split(',')[0])}</b><small>${esc(String(x.n).split(',').slice(1).join(',').trim())}</small></span></div>`).join(''):'<small class="mut">Nothing found. Try the street address.</small>')}
+function plPickHTML(){const P=PLP,t=P.w==='from'?'Start from':P.w==='add'?'Add a place':P.w==='addr'?'Search address':'Where to';
+ return `<div class="plt"><b>${t}</b><button type="button" class="plx" data-a="plClose" aria-label="Close">✕</button></div>
+ <input type="search" id="plq" placeholder="Business name or address" value="${esc(P.q||'')}" data-in="plQ" autocomplete="off" enterkeyhint="search">
+ <div id="plres">${plResHTML()}</div>
+ ${P.w==='from'?`<div class="plr" data-a="plCur"><span class="pli">◎</span><span class="plg"><b>Where I am now</b></span></div>`:''}
+ ${P.w==='add'||P.w==='addr'?'<div class="plr" data-a="plHere"><span class="pli">◎</span><span class="plg"><b>Use where I am now</b></span></div>':''}
+ <div id="plsec">${plSecHTML()}</div>`}
+function plOpen(w,cb){PLP={w,cb,q:'',res:undefined};plOv(plPickHTML());setTimeout(()=>{const i=$('#plq');i&&i.focus()},120)}
+A.plSec=el=>{PLP['o'+el.dataset.k]=PLP['o'+el.dataset.k]===0?1:0;$('#plsec').innerHTML=plSecHTML()};
+A.plQ=el=>{if(!PLP)return;clearTimeout(plT);const q=el.value.trim();PLP.q=el.value;const s=$('#plsec');if(s)s.innerHTML=plSecHTML();if(q.length<3){PLP.res=undefined;$('#plres').innerHTML='';return}
+ plT=setTimeout(async()=>{if(!PLP)return;PLP.res='load';PLP.err='';$('#plres').innerHTML=plResHTML();const p=trLast(),r=await trApi('/geo',{q,near:p?[p.lng,p.lat]:null});if(!PLP||$('#plq')&&$('#plq').value.trim()!==q)return;PLP.err=(r&&r.err)||'';PLP.res=(r&&r.res)||[];$('#plres').innerHTML=plResHTML()},420)};
+function plDone(id){const cb=PLP&&PLP.cb;A.plClose();cb&&cb(id)}
+A.plSel=el=>{const x=PLP.res[+el.dataset.i];if(!x)return;if(PLP.w==='add'){const p=plFromResult(x,true);toast('Saved '+p.name);const cb=PLP.cb;A.plClose();render();A.plEdit({dataset:{id:p.id}});return}if(PLP.w==='addr'){const cb=PLP.cb;A.plClose();cb&&cb(x);return}plDone(plFromResult(x,false).id)};
+A.plPick=el=>{const p=plOf(el.dataset.id);if(!p)return;p.ts=Date.now();plDone(p.id)};
+A.plCur=()=>plDone('cur');
+A.plHere=async()=>{toast('Finding you…');const p=await trPos();if(!p)return toast('Allow location for this app in your phone settings');const x={n:'My current spot',lng:p.lng,lat:p.lat};if(PLP&&PLP.w==='addr'){const cb=PLP.cb;A.plClose();cb&&cb(x);return}const q=plFromResult(x,PLP&&PLP.w==='add');if(PLP&&PLP.w==='add'){A.plClose();render();A.plEdit({dataset:{id:q.id}})}else plDone(q.id)};
+A.plSv=el=>{const p=plOf(el.dataset.id);if(!p)return;p.tmp=0;save();toast('Saved '+p.name);if($('#plsec'))$('#plsec').innerHTML=plSecHTML()};
+/* editor */
+function plEdHTML(){const d=PLE.d,used=TRS().filter(t=>(t.stops||[t.pid]).includes(PLE.id)).map(t=>(S.routines.find(r=>r.id===t.rid)||{}).name).filter(Boolean).join(', ');
+ return `<div class="plt"><b>Edit place</b><button type="button" class="plx" data-a="plEdX" aria-label="Close">✕</button></div>
+ <div class="ple"><label style="flex:3">Name<input type="text" id="pe-n" value="${esc(d.name)}" data-in="peD" data-k="name"></label><label style="flex:1">Icon<input type="text" id="pe-i" value="${esc(d.ic||'')}" maxlength="2" placeholder="${esc(plIc(d))}" data-in="peD" data-k="ic"></label></div>
+ <div class="ple"><label>Address<input type="text" id="pe-a" value="${esc(d.addr||'')}" readonly></label><button type="button" class="btn ghost sm" data-a="peAddr">Search again</button></div>
+ <div class="ple"><label>Be there early by (min)<input type="number" id="pe-e" value="${d.early||0}" data-in="peD" data-k="early"></label><label>Parking and walk (min)<input type="number" id="pe-p" value="${d.park||0}" data-in="peD" data-k="park"></label></div>
+ <small class="mut">Used by: ${used?esc(used):'no trips'}</small>
+ <div class="ple" style="margin-top:8px"><button type="button" class="btn ghost sm bad" data-a="peDel">Delete</button><button type="button" class="btn" style="flex:2" data-a="peSave">Save</button></div>`}
+A.plEdit=el=>{const p=plOf(el.dataset.id);if(!p)return;PLE={id:p.id,d:JSON.parse(JSON.stringify(p)),ret:PLP?{w:PLP.w,cb:PLP.cb,q:PLP.q,oS:PLP.oS,oR:PLP.oR}:null};plOv(plEdHTML())};
+A.plEd=el=>A.plEdit(el);
+A.peD=el=>{if(!PLE)return;const k=el.dataset.k;PLE.d[k]=k==='early'||k==='park'?Math.max(0,Math.round(num(el.value))):el.value};
+A.plEdX=()=>{const r=PLE&&PLE.ret;PLE=null;if(r){PLP=Object.assign({res:undefined},r);plOv(plPickHTML())}else A.plClose()};
+A.peAddr=()=>{const keep=PLE,ret=keep.ret;PLP={w:'addr',q:'',res:undefined,cb:x=>{keep.d.addr=x.n;keep.d.lng=x.lng;keep.d.lat=x.lat;PLE=keep;plOv(plEdHTML())}};plOv(plPickHTML())};
+A.peSave=()=>{const p=plOf(PLE.id);if(!p)return A.plClose();const d=PLE.d;p.name=String(d.name||'').trim()||p.name;p.ic=String(d.ic||'').trim().slice(0,2);p.addr=d.addr;p.lng=d.lng;p.lat=d.lat;p.early=d.early||0;p.park=d.park||0;save();tripSync();toast('Saved');const r=PLE.ret;PLE=null;if(r){PLP=Object.assign({res:undefined},r);plOv(plPickHTML())}else{A.plClose();render()}};
+A.peDel=async()=>{const id=PLE.id,used=TRS().filter(t=>(t.stops||[t.pid]).includes(id));if(!await askOk(used.length?'Delete this place? Trips that use it will be turned off until you pick a new place.':'Delete this place?','Delete'))return;
+ S.places=PLS().filter(p=>p.id!==id);TRS().forEach(t=>{tN(t);if(t.stops.includes(id)){t.stops=t.stops.map(s=>s===id?'':s);t.pid=t.stops[0]||'';if(!t.pid)t.on=0}if(t.from===id)t.from='cur'});
+ if(typeof TRX!=='undefined'&&TRX){TRX.stops=TRX.stops.map(s=>s===id?'':s);if(TRX.from===id)TRX.from='cur'}
+ save();tripSync();const r=PLE.ret;PLE=null;if(r){PLP=Object.assign({res:undefined},r);plOv(plPickHTML());if(typeof trxPaint==='function')trxPaint()}else{A.plClose();render()}};
+window.plCard=()=>card('Places','',`<small class="mut" style="display:block;margin-bottom:4px">Saved places for “Going somewhere” routines. You can also type any address while setting up a trip.</small>${plSaved().length?plSaved().map(p=>`<div class="plr" data-a="plEdit" data-id="${p.id}"><span class="pli">${esc(plIc(p))}</span><span class="plg"><b>${esc(p.name)}</b><small>${esc(String(p.addr||'').split(',')[0])}</small></span><span class="pled">Edit</span></div>`).join(''):'<small class="mut">No saved places yet.</small>'}<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" style="flex:1" data-a="plNew">Add a place</button><button type="button" class="btn ghost sm" style="flex:1" data-a="plTest">Check map service</button></div>`);
+A.plNew=()=>plOpen('add',null);
 A.plTest=async()=>{const r=await trApi('/eta',{o:[-73.99,40.73],d:[-73.98,40.75],mode:'driving'});toast(r.dur?'Map service is connected':r.err==='nokey'?'Not set up: add MAPBOX_TOKEN to your Worker':r.err==='nourl'?'The notification Worker isn’t connected':r.err==='limit'?'Daily map limit reached':'Map service said: '+r.err)};
-window.plCard=()=>card('Places and trips','',`<small class="mut" style="display:block;margin-bottom:6px">Saved places for “Going somewhere” routines. Set up a trip inside Edit Routine → Going somewhere.</small>${PLS().filter(p=>!p.tmp).length?PLS().filter(p=>!p.tmp).map(p=>`<div class="setr" data-a="plEdit" data-id="${p.id}" style="cursor:pointer"><span>${esc(p.name)}<br><small class="mut">${esc((p.addr||'').slice(0,60))}</small></span><span class="mut">›</span></div>`).join(''):'<small class="mut">No places yet.</small>'}<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" style="flex:1" data-a="plNew">Add a place</button><button type="button" class="btn ghost sm" style="flex:1" data-a="plTest">Check map service</button></div>`);
-A.plNew=()=>{PLCB=null;A.plAdd()};
-
-/* --- trip editor (on a routine) --- */
-let TRD=null;
-const plName=id=>id==='cur'?'Current location':(plOf(id)||{}).name||'Choose…';
-function trRead(){if(!TRD)return;const a=$('#trAr'),d=$('#trDt'),b=$('#trBf');if(a&&a.value)TRD.arrive=a.value;if(d)TRD.dt=d.value||'';if(b)TRD.buf=Math.max(0,Math.round(num(b.value)))}
-function tripSheet(){const t=TRD,r=S.routines.find(x=>x.id===t.rid)||{name:'Routine',steps:''},rm=sum(parseSteps(r.steps),s=>s.m),dn=['S','M','T','W','T','F','S'];
- const pb=(w,l,v)=>`<button type="button" class="trp ${t[w]===v?'on':''}" data-a="trMode" data-w="${w}" data-v="${v}">${l}</button>`;
- sheet('Going somewhere',`<div class="setr" data-a="trTg" style="cursor:pointer"><span><b>${esc(r.name)}</b><br><small class="mut">Routine takes ${rm} min</small></span>${clSw(t.on)}</div>
- <div class="setr" data-a="trPick" data-w="pid" style="cursor:pointer"><span>Where<br><small class="mut">${esc(plName(t.pid))}</small></span><span class="mut">›</span></div>
- <div class="setr" data-a="trPick" data-w="from" style="cursor:pointer"><span>Start from<br><small class="mut">${esc(plName(t.from||'cur'))}</small></span><span class="mut">›</span></div>
- <label class="f"><span>Be there by</span><input type="time" id="trAr" value="${esc(t.arrive)}"></label>
- <div class="f"><span>Repeats on</span><div class="trd">${dn.map((l,i)=>`<button type="button" class="trp ${t.days.includes(i)?'on':''}" data-a="trDay" data-d="${i}">${l}</button>`).join('')}</div></div>
- <label class="f"><span>Or just one date</span><input type="date" id="trDt" value="${esc(t.dt||'')}"></label>
- <label class="f"><span>Extra buffer (minutes)</span><input type="number" inputmode="numeric" id="trBf" value="${t.buf}"></label>
- <div class="f"><span>Travel</span><div class="trd">${pb('mode','Drive','driving')}${pb('mode','Walk','walking')}${pb('mode','Bike','cycling')}</div></div>
- <small class="mut" style="display:block;margin:8px 0">Turn on Notifications in Settings to get “start getting ready” and “leave now” alerts when the app is closed.</small>
- <div style="display:flex;gap:8px;margin-top:8px">${tripOf(t.rid)?'<button type="button" class="btn ghost bad" data-a="trDel">Remove</button>':''}<button type="button" class="btn" style="flex:1" data-a="trSave">Save trip</button></div>`,{noSave:true})}
-A.tripEdit=el=>{const rid=el.dataset.id,ex=tripOf(rid);TRD=Object.assign({rid,on:1,pid:'',from:'cur',arrive:'09:00',days:[],dt:'',buf:10,mode:'driving'},ex?JSON.parse(JSON.stringify(ex)):{});tripSheet()};
-A.trTg=()=>{trRead();TRD.on=TRD.on?0:1;tripSheet()};
-A.trDay=el=>{trRead();const d=+el.dataset.d,a=TRD.days;TRD.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d).sort();if(TRD.days.length)TRD.dt='';tripSheet()};
-A.trMode=el=>{trRead();TRD[el.dataset.w]=el.dataset.v;tripSheet()};
-A.trPick=el=>{trRead();const w=el.dataset.w;PLCB=id=>{TRD[w]=id;PLCB=null;tripSheet()};
- sheet(w==='from'?'Start from':'Where to',`${w==='from'?`<button type="button" class="usr" data-a="trSet" data-w="from" data-v="cur"><b>Current location</b></button>`:''}${PLS().map(p=>`<button type="button" class="usr" data-a="trSet" data-w="${w}" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc((p.addr||'').slice(0,70))}</span></button>`).join('')}<button type="button" class="btn ghost" data-a="plAdd" style="width:100%;margin-top:6px">Search an address</button><button type="button" class="btn ghost" data-a="trBack" style="width:100%;margin-top:8px">Back</button>`,{noSave:true})};
-A.trSet=el=>{TRD[el.dataset.w]=el.dataset.v;PLCB=null;tripSheet()};
-A.trBack=()=>{PLCB=null;tripSheet()};
-A.trSave=()=>{trRead();const t=TRD;if(t.on&&!t.pid)return toast('Choose where you’re going');if(t.days.length)t.dt='';const L=TRS(),i=L.findIndex(x=>x.rid===t.rid);if(i>=0)L[i]=Object.assign(L[i],t);else L.push(Object.assign({id:uid()},t));save();tripSync();closeSheet();render();toast('Trip saved')};
-A.trDel=async()=>{if(!await askOk('Remove the trip from this routine? The routine stays.','Remove'))return;S.trips=TRS().filter(x=>x.rid!==TRD.rid);save();tripSync();closeSheet();render()};
-{const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);const on=t&&t.on&&plOf(t.pid);return on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Run'}</button>`:m})}}
-/* --- inline trip block inside Edit Routine --- */
-let TRX=null,TRXQ=[],trxT=0;
-const trxDef=()=>({on:0,pid:'',from:'cur',arrive:'09:00',days:[],dt:'',buf:10,mode:'driving',hm:1,save:0,dest:null});
-function trxRead(){if(!TRX)return;const q=s=>document.querySelector('.trblk '+s);const a=q('#trxA'),d=q('#trxD'),b=q('#trxB');if(a&&a.value)TRX.arrive=a.value;if(d)TRX.dt=d.value||'';if(b)TRX.buf=Math.max(0,Math.round(num(b.value)))}
-function trxPaint(){const b=document.querySelector('.trblk');if(!b||!TRX)return;const t=TRX,dn=['S','M','T','W','T','F','S'];
- const pb=(w,l,v)=>`<button type="button" class="trp ${t[w]===v?'on':''}" data-a="trxSet" data-w="${w}" data-v="${v}">${l}</button>`;
- const sv=PLS().filter(p=>!p.tmp),cur=t.dest?{name:t.dest.n.split(',')[0],addr:t.dest.n}:(plOf(t.pid)?{name:plOf(t.pid).name,addr:plOf(t.pid).addr}:null);
- b.innerHTML=`<div class="setr" data-a="trxTg" style="cursor:pointer;padding:0"><span><b>Going somewhere</b><br><small class="mut">Live ETA, traffic and map while you get ready</small></span>${clSw(t.on)}</div>`+(t.on?`
- <div class="f" style="margin-top:8px"><span>Where to</span>${cur?`<div class="setr" style="padding:4px 0"><span><b>${esc(cur.name)}</b><br><small class="mut">${esc((cur.addr||'').slice(0,60))}</small></span><button type="button" class="btn ghost sm" data-a="trxClr">Change</button></div>`:`<input type="search" id="trxq" placeholder="Type an address or place" data-in="trxQ" autocomplete="off"><div id="trxres"></div>${sv.length?`<div class="trd" style="margin-top:6px">${sv.map(p=>`<button type="button" class="trp" data-a="trxPl" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:''}`}</div>
- ${t.dest?`<div class="setr" data-a="trxSv" style="cursor:pointer;padding:4px 0"><span>Save this address for next time<br><small class="mut">Optional</small></span>${clSw(t.save)}</div>`:''}
- <label class="f"><span>Be there by</span><input type="time" id="trxA" value="${esc(t.arrive)}"></label>
- <div class="f"><span>Repeats on</span><div class="trd">${dn.map((l,i)=>`<button type="button" class="trp ${t.days.includes(i)?'on':''}" data-a="trxDay" data-d="${i}">${l}</button>`).join('')}</div></div>
- <label class="f"><span>Or just one date</span><input type="date" id="trxD" value="${esc(t.dt||'')}"></label>
- <label class="f"><span>Extra buffer (minutes)</span><input type="number" inputmode="numeric" id="trxB" value="${t.buf}"></label>
- <div class="f"><span>Travel</span><div class="trd">${pb('mode','Drive','driving')}${pb('mode','Walk','walking')}${pb('mode','Bike','cycling')}</div></div>
- <div class="f"><span>Start from</span><div class="trd">${pb('from','Where I am','cur')}${sv.map(p=>pb('from',esc(p.name),p.id)).join('')}</div></div>
- <div class="setr" data-a="trxHm" style="cursor:pointer;padding:4px 0"><span>Show “Getting ready” card on Home</span>${clSw(t.hm)}</div>`:'')}
-A.trxTg=()=>{trxRead();TRX.on=TRX.on?0:1;trxPaint()};
-A.trxSet=el=>{trxRead();TRX[el.dataset.w]=el.dataset.v;trxPaint()};
+/* --- routine editor: Going somewhere block --- */
+let TRX=null,trxFT=0;
+const trxDef=()=>({on:0,stops:[],from:'cur',starts:'09:00',days:[],dayT:{},dt:'',early:10,buf:10,smart:1,hm:1,mode:'driving',man:0,oneT:'',skip:0,est:null});
+const trxSteps=()=>{try{if(typeof SHEET!=='undefined'&&SHEET&&SHEET.f&&SHEET.f.querySelector('.stl'))return parseSteps(readSteps(SHEET.f,'steps'))}catch(e){}const r=S.routines.find(x=>x.id===(TRX&&TRX.rid));return r?parseSteps(r.steps):[]};
+function trxRead(){if(!TRX)return;const q=s=>document.querySelector('.trblk '+s),v=s=>{const e=q(s);return e?e.value:null};
+ const a=v('#trxA');if(a)TRX.starts=a;const e=v('#trxE');if(e!=null)TRX.early=Math.max(0,Math.round(num(e)));const d=v('#trxD');if(d!=null)TRX.dt=d||'';const o=v('#trxO');if(o!=null)TRX.oneT=o||'';const b=v('#trxB');if(b!=null)TRX.buf=Math.max(0,Math.round(num(b)));const m=v('#trxM');if(m!=null)TRX.man=Math.max(0,Math.round(num(m)));
+ document.querySelectorAll('.trblk .trxdt').forEach(i=>{if(i.value)TRX.dayT[+i.dataset.d]=i.value})}
+function trxStartT(t){return t.oneT||(t.days.length&&t.dayT[t.days[0]])||t.starts}
+function trxCalc(){const t=TRX,pl=plOf(t.stops[0])||{early:0,park:0},st=hm2m(trxStartT(t)),ea=Math.max(t.early||0,pl.early||0),pk=pl.park||0,e=t.est||{},base=e.dur?Math.round(e.dur/60):(t.man||0),typ=e.typ?Math.round(e.typ/60):base,dr=t.smart?Math.max(base,typ):base;
+ const lb=st-ea-dr-pk-(t.buf||0),steps=trxSteps(),pm=sum(steps,s=>s.m),um=usualMin(steps);return {st,ea,pk,base,typ,dr,lb,pm,um,ready:lb-um,have:!!(base),e}}
+function trxEstHTML(){const t=TRX;if(!t.stops[0])return '<small class="mut">Pick where you’re going to see your estimate.</small>';const c=trxCalc(),e=t.est||{};
+ const row=(a,b,s)=>`<div class="bdr"><span>${a}</span><span style="${s||''}">${b}</span></div>`,from=t.from==='cur'?'Where I am':plName(t.from),to=plName(t.stops[0]);
+ let head=e.busy?'<small class="mut">Getting live drive time…</small>':e.err==='loc'?'<small class="mut">Allow location, or pick a Start from place, to see drive time.</small>':e.err==='nokey'||e.err==='nourl'?'<small class="mut">Map service isn’t set up. Enter drive minutes below, or add the Mapbox key to your Worker.</small>':e.err?`<small class="mut">Couldn’t get drive time (${esc(e.err)}).</small>`:'';
+ const legs=(e.legs||[]).map(l=>`Then ${esc(l.n)} ${Math.round(l.dur/60)} min`).join(' · ');
+ return `<div class="lbl" style="margin:2px 0">How this is estimated</div>${head}
+ ${row('Arrive by',m12(c.st-c.ea)+(c.ea?` <small>(${m12(c.st)} − ${c.ea} early)</small>`:''))}
+ ${row('Distance',e.dist?(e.dist/1609.34).toFixed(1)+' mi · '+esc(from)+' → '+esc(to):'—')}
+ ${row('Normal drive',(c.typ||c.base||0)+' min')}
+ ${row('Traffic now',e.dur?(c.dr-(c.typ||0)>0?'+':'')+(c.dr-(c.typ||0))+' min'+(t.smart?'':' (smart buffer off)'):'—')}
+ ${row('Parking and walk',c.pk+' min')}${row('Buffer',(t.buf||0)+' min')}
+ <div class="bdl"></div>
+ ${row('Estimated leave by',c.have?'~'+m12(c.lb):'—','color:var(--acc);font-weight:700')}
+ ${row('Steps',c.pm+' min planned'+(c.um!==c.pm?' · about '+c.um+' for you':''))}
+ ${row('Start getting ready by',c.have?'~'+m12(c.ready):'—','font-weight:700')}
+ ${legs?`<small class="mut">${legs}</small>`:''}
+ <small class="mut" style="display:block;margin-top:4px">Updates with live traffic on the day. Alerts need Notifications on.</small>`}
+function trxPaintEst(){const b=document.getElementById('trxest');if(b&&TRX&&TRX.on)b.innerHTML=trxEstHTML()}
+function trxFetch(){clearTimeout(trxFT);trxFT=setTimeout(async()=>{const t=TRX;if(!t||!t.on||!t.stops[0])return;const d=plOf(t.stops[0]);if(!d)return;let o;if(!t.from||t.from==='cur'){const p=await trPos();if(!p){t.est={err:'loc'};return trxPaintEst()}o=p}else o=plOf(t.from);if(!o){t.est={err:'from'};return trxPaintEst()}
+ t.est={busy:1};trxPaintEst();const r=await trApi('/eta',{o:[o.lng,o.lat],d:[d.lng,d.lat],mode:t.mode||'driving'});if(TRX!==t)return;
+ if(r&&r.dur){t.est={dur:r.dur,typ:r.typ||r.dur,dist:r.dist||0,legs:[]};let prev=d;for(let i=1;i<t.stops.length&&i<4;i++){const n=plOf(t.stops[i]);if(!n)break;const q=await trApi('/eta',{o:[prev.lng,prev.lat],d:[n.lng,n.lat],mode:t.mode||'driving'});if(TRX!==t)return;if(q&&q.dur)t.est.legs.push({n:n.name,dur:q.dur});prev=n}}else t.est={err:(r&&r.err)||'net'};
+ trxPaintEst()},600)}
+const eqA=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function trxPaint(){const b=document.querySelector('.trblk');if(!b||!TRX)return;const t=TRX,nx=t.on?trNextDate(Object.assign({},t,{stops:t.stops.filter(Boolean)})):'';
+ const sw=(on,a)=>`<button type="button" class="sw ${on?'on':''}" data-a="${a}" aria-label="Toggle"></button>`,seg=(w,l,v)=>`<button type="button" class="${t[w]===v?'on':''}" data-a="trxSet" data-w="${w}" data-v="${v}">${l}</button>`;
+ b.innerHTML=`<div class="trr first"><span><b>Going somewhere</b><br><small class="mut">${t.on?esc(trSummary(t)):'Live ETA, traffic and map while you get ready'}</small></span>${sw(t.on,'trxTg')}</div>`+(t.on?`
+ <div class="trr"><span class="mut">Start from</span><button type="button" class="btn ghost sm" data-a="trxPick" data-w="from">${esc(plName(t.from||'cur'))} ›</button></div>
+ ${t.stops.map((s,k)=>`<div class="trr"><span class="mut">${k?'Stop '+(k+1):'Where to'}</span><span><button type="button" class="btn ghost sm" data-a="trxPick" data-w="s${k}">${esc(s?plName(s):'Choose')} ›</button>${t.stops.length>1?` <button type="button" class="btn ghost sm bad" data-a="trxStopDel" data-k="${k}" aria-label="Remove stop">✕</button>`:''}</span></div>`).join('')||`<div class="trr"><span class="mut">Where to</span><button type="button" class="btn ghost sm" data-a="trxPick" data-w="s0">Choose ›</button></div>`}
+ <div class="trr"><button type="button" class="btn ghost sm" data-a="trxAdd">＋ Add a stop</button></div>
+ <div class="trr"><span>Starts at</span><input type="time" id="trxA" value="${esc(t.starts)}"></div>
+ <div class="trr"><span>Be there early by<br><small class="mut">A place can add more</small></span><span><input type="number" id="trxE" class="sm" value="${t.early}"> min</span></div>
+ <div class="trc"><div class="mut">Repeats</div><div class="rg3"><button type="button" class="${eqA(t.days,[1,2,3,4,5])?'on':''}" data-a="trxDays" data-v="wk">Weekdays</button><button type="button" class="${eqA(t.days,[0,6])?'on':''}" data-a="trxDays" data-v="we">Weekends</button><button type="button" class="${t.days.length===7?'on':''}" data-a="trxDays" data-v="all">Every day</button></div><div class="rg7">${['Su','M','Tu','W','Th','F','Sa'].map((l,i)=>`<button type="button" class="${t.days.includes(i)?'on':''}" data-a="trxDay" data-d="${i}">${l}</button>`).join('')}</div></div>
+ ${t.days.map(d=>`<div class="trr"><span>${DOWN[d]} starts</span><input type="time" class="trxdt" data-d="${d}" value="${esc(t.dayT[d]||t.starts)}"></div>`).join('')}
+ <div class="trr"><span>Or one date only</span><input type="date" id="trxD" value="${esc(t.dt||'')}"></div>
+ <div class="trr"><span>Next time only<br><small class="mut">${nx?'For '+esc(new Date(nx+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})):'Overrides the repeat once'}</small></span><input type="time" id="trxO" value="${esc(t.oneT||'')}"></div>
+ <div class="trr"><span>Skip this time</span>${sw(t.skip,'trxSkip')}</div>
+ <div class="trr"><span>Smart buffer<br><small class="mut">Uses the longer of live and usual drive time</small></span>${sw(t.smart,'trxSmart')}</div>
+ <div class="trr"><span>Extra buffer</span><span><input type="number" id="trxB" class="sm" value="${t.buf}"> min</span></div>
+ <div class="trr"><span>Travel</span><div class="rg3 inl">${seg('mode','Drive','driving')}${seg('mode','Walk','walking')}${seg('mode','Bike','cycling')}</div></div>
+ <div class="trr"><span>Drive minutes if no map<br><small class="mut">Backup when live traffic isn’t available</small></span><span><input type="number" id="trxM" class="sm" value="${t.man||''}" placeholder="0"> min</span></div>
+ <div class="trr"><span>Show Getting ready on Home</span>${sw(t.hm,'trxHm')}</div>
+ <div class="trr" data-a="trxCal" style="cursor:pointer"><span>Fill from a calendar event<br><small class="mut">${window.calOK&&calOK()?'Pick an upcoming event':'Link a calendar on the More page first'}</small></span><span class="mut">›</span></div>
+ <div id="trxest" class="bdb">${trxEstHTML()}</div>`:'')}
+function trSummary(t){const p=plOf(t.stops[0]);return (p?p.name:'No place yet')+(t.stops.length>1?' +'+(t.stops.length-1):'')+' · '+m12(hm2m(trxStartT(t)))+(t.days.length?' · '+t.days.map(d=>DOWN[d]).join(', '):t.dt?' · '+t.dt:'')}
+A.trxTg=()=>{trxRead();TRX.on=TRX.on?0:1;if(TRX.on&&!TRX.stops.length)TRX.stops=[''];trxPaint();trxFetch()};
+A.trxSet=el=>{trxRead();TRX[el.dataset.w]=el.dataset.v;trxPaint();trxFetch()};
+A.trxSkip=()=>{trxRead();TRX.skip=TRX.skip?0:1;trxPaint()};A.trxSmart=()=>{trxRead();TRX.smart=TRX.smart?0:1;trxPaint()};A.trxHm=()=>{trxRead();TRX.hm=TRX.hm?0:1;trxPaint()};
+A.trxDays=el=>{trxRead();const v=el.dataset.v;TRX.days=v==='wk'?[1,2,3,4,5]:v==='we'?[0,6]:[0,1,2,3,4,5,6];TRX.dt='';trxPaint()};
 A.trxDay=el=>{trxRead();const d=+el.dataset.d,a=TRX.days;TRX.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d).sort();if(TRX.days.length)TRX.dt='';trxPaint()};
-A.trxPl=el=>{trxRead();TRX.pid=el.dataset.v;TRX.dest=null;trxPaint()};
-A.trxClr=()=>{trxRead();TRX.pid='';TRX.dest=null;trxPaint()};
-A.trxSv=()=>{trxRead();TRX.save=TRX.save?0:1;trxPaint()};
-A.trxHm=()=>{trxRead();TRX.hm=TRX.hm?0:1;trxPaint()};
-A.trxQ=el=>{clearTimeout(trxT);const q=el.value.trim(),box=$('#trxres');if(q.length<3){if(box)box.innerHTML='';return}trxT=setTimeout(async()=>{const bx=()=>document.querySelector('#trxres');if(!bx())return;bx().innerHTML='<small class="mut">Searching…</small>';const p=trLast(),r=await trApi('/geo',{q,near:p?[p.lng,p.lat]:null});TRXQ=(r&&r.res)||[];if(!bx())return;
- bx().innerHTML=r&&(r.err==='nokey'||r.err==='nourl')?'<small class="mut">Address search isn’t set up yet. The Worker needs a Mapbox key.</small>':r&&r.err?`<small class="mut">Couldn’t search (${esc(r.err)}). Try again.</small>`:TRXQ.length?TRXQ.map((x,i)=>`<button type="button" class="usr" data-a="trxSel" data-i="${i}"><b>${esc(x.n)}</b></button>`).join(''):'<small class="mut">Nothing found.</small>'},400)};
-A.trxSel=el=>{const x=TRXQ[+el.dataset.i];if(!x)return;trxRead();TRX.dest={n:x.n,lng:x.lng,lat:x.lat};TRX.pid='';trxPaint()};
-{const _oc=openCol;openCol=function(c,id){const r=_oc.apply(this,arguments);try{if(c==='routine'){const b=document.querySelector('#sheet .sh-b');if(b&&!b.querySelector('.trblk')){const t=id&&tripOf(id);TRX=Object.assign(trxDef(),t?JSON.parse(JSON.stringify(t)):{},{rid:id||'',hm:t&&t.hm===0?0:1,save:0,dest:null});TRX.on=t&&t.on&&plOf(t.pid)?1:0;const d=document.createElement('div');d.className='trblk';d.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--line)';b.appendChild(d);trxPaint()}}}catch(e){console.error(e)}return r}}
-if(COLS.routine){const C=COLS.routine,_pre=C.pre,_af=C.after;C.pre=function(d,ex){trxRead();if(TRX){const t=TRX;if(t.on){if(t.dest){const nm=t.dest.n.split(',')[0],ex2=PLS().find(p=>p.addr===t.dest.n&&Math.abs(p.lng-t.dest.lng)<1e-5);if(ex2){t.pid=ex2.id;if(t.save)ex2.tmp=0}else{const p={id:uid(),name:nm,addr:t.dest.n,lng:t.dest.lng,lat:t.dest.lat,tmp:t.save?0:1};PLS().push(p);t.pid=p.id}t.dest=null}if(!t.pid){toast('No destination chosen, so the trip was not saved');t.on=0}}TRX.final=Object.assign({},t)}return _pre?_pre.apply(this,arguments):d};
- C.after=function(ex){const r=_af?_af.apply(this,arguments):0;try{const f=TRX&&TRX.final;if(f){const rid=ex&&ex.id?ex.id:(f.rid||(S.routines[S.routines.length-1]||{}).id);if(rid){const L=TRS(),i=L.findIndex(x=>x.rid===rid);const o={id:i>=0?L[i].id:uid(),rid,on:f.on?1:0,pid:f.pid,from:f.from||'cur',arrive:f.arrive,days:f.days,dt:f.days.length?'':f.dt,buf:f.buf,mode:f.mode,hm:f.hm?1:0};if(i>=0)L[i]=Object.assign(L[i],o);else if(o.on)L.push(o);save();tripSync()}}}catch(e){console.error(e)}TRX=null;return r}}
-
-/* --- Go mode --- */
+A.trxPick=el=>{trxRead();const w=el.dataset.w;plOpen(w,id=>{if(w==='from')TRX.from=id;else TRX.stops[+w.slice(1)]=id;trxPaint();trxFetch()})};
+A.trxAdd=()=>{trxRead();const k=TRX.stops.filter(Boolean).length;TRX.stops=TRX.stops.filter(Boolean);plOpen('s'+k,id=>{TRX.stops[k]=id;trxPaint();trxFetch()})};
+A.trxStopDel=el=>{trxRead();TRX.stops.splice(+el.dataset.k,1);if(!TRX.stops.length)TRX.stops=[''];trxPaint();trxFetch()};
+document.addEventListener('change',e=>{if(!TRX)return;const t=e.target;if(t.closest&&t.closest('.stl')){trxPaintEst();return}if(t.closest&&t.closest('.trblk')&&(t.id==='trxA'||t.id==='trxE'||t.id==='trxB'||t.id==='trxM'||t.id==='trxO'||t.classList.contains('trxdt'))){trxRead();trxPaintEst()}});
+document.addEventListener('input',e=>{if(TRX&&e.target.closest&&e.target.closest('.trblk')&&e.target.type==='number'){trxRead();trxPaintEst()}});
+/* open/save hooks */
+{const _oc=openCol;openCol=function(c,id){const r=_oc.apply(this,arguments);try{if(c==='routine'){const b=document.querySelector('#sheet .sh-b');if(b&&!b.querySelector('.trblk')){const t=id&&tripOf(id);if(t)tN(t);TRX=Object.assign(trxDef(),t?JSON.parse(JSON.stringify(t)):{},{rid:id||'',est:null});TRX.hm=t&&t.hm===0?0:1;TRX.on=t&&t.on&&plOf(t.stops[0])?1:0;TRX.oneT=t&&t.one&&t.one.t&&t.one.d>=ymd(new Date())?t.one.t:'';TRX.skip=t&&t.skipD&&t.skipD>=ymd(new Date())?1:0;if(!TRX.stops.length)TRX.stops=[''];
+ const d=document.createElement('div');d.className='trblk';b.appendChild(d);trxPaint();if(TRX.on)trxFetch();
+ if(id){const x=document.createElement('div');x.className='trr2';x.innerHTML='<button type="button" class="btn ghost sm" data-a="rtDup" data-id="'+id+'">Duplicate</button><button type="button" class="btn ghost sm" data-a="rtTpl" data-id="'+id+'">Save as template</button>';b.appendChild(x)}}}}catch(e){console.error(e)}return r}}
+if(COLS.routine){const C=COLS.routine,_pre=C.pre,_af=C.after;C.pre=function(d,ex){trxRead();if(TRX){const t=TRX;t.stops=t.stops.filter(Boolean);if(t.on&&!t.stops.length){toast('No destination chosen, so the trip was not saved');t.on=0}TRX.final=Object.assign({},t,{days:t.days.slice(),dayT:Object.assign({},t.dayT),stops:t.stops.slice()})}return _pre?_pre.apply(this,arguments):d};
+ C.after=function(ex){const r=_af?_af.apply(this,arguments):0;try{const f=TRX&&TRX.final;if(f){const rid=ex&&ex.id?ex.id:(f.rid||(S.routines[S.routines.length-1]||{}).id);if(rid){const L=TRS(),i=L.findIndex(x=>x.rid===rid);
+  const dayT={};f.days.forEach(d=>{if(f.dayT[d]&&f.dayT[d]!==f.starts)dayT[d]=f.dayT[d]});
+  const o={id:i>=0?L[i].id:uid(),rid,on:f.on?1:0,stops:f.stops,pid:f.stops[0]||'',from:f.from||'cur',starts:f.starts,days:f.days,dayT,dt:f.days.length?'':f.dt,early:f.early,buf:f.buf,smart:f.smart?1:0,mode:f.mode,man:f.man||0,hm:f.hm?1:0};
+  const nd=trNextDate(Object.assign({},o));o.one=f.oneT&&nd?{d:nd,t:f.oneT}:null;o.skipD=f.skip&&nd?nd:'';
+  if(f.est&&f.est.dur){o.lastDur=f.est.dur;o.lastTyp=f.est.typ||f.est.dur;o.lastDist=f.est.dist||0;o.legs=f.est.legs||[]}
+  if(i>=0)L[i]=Object.assign(L[i],o);else if(o.on)L.push(o);save();tripSync()}}}catch(e){console.error(e)}TRX=null;return r}}
+/* --- learned step times, history, favorites, templates --- */
+const rstOf=n=>((S.rst||{})[String(n).toLowerCase()]);
+function usualMin(steps){return sum(steps,s=>{const q=rstOf(s.n);return q&&q.n>=2?Math.round(s.m*Math.max(.8,Math.min(2,q.r))):s.m})}
+function rmUsual(r){return usualMin(parseSteps(r.steps))}
+function recordRun(o){S.runs=S.runs||[];S.rst=S.rst||{};(o.steps||[]).forEach(x=>{if(!x.m||x.act==null)return;const k=String(x.n).toLowerCase(),q=S.rst[k]||(S.rst[k]={n:0,r:1}),ratio=Math.max(.3,Math.min(4,x.act/x.m));q.r=q.n?q.r*.7+ratio*.3:ratio;q.n++});
+ S.runs.unshift({id:uid(),ts:Date.now(),rid:o.rid,name:o.name,ok:o.lb==null?true:o.ready<=o.lb,ready:o.ready,lb:o.lb,ov:(o.steps||[]).filter(x=>x.act!=null&&x.act>x.m+.5).map(x=>x.n+' +'+Math.round(x.act-x.m)).join(', ')});S.runs=S.runs.slice(0,60);save()}
+function histHTML(){const L=S.runs||[];if(!L.length)return '<p class="mut">No runs yet. Finish a routine and it shows up here, so the app can learn how long your steps really take.</p>';
+ const ok=L.filter(x=>x.ok).length,over=Object.entries(S.rst||{}).filter(([k,q])=>q.n>=2&&q.r>=1.15).sort((a,b)=>b[1].r-a[1].r).slice(0,3);
+ const dt=ts=>new Date(ts).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+ return `<div class="card" style="margin-bottom:8px"><div class="lbl">Last ${L.length} runs</div><b>On time ${ok} of ${L.length}</b>${over.length?`<div class="mut" style="font-size:.85em;margin-top:2px">${over.map(([k,q])=>esc(k[0].toUpperCase()+k.slice(1))+' usually runs '+Math.round((q.r-1)*100)+'% over').join('. ')}. The app uses this for “about N min for you”.</div>`:''}</div>`+
+ L.map(x=>`<div class="hsr"><div class="rw"><span><b>${esc(x.name)}</b> <small class="mut">${dt(x.ts)}</small></span><span class="gpl ${x.ok?'ok':'bad'}">${x.ok?'On time':'Late'}</span></div><small class="mut">${x.lb?'Ready '+fT(x.ready)+', leave-by '+fT(x.lb):'Finished '+fT(x.ready)}${x.ov?' · '+esc(x.ov):''}</small></div>`).join('')+'<button type="button" class="btn ghost sm" data-a="rtHistClr" style="margin-top:8px">Clear history</button>'}
+A.rtHist=()=>sheet('Routine history',histHTML(),{noSave:true});
+A.rtHistClr=async()=>{if(!await askOk('Clear all routine history and learned step times?','Clear'))return;S.runs=[];S.rst={};save();closeSheet();render()};
+/* favorites */
+const favList=()=>S.routines.filter(r=>r.fav&&parseSteps(r.steps).length);
+A.fav=el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;r.fav=r.fav?0:1;save();render()};
+A.rtRun=el=>{const t=tripOf(el.dataset.id);if(t&&t.on&&tp1(t))A.goOpen(el);else A.rrStart(el)};
+function favCard(){const L=favList().filter(r=>!(typeof RR!=='undefined'&&RR&&RR.id===r.id));if(!L.length||(S.set&&S.set.fvOff))return '';return `<section class="card"><div class="ch"><h3>Favorite routines</h3></div>${L.map(r=>`<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${sum(parseSteps(r.steps),s=>s.m)} min</span></div><button class="btn sm" data-a="rtRun" data-id="${r.id}">Run</button></div>`).join('')}</section>`}
+/* templates */
+const RT_BUILT=[{id:'b1',name:'Going out',steps:'Dress, 10\nBag and keys, 3\nLeave, 2'},{id:'b2',name:'Morning',steps:'Pray, 10\nStretch, 5\nShower, 14\nBreakfast, 15'},{id:'b3',name:'Bedtime',steps:'Tidy, 5\nWash up, 8\nRead, 15'}];
+const rtMine=()=>S.rtpl=S.rtpl||[];
+function rtChooser(){const b=t=>`<button type="button" class="btn ghost" data-a="rtNew" data-id="${t.id}" style="text-align:left;width:100%;margin-bottom:6px">${esc(t.name)} <small class="mut">${parseSteps(t.steps).length} steps</small></button>`;
+ sheet('New routine',`<button type="button" class="btn" data-a="rtNew" data-id="" style="width:100%;margin-bottom:10px">Blank routine</button><div class="lbl">My templates</div>${rtMine().length?rtMine().map(t=>`<div class="rw" style="gap:6px">${b(t).replace('style="','style="flex:1;')}<button type="button" class="btn ghost sm bad" data-a="rtTplDel" data-id="${t.id}" aria-label="Delete template">✕</button></div>`).join(''):'<small class="mut" style="display:block;margin:4px 0 8px">None yet. Open a routine and tap “Save as template”.</small>'}<div class="lbl" style="margin-top:8px">Ready-made</div>${RT_BUILT.map(b).join('')}`,{noSave:true})}
+A.rtNew=el=>{const id=el.dataset.id,t=rtMine().concat(RT_BUILT).find(x=>x.id===id);closeSheet();openCol('routine',null,t?{name:t.name,steps:t.steps}:null)};
+A.rtTpl=el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;rtMine().push({id:uid(),name:r.name,steps:r.steps});save();toast('Saved as a template')};
+A.rtTplDel=el=>{S.rtpl=rtMine().filter(x=>x.id!==el.dataset.id);save();rtChooser()};
+A.rtDup=el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;const src=tripOf(r.id);openCol('routine',null,{name:r.name+' copy',steps:r.steps});if(src&&TRX){const c=JSON.parse(JSON.stringify(tN(src)));Object.assign(TRX,c,{rid:'',oneT:'',skip:0,est:null,hm:c.hm===0?0:1,on:c.on?1:0});delete TRX.one;delete TRX.skipD;if(!TRX.stops.length)TRX.stops=[''];trxPaint();if(TRX.on)trxFetch()}};
+{const _add=A.add;A.add=el=>{if(el.dataset.c==='routine'&&!el.dataset.pre){rtChooser();return}return _add(el)}}
+/* routine list: favorites on top, stars, history link, Run goes to the live screen when a trip is set */
+{const _rd=routineDash;routineDash=function(){const orig=S.routines;let h;try{S.routines=orig.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));h=_rd.apply(this,arguments)}finally{S.routines=orig}
+ h=h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id)=>{const t=tripOf(id),on=t&&t.on&&tp1(t);return on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Run'}</button>`:m});
+ h=h.replace(/(<div class="row">)((?:(?!<div class="row">)[\s\S]){0,500}?data-c="routine" data-id="([^"]+)")/g,(m,a,b,id)=>{const r=orig.find(x=>x.id===id);return `${a}<button type="button" class="star ${r&&r.fav?'on':''}" data-a="fav" data-id="${id}" aria-label="Favorite">${r&&r.fav?'★':'☆'}</button>${b}`});
+ if(!/data-a="rtHist"/.test(h))h=h.replace(/(<h3>Routines<\/h3>)/,'$1<button type="button" class="more-r" data-a="rtHist" style="margin-left:auto;margin-right:8px">History ›</button>');return h}}
+/* --- Go mode (live getting-ready screen) --- */
 let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
 try{GO=JSON.parse(lsg('pg_go')||'null')}catch(e){}
 const goSave=()=>lss('pg_go',GO?JSON.stringify(GO):'');
 const isDark=()=>{try{const c=getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number);return (c[0]+c[1]+c[2])/3<128}catch(e){return true}};
 function goFmt(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')}
-function goCalc(){const G=GO,t=TRS().find(x=>x.id===G.tid),r=S.routines.find(x=>x.id===G.rid);if(!t||!r)return null;const st=parseSteps(r.steps),dm=((G.eta&&G.eta.dur)||t.lastDur||1200)*1000,bm=(t.buf||0)*6e4,rm=sum(st,s=>s.m)*6e4,now=Date.now();
- const leaveBy=G.arrive-dm-bm,startBy=leaveBy-rm,s0=G.startNow||startBy;let s=s0;const segs=st.map((x,i)=>{const e=G.done[i]!=null?G.done[i]:s+x.m*6e4,o={i,n:x.n,s,e};s=e;return o});
- const stepsEnd=s;let phase,cur=null;
- if(G.left)phase='drive';else if(now<s0)phase='wait';else if(now<leaveBy){cur=segs.findIndex(x=>now<x.e);phase=cur<0?'slack':'steps';if(cur<0)cur=null}else phase=now<G.arrive?'late':'done';
- if(phase==='drive'&&now>=G.arrive)phase='done';
- return {G,t,r,st,segs,dm,bm,rm,now,leaveBy,startBy:s0,stepsEnd,phase,cur,arrive:G.arrive}}
+function goSteps(G,r){const st=parseSteps(r.steps).map(x=>({n:x.n,m:x.m}));(G.ins||[]).forEach(x=>{st.splice(Math.min(x.at,st.length),0,{n:x.n,m:x.m,extra:1})});Object.keys(G.ov||{}).forEach(k=>{if(st[k])st[k].m=Math.max(1,G.ov[k])});return st}
+function goCalc(){const G=GO,t0=TRS().find(x=>x.id===G.tid),r=S.routines.find(x=>x.id===G.rid);if(!t0||!r)return null;const t=tN(t0),st=goSteps(G,r),e=G.eta,live=(e&&e.dur)||t.lastDur||(t.man?t.man*60:0)||1200,typ=(e&&e.typ)||t.lastTyp||live,dm=(t.smart?Math.max(live,typ):live)*1000,bm=tBuf(t)*6e4,now=Date.now();
+ G.done=G.done||{};const sk=G.sk||{},um=usualMin(st)*6e4,leaveBy=G.arrive-dm-bm,startBy=leaveBy-um,s0=G.startNow||startBy;
+ let cur=-1;if(now>=s0)cur=st.findIndex((x,i)=>G.done[i]==null&&!sk[i]);
+ let s=s0;const segs=st.map((x,i)=>{let en;if(sk[i])en=s;else if(G.done[i]!=null)en=G.done[i];else if(i===cur)en=Math.max(s+x.m*6e4,now);else en=s+x.m*6e4;const o={i,n:x.n,m:x.m,s,e:en,sk:!!sk[i],ok:G.done[i]!=null};s=en;return o});
+ const stepsEnd=s,late=!G.left&&now>=leaveBy;let phase;
+ if(G.left)phase=now>=G.arrive?'done':'drive';else if(now<s0)phase='wait';else if(cur>=0)phase='steps';else phase=now>=G.arrive?'done':'slack';
+ const slack=leaveBy-stepsEnd,state=late||slack<0?'bad':slack<3e5?'warn':'ok';
+ return {G,t,r,st,segs,dm,live,typ,bm,um,now,leaveBy,startBy,s0,stepsEnd,phase,cur:cur<0?null:cur,late,slack,state,arrive:G.arrive,early:tEarly(t)*6e4}}
 const goMapsURL=d=>/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1||/iPhone|iPad/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${d.lat},${d.lng}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=driving`;
-A.goOpen=el=>{const rid=el.dataset.id;if(GO&&GO.rid===rid){goShow();return}const t=tripOf(rid);if(!t||!t.on||!plOf(t.pid))return toast('Set up the trip first');const at=trNext(t);if(!at)return toast('No upcoming time. Pick days or a date.');
- unlockAudio();GO={rid,tid:t.id,arrive:at,t0:Date.now(),done:{},fired:{},eta:null,err:''};goSave();goShow();goEta(1);goStart()};
-A.goMin=()=>{const o=$('#goov');o&&o.remove();goRel();goMini()};
-A.goEnd=async()=>{if(!await askOk('Stop this countdown?','Stop'))return;GO=null;goSave();A.goMin();clearInterval(goIv);goIv=0;clearInterval(goAl);const m=$('#gomini');m&&m.remove()};
-A.goStep=()=>{const c=goCalc();if(!c)return;if(c.phase==='wait'){GO.startNow=Date.now()}else if(c.cur!=null)GO.done[c.cur]=Date.now();goSave();goPaint()};
-A.goLeave=()=>{GO.left=Date.now();clearInterval(goAl);goSave();goPaint()};
-A.goMaps=()=>{const c=goCalc();if(c)window.open(goMapsURL(plOf(c.t.pid)),'_blank')};
+A.goOpen=el=>{const rid=el.dataset.id;if(GO&&GO.rid===rid){goShow();return}const t=tripOf(rid);if(!t||!t.on||!tp1(t))return toast('Set up the trip first');const at=trNext(t);if(!at)return toast('No upcoming time. Pick days or a date.');
+ unlockAudio();GO={rid,tid:t.id,arrive:at,t0:Date.now(),done:{},fired:{},eta:null,err:'',ins:[],ov:{},sk:{}};goSave();goShow();goEta(1);goStart()};
+A.goMin=()=>{const o=$('#goov');o&&o.remove();goRel();goMini();document.body.classList.remove('noscroll')};
+A.goEnd=async()=>{if(!await askOk('Stop this countdown?','Stop'))return;GO=null;goSave();A.goMin();clearInterval(goIv);goIv=0;clearInterval(goAl);const m=$('#gomini');m&&m.remove();render()};
+A.goStep=()=>{const c=goCalc();if(!c)return;if(c.phase==='wait'){GO.startNow=Date.now()}else if(c.cur!=null){GO.done[c.cur]=Date.now();playSnd(sndS().step)}else if(c.phase==='slack'){A.goLeave();return}goSave();goPaint()};
+A.goSkip=()=>{const c=goCalc();if(!c||c.cur==null)return;GO.sk=GO.sk||{};GO.sk[c.cur]=1;goSave();goPaint()};
+A.goAdd=async()=>{const c=goCalc();if(!c)return;const n=await askText('Name the extra step','Extra step','Extra step');if(n==null)return;const at=c.cur==null?c.st.length:c.cur+1,sh=o=>{const r={};Object.keys(o||{}).forEach(k=>{r[+k>=at?+k+1:+k]=o[k]});return r};GO.ins=(GO.ins||[]).concat([{at,n:String(n||'Extra step').trim()||'Extra step',m:5}]);GO.ov=sh(GO.ov);GO.sk=sh(GO.sk);goSave();goPaint()};
+A.goShort=el=>{const c=goCalc();if(!c)return;const i=+el.dataset.i,m=c.st[i]&&c.st[i].m;if(!m)return;GO.ov=GO.ov||{};GO.ov[i]=Math.max(1,Math.round(m/2));goSave();goPaint()};
+A.goSkipI=el=>{GO.sk=GO.sk||{};GO.sk[+el.dataset.i]=1;goSave();goPaint()};
+A.goLeave=()=>{const c=goCalc();GO.left=Date.now();clearInterval(goAl);if(c&&!GO.rec)goRecord(c);goSave();goPaint()};
+function goRecord(c){const G=GO;if(G.rec)return;G.rec=1;const steps=c.segs.filter(x=>x.ok).map(x=>({n:x.n,m:x.m,act:(x.e-x.s)/6e4})),unfinished=c.segs.some(x=>!x.ok&&!x.sk);recordRun({rid:G.rid,name:c.r.name,ready:c.phase==='slack'?c.stepsEnd:Date.now(),lb:unfinished?0:c.leaveBy,steps});if(unfinished){S.runs[0].ok=false;save()}}
+A.goMaps=()=>{const c=goCalc();if(c)window.open(goMapsURL(tp1(c.t)),'_blank')};
 A.goOpenMini=()=>goShow();
 async function goWake(){try{if(navigator.wakeLock&&!goWL){goWL=await navigator.wakeLock.request('screen');goWL.addEventListener('release',()=>{goWL=null})}}catch(e){}}
 function goRel(){try{goWL&&goWL.release()}catch(e){}goWL=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GO){if($('#goov'))goWake();goEta();goPaint()}});
 function goShow(){let o=$('#goov');if(o)return;o=document.createElement('div');o.id='goov';
- o.innerHTML=`<div class="goh"><button type="button" class="btn ghost sm" data-a="goMin">‹ Back</button><b id="gonm"></b><button type="button" class="btn ghost sm" data-a="goEnd">Stop</button></div>
- <div class="gor"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="goarc" cx="100" cy="100" r="88" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" transform="rotate(-90 100 100)"/></svg><div><div class="gol" id="gol"></div><div class="got" id="got"></div><div class="gos" id="gos"></div></div></div>
- <div class="goseg" id="goseg"></div><div class="golb" id="golb"></div>
- <div class="c goc" id="gonow"></div>
- <div class="gomap" id="gomap"><img id="gomapi" alt="Route map"></div>
- <div class="goeta" id="goeta"></div>
- <div class="gob"><button type="button" class="btn" id="gostep" data-a="goStep"></button><button type="button" class="btn ghost" data-a="goLeave" id="goleave">Leaving now</button></div>
- <button type="button" class="btn ghost" style="width:100%;margin-top:8px" data-a="goMaps">Open in Maps</button>`;
+ const ring=(i,c)=>`<div class="grc"><div class="lbl" id="gl${i}" style="color:${c}"></div><div class="gring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="goa${i}" cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg><div class="grt"><div id="got${i}" style="color:${c}"></div><small id="gos${i}" class="mut"></small></div></div></div>`;
+ o.innerHTML=`<div class="goh"><button type="button" class="btn ghost sm" data-a="goMin">‹ Back</button><b id="gonm"></b><span id="gopill" class="gpl"></span></div>
+ <div class="gotp"><div><div class="lbl">Leave by · est.</div><div class="gobg" id="gobg"></div></div><div class="gotr" id="gotr"></div></div>
+ <div class="goblk" id="goblk"></div>
+ <div class="gorg">${ring(1,'var(--acc)')}${ring(2,isDark()?'#5aa9ff':'#1d6fd1')}</div>
+ <div id="gowarn"></div>
+ <button type="button" class="btn gomain" id="gostep" data-a="goStep"></button>
+ <div class="gobt"><button type="button" class="btn ghost" id="goskip" data-a="goSkip">Skip step</button><button type="button" class="btn ghost" id="goadd" data-a="goAdd">Add step</button><button type="button" class="btn ghost bad" data-a="goEnd">Stop</button></div>
+ <div class="goeta" id="goeta"></div><div class="gomap" id="gomap"><img id="gomapi" alt="Route map"></div>
+ <div class="gobt"><button type="button" class="btn ghost" id="goleave" data-a="goLeave">Leaving now</button><button type="button" class="btn ghost" data-a="goMaps">Open in Maps</button></div>`;
  document.body.appendChild(o);document.body.classList.add('noscroll');const m=$('#gomini');m&&(m.style.display='none');goWake();goPaint();if(goURL)$('#gomapi').src=goURL}
 function goMini(){let m=$('#gomini');if(!GO){m&&m.remove();return}if(!m){m=document.createElement('button');m.id='gomini';m.setAttribute('data-a','goOpenMini');document.body.appendChild(m)}m.style.display=$('#goov')?'none':'flex'}
 function goStart(){goMini();if(!goIv)goIv=setInterval(goTick,1000)}
-function goTick(){if(!GO){clearInterval(goIv);goIv=0;return}const c=goCalc();if(!c)return;const G=c.G,now=c.now,ss=sndS(),k=c.phase+':'+(c.cur==null?'':c.cur);
- if(G.lk!==undefined&&G.lk!==k&&c.phase!=='done'&&c.phase!=='late')playSnd(ss.step);G.lk=k;
+function goTick(){if(!GO){clearInterval(goIv);goIv=0;return}const c=goCalc();if(!c)return;const G=c.G,now=c.now,ss=sndS();G.fired=G.fired||{};
+ if(c.phase==='steps'&&c.cur!=null){const sg=c.segs[c.cur];if(now>=sg.s+sg.m*6e4&&!G.fired['e'+c.cur]){G.fired['e'+c.cur]=1;goSave();playSnd(ss.step);const o=$('#goov');if(o){o.classList.add('goflash');setTimeout(()=>o.classList.remove('goflash'),900)}}}
  if(!G.left&&c.phase!=='done'){const toL=c.leaveBy-now;[600000,300000].forEach(w=>{if(toL<=w&&toL>w-20000&&!G.fired['w'+w]){G.fired['w'+w]=1;playSnd(ss.warn);toast(Math.round(w/60000)+' minutes until you leave')}})}
- if(c.phase==='late'&&!G.fired.l){G.fired.l=1;goSave();playSnd(ss.leave);let n=0;clearInterval(goAl);goAl=setInterval(()=>{if(!GO||GO.left||++n>25){clearInterval(goAl);return}playSnd(sndS().leave)},3500)}
+ if(c.late&&!G.fired.l){G.fired.l=1;goSave();playSnd(ss.leave);let n=0;clearInterval(goAl);goAl=setInterval(()=>{if(!GO||GO.left||++n>25){clearInterval(goAl);return}playSnd(sndS().leave)},3500)}
+ if(c.phase==='slack'&&!G.rec)goRecord(c);
  if(c.phase==='done'&&!G.fired.d){G.fired.d=1;goSave();clearInterval(goAl)}
  if(!G.busy&&(!G.eta||now-G.eta.t>((c.arrive-now)<5400000?120000:300000)))goEta();
  goPaint(c)}
-function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,r=c.r;let tgt,lab,span,sub='';
- if(ph==='wait'){tgt=c.startBy;lab='Start getting ready in';span=Math.max(6e4,c.startBy-G.t0);sub='Leave by '+fT(c.leaveBy)}
- else if(ph==='steps'||ph==='slack'){tgt=c.leaveBy;lab=ph==='slack'?'Free time. Leave in':'Leave in';span=Math.max(6e4,c.leaveBy-c.startBy);sub='Leave by '+fT(c.leaveBy)}
- else if(ph==='late'){tgt=c.leaveBy;lab='You’re late to leave by';span=1;sub='Go now to arrive near '+fT(c.arrive+0)}
- else if(ph==='drive'){tgt=c.arrive;lab='Arrive in';span=Math.max(6e4,c.arrive-G.left);sub='Be there by '+fT(c.arrive)}
- else{tgt=now;lab='Time’s up';span=1;sub='You were due at '+fT(c.arrive)}
- const rem=ph==='late'?now-tgt:tgt-now,frac=ph==='late'||ph==='done'?1:Math.max(0,Math.min(1,rem/span)),col=ph==='late'||ph==='done'||rem<12e4?'var(--bad)':(frac<.15||rem<3e5)?'#e0a24a':'var(--acc)';
- const mini=$('#gomini'),txt=(ph==='late'?'Late ':'')+goFmt(Math.abs(rem));
- if(mini){mini.style.background=col;mini.style.color=col==='var(--acc)'?'var(--acc-t)':col==='var(--bad)'?'#fff':'#1a1204';mini.innerHTML=`<b>${esc(lab.replace('You’re late to leave by','Leave now'))} ${txt}</b>${c.cur!=null?`<span>${esc(c.segs[c.cur].n)}</span>`:''}`}
+function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,r=c.r,st=c.state,BL=isDark()?'#5aa9ff':'#1d6fd1',col=st==='bad'?'var(--bad)':st==='warn'?'#e0a24a':'var(--acc)';
+ const mins=Math.round(c.dm/6e4),behind=Math.max(0,Math.round(-c.slack/6e4)),pillTxt=c.late?'Late to leave':st==='bad'?behind+' min behind':st==='warn'?'Tight':'On track';
+ const cur=c.cur!=null?c.segs[c.cur]:null,sleft=cur?cur.s+cur.m*6e4-now:0,mini=$('#gomini');
+ if(mini){const lt='Leave ~'+fT(c.leaveBy);mini.style.background=col;mini.style.color=st==='ok'?'var(--acc-t)':st==='bad'?'#fff':'#1a1204';mini.innerHTML=ph==='drive'?`<b>Arrive in ${goFmt(c.arrive-now)}</b>`:`<b>${lt}${cur?' · '+esc(cur.n)+' '+(sleft<0?'+':'')+goFmt(Math.abs(sleft)):ph==='wait'?' · starts '+goFmt(c.s0-now):''}</b>`}
+ const hc=$('#hgnow');if(hc)hc.innerHTML=(cur?`<b>${esc(cur.n)}</b><div class="mut" style="font-size:.85em">${sleft<0?'+':''}${goFmt(Math.abs(sleft))} ${sleft<0?'over':'left'} · leave ~${fT(c.leaveBy)}</div>`:`<b>${ph==='wait'?'Starts in '+goFmt(c.s0-now):ph==='slack'?'Ready':ph==='drive'?'On the way':'Leave ~'+fT(c.leaveBy)}</b>`);
  const o=$('#goov');if(!o)return;
- $('#gonm').textContent=r.name;$('#gol').textContent=lab;$('#got').textContent=txt;$('#gos').textContent=sub;const a=$('#goarc');a.setAttribute('stroke-dashoffset',String(553*(1-frac)));a.setAttribute('stroke',col);
- const segs=c.segs.map(x=>({n:x.n,w:x.e-x.s,k:now>=x.e?'d':(now>=x.s?'cu':'u')})),free=Math.max(0,c.leaveBy-c.stepsEnd);
- if(free>6e4)segs.push({n:'Free',w:free,k:now>=c.leaveBy?'d':(now>=c.stepsEnd?'cu':'u')});
- segs.push({n:'Drive',w:c.dm,k:ph==='drive'?'cu':(now>=c.arrive?'d':'tr')});if(c.bm>0)segs.push({n:'Buffer',w:c.bm,k:'u'});
- $('#goseg').innerHTML=segs.map(x=>`<i class="${x.k}" style="flex:${Math.max(1,Math.round(x.w/6e4))}"></i>`).join('');
- $('#golb').innerHTML=`<span>${c.rm?'Get ready '+Math.round(c.rm/6e4)+'m':''}</span><span>Drive ${Math.round(c.dm/6e4)}m</span><span>Arrive ${fT(c.arrive)}</span>`;
- let nw='';if(ph==='steps'&&c.cur!=null){const sg=c.segs[c.cur],left=sg.e-now,nx=c.segs[c.cur+1];nw=`<h3>NOW <span>Step ${c.cur+1} of ${c.segs.length}</span></h3><div class="gon">${esc(sg.n)}</div><div class="gor2">${goFmt(left)} left</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,100-left/(sg.e-sg.s)*100))}%"></i></div><div class="sm mut" style="margin-top:6px">${nx?'Next: '+esc(nx.n):'Next: leave the house'}</div>`}
- else if(ph==='wait')nw=`<h3>NEXT</h3><div class="gon">${esc(c.segs[0]?c.segs[0].n:'Leave')}</div><div class="sm mut">Starts at ${fT(c.startBy)}</div>`;
- else if(ph==='slack')nw=`<h3>READY</h3><div class="gon">Everything done</div><div class="sm mut">You have time until ${fT(c.leaveBy)}</div>`;
- else if(ph==='late')nw=`<h3 style="color:var(--bad)">GO</h3><div class="gon">Time to leave now</div>`;
- else if(ph==='drive')nw=`<h3>ON THE WAY</h3><div class="gon">${G.eta?Math.round(G.eta.dur/60)+' min drive':'Driving'}</div>`;
- else nw=`<h3>DONE</h3><div class="gon">Trip time reached</div>`;
- $('#gonow').innerHTML=nw;
- const e=G.eta;let el='';if(e){const slow=e.typ&&e.dur-e.typ>=300?'Heavy traffic':e.typ&&e.dur-e.typ>=120?'Some traffic':'Light traffic',cl=slow==='Heavy traffic'?'mid':'ok';el=`<b>${Math.round(e.dur/60)} min</b> <span class="gp ${cl}">${c.t.mode==='driving'||!c.t.mode?slow:'Live time'}</span> <small class="mut">updated ${Math.max(0,Math.round((now-e.t)/60000))} min ago${e.typ?' · usually '+Math.round(e.typ/60)+' min':''}</small>`}
+ o.style.setProperty('--gst',col);o.className=(o.classList.contains('goflash')?'goflash ':'')+'gs-'+st;
+ $('#gonm').textContent=r.name;const pl=$('#gopill');pl.className='gpl '+(st==='bad'?'bad':st==='warn'?'mid':'ok');pl.textContent=pillTxt;
+ $('#gobg').textContent='~'+fT(c.leaveBy);$('#gotr').innerHTML=`In ${Math.max(0,Math.round((c.leaveBy-now)/6e4))} min · now ${fT(now)}<br>Drive ${mins} min · be there ${fT(c.arrive-c.early)}`;
+ const dn=c.segs.length,blk=c.segs.map(x=>`<div class="${x.sk?'sk':x.ok?'dn':(cur&&x.i===cur.i)?'nw':''}"><b>${esc(x.n)}</b><small>${x.m} min</small></div>`).join('')+`<div class="${ph==='drive'?'nw':''}"><b>Drive</b><small>${mins} min</small></div>`;$('#goblk').innerHTML=blk;
+ /* ring 1 */
+ let l1,v1,s1,f1,c1='var(--acc)';
+ if(ph==='wait'){l1='Starts in';v1=goFmt(c.s0-now);s1='at '+fT(c.s0);f1=(c.s0-now)/Math.max(6e4,c.s0-G.t0)}
+ else if(ph==='steps'&&cur){l1='Step '+(cur.i+1)+'/'+dn+' · '+cur.n;if(sleft<0){v1='+'+goFmt(-sleft);c1='var(--bad)';f1=1;s1='over'}else{v1=goFmt(sleft);s1='planned '+cur.m+' min';f1=sleft/(cur.m*6e4)}}
+ else if(ph==='slack'){l1='All steps done';v1='Ready';s1='free time';f1=1}
+ else if(ph==='drive'){l1='Arrive in';v1=goFmt(c.arrive-now);s1='by '+fT(c.arrive);f1=(c.arrive-now)/Math.max(6e4,c.arrive-G.left)}
+ else{l1='Trip time';v1='Now';s1='';f1=1}
+ $('#gl1').textContent=l1;$('#got1').textContent=v1;$('#got1').style.color=c1;$('#gos1').textContent=s1;{const a=$('#goa1');a.setAttribute('stroke',c1);a.setAttribute('stroke-dashoffset',String(276*(1-Math.max(0,Math.min(1,f1)))))}
+ /* ring 2 */
+ let l2,v2,s2,f2,c2=BL;const ref=Math.min(c.s0,G.t0);
+ if(ph==='drive'||ph==='done'){l2='Drive';v2=mins+' min';s2=G.eta?'live':'estimate';f2=1}
+ else if(c.late){l2='Leave now';v2='+'+goFmt(now-c.leaveBy);s2='late';c2='var(--bad)';f2=1}
+ else{l2='Leave in';v2=goFmt(c.leaveBy-now);s2='at ~'+fT(c.leaveBy);f2=(c.leaveBy-now)/Math.max(6e4,c.leaveBy-ref)}
+ $('#gl2').textContent=l2;$('#gl2').style.color=c2;$('#got2').textContent=v2;$('#got2').style.color=c2;$('#gos2').textContent=s2;{const a=$('#goa2');a.setAttribute('stroke',c2);a.setAttribute('stroke-dashoffset',String(276*(1-Math.max(0,Math.min(1,f2)))))}
+ /* warning with fixes */
+ let w='';if((st==='warn'||st==='bad')&&(ph==='wait'||ph==='steps'||ph==='slack')&&!c.late){const nx=c.segs.find(x=>(cur?x.i>cur.i:true)&&!x.ok&&!x.sk);w=`<div class="gwn ${st==='warn'?'t':''}"><b>${st==='warn'?'Tight.':behind+' min behind.'}</b> ${st==='warn'?'Little spare time left.':'You will be late to leave at this pace.'}${nx?`<div class="gwb"><button type="button" class="btn sm" data-a="goShort" data-i="${nx.i}">Shorten ${esc(nx.n)} to ${Math.max(1,Math.round(nx.m/2))}</button><button type="button" class="btn sm ghost" data-a="goSkipI" data-i="${nx.i}">Skip ${esc(nx.n)}</button></div>`:''}</div>`}
+ else if(c.late&&ph!=='drive'&&ph!=='done')w='<div class="gwn"><b>Time to leave.</b> Go now to get there as close to on time as you can.</div>';
+ if($('#gowarn').dataset.w!==w){$('#gowarn').dataset.w=w;$('#gowarn').innerHTML=w}
+ /* eta + legs */
+ const e=G.eta;let el='';if(e){const slow=e.typ&&e.dur-e.typ>=300?'Heavy traffic':e.typ&&e.dur-e.typ>=120?'Some traffic':'Light traffic',cl=slow==='Heavy traffic'?'mid':'ok';el=`<b>ETA ${Math.round(e.dur/60)} min</b> <span class="gpl ${cl}">${c.t.mode==='driving'||!c.t.mode?slow:'Live time'}</span> <small class="mut">updated ${Math.max(0,Math.round((now-e.t)/60000))} min ago${e.typ?' · usually '+Math.round(e.typ/60)+' min':''}</small>`}
  else if(G.err==='loc')el='<small class="mut">Allow location, or pick a start place in the trip, to see traffic.</small>';else if(G.err==='nokey'||G.err==='nourl')el='<small class="mut">Live traffic isn’t set up yet. Using your estimate. “Open in Maps” still works.</small>';else if(G.err)el=`<small class="mut">Couldn’t get traffic (${esc(G.err)}). Using your estimate.</small>`;else el='<small class="mut">Getting traffic…</small>';
+ const lg=(c.t.legs||[]);if(lg.length)el+=`<br><small class="mut">${lg.map(x=>'Then '+esc(x.n)+' about '+Math.round(x.dur/60)+' min').join(' · ')}</small>`;
  $('#goeta').innerHTML=el;$('#gomap').style.display=goURL?'block':'none';
- const sb=$('#gostep');sb.style.display=(ph==='wait'||ph==='steps')?'':'none';sb.textContent=ph==='wait'?'Start now':'Step done';$('#goleave').style.display=(ph==='drive'||ph==='done')?'none':''}
-async function goEta(force){const G=GO;if(!G||G.busy)return;const t=TRS().find(x=>x.id===G.tid),d=t&&plOf(t.pid);if(!d)return;G.busy=1;try{let o;if(!t.from||t.from==='cur'){const p=await trPos();if(!p){G.err='loc';return}o={lng:p.lng,lat:p.lat}}else o=plOf(t.from);if(!o){G.err='from';return}
- const r=await trApi('/eta',{o:[o.lng,o.lat],d:[d.lng,d.lat],mode:t.mode||'driving'});if(r&&r.dur){G.err='';G.eta={t:Date.now(),dur:r.dur,typ:r.typ,dist:r.dist,geom:r.geom,o:[o.lng,o.lat]};t.lastDur=r.dur;save();goSave();goMap();tripSync()}else G.err=(r&&r.err)||'net'}finally{G.busy=0;goPaint()}}
-async function goMap(){const G=GO;if(!G||!G.eta)return;const t=TRS().find(x=>x.id===G.tid),d=t&&plOf(t.pid);if(!d)return;const key=G.eta.geom+'|'+G.eta.o.map(x=>x.toFixed(3));if(G.mk===key)return;G.mk=key;
+ const sb=$('#gostep');sb.style.display=(ph==='wait'||ph==='steps'||ph==='slack')?'':'none';sb.textContent=ph==='wait'?'Start now':ph==='slack'?'Leaving now':'Step done';
+ $('#goskip').style.display=ph==='steps'?'':'none';$('#goadd').style.display=(ph==='steps'||ph==='slack'||ph==='wait')?'':'none';$('#goleave').style.display=(ph==='drive'||ph==='done'||ph==='slack')?'none':''}
+async function goEta(force){const G=GO;if(!G||G.busy)return;const t=TRS().find(x=>x.id===G.tid),d=t&&tp1(t);if(!d)return;G.busy=1;try{let o;if(!t.from||t.from==='cur'){const p=await trPos();if(!p){G.err='loc';return}o={lng:p.lng,lat:p.lat}}else o=plOf(t.from);if(!o){G.err='from';return}
+ const r=await trApi('/eta',{o:[o.lng,o.lat],d:[d.lng,d.lat],mode:t.mode||'driving'});if(r&&r.dur){G.err='';G.eta={t:Date.now(),dur:r.dur,typ:r.typ,dist:r.dist,geom:r.geom,o:[o.lng,o.lat]};t.lastDur=r.dur;t.lastTyp=r.typ||r.dur;save();goSave();goMap();tripSync()}else G.err=(r&&r.err)||'net'}finally{G.busy=0;goPaint()}}
+async function goMap(){const G=GO;if(!G||!G.eta)return;const t=TRS().find(x=>x.id===G.tid),d=t&&tp1(t);if(!d)return;const key=G.eta.geom+'|'+G.eta.o.map(x=>x.toFixed(3));if(G.mk===key)return;G.mk=key;
  try{const u=await ntServer();const r=await fetch(u+'/map',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:ntId(),o:G.eta.o,d:[d.lng,d.lat],geom:G.eta.geom,style:isDark()?'dark':'light'})});if(!r.ok)throw 0;const b=await r.blob();if(goURL)URL.revokeObjectURL(goURL);goURL=URL.createObjectURL(b);const i=$('#gomapi');if(i)i.src=goURL;goPaint()}catch(e){G.mk=''}}
 if(GO)setTimeout(()=>{try{goStart();goEta()}catch(e){}},600);
-
-/* --- Home: today's trip card, equal-height cards, Fun fact last --- */
-function trHomeCard(){const now=Date.now(),L=TRS().filter(t=>t.on&&t.hm!==0&&plOf(t.pid)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&(x.at-now<20*36e5||(GO&&GO.rid===x.t.rid))).sort((a,b)=>a.at-b.at);if(!L.length)return '';
- return `<section class="card"><div class="ch"><h3>Getting ready</h3></div>${L.slice(0,2).map(({t,at})=>{const r=S.routines.find(x=>x.id===t.rid);if(!r)return '';const rm=sum(parseSteps(r.steps),s=>s.m),dm=(t.lastDur||0)*1000,lb=at-dm-(t.buf||0)*6e4;return `<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${esc(plName(t.pid))} · be there ${fT(at)}${t.lastDur?' · leave by '+fT(lb)+' (est.)':''}</span></div><button class="btn sm" data-a="goOpen" data-id="${t.rid}">${GO&&GO.rid===t.rid?'Open':'Go'}</button></div>`}).join('')}</section>`}
+/* --- Home: getting-ready card, favorites, Full/Half for every card, Fun fact last --- */
+function trHomeCard(){const now=Date.now(),L=TRS().map(tN).filter(t=>t.on&&t.hm!==0&&tp1(t)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&(x.at-now<20*36e5||(GO&&GO.rid===x.t.rid))).sort((a,b)=>a.at-b.at);if(!L.length||(S.set&&S.set.goOff))return '';
+ const rows=L.slice(0,2).map(({t,at})=>{const r=S.routines.find(x=>x.id===t.rid);if(!r)return '';const live=GO&&GO.rid===t.rid,dm=((live&&GO.eta&&GO.eta.dur)||t.lastDur||(t.man?t.man*60:0)||1200)*1000,lb=at-dm-tBuf(t)*6e4,sb=lb-rmUsual(r)*6e4;
+  return `<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${esc(plName(t.stops[0]))} · leave by ~${fT(lb)} · start by ~${fT(sb)}</span>${live?'<div id="hgnow" class="hgn"></div>':''}</div><button class="btn sm" data-a="goOpen" data-id="${t.rid}">${live?'Open':'Start'}</button></div>`}).join('');
+ return rows?`<section class="card"><div class="ch"><h3>Getting ready</h3></div>${rows}</section>`:''}
+const trHomeOn=()=>!!trHomeCard();
+function hpWrapE(h,title,id){const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title));if(i<0)return h;const j=h.indexOf('</section>',i);if(j<0)return h;const half=((S.set&&S.set.hps)||{})[id];return h.slice(0,i)+`<div class="rmgrid"><div class="rmcell${half?'':' full'}">`+h.slice(i,j+10)+'</div></div>'+h.slice(j+10)}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{
- if(typeof RR!=='undefined'&&RR){const rc=routineDash();if(rc&&rc.indexOf('<section')>=0){const v=h.indexOf('</section>');h=v>=0?h.slice(0,v+10)+rc+h.slice(v+10):rc+h}}
- const c=trHomeCard();let foot=h.lastIndexOf('<div style="text-align:center;margin:4px 0 10px">');if(c){if(foot<0)foot=h.length;h=h.slice(0,foot)+c+h.slice(foot)}
+ if(typeof RR!=='undefined'&&RR){const rc=routineDash();if(rc&&rc.indexOf('<section')>=0){const v=h.indexOf('</section>');h=v>=0?h.slice(0,v+10)+rc.slice(rc.indexOf('<section'),rc.indexOf('</section>')+10)+h.slice(v+10):rc+h}}
+ const FT='<div style="text-align:center;margin:4px 0 10px">',c=trHomeCard()+favCard();let foot=h.lastIndexOf(FT);if(c){if(foot<0)foot=h.length;h=h.slice(0,foot)+c+h.slice(foot)}
+ h=hpWrapE(h,'Weekly recap','e:rc');h=hpWrapE(h,'Getting ready','e:go');h=hpWrapE(h,'Favorite routines','e:fv');h=h.split('</div></div><div class="rmgrid">').join('</div>');
  const lo=h.toLowerCase(),i0=lo.indexOf('fun fact');if(i0>=0){const a=h.lastIndexOf('<section',i0),b=h.indexOf('</section>',i0);if(a>=0&&b>0){const piece=h.slice(a,b+10);h=h.slice(0,a)+h.slice(b+10)+piece}}
- const FT='<div style="text-align:center;margin:4px 0 10px">',f2=h.lastIndexOf(FT);if(f2>=0){const e2=h.indexOf('</div>',f2);if(e2>0){const foot2=h.slice(f2,e2+6);h=h.slice(0,f2)+h.slice(e2+6)+foot2}}
+ const f2=h.lastIndexOf(FT);if(f2>=0){const e2=h.indexOf('</div>',f2);if(e2>0){const foot2=h.slice(f2,e2+6);h=h.slice(0,f2)+h.slice(e2+6)+foot2}}
  }catch(e){console.error(e)}return h}}
+
+/* ===== drag to reorder (all lists) + numeric keyboards ===== */
+(()=>{
+const MV='[data-a$="Mv"][data-d="-1"],[data-a="pgMove"][data-d="-1"]',ROW='.hpr,.kr,.nbbr,.setr,.kcard';
+const key=r=>{const b=r.querySelector(MV);return b?b.dataset.a+'|'+(b.dataset.w||'')+'|'+(b.dataset.b||''):'dom'};
+function sibs(r){const k=key(r),sel=r.classList.contains('str')?'.lr.str':ROW;return [...r.parentElement.children].filter(x=>x.matches(sel)&&key(x)===k)}
+function scan(){
+  document.querySelectorAll(MV).forEach(b=>{const r=b.closest(ROW);if(!r||r.querySelector('.dgrip'))return;
+    const g=document.createElement('span');g.className='dgrip';g.setAttribute('aria-label','Drag to reorder');g.textContent='⋮⋮';
+    const h=r.classList.contains('kcard')?r.querySelector('.kact'):r;(h||r).prepend(g)});
+  document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>{const st=i.getAttribute('step');i.setAttribute('inputmode',!st||/^\d+$/.test(st)?'numeric':'decimal');i.setAttribute('enterkeyhint','done')});
+  document.querySelectorAll('input[type=number][inputmode=decimal]:not([enterkeyhint])').forEach(i=>i.setAttribute('enterkeyhint','done'));
+}
+let sc=0;new MutationObserver(()=>{if(!sc)sc=requestAnimationFrame(()=>{sc=0;try{scan()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(scan,300);
+let DG=null;
+function scroller(r){let p=r.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
+function paint(){if(!DG)return;const s=DG.sc?DG.sc.scrollTop:scrollY,dy=DG.y-DG.y0+(s-DG.s0),rows=DG.rows,i=DG.i;
+  rows[i].style.transform=`translateY(${dy}px)`;const c=DG.mids[i]+dy;let to=0;DG.mids.forEach((m,k)=>{if(k!==i&&m<c)to++});DG.to=to;
+  rows.forEach((r,k)=>{if(k===i)return;let sh=0;if(i<to&&k>i&&k<=to)sh=-DG.h;else if(i>to&&k<i&&k>=to)sh=DG.h;r.style.transform=sh?`translateY(${sh}px)`:''})}
+function tick(){if(!DG)return;const e=DG.sc?DG.sc.getBoundingClientRect():{top:0,bottom:innerHeight};if(DG.y<e.top+70)(DG.sc||window).scrollBy(0,-9);else if(DG.y>e.bottom-70)(DG.sc||window).scrollBy(0,9);paint()}
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.dgrip');if(!g)return;const r=g.closest(ROW+',.lr.str');if(!r)return;e.preventDefault();
+  const rows=sibs(r),i=rows.indexOf(r);if(i<0)return;const scr=scroller(r),s0=scr?scr.scrollTop:scrollY;
+  const mids=rows.map(x=>{const b=x.getBoundingClientRect();return b.top+b.height/2+(scr?scr.scrollTop:scrollY)-s0});
+  try{g.setPointerCapture(e.pointerId)}catch(_){}
+  rows.forEach(x=>x.classList.add('dgsh'));r.classList.remove('dgsh');r.classList.add('dgdrag');
+  DG={r,rows,i,to:i,y0:e.clientY,y:e.clientY,sc:scr,s0,mids,h:r.getBoundingClientRect().height+6,t:setInterval(tick,40)}},{passive:false});
+document.addEventListener('pointermove',e=>{if(!DG)return;DG.y=e.clientY;paint()});
+function end(){if(!DG)return;const{r,rows,i,to,t}=DG;clearInterval(t);DG=null;rows.forEach(x=>{x.style.transform='';x.classList.remove('dgsh','dgdrag')});
+  if(to===i)return;const mv=r.querySelector(MV);
+  if(mv){const n=Math.abs(to-i),sg=to>i?'1':'-1',nm=mv.dataset.a,f=A[nm];if(f){const bt=mv;bt.dataset.d=sg;for(let k=0;k<n;k++){bt.dataset.d=sg;try{f(bt)}catch(er){console.error(er)}}}}
+  else{const ref=to>i?rows[to].nextSibling:rows[to];r.parentElement.insertBefore(r,ref)}}
+document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();
+
+/* --- Calendar card (More page), agenda, event -> Get ready --- */
+const ICAL_K='pg_ical',ICAL_C='pg_ical_c';
+const calLinks=()=>{try{return JSON.parse(lsg(ICAL_K)||'[]')}catch(e){return[]}};
+const calSet=a=>lss(ICAL_K,JSON.stringify(a));
+const calOK=()=>calLinks().length>0;
+window.calOK=calOK;
+let ICAL={ev:[],t:0,err:'',busy:0};
+try{const c=JSON.parse(lsg(ICAL_C)||'null');if(c)ICAL=Object.assign(ICAL,c,{busy:0})}catch(e){}
+const calSrc=()=>{const s=S.set=S.set||{};return s.calSrc=s.calSrc||{tada:1,remind:1,plan:1}};
+async function calFetch(force){const L=calLinks();if(!L.length||ICAL.busy)return;if(!force&&Date.now()-ICAL.t<15*6e4)return;ICAL.busy=1;try{const now=Date.now(),r=await trApi('/ical',{urls:L.map(x=>x.url),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,from:now-36e5,to:now+30*864e5});if(r&&r.ev){ICAL.ev=r.ev.sort((a,b)=>a.s-b.s);ICAL.t=Date.now();ICAL.err=(r.errs&&r.errs.length)?'Some calendars could not be read':''}else ICAL.err=(r&&r.err)==='nokey'||(r&&r.err)==='nourl'?'Set up the Worker first':'Could not load the calendar';lss(ICAL_C,JSON.stringify({ev:ICAL.ev,t:ICAL.t,err:ICAL.err}))}catch(e){ICAL.err='Could not load the calendar'}finally{ICAL.busy=0;{const el=document.getElementById('calcard');if(el)el.outerHTML=calCardHTML()}}}
+function calItems(days){const now=Date.now(),end=now+days*864e5,out=[],src=calSrc();
+ ICAL.ev.forEach(e=>{if(e.e>=now&&e.s<end)out.push({k:'c',s:e.s,e:e.e,n:e.n,l:e.l,a:e.a,src:e})});
+ if(src.remind)(S.remind||[]).forEach(r=>{if(!r.date)return;const s=new Date(r.date+'T'+(r.time||'09:00')).getTime();if(s>=now-36e5&&s<end)out.push({k:'r',s,n:r.title,a:!r.time})});
+ if(src.plan){try{const ws=planWeek(today()),pl=planOf(ws);for(let i=0;i<days&&i<14;i++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const tx=String((pl||[])[d.getDay()]||'').trim();if(tx&&d.getTime()+864e5>now)out.push({k:'w',s:d.getTime(),n:tx.split('\n')[0],a:1})}}catch(e){}}
+ if(src.tada)(S.tada||[]).forEach(t=>{if(t.date===today())out.push({k:'t',s:t.ts||Date.now(),n:t.text,a:1,done:1})});
+ return out.sort((a,b)=>a.s-b.s)}
+const TAG={c:['tg-c','Calendar'],t:['tg-t','Ta-Da'],r:['tg-r','Reminder'],w:['tg-w','Week plan']};
+const calTime=x=>x.a?'All day':fT(x.s);
+const calDay=ts=>{const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const df=Math.round((new Date(d).setHours(0,0,0,0)-t)/864e5);return df===0?'Today':df===1?'Tomorrow':d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})};
+function calRow(x,full){return `<div class="ev"><span class="tm">${calTime(x)}</span><div class="eg"><b>${esc(x.n)}</b>${x.l?`<small>${esc(x.l)}</small>`:''}</div><span class="tag ${TAG[x.k][0]}">${TAG[x.k][1]}</span>${x.k==='c'&&x.a===undefined?'':''}${full&&x.k==='c'&&x.l&&S.routines.length?`<button type="button" class="btn ghost sm" data-a="calGet" data-s="${x.s}">Get ready</button>`:''}</div>`}
+function calCardHTML(){const L=calLinks();
+ if(!L.length)return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3></div><div class="mut" style="font-size:.9em;margin-bottom:8px">See your iPhone or Android calendar here, along with Ta-Da, Reminders and Week plan. Paste a private calendar link once.</div><div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="calLink">Paste calendar link</button><button type="button" class="btn ghost" style="flex:1" data-a="calHow">How to find it</button></div></section>`;
+ const it=calItems(7).filter(x=>!x.done).slice(0,4);
+ return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3><span><button class="ib" data-a="calMgr" aria-label="Calendar settings">⚙</button></span></div>${it.length?`<div class="lbl">Next up</div>`+it.map(x=>calRow(x)).join(''):'<div class="mut">Nothing coming up.</div>'}${ICAL.err?`<small class="mut" style="display:block;margin-top:6px">${esc(ICAL.err)}</small>`:''}<button type="button" class="more-r" data-a="calAgenda" style="margin-top:8px">See all ›</button></section>`}
+{const _m=PAGES.more;PAGES.more=function(){const h=_m.apply(this,arguments);setTimeout(()=>calFetch(),50);const i=h.indexOf('</div>');/* after phead */const k=h.indexOf('<section');return k<0?h+calCardHTML():h.slice(0,k)+calCardHTML()+h.slice(k)}}
+let CF='all';
+A.calAgenda=()=>{sheet('Agenda',calAgHTML(),{noSave:true});calFetch(1)};
+function calAgHTML(){let it=calItems(30);if(CF!=='all')it=it.filter(x=>x.k===CF);const chips=[['all','All'],['c','Calendar'],['t','Ta-Da'],['r','Reminders'],['w','Week plan']].map(([k,l])=>`<button type="button" class="${CF===k?'on':''}" data-a="calF" data-k="${k}">${l}</button>`).join('');let last='',h='';it.forEach(x=>{const d=calDay(x.s);if(d!==last){h+=`<div class="cdy">${d}</div>`;last=d}h+=calRow(x,1)});
+ return `<div class="calc"><div class="cfl" id="calfl">${chips}</div><div id="calag">${h||'<div class="mut">Nothing in the next 30 days.</div>'}</div></div>`}
+A.calF=el=>{CF=el.dataset.k;const b=document.querySelector('#sheet .calc');if(b)b.outerHTML=calAgHTML()};
+function calMgrHTML(){const L=calLinks(),s=calSrc();return `<div class="lbl">Linked calendars</div>${L.map((x,i)=>`<div class="rw" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(x.n||'Calendar')}</span><button type="button" class="btn ghost sm bad" data-a="calDel" data-i="${i}">Remove</button></div>`).join('')||'<small class="mut">None</small>'}<button type="button" class="btn ghost" style="width:100%;margin:8px 0" data-a="calLink">Add another link</button><div class="lbl" style="margin-top:8px">Also show</div>${[['tada','Ta-Da'],['remind','Reminders'],['plan','Week plan']].map(([k,l])=>`<label class="rw" style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span>${l}</span><input type="checkbox" data-a="calSrcTg" data-k="${k}" ${s[k]?'checked':''}></label>`).join('')}<small class="mut" style="display:block;margin-top:8px">Your link stays on this device only. The Worker reads events when you open this page and does not store them.</small>`}
+A.calMgr=()=>sheet('Calendar',calMgrHTML(),{noSave:true});
+A.calSrcTg=el=>{calSrc()[el.dataset.k]=el.checked?1:0;save();const c=document.getElementById('calcard');if(c)c.outerHTML=calCardHTML()};
+A.calDel=async el=>{if(!await askOk('Remove this calendar?','Remove'))return;const L=calLinks();L.splice(+el.dataset.i,1);calSet(L);ICAL.ev=[];ICAL.t=0;lss(ICAL_C,'');closeSheet();render()};
+const HOWS={iphone:['Google Calendar (calendar.google.com, on a computer)','Settings (gear) → the calendar name → “Integrate calendar”','Copy “Secret address in iCal format”'],ios:['iCloud.com → Calendar','Tap the share icon next to a calendar','Turn on Public Calendar and copy the link. Anyone with it can see events, so keep it private.'],android:['Samsung Calendar syncs with Google, so use Google Calendar on a computer','Settings → the calendar name → “Integrate calendar”','Copy “Secret address in iCal format”'],outlook:['Outlook.com → Settings → Calendar → Shared calendars','Under “Publish a calendar” pick the calendar and “Can view all details”','Publish and copy the ICS link']};
+A.calHow=el=>{const k=(el&&el.dataset&&el.dataset.k)||'iphone',tabs=[['iphone','Google'],['ios','iCloud'],['android','Samsung'],['outlook','Outlook']].map(([a,l])=>`<button type="button" class="${k===a?'on':''}" data-a="calHow" data-k="${a}">${l}</button>`).join('');sheet('Find your calendar link',`<div class="cfl">${tabs}</div><ol style="padding-left:20px;line-height:1.7">${HOWS[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ol><button type="button" class="btn" style="width:100%" data-a="calLink">Paste calendar link</button>`,{noSave:true})};
+A.calLink=()=>sheet('Paste calendar link',`<label class="lbl">Private iCal link</label><input id="callnk" type="url" placeholder="https://… .ics" inputmode="url" autocomplete="off"><label class="lbl" style="margin-top:8px">Name</label><input id="calnm" type="text" placeholder="My calendar"><button type="button" class="btn" style="width:100%;margin-top:12px" data-a="calAdd">Add calendar</button><small class="mut" style="display:block;margin-top:8px">Stays on this device. Never share this link.</small>`,{noSave:true});
+A.calAdd=async()=>{let u=(document.getElementById('callnk').value||'').trim().replace(/^webcal:/i,'https:');const n=(document.getElementById('calnm').value||'').trim()||'Calendar';if(!/^https:\/\/.+/i.test(u))return toast('Paste the full link, starting with https');const L=calLinks();L.push({url:u,n});calSet(L);ICAL.t=0;closeSheet();toast('Checking calendar…');await calFetch(1);const c=document.getElementById('calcard');if(c)c.outerHTML=calCardHTML();else render()};
+/* event -> trip */
+async function calPlace(e){if(!e.l)return null;try{const r=await trApi('/geo',{q:e.l}),f=r&&r.res&&r.res[0];if(!f)return null;const id=uid();(S.places=S.places||[]).push({id,name:String(e.l).split(',')[0].slice(0,40),addr:f.n,lng:f.lng,lat:f.lat,tmp:1,ts:Date.now(),early:0,park:0});save();return id}catch(x){return null}}
+A.calGet=el=>{const s=+el.dataset.s,e=ICAL.ev.find(x=>x.s===s);if(!e)return;sheet('Get ready for '+e.n,`<small class="mut" style="display:block;margin-bottom:8px">Pick a routine. The app works out when to start and leave.</small>${S.routines.map(r=>`<button type="button" class="btn ghost" style="width:100%;text-align:left;margin-bottom:6px" data-a="calGo" data-s="${s}" data-id="${r.id}">${esc(r.name)}</button>`).join('')}`,{noSave:true})};
+A.calGo=async el=>{const e=ICAL.ev.find(x=>x.s===+el.dataset.s),rid=el.dataset.id;if(!e)return;toast('Finding the address…');const pid=await calPlace(e);const d=new Date(e.s),t=tripOf(rid)||{id:uid(),rid,on:1,stops:[''],starts:'07:00',days:[],dayT:{},dt:null,early:5,buf:5,smart:1,mode:'driving',hm:1};if(!t.id)t.id=uid();if(pid)t.stops=[pid];t.pid=t.stops[0];t.on=1;t.dt=ymd(d);t.starts=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);t.days=[];t.skipD='';const L=S.trips=S.trips||[];if(!L.find(x=>x.id===t.id))L.push(t);save();tripSync&&tripSync();closeSheet();toast(pid?'Trip set for '+e.n:'Set the address in the routine');render()};
+A.trxCal=()=>{const L=ICAL.ev.filter(x=>x.l).slice(0,20);if(!L.length)return toast(calOK()?'No events with an address':'Link a calendar on the More page first');sheet('Pick an event',L.map(e=>`<button type="button" class="btn ghost" style="width:100%;text-align:left;margin-bottom:6px" data-a="trxCalPick" data-s="${e.s}">${esc(e.n)} <small class="mut">${calDay(e.s)} ${fT(e.s)}</small></button>`).join(''),{noSave:true})};
+A.trxCalPick=async el=>{const e=ICAL.ev.find(x=>x.s===+el.dataset.s);if(!e)return;const pid=await calPlace(e);closeSheet();if(pid&&typeof TRX!=='undefined'&&TRX){TRX.stops[0]=pid;const d=new Date(e.s);TRX.dt=ymd(d);TRX.starts=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);TRX.days=[];try{trxPaint();trxFetch()}catch(x){}}};
 
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
