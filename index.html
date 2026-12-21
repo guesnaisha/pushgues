@@ -801,7 +801,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.75.0';
+const APP_VER='2.75.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7557,6 +7557,12 @@ A.calGet=el=>{const s=+el.dataset.s,e=ICAL.ev.find(x=>x.s===s);if(!e)return;shee
 A.calGo=async el=>{const e=ICAL.ev.find(x=>x.s===+el.dataset.s),rid=el.dataset.id;if(!e)return;toast('Finding the address…');const pid=await calPlace(e);const d=new Date(e.s),t=tripOf(rid)||{id:uid(),rid,on:1,stops:[''],starts:'07:00',days:[],dayT:{},dt:null,early:5,buf:5,smart:1,mode:'driving',hm:1};if(!t.id)t.id=uid();if(pid)t.stops=[pid];t.pid=t.stops[0];t.on=1;t.dt=ymd(d);t.starts=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);t.days=[];t.skipD='';const L=S.trips=S.trips||[];if(!L.find(x=>x.id===t.id))L.push(t);save();tripSync&&tripSync();closeSheet();toast(pid?'Trip set for '+e.n:'Set the address in the routine');render()};
 A.trxCal=()=>{const L=ICAL.ev.filter(x=>x.l).slice(0,20);if(!L.length)return toast(calOK()?'No events with an address':'Link a calendar on the More page first');sheet('Pick an event',L.map(e=>`<button type="button" class="btn ghost" style="width:100%;text-align:left;margin-bottom:6px" data-a="trxCalPick" data-s="${e.s}">${esc(e.n)} <small class="mut">${calDay(e.s)} ${fT(e.s)}</small></button>`).join(''),{noSave:true})};
 A.trxCalPick=async el=>{const e=ICAL.ev.find(x=>x.s===+el.dataset.s);if(!e)return;const pid=await calPlace(e);closeSheet();if(pid&&typeof TRX!=='undefined'&&TRX){TRX.stops[0]=pid;const d=new Date(e.s);TRX.dt=ymd(d);TRX.starts=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);TRX.days=[];try{trxPaint();trxFetch()}catch(x){}}};
+
+/* Half-size Home cards show only 4 entries */
+(function(){let T=0;function cap(){T=0;document.querySelectorAll('.rmcell:not(.full)').forEach(c=>{c.querySelectorAll('.hcm').forEach(x=>x.remove());c.querySelectorAll('[data-hcap]').forEach(x=>{x.style.display='';x.removeAttribute('data-hcap')});
+ let best=null,bn=0;c.querySelectorAll('*').forEach(el=>{if(el.closest('.ch'))return;const k=[...el.children].filter(x=>x.tagName!=='SCRIPT');if(k.length<5)return;const g={};k.forEach(x=>{const q=x.tagName+'.'+(x.className||'');(g[q]=g[q]||[]).push(x)});const same=Object.values(g).sort((a,b)=>b.length-a.length)[0];if(same.length>=5&&same.length>bn){best=same;bn=same.length}});
+ if(best){best.forEach((x,i)=>{if(i>=4){x.style.display='none';x.setAttribute('data-hcap','1')}});const l=best[0].parentNode,m=document.createElement('div');m.className='hcm mut';m.style.cssText='font-size:.8em;padding:4px 0';m.textContent='+'+(bn-4)+' more';l.appendChild(m)}})}
+ const sched=()=>{if(!T)T=setTimeout(cap,60)};new MutationObserver(m=>{if(m.every(x=>x.target.closest&&x.target.closest('.hcm')))return;sched()}).observe(document.body,{childList:true,subtree:true});sched()})();
 
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
