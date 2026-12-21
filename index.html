@@ -763,7 +763,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.72.1';
+const APP_VER='2.73.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7174,7 +7174,7 @@ A.plEdit=el=>{const p=plOf(el.dataset.id);if(!p)return;sheet('Edit place',`<labe
 A.plRen=el=>{const p=plOf(el.dataset.id),n=($('#pln').value||'').trim();if(p&&n){p.name=n;save();tripSync()}closeSheet();render()};
 A.plDel=async el=>{if(!await askOk('Delete this place? Trips that use it will need a new place.','Delete'))return;S.places=PLS().filter(p=>p.id!==el.dataset.id);save();tripSync();closeSheet();render()};
 A.plTest=async()=>{const r=await trApi('/eta',{o:[-73.99,40.73],d:[-73.98,40.75],mode:'driving'});toast(r.dur?'Map service is connected':r.err==='nokey'?'Not set up: add MAPBOX_TOKEN to your Worker':r.err==='nourl'?'The notification Worker isn’t connected':r.err==='limit'?'Daily map limit reached':'Map service said: '+r.err)};
-window.plCard=()=>card('Places and trips','',`<small class="mut" style="display:block;margin-bottom:6px">Saved places for “Going somewhere” routines. Set up a trip from Things → Routines → Trip.</small>${PLS().length?PLS().map(p=>`<div class="setr" data-a="plEdit" data-id="${p.id}" style="cursor:pointer"><span>${esc(p.name)}<br><small class="mut">${esc((p.addr||'').slice(0,60))}</small></span><span class="mut">›</span></div>`).join(''):'<small class="mut">No places yet.</small>'}<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" style="flex:1" data-a="plNew">Add a place</button><button type="button" class="btn ghost sm" style="flex:1" data-a="plTest">Check map service</button></div>`);
+window.plCard=()=>card('Places and trips','',`<small class="mut" style="display:block;margin-bottom:6px">Saved places for “Going somewhere” routines. Set up a trip inside Edit Routine → Going somewhere.</small>${PLS().filter(p=>!p.tmp).length?PLS().filter(p=>!p.tmp).map(p=>`<div class="setr" data-a="plEdit" data-id="${p.id}" style="cursor:pointer"><span>${esc(p.name)}<br><small class="mut">${esc((p.addr||'').slice(0,60))}</small></span><span class="mut">›</span></div>`).join(''):'<small class="mut">No places yet.</small>'}<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn ghost sm" style="flex:1" data-a="plNew">Add a place</button><button type="button" class="btn ghost sm" style="flex:1" data-a="plTest">Check map service</button></div>`);
 A.plNew=()=>{PLCB=null;A.plAdd()};
 
 /* --- trip editor (on a routine) --- */
@@ -7204,7 +7204,36 @@ A.trBack=()=>{PLCB=null;tripSheet()};
 A.trSave=()=>{trRead();const t=TRD;if(t.on&&!t.pid)return toast('Choose where you’re going');if(t.days.length)t.dt='';const L=TRS(),i=L.findIndex(x=>x.rid===t.rid);if(i>=0)L[i]=Object.assign(L[i],t);else L.push(Object.assign({id:uid()},t));save();tripSync();closeSheet();render();toast('Trip saved')};
 A.trDel=async()=>{if(!await askOk('Remove the trip from this routine? The routine stays.','Remove'))return;S.trips=TRS().filter(x=>x.rid!==TRD.rid);save();tripSync();closeSheet();render()};
 {const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);const on=t&&t.on&&plOf(t.pid);return on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Run'}</button>`:m})}}
-{const _oc=openCol;openCol=function(c,id){const r=_oc.apply(this,arguments);try{if(c==='routine'){const b=document.querySelector('#sheet .sh-b');if(b&&!b.querySelector('.trblk')){const t=id&&tripOf(id),on=t&&t.on&&plOf(t.pid);const d=document.createElement('div');d.className='trblk';d.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--line)';d.innerHTML=id?`<div class="row" style="padding:0"><div class="g"><b>Getting ready to go somewhere</b><span>${on?esc(plName(t.pid))+' · be there '+esc(t.arrive)+' · live ETA, traffic and map':'Add an address and arrive-by time for live ETA, traffic and map'}</span></div><button type="button" class="btn ghost sm" data-a="tripEdit" data-id="${id}">${on?'Edit':'Set up'}</button></div>`:'<p class="mut" style="font-size:.85em">Save the routine, then reopen it to add an address and arrive-by time.</p>';b.appendChild(d)}}}catch(e){console.error(e)}return r}}
+/* --- inline trip block inside Edit Routine --- */
+let TRX=null,TRXQ=[],trxT=0;
+const trxDef=()=>({on:0,pid:'',from:'cur',arrive:'09:00',days:[],dt:'',buf:10,mode:'driving',hm:1,save:0,dest:null});
+function trxRead(){if(!TRX)return;const q=s=>document.querySelector('.trblk '+s);const a=q('#trxA'),d=q('#trxD'),b=q('#trxB');if(a&&a.value)TRX.arrive=a.value;if(d)TRX.dt=d.value||'';if(b)TRX.buf=Math.max(0,Math.round(num(b.value)))}
+function trxPaint(){const b=document.querySelector('.trblk');if(!b||!TRX)return;const t=TRX,dn=['S','M','T','W','T','F','S'];
+ const pb=(w,l,v)=>`<button type="button" class="trp ${t[w]===v?'on':''}" data-a="trxSet" data-w="${w}" data-v="${v}">${l}</button>`;
+ const sv=PLS().filter(p=>!p.tmp),cur=t.dest?{name:t.dest.n.split(',')[0],addr:t.dest.n}:(plOf(t.pid)?{name:plOf(t.pid).name,addr:plOf(t.pid).addr}:null);
+ b.innerHTML=`<div class="setr" data-a="trxTg" style="cursor:pointer;padding:0"><span><b>Going somewhere</b><br><small class="mut">Live ETA, traffic and map while you get ready</small></span>${clSw(t.on)}</div>`+(t.on?`
+ <div class="f" style="margin-top:8px"><span>Where to</span>${cur?`<div class="setr" style="padding:4px 0"><span><b>${esc(cur.name)}</b><br><small class="mut">${esc((cur.addr||'').slice(0,60))}</small></span><button type="button" class="btn ghost sm" data-a="trxClr">Change</button></div>`:`<input type="search" id="trxq" placeholder="Type an address or place" data-in="trxQ" autocomplete="off"><div id="trxres"></div>${sv.length?`<div class="trd" style="margin-top:6px">${sv.map(p=>`<button type="button" class="trp" data-a="trxPl" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:''}`}</div>
+ ${t.dest?`<div class="setr" data-a="trxSv" style="cursor:pointer;padding:4px 0"><span>Save this address for next time<br><small class="mut">Optional</small></span>${clSw(t.save)}</div>`:''}
+ <label class="f"><span>Be there by</span><input type="time" id="trxA" value="${esc(t.arrive)}"></label>
+ <div class="f"><span>Repeats on</span><div class="trd">${dn.map((l,i)=>`<button type="button" class="trp ${t.days.includes(i)?'on':''}" data-a="trxDay" data-d="${i}">${l}</button>`).join('')}</div></div>
+ <label class="f"><span>Or just one date</span><input type="date" id="trxD" value="${esc(t.dt||'')}"></label>
+ <label class="f"><span>Extra buffer (minutes)</span><input type="number" inputmode="numeric" id="trxB" value="${t.buf}"></label>
+ <div class="f"><span>Travel</span><div class="trd">${pb('mode','Drive','driving')}${pb('mode','Walk','walking')}${pb('mode','Bike','cycling')}</div></div>
+ <div class="f"><span>Start from</span><div class="trd">${pb('from','Where I am','cur')}${sv.map(p=>pb('from',esc(p.name),p.id)).join('')}</div></div>
+ <div class="setr" data-a="trxHm" style="cursor:pointer;padding:4px 0"><span>Show “Getting ready” card on Home</span>${clSw(t.hm)}</div>`:'')}
+A.trxTg=()=>{trxRead();TRX.on=TRX.on?0:1;trxPaint()};
+A.trxSet=el=>{trxRead();TRX[el.dataset.w]=el.dataset.v;trxPaint()};
+A.trxDay=el=>{trxRead();const d=+el.dataset.d,a=TRX.days;TRX.days=a.includes(d)?a.filter(x=>x!==d):a.concat(d).sort();if(TRX.days.length)TRX.dt='';trxPaint()};
+A.trxPl=el=>{trxRead();TRX.pid=el.dataset.v;TRX.dest=null;trxPaint()};
+A.trxClr=()=>{trxRead();TRX.pid='';TRX.dest=null;trxPaint()};
+A.trxSv=()=>{trxRead();TRX.save=TRX.save?0:1;trxPaint()};
+A.trxHm=()=>{trxRead();TRX.hm=TRX.hm?0:1;trxPaint()};
+A.trxQ=el=>{clearTimeout(trxT);const q=el.value.trim(),box=$('#trxres');if(q.length<3){if(box)box.innerHTML='';return}trxT=setTimeout(async()=>{const bx=()=>document.querySelector('#trxres');if(!bx())return;bx().innerHTML='<small class="mut">Searching…</small>';const p=trLast(),r=await trApi('/geo',{q,near:p?[p.lng,p.lat]:null});TRXQ=(r&&r.res)||[];if(!bx())return;
+ bx().innerHTML=r&&(r.err==='nokey'||r.err==='nourl')?'<small class="mut">Address search isn’t set up yet. The Worker needs a Mapbox key.</small>':r&&r.err?`<small class="mut">Couldn’t search (${esc(r.err)}). Try again.</small>`:TRXQ.length?TRXQ.map((x,i)=>`<button type="button" class="usr" data-a="trxSel" data-i="${i}"><b>${esc(x.n)}</b></button>`).join(''):'<small class="mut">Nothing found.</small>'},400)};
+A.trxSel=el=>{const x=TRXQ[+el.dataset.i];if(!x)return;trxRead();TRX.dest={n:x.n,lng:x.lng,lat:x.lat};TRX.pid='';trxPaint()};
+{const _oc=openCol;openCol=function(c,id){const r=_oc.apply(this,arguments);try{if(c==='routine'){const b=document.querySelector('#sheet .sh-b');if(b&&!b.querySelector('.trblk')){const t=id&&tripOf(id);TRX=Object.assign(trxDef(),t?JSON.parse(JSON.stringify(t)):{},{rid:id||'',hm:t&&t.hm===0?0:1,save:0,dest:null});TRX.on=t&&t.on&&plOf(t.pid)?1:0;const d=document.createElement('div');d.className='trblk';d.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--line)';b.appendChild(d);trxPaint()}}}catch(e){console.error(e)}return r}}
+if(COLS.routine){const C=COLS.routine,_pre=C.pre,_af=C.after;C.pre=function(d,ex){trxRead();if(TRX){const t=TRX;if(t.on){if(t.dest){const nm=t.dest.n.split(',')[0],ex2=PLS().find(p=>p.addr===t.dest.n&&Math.abs(p.lng-t.dest.lng)<1e-5);if(ex2){t.pid=ex2.id;if(t.save)ex2.tmp=0}else{const p={id:uid(),name:nm,addr:t.dest.n,lng:t.dest.lng,lat:t.dest.lat,tmp:t.save?0:1};PLS().push(p);t.pid=p.id}t.dest=null}if(!t.pid){toast('No destination chosen, so the trip was not saved');t.on=0}}TRX.final=Object.assign({},t)}return _pre?_pre.apply(this,arguments):d};
+ C.after=function(ex){const r=_af?_af.apply(this,arguments):0;try{const f=TRX&&TRX.final;if(f){const rid=ex&&ex.id?ex.id:(f.rid||(S.routines[S.routines.length-1]||{}).id);if(rid){const L=TRS(),i=L.findIndex(x=>x.rid===rid);const o={id:i>=0?L[i].id:uid(),rid,on:f.on?1:0,pid:f.pid,from:f.from||'cur',arrive:f.arrive,days:f.days,dt:f.days.length?'':f.dt,buf:f.buf,mode:f.mode,hm:f.hm?1:0};if(i>=0)L[i]=Object.assign(L[i],o);else if(o.on)L.push(o);save();tripSync()}}}catch(e){console.error(e)}TRX=null;return r}}
 
 /* --- Go mode --- */
 let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
@@ -7283,7 +7312,7 @@ async function goMap(){const G=GO;if(!G||!G.eta)return;const t=TRS().find(x=>x.i
 if(GO)setTimeout(()=>{try{goStart();goEta()}catch(e){}},600);
 
 /* --- Home: today's trip card, equal-height cards, Fun fact last --- */
-function trHomeCard(){const now=Date.now(),L=TRS().filter(t=>t.on&&plOf(t.pid)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&(x.at-now<20*36e5||(GO&&GO.rid===x.t.rid))).sort((a,b)=>a.at-b.at);if(!L.length)return '';
+function trHomeCard(){const now=Date.now(),L=TRS().filter(t=>t.on&&t.hm!==0&&plOf(t.pid)).map(t=>({t,at:trNext(t,now)})).filter(x=>x.at&&(x.at-now<20*36e5||(GO&&GO.rid===x.t.rid))).sort((a,b)=>a.at-b.at);if(!L.length)return '';
  return `<section class="card"><div class="ch"><h3>Getting ready</h3></div>${L.slice(0,2).map(({t,at})=>{const r=S.routines.find(x=>x.id===t.rid);if(!r)return '';const rm=sum(parseSteps(r.steps),s=>s.m),dm=(t.lastDur||0)*1000,lb=at-dm-(t.buf||0)*6e4;return `<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${esc(plName(t.pid))} · be there ${fT(at)}${t.lastDur?' · leave by '+fT(lb)+' (est.)':''}</span></div><button class="btn sm" data-a="goOpen" data-id="${t.rid}">${GO&&GO.rid===t.rid?'Open':'Go'}</button></div>`}).join('')}</section>`}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{
  if(typeof RR!=='undefined'&&RR){const rc=routineDash();if(rc&&rc.indexOf('<section')>=0){const v=h.indexOf('</section>');h=v>=0?h.slice(0,v+10)+rc+h.slice(v+10):rc+h}}
