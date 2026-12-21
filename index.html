@@ -763,7 +763,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.72.0';
+const APP_VER='2.72.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7203,7 +7203,8 @@ A.trSet=el=>{TRD[el.dataset.w]=el.dataset.v;PLCB=null;tripSheet()};
 A.trBack=()=>{PLCB=null;tripSheet()};
 A.trSave=()=>{trRead();const t=TRD;if(t.on&&!t.pid)return toast('Choose where you’re going');if(t.days.length)t.dt='';const L=TRS(),i=L.findIndex(x=>x.rid===t.rid);if(i>=0)L[i]=Object.assign(L[i],t);else L.push(Object.assign({id:uid()},t));save();tripSync();closeSheet();render();toast('Trip saved')};
 A.trDel=async()=>{if(!await askOk('Remove the trip from this routine? The routine stays.','Remove'))return;S.trips=TRS().filter(x=>x.rid!==TRD.rid);save();tripSync();closeSheet();render()};
-{const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);const on=t&&t.on&&plOf(t.pid);return `<button class="btn ghost sm" data-a="tripEdit" data-id="${id}">${on?'Trip ✓':'Trip'}</button>${on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Start'}</button>`:m}`})}}
+{const _rd=routineDash;routineDash=function(){let h=_rd.apply(this,arguments);return h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id,rest)=>{const t=tripOf(id);const on=t&&t.on&&plOf(t.pid);return on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Run'}</button>`:m})}}
+{const _oc=openCol;openCol=function(c,id){const r=_oc.apply(this,arguments);try{if(c==='routine'){const b=document.querySelector('#sheet .sh-b');if(b&&!b.querySelector('.trblk')){const t=id&&tripOf(id),on=t&&t.on&&plOf(t.pid);const d=document.createElement('div');d.className='trblk';d.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid var(--line)';d.innerHTML=id?`<div class="row" style="padding:0"><div class="g"><b>Getting ready to go somewhere</b><span>${on?esc(plName(t.pid))+' · be there '+esc(t.arrive)+' · live ETA, traffic and map':'Add an address and arrive-by time for live ETA, traffic and map'}</span></div><button type="button" class="btn ghost sm" data-a="tripEdit" data-id="${id}">${on?'Edit':'Set up'}</button></div>`:'<p class="mut" style="font-size:.85em">Save the routine, then reopen it to add an address and arrive-by time.</p>';b.appendChild(d)}}}catch(e){console.error(e)}return r}}
 
 /* --- Go mode --- */
 let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
