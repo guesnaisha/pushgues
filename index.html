@@ -751,6 +751,7 @@ input[type=file]::file-selector-button{font-size:13px;font-weight:600;font-famil
 .calc .ev{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.calc .ev:first-of-type{border:0}.calc .tm{width:64px;flex:none;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}.calc .eg{flex:1;min-width:0}.calc .eg b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calc .eg small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;flex:none}.tg-c{background:rgba(90,169,255,.16);color:#5aa9ff}.tg-t{background:rgba(76,195,143,.16);color:var(--acc)}.tg-r{background:rgba(240,180,69,.16);color:#e0a24a}.tg-w{background:rgba(180,140,255,.18);color:#b99cff}
 .cdy{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}.cfl{display:flex;gap:5px;overflow-x:auto;margin:6px 0}.cfl button{border:0;height:28px;padding:0 11px;border-radius:14px;background:var(--sub);color:var(--mut);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;flex:none}.cfl button.on{background:var(--acc);color:var(--acc-t);font-weight:700}
+.tsw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;padding:0;cursor:pointer;transition:background .15s}.tsw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.tsw.on{background:var(--acc)}.tsw.on::after{transform:translateX(18px)}
 </style>
 </head>
 <body>
@@ -801,7 +802,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.75.1';
+const APP_VER='2.75.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2620,9 +2621,9 @@ const parseSteps=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).m
 function routineDash(){
   if(RR){const r=S.routines.find(x=>x.id===RR.id),st=r&&parseSteps(r.steps);
     if(!r)RR=null;
-    else if(RR.i>=st.length)return card('Routine complete 🎉','',`<p style="margin-bottom:12px">${esc(r.name)} — ${st.length} steps done.</p><button class="btn" data-a="rrStop">Done</button>`);
+    else if(RR.i>=st.length)return card('Routine complete 🎉','',`<p style="margin-bottom:12px">${esc(r.name)} — ${st.length} step${st.length===1?"":"s"} done.</p><button class="btn" data-a="rrStop">Done</button>`);
     else return card(esc(r.name)+' · step '+(RR.i+1)+'/'+st.length,'',`<div class="ringw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="2"/><g id="rrpie"></g></svg><div class="t" id="rrt">0:00</div><div class="s" style="margin-top:62px">${esc(st[RR.i].n)}</div></div><div class="ctrl"><button class="btn ghost" data-a="rrPause">${RR.run?'Pause':'Resume'}</button><button class="btn" data-a="rrNext">Next ›</button><button class="btn ghost bad" data-a="rrStop">Stop</button></div>${RR.i+1<st.length?`<p class="mut" style="text-align:center;margin-top:10px;font-size:.85em">Next: ${esc(st[RR.i+1].n)} (${st[RR.i+1].m}m)</p>`:''}`)}
-  return card('Routines',plus('routine'),S.routines.length?S.routines.map(r=>{const st=parseSteps(r.steps);return `<div class="row">${th(r)}<div class="g tap" data-a="edit" data-c="routine" data-id="${r.id}"><b>${esc(r.name)}</b><span>${st.length} steps · ${sum(st,s=>s.m)} min</span></div><button class="btn sm" data-a="rrStart" data-id="${r.id}" ${st.length?'':'disabled'}>Run</button></div>`}).join(''):empty('Create a routine, e.g. Morning: Pray 10, Stretch 5, Shower 10.'))}
+  return card('Routines',plus('routine'),S.routines.length?S.routines.map(r=>{const st=parseSteps(r.steps);return `<div class="row">${th(r)}<div class="g tap" data-a="edit" data-c="routine" data-id="${r.id}"><b>${esc(r.name)}</b><span>${st.length} step${st.length===1?"":"s"} · ${sum(st,s=>s.m)} min</span></div><button class="btn sm" data-a="rrStart" data-id="${r.id}" ${st.length?'':'disabled'}>Run</button></div>`}).join(''):empty('Create a routine, e.g. Morning: Pray 10, Stretch 5, Shower 10.'))}
 function rrBegin(i){const r=S.routines.find(x=>x.id===RR.id),st=parseSteps(r.steps);RR.i=i;if(i<st.length){RR.left=st[i].m*60;RR.dur=st[i].m*60;RR.end=Date.now()+RR.left*1000;RR.run=true}else RR.run=false}
 A.rrStart=el=>{unlockAudio();RR={id:el.dataset.id};rrBegin(0);render()};
 A.rrNext=()=>{rrBegin(RR.i+1);render()};
@@ -7296,7 +7297,7 @@ function trxFetch(){clearTimeout(trxFT);trxFT=setTimeout(async()=>{const t=TRX;i
  trxPaintEst()},600)}
 const eqA=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 function trxPaint(){const b=document.querySelector('.trblk');if(!b||!TRX)return;const t=TRX,nx=t.on?trNextDate(Object.assign({},t,{stops:t.stops.filter(Boolean)})):'';
- const sw=(on,a)=>`<button type="button" class="sw ${on?'on':''}" data-a="${a}" aria-label="Toggle"></button>`,seg=(w,l,v)=>`<button type="button" class="${t[w]===v?'on':''}" data-a="trxSet" data-w="${w}" data-v="${v}">${l}</button>`;
+ const sw=(on,a)=>`<button type="button" class="tsw ${on?'on':''}" data-a="${a}" aria-label="Toggle"></button>`,seg=(w,l,v)=>`<button type="button" class="${t[w]===v?'on':''}" data-a="trxSet" data-w="${w}" data-v="${v}">${l}</button>`;
  b.innerHTML=`<div class="trr first"><span><b>Going somewhere</b><br><small class="mut">${t.on?esc(trSummary(t)):'Live ETA, traffic and map while you get ready'}</small></span>${sw(t.on,'trxTg')}</div>`+(t.on?`
  <div class="trr"><span class="mut">Start from</span><button type="button" class="btn ghost sm" data-a="trxPick" data-w="from">${esc(plName(t.from||'cur'))} ›</button></div>
  ${t.stops.map((s,k)=>`<div class="trr"><span class="mut">${k?'Stop '+(k+1):'Where to'}</span><span><button type="button" class="btn ghost sm" data-a="trxPick" data-w="s${k}">${esc(s?plName(s):'Choose')} ›</button>${t.stops.length>1?` <button type="button" class="btn ghost sm bad" data-a="trxStopDel" data-k="${k}" aria-label="Remove stop">✕</button>`:''}</span></div>`).join('')||`<div class="trr"><span class="mut">Where to</span><button type="button" class="btn ghost sm" data-a="trxPick" data-w="s0">Choose ›</button></div>`}
