@@ -825,14 +825,103 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .calc .tm,.calc .tm .cdy{text-transform:none!important;letter-spacing:0!important;white-space:nowrap}.calc .tm{width:88px!important}
 .calc .more-r,.calc .more-r .chv{color:var(--txt)!important}
 
-.ch:has([data-a=rtHist]){flex-wrap:nowrap;gap:6px}.ch:has([data-a=rtHist]) h3{white-space:nowrap;letter-spacing:.06em}
-.ch [data-a=rtHist]{font-size:.72em!important;white-space:nowrap;margin:0 2px 0 auto!important;padding:0!important;flex:none}.ch [data-a=rtHist] .chv{width:9px;margin-left:1px}
-.grid2 .ch:has([data-a=rtHist]) .btn.addc,.grid2 .ch:has([data-a=rtHist]) .ib{width:22px;height:22px;flex:none}
 
 .grid2>.card{min-height:248px}
 .grid2 .row .g span{font-size:.78em}
 
 .grid2 .row{padding-top:4px!important;padding-bottom:4px!important;gap:6px}.grid2 .row .btn.sm{padding:3px 11px;font-size:.84em;min-height:0}.grid2 .row .g b{font-size:.92em}.grid2 .row .g span{font-size:.74em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* half-size cards (v2.86) */
+.rmcell:not(.full) .card{padding:10px 11px}
+.rmcell:not(.full) .ch{flex-wrap:wrap;gap:4px 6px}.rmcell:not(.full) .ch h3{min-width:0;flex:1 1 0}
+.rmcell:not(.full) .ch .btn,.rmcell:not(.full) .ch .cl-pill,.rmcell:not(.full) .ch .ib{flex:none;white-space:nowrap}
+.rmcell:not(.full) .btn{overflow-wrap:normal;word-break:normal;hyphens:none}
+.rmcell:not(.full) .wgrid{grid-template-columns:1fr!important}.rmcell:not(.full) .wt{min-width:0}
+.rmcell:not(.full) .grng,.rmcell:not(.full) .gf{flex-wrap:wrap!important;overflow:visible!important;width:100%}
+.rmcell:not(.full) .ringw{max-width:100%}.rmcell:not(.full) .ringw svg{width:100%;height:auto}
+.rmcell:not(.full) .ctrl,.rmcell:not(.full) .tin,.rmcell:not(.full) .presets{flex-wrap:wrap;gap:6px}
+.rmcell:not(.full) .ctrl .btn{flex:1 1 auto;padding:8px 10px}.rmcell:not(.full) .tin input{width:56px;min-width:0}
+.rmcell:not(.full) .pgwho{flex-wrap:wrap;gap:4px}.rmcell:not(.full) .pgwho .ptrowb{flex:1 1 100%;min-width:0}.rmcell:not(.full) .pgwho .cl-pill{margin-left:auto!important}
+.rmcell:not(.full) .setr{flex-wrap:wrap;gap:4px 6px}.rmcell:not(.full) .setr .cl-pill{margin-left:auto;font-size:.8em;padding:2px 9px}
+.rmcell:not(.full) .calc div[style*="display:flex"]{flex-wrap:wrap}.rmcell:not(.full) .calc .btn{flex:1 1 100%!important}
+.rmcell:not(.full) .wch{flex:none}
+
+.rmcell:not(.full) .pgcare{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;overflow:visible!important}.rmcell:not(.full) .pgcare button{min-width:0;width:auto}
+.rmcell:not(.full) .setr>span{flex:1 1 40%}.rmcell:not(.full) .ptlink{white-space:normal;text-align:left}.rmcell:not(.full) .setr .cl-pill{flex:none}
+.rmcell:not(.full) .setr>span{padding-right:8px}.rmcell:not(.full) .setr .cl-pill{margin-left:6px}
+
+/* v2.87: every half card is exactly Ta-Da's height */
+.rmcell:not(.full)>.card,.grid2>.card{height:248px!important;min-height:248px!important;max-height:248px!important;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rmcell:not(.full)>.card::-webkit-scrollbar,.grid2>.card::-webkit-scrollbar{display:none}
+.rmcell:not(.full) .ch{position:sticky;top:-10px;z-index:2;background:var(--surf);margin-top:-2px;padding-top:2px}
+.rmcell:not(.full) .ch h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmcell:not(.full) .card>p.mut,.rmcell:not(.full) .card>.mut:not(.ch):not(small){font-size:.82em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rmcell:not(.full) .ringw{max-width:92px;margin:0 auto}.rmcell:not(.full) .ringw .t{font-size:1.2em}.rmcell:not(.full) .ringw .s{display:none}
+.rmcell:not(.full) .presets .btn:nth-child(n+4){display:none}
+.rmcell:not(.full) .card>p.mut[style*="text-align:center"]{display:none}
+.rmcell:not(.full) .card{font-size:.94em}
+
+.rmcell:not(.full) .wt{padding:5px 9px!important;min-height:0!important;margin:0 0 5px!important;border-radius:12px}.rmcell:not(.full) .wt small{display:none}.rmcell:not(.full) .wt b{font-size:.92em}.rmcell:not(.full) .wgrid{gap:0!important}.rmcell:not(.full) .wch{font-size:14px}
+.rmcell:not(.full) .pgwho small{display:none}.rmcell:not(.full) .pgwho .ptavs,.rmcell:not(.full) .pgwho .pgav1{width:26px!important;height:26px!important}.rmcell:not(.full) .pgwho{gap:2px;margin:2px 0}.rmcell:not(.full) .pgwho .cl-pill{padding:2px 8px;font-size:.78em}
+.rmcell:not(.full) .row{padding-top:3px!important;padding-bottom:3px!important}
+.rmcell:not(.full) .setr{padding-top:3px!important;padding-bottom:3px!important}
+.rmcell:not(.full) .ringw{max-width:78px}.rmcell:not(.full) .tin{display:none}.rmcell:not(.full) .ctrl .btn{padding:6px 8px}
+
+.rmcell:not(.full) .wgrid{grid-template-columns:1fr 1fr!important;gap:5px!important}.rmcell:not(.full) .wt{margin:0!important}.rmcell:not(.full) .wch{display:none}.rmcell:not(.full) .wt b{font-size:.84em;white-space:normal;line-height:1.15}.rmcell:not(.full) .wt>button.wtm,.rmcell:not(.full) .wt>span{min-width:0}
+
+.rmcell:not(.full) .ch h3{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip!important;line-height:1.25}
+.rmcell:not(.full) .wt,.rmcell:not(.full) .wt button,.rmcell:not(.full) .wt span{text-align:left!important;justify-content:flex-start}
+
+/* v2.88 half-size summary tiles */
+.ht{display:flex;flex-direction:column;height:248px;margin-bottom:var(--gap);padding:12px 13px;background:var(--surf)!important;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);overflow:hidden;cursor:pointer;text-align:left;min-width:0}
+.ht .htc{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}
+.ht .htc b{font-size:.72em;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht .htp{width:26px;height:26px;border-radius:50%;border:0;flex:none;background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt);font-size:16px;line-height:1;padding:0}
+.ht .htb{font-size:1.9em;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht .hts{font-size:.8em;color:var(--mut);margin:2px 0 4px}.ht .hcl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ht .htr{display:flex;justify-content:space-between;gap:8px;font-size:.88em;padding:6px 0;border-top:1px solid var(--line);min-width:0}
+.ht .htr span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht .htv{color:var(--mut);flex:none;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.ht .htf{margin-top:auto;font-size:.8em;color:var(--mut)}
+.ht .htch{margin:8px 0;max-height:60px;overflow:hidden;pointer-events:none}
+
+.ht .htmood{display:flex;gap:4px;margin:10px 0 6px}.ht .htmood label{flex:1}.ht .htmood input{display:none}.ht .htmood span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--sub);font-size:15px}.ht .htmood input:checked+span{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.ht .htbars{display:flex;gap:2px;align-items:flex-end;height:48px}.ht .htbars i{flex:1;background:var(--line);border-radius:2px;min-height:4px;display:block}
+.ht .htmood{overflow:hidden}.ht .htmood span{width:auto!important;min-width:0;padding:0!important;font-size:13px!important;margin:0!important}.ht .htmood label{min-width:0;margin:0!important}
+/* square tiles (v2.88) */
+.ht{height:auto!important;aspect-ratio:1/1;padding:10px 11px!important}
+.grid2 .ht{margin-bottom:0}.grid2>.rmcell{min-width:0}
+.ht .htb{font-size:1.5em;margin:4px 0 2px}
+.ht .hts{margin:0 0 4px;font-size:.78em;line-height:1.25}.ht .hcl{-webkit-line-clamp:4}
+.ht .htg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.ht .htk{background:var(--sub);border-radius:9px;padding:5px 7px;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:38px}
+.ht .htk b{font-size:.76em;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.ht .htk span{font-size:.68em;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht .htf{font-size:.74em;padding-top:4px}
+.ht .htbars{height:34px;margin:10px 0 6px;align-items:flex-end}.ht .htmood{margin:10px 0 6px;height:34px;display:grid!important;grid-template-columns:repeat(5,1fr);gap:4px}.ht .htmood label{display:block}.ht .htmood span{height:34px;width:100%!important;aspect-ratio:auto;border-radius:12px!important}.ht .htbars i{border-radius:4px;min-height:6px}
+.ht .htk b{overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+.ht .htch{margin:0!important;max-height:none!important}.ht .htch .htbars{margin:10px 0 6px}
+.ch:has([data-a=rtHist]){flex-wrap:nowrap;gap:6px}.ch:has([data-a=rtHist]) h3{white-space:nowrap;letter-spacing:.06em}
+.ch [data-a=rtHist]{font-size:.7em!important;white-space:nowrap;margin:0 2px 0 auto!important;padding:0!important;flex:none}.ch [data-a=rtHist] .chv{width:9px;margin-left:1px}
+.rmcell:not(.full)>.card:has([data-a=rtHist]){aspect-ratio:1/1;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .ch{position:sticky;top:0}
+/* routines half card: compact so 4 rows fit */
+.rmcell:not(.full)>.card:has([data-a=rtHist]){padding:9px 11px!important;overflow:hidden}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .ch{min-height:0;margin-bottom:2px}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) h3{font-size:.68em}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row{padding:2px 0!important;gap:5px;min-height:0}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row b{font-size:.74em;line-height:1.15}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row .g span,.rmcell:not(.full)>.card:has([data-a=rtHist]) .row small{font-size:.6em;line-height:1.1}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row .btn{padding:2px 9px!important;font-size:.68em!important;min-height:0!important;height:auto}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .star{font-size:.8em;width:16px}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .more-r{font-size:.66em;margin-top:2px}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .ib,.rmcell:not(.full)>.card:has([data-a=rtHist]) .btn.addc{width:22px;height:22px}
+.grid2{gap:0 8px!important}.grid2>.rmcell{display:flex;flex-direction:column}
+/* routines text = tile text sizes */
+.rmcell:not(.full)>.card:has([data-a=rtHist]) h3{font-size:.72em!important;letter-spacing:.1em!important;font-weight:600}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row b{font-size:.76em!important;font-weight:600}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row .g span,.rmcell:not(.full)>.card:has([data-a=rtHist]) .row small{font-size:.68em!important}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .more-r,.ch [data-a=rtHist]{font-size:.74em!important}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row .btn{font-size:.74em!important}
 </style>
 </head>
 <body>
@@ -883,7 +972,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.85.0';
+const APP_VER='2.89.7';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3049,12 +3138,12 @@ A.rmDel=()=>{const r=PR&&PR.r;closeSheet();if(r)delRow(r)};
 (()=>{let t0=null,ind=null;
   const blocked=()=>S&&S.set&&S.set.swback==='0'||document.querySelector('#sheet,.dlg,#bdov')||(typeof UI!=='undefined'&&(UI.nbArr||UI.nbSel));
   const mk=()=>{if(!ind){ind=document.createElement('div');ind.id='swbk';ind.textContent='‹';document.body.appendChild(ind)}return ind};
-  document.addEventListener('touchstart',e=>{t0=null;if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>26||blocked())return;const b=document.querySelector('#view .back,.back');if(!b)return;t0={x:t.clientX,y:t.clientY,b,on:0}},{passive:true});
+  document.addEventListener('touchstart',e=>{t0=null;if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>26||blocked())return;const b=document.querySelector('#view .back,.back')||(window.__navCan&&window.__navCan()?{__h:1,click(){history.back()}}:null);if(!b)return;t0={x:t.clientX,y:t.clientY,b,on:0}},{passive:true});
   document.addEventListener('touchmove',e=>{if(!t0)return;const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;
     if(!t0.on&&Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>14){t0=null;return}
     if(dx>8){t0.on=1;const i=mk();i.style.opacity=Math.min(1,dx/80);i.style.transform='translate('+Math.min(dx*.6,60)+'px,-50%) scale('+(.6+Math.min(dx,80)/200)+')';i.classList.toggle('go',dx>70)}},{passive:true});
   const end=e=>{if(!t0)return;const t=(e.changedTouches||[])[0],dx=t?t.clientX-t0.x:0,b=t0.b;t0=null;if(ind){ind.style.opacity=0;ind.classList.remove('go')}
-    if(dx>70&&document.body.contains(b)&&!blocked()){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}b.click()}};
+    if(dx>70&&(b.__h||document.body.contains(b))&&!blocked()){try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}b.click()}};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{t0=null;if(ind)ind.style.opacity=0},{passive:true});
   window.__swbk=b=>{t0={x:0,y:0,b,on:1};end({changedTouches:[{clientX:90}]})};
 })();
@@ -7191,7 +7280,9 @@ PAGES.home=function(){let h=homeRaw.apply(this,arguments);try{
  ['mood','sleep','steps','workouts','cal'].forEach(k=>{if(!hpOn(k))h=h.replace(new RegExp('<button class="tile"[^>]*data-k="'+k+'"[\\s\\S]*?</button>'),'')});
  const cust=!!((S.set&&S.set.hpo)||[]).length,pc={};
  HP_B.forEach(([k,t])=>{if(!hpOn(k)||cust){const r=hpTake(h,t);h=r.h;pc[k]=r.piece}});
- let add='';const hz=(S.set&&S.set.hps)||{},cell=(id,pc2)=>pc2?`<div class="rmcell${hz[id]?'':' full'}">${pc2}</div>`:'';if(cust)hpList().forEach(it=>{add+=cell(it.id,it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2)))});else hpX().forEach(id=>{add+=cell('x:'+id,hpPiece(id))});if(add)add='<div class="rmgrid">'+add+'</div>';
+ try{const gi=h.indexOf('<div class="grid2">');if(gi>=0&&typeof htTile==='function'){let dep=0,j=-1,re=/<div\b|<\/div>/g,m;re.lastIndex=gi;while((m=re.exec(h))){if(m[0]==='</div>'){dep--;if(!dep){j=m.index+6;break}}else dep++}
+  if(j>0){const t=document.createElement('div');t.innerHTML=h.slice(gi,j);const g=t.firstChild;[...g.children].forEach(c=>{if(!c.classList||!c.classList.contains('card'))return;const bd=/brain/i.test((c.querySelector('h3')||{}).textContent||'');const w=document.createElement('div');w.className='rmcell';w.innerHTML=htTile(bd?'b:braindirt':'b:tada',c.outerHTML,{pg:'things',k:'things',v:bd?'tasks':'tada'});c.replaceWith(w)});h=h.slice(0,gi)+g.outerHTML+h.slice(j)}}}catch(e){console.error(e)}
+ let add='';const hz=(S.set&&S.set.hps)||{},cell=(id,pc2)=>pc2?(hz[id]&&typeof htTile==='function'&&!/\|(Routines|Favorite routines)$/.test(id)&&id!=='e:fv'?(()=>{const q=id.slice(2).split('|');const o=id[0]==='x'?{pg:q[0],k:q[1],v:q[2]}:id==='e:rc'?{pg:'push',k:'push',v:'overview'}:id==='e:fv'?{pg:'things',k:'things',v:'routine'}:{pg:({tada:'things',braindirt:'things'})[id.slice(2)]||'home',k:{tada:'things',braindirt:'things'}[id.slice(2)],v:{tada:'tada',braindirt:'tasks'}[id.slice(2)]};return `<div class="rmcell">${htTile(id,pc2,o)}</div>`})():`<div class="rmcell${hz[id]?'':' full'}${/^x:faith\|faith\|give/.test(id)?' gv':''}">${pc2}</div>`):'';const PER=/^x:wellness\|well\|period\|(Next period|Little lift|Cycle|Check-in|Past periods)/;let perDone=0;const perCell=ids=>{if(perDone||typeof htPeriod!=='function')return '';perDone=1;const pcs=ids.map(id=>[PER.exec(id)[1],hpPiece(id.slice(2))]);return `<div class="rmcell">${htPeriod(pcs)}</div>`};const perIds=(cust?hpList().map(x=>x.id):hpX().map(x=>'x:'+x)).filter(id=>PER.test(id));if(cust)hpList().forEach(it=>{if(PER.test(it.id)){add+=perCell(perIds);return}add+=cell(it.id,it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2)))});else hpX().forEach(id=>{if(PER.test('x:'+id)){add+=perCell(perIds);return}add+=cell('x:'+id,hpPiece(id))});if(add)add='<div class="rmgrid">'+add+'</div>';
  h+=add+`<div style="text-align:center;margin:4px 0 10px"><button class="more-r" data-a="homePin">Pin and arrange cards<span class="chv">›</span></button></div>`}catch(e){console.error(e)}return h};
 const hpEsc=s=>String(s).replace(/"/g,'&quot;');
 function hpListHTML(){const L=hpList();return L.length?L.map((x,i)=>`<div class="hpr"><span class="hpt"><b>${esc(x.t)}</b><small class="mut">${esc(x.pl)}</small></span><button type="button" class="hpb" style="width:auto;padding:0 10px;font-size:12px" data-a="hpSz" data-id="${hpEsc(x.id)}" aria-label="Card size">${((S.set&&S.set.hps)||{})[x.id]?'Half':'Full'}</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="1" aria-label="Move down" ${i<L.length-1?'':'disabled'}>▼</button><button type="button" class="hpb" data-a="hpRm" data-id="${hpEsc(x.id)}" aria-label="Remove from Home">✕</button></div>`).join(''):'<small class="mut">Nothing extra pinned yet. Tick cards below.</small>'}
@@ -7585,7 +7676,7 @@ function trHomeCard(){const now=Date.now(),L=TRS().map(tN).filter(t=>t.on&&t.hm!
   return `<div class="row"><div class="g"><b>${esc(r.name)}</b><span>${esc(plName(t.stops[0]))} · leave by ~${fT(lb)} · start by ~${fT(sb)}</span>${live?'<div id="hgnow" class="hgn"></div>':''}</div><button class="btn sm" data-a="goOpen" data-id="${t.rid}">${live?'Open':'Start'}</button></div>`}).join('');
  return rows?`<section class="card"><div class="ch"><h3>Getting ready</h3></div>${rows}</section>`:''}
 const trHomeOn=()=>!!trHomeCard();
-function hpWrapE(h,title,id){const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title));if(i<0)return h;const j=h.indexOf('</section>',i);if(j<0)return h;const half=((S.set&&S.set.hps)||{})[id];return h.slice(0,i)+`<div class="rmgrid"><div class="rmcell${half?'':' full'}">`+h.slice(i,j+10)+'</div></div>'+h.slice(j+10)}
+function hpWrapE(h,title,id){const i=h.search(new RegExp('<section class="card[^"]*"><div class="ch"><h3>'+title));if(i<0)return h;const j=h.indexOf('</section>',i);if(j<0)return h;const half=((S.set&&S.set.hps)||{})[id];if(half&&id!=='e:fv'&&typeof htTile==='function'){const o=id==='e:rc'?{pg:'push',k:'push',v:'overview'}:id==='e:fv'?{pg:'things',k:'things',v:'routine'}:{pg:'home'};return h.slice(0,i)+`<div class="rmgrid"><div class="rmcell">${htTile(id,h.slice(i,j+10),o)}</div></div>`+h.slice(j+10)}return h.slice(0,i)+`<div class="rmgrid"><div class="rmcell${half?'':' full'}">`+h.slice(i,j+10)+'</div></div>'+h.slice(j+10)}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{
  if(typeof RR!=='undefined'&&RR){const rc=routineDash();if(rc&&rc.indexOf('<section')>=0){const v=h.indexOf('</section>');h=v>=0?h.slice(0,v+10)+rc.slice(rc.indexOf('<section'),rc.indexOf('</section>')+10)+h.slice(v+10):rc+h}}
  const FT='<div style="text-align:center;margin:4px 0 10px">',c=trHomeCard()+favCard();let foot=h.lastIndexOf(FT);if(c){if(foot<0)foot=h.length;h=h.slice(0,foot)+c+h.slice(foot)}
@@ -7676,7 +7767,7 @@ A.trxCalPick=async el=>{const e=ICAL.ev.find(x=>x.s===+el.dataset.s);if(!e)retur
 
 /* Half-size Home cards show only 4 entries */
 (function(){let T=0;function cap(){T=0;document.querySelectorAll('.rmcell:not(.full)').forEach(c=>{c.querySelectorAll('.hcm').forEach(x=>x.remove());c.querySelectorAll('[data-hcap]').forEach(x=>{x.style.display='';x.removeAttribute('data-hcap')});
- let best=null,bn=0;c.querySelectorAll('*').forEach(el=>{if(el.closest('.ch'))return;const k=[...el.children].filter(x=>x.tagName!=='SCRIPT');if(k.length<5)return;const g={};k.forEach(x=>{const q=x.tagName+'.'+(x.className||'');(g[q]=g[q]||[]).push(x)});const same=Object.values(g).sort((a,b)=>b.length-a.length)[0];if(same.length>=5&&same.length>bn){best=same;bn=same.length}});
+ let best=null,bn=0;c.querySelectorAll('*').forEach(el=>{if(el.closest('.ch'))return;const k=[...el.children].filter(x=>x.tagName!=='SCRIPT');if(k.length<5)return;const g={};k.forEach(x=>{const q=x.tagName+'.'+(x.className||'');(g[q]=g[q]||[]).push(x)});const same=Object.values(g).sort((a,b)=>b.length-a.length)[0];if(same.length>=5&&same.length>bn){const r0=same[0].getBoundingClientRect(),r1=same[1].getBoundingClientRect(),pr=el.getBoundingClientRect();if(r1.top>=r0.bottom-2&&pr.width>0&&r0.width>pr.width*0.6){best=same;bn=same.length}}});
  if(best){best.forEach((x,i)=>{if(i>=4){x.style.display='none';x.setAttribute('data-hcap','1')}});const l=best[0].parentNode,m=document.createElement('div');m.className='hcm mut';m.style.cssText='font-size:.8em;padding:4px 0';m.textContent='+'+(bn-4)+' more';l.appendChild(m)}})}
  const sched=()=>{if(!T)T=setTimeout(cap,60)};new MutationObserver(m=>{if(m.every(x=>x.target.closest&&x.target.closest('.hcm')))return;sched()}).observe(document.body,{childList:true,subtree:true});sched()})();
 
@@ -7759,6 +7850,78 @@ A.planClear=()=>{const ws=planWeek(gDate('things')||today()),pl=planOf(ws).slice
  const parts=h.split('<div class="row">');if(parts.length<=5)return h;const extra=parts.length-5;
  const last=parts[parts.length-1],tail=last.slice(last.lastIndexOf('</div>')+6);
  return parts.slice(0,5).join('<div class="row">')+tail+`<button type="button" class="more-r" data-a="goThings" data-v="routine">+${extra} more</button>`}}
+
+/* Half-size Home cards become fixed-size summary tiles (v2.88) */
+(function(){
+const MAXL=4,NB={more:1,journal:1,faith:1,push:1,wellness:1,things:1,finance:1,pets:1};
+const tx=e=>(e&&e.textContent||'').replace(/\s+/g,' ').trim();
+const TM={'How are you feeling?':'Feeling','Check-in':'Check-in'};const short=t=>{const m=t.split(/\s[·•]\s/);const f=m[0].replace(/^[^\w$]+/,'').trim();const sx=m[1]||'';return TM[f]||((m.length>1&&sx&&!/\d|Dec|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|month|date|taken|pts|tap|no data/i.test(sx))?f+' · '+sx:f)};
+const own=x=>[...x.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').replace(/\s+/g,' ').trim();
+function leaves(e){const out=[];const o0=own(e);if(o0)out.push(o0);e.querySelectorAll('*').forEach(x=>{if(x.closest('button.ib,.ib'))return;const o=own(x);if(o&&!/^[×✕›‹⌄⌃+＋]$/.test(o))out.push(o)});return out}
+function rowOf(e){let L=leaves(e).filter(x=>x!=='✓');if(!L.length)return null;
+ if(e.matches('.rcr')&&L.length>1)return [L[0],L.slice(1).join(' ')];const b0=e.querySelector('b'),sm=e.querySelector('small');if(e.matches('.pgst')&&b0&&sm)return [tx(sm),tx(b0)];
+ if(L.length===1||(L.length===2&&!/[\p{L}\p{N}]/u.test(L[0]))){if(L.length===2)return [L[0]+' '+L[1],''];if(/^[\$\d+\-—–.,%]+$/.test(L[0]))return null;return [L[0],'']}let a=L[0];if(L.length>2&&!/[\p{L}\p{N}]/u.test(a)){a=a+' '+L[1];L=[a].concat(L.slice(2))}let b=L[L.length-1];if(b===a)b='';return [a,b]}
+const ROWSEL='.tap:not(.ch *),.pgst,.ichip,.row,.ev,.setr,.hsx,.pgwho,.wt,.kv>div,.tkm,.rw,.rcr,li,.ptrowb,.cl-row,.mxrow,.sub-row';
+function rows(d){const out=[];const seen=new Set();d.querySelectorAll(ROWSEL).forEach(e=>{if(e.closest('.ch')||[...seen].some(s=>s.contains(e)))return;seen.add(e);const r=rowOf(e);if(r)out.push(r)});return out}
+function big(d){const e=d.querySelector('.big,.hpn,.bigv,.num');if(!e)return null;const t=tx(e);return t?{v:t,u:''}:null}
+function plus(d){const b=[...d.querySelectorAll('.ch button,.ch .ib')].find(x=>/^[＋+]$/.test(tx(x))&&x.dataset.a);if(!b)return '';const at=[...b.attributes].filter(a=>/^data-/.test(a.name)).map(a=>`${a.name}="${a.value.replace(/"/g,'&quot;')}"`).join(' ');return `<button type="button" class="htp" ${at} aria-label="Add">＋</button>`}
+function empty(d){const sec=d.querySelector('section')||d;const c=sec.cloneNode(true);c.querySelectorAll('.ch,button,svg,script').forEach(x=>x.remove());const t=tx(c);if(t)return t.slice(0,140);const e=d.querySelector('.empty,p.mut,.mut:not(small):not(.ch *),p');return e?tx(e):''}
+const OV={
+ 'Where is everyone':d=>({big:null,sub:'',lines:[...d.querySelectorAll('.ptrowb')].map(e=>[tx(e.querySelector('b')),tx(e.querySelector('small')).split(' · ')[0].replace(/^In the /,'').replace(/^Snuck into the /,'').replace(/^./,c=>c.toUpperCase())])}),
+ 'Today’s care':d=>({big:null,sub:'',lines:[...d.querySelectorAll('.pgcare button')].map(b=>[tx(b).replace(tx(b.querySelector('span')),'').trim(),b.classList.contains('on')?'Done ✓':'Not yet'])}),
+ 'Ta-Da':d=>{const h=d.querySelector('.hpn');if(!h)return null;return {big:tx(h),sub:tx(d.querySelector('.homepts span')).replace(/\s*›$/,''),lines:[...d.querySelectorAll('.row')].map(rowOf).filter(Boolean)}},
+ 'Week plan':d=>{const R=[...d.querySelectorAll('.row')].map(e=>[((e.children[0]&&e.children[0].childNodes[0]||{}).textContent||'').trim(),tx(e.querySelector('.g'))]).filter(r=>r[1]&&r[1]!=='—');return {big:R.length?String(R.length):null,sub:R.length?'planned this week':'Nothing planned this week',lines:R}},
+ 'Calendar':d=>{const E=[...d.querySelectorAll('.ev')].map(e=>[tx(e.querySelector('.eg b')),tx(e.querySelector('.tm'))]);return E.length?{big:null,sub:'Next up',lines:E}:{big:null,sub:tx(d.querySelector('.mut'))||'Link your calendar',lines:[]}},
+ 'Visual timer':d=>({big:'0:00',sub:'Tap to set a timer',lines:[]}),
+ 'Notes':d=>({big:null,sub:'Side effects, questions for your doctor',lines:[]}),
+ 'Add entry':d=>({big:null,sub:'Log a tithe, offering or gift',lines:[]}),
+ 'Upcoming':d=>({big:null,sub:empty(d)||'Plan your Sunday',lines:[]}),
+ 'Past Sundays':d=>({big:null,sub:empty(d),lines:[]}),
+ 'Room lights':d=>{const t=[...d.querySelectorAll('button')].filter(x=>/Bright|Dim|Candle|Auto/i.test(tx(x)));return {big:tx(d.querySelector('[type=range],.pct,b'))||null,sub:tx(d.querySelector('.ch small,.ch .mut'))||'Lounge only',lines:[]}},
+};
+function chart(d){const bv=d.querySelector('.barsv,.bars');if(bv)return '<div class="htbars">'+[...bv.children].map(c=>{const i=c.querySelector('i');return '<i style="'+(i&&i.getAttribute('style')||'')+'" class="'+(i&&i.className||'')+'"></i>'}).join('')+'</div>';const c=[...d.querySelectorAll('div')].find(x=>x.children.length>=7&&[...x.children].every(y=>y.children.length||tx(y).length<4)&&!x.closest('.ch'));return c?c.outerHTML:''}
+function tile(id,piece,opt){
+ const d=document.createElement('div');d.innerHTML=piece;
+ const h3=d.querySelector('h3');let title=tx(h3)||'Card';const full=title;const sfx=(full.split(/\s·\s/)[1]||'').trim();title=short(title)||title;const hs=h3&&h3.querySelector('span.mut');const hbig=hs?tx(hs).replace(/^·\s*/,'').split(/\s·\s/)[0]:'';
+ let s=(OV[full]||OV[title]||(()=>null))(d);
+ let bg=null,sub='',L=[];
+ if(s){bg=s.big;sub=s.sub||'';L=s.lines||[]}
+ else{const b=big(d);bg=(b&&b.v)||hbig||null;L=rows(d);if(!L.length&&!bg)sub=empty(d);if(!sub&&sfx&&!hbig&&!title.includes(' · '))sub=sfx;if(!sub&&d.querySelector('.barsv')&&!d.querySelector('.barsv i:not(.dim)'))sub='No entries yet'}
+ const ch=chart(d);if(ch&&!s&&!L.length)sub=/(\d+) days/i.test(full)?'Last '+RegExp.$1+' days':(sub==='No entries yet'?sub:'');const pl=d.querySelector('.pills');const mood=pl&&/moodQ/.test(pl.innerHTML)?`<div class="htmood">${pl.innerHTML}</div><div class="hts">${esc(sfx||'Today')}</div>`:'';
+ 
+ const mx=(bg||mood||ch||sub)?2:4;const more=L.length>mx?L.length-mx:0;L=L.slice(0,mx);const sm=d.querySelector('.ch small');const hint=!bg&&sm&&!/Where is everyone|Room lights|Today’s care/i.test(full)?tx(sm):'';
+ const nav=opt&&opt.pg&&NB[opt.pg]?`data-a="htOpen" data-pg="${opt.pg}" data-k="${opt.k||''}" data-v="${opt.v||''}"`:`data-a="htOpen" data-pg="home"`;
+ const lines=L.length?`<div class="htg">`+L.map(r=>`<div class="htk"><b>${esc(r[0])}</b>${r[1]?`<span>${esc(r[1])}</span>`:''}</div>`).join('')+`</div>`:'';
+ return `<div class="ht" ${nav} role="button" tabindex="0"><div class="htc"><b>${esc(title)}</b>${plus(d)}</div>${bg?`<div class="htb">${esc(bg)}</div>`:''}${hint?`<div class="hts">${esc(hint)}</div>`:''}${mood}${ch&&!L.length&&!mood&&!pl?`<div class="htch">${ch}</div>`:''}${sub&&!mood?`<div class="hts hcl">${esc(sub)}</div>`:''}${lines}<div class="htf">${more?'+'+more+' more · ':''}Open ›</div></div>`}
+function cellsHTML(L){return L.length?`<div class="htg">`+L.map(r=>`<div class="htk"><b>${esc(r[0])}</b>${r[1]?`<span>${esc(r[1])}</span>`:''}</div>`).join('')+`</div>`:''}
+window.htPeriod=function(pcs,opt){const P={};pcs.forEach(x=>{const d=document.createElement('div');d.innerHTML=x[1];P[x[0]]=d});const g=k=>P[k]||document.createElement('div');
+ const R=[];const cy=rows(g('Cycle'));const nx=cy.find(r=>/next/i.test(r[0]))||rows(g('Next period'))[0]||['Next period','—'];R.push(['Next period',nx[1]||'—']);
+ const av=cy.find(r=>/avg/i.test(r[0]));R.push(['Avg cycle',av?av[1]:'—']);
+ const ci=tx(g('Check-in'));R.push(['Check-in',P['Check-in']?(/^check-in\s*·?.*?no check-in/i.test(ci)||/No check-in/i.test(ci)?'Not yet':'Done'):'—']);
+ const pp=rows(g('Past periods'));R.push(['Last period',pp.length?pp[0][0]:'None yet']);
+ const ll=rows(g('Little lift'));if(P['Little lift'])R.push(['Little lift',ll.length?ll[0][0].replace(/^Tip\s*·\s*/i,''):'Tip']);
+ const more=R.length>4?R.length-4:0;
+ return `<div class="ht" data-a="htOpen" data-pg="wellness" data-k="well" data-v="period" role="button" tabindex="0"><div class="htc"><b>Period</b></div>${cellsHTML(R.slice(0,4))}<div class="htf">${more?'+'+more+' more · ':''}Open ›</div></div>`};
+window.htTile=tile;
+A.htOpen=el=>{const pg=el.dataset.pg,k=el.dataset.k,v=el.dataset.v;if(!pg||pg==='home')return;S.ui=S.ui||{};S.ui.seg=S.ui.seg||{};if(k)S.ui.seg[k]=v;S.ui.tab=pg;window.scrollTo(0,0);render()};
+})();
+
+/* Remember steps: back returns to the same page and scroll spot; double-tap a tab to go to top (v2.88) */
+(function(){
+const key=()=>{const u=S.ui||{};return (u.tab||'home')+'|'+JSON.stringify(u.seg||{})};
+const snap=(y,n)=>({n:n||0,tab:S.ui.tab,seg:JSON.parse(JSON.stringify(S.ui.seg||{})),y:y||0});
+let ready=0,restoring=0,last='',curY=0;
+addEventListener('scroll',()=>{if(!restoring)curY=scrollY},{passive:true});
+const _r=render;
+render=function(){
+ const y0=curY;const out=_r.apply(this,arguments);
+ try{const k=key();if(k!==last){if(!ready){history.replaceState(snap(scrollY),'');ready=1}else if(!restoring){try{history.replaceState(Object.assign({},history.state,{y:y0}),'')}catch(e){}history.pushState(snap(0,((history.state&&history.state.n)||0)+1),'')}last=k}}catch(e){}
+ return out};
+addEventListener('popstate',e=>{const s=e.state;if(!s||!S||!S.ui)return;restoring=1;S.ui.tab=s.tab;S.ui.seg=JSON.parse(JSON.stringify(s.seg||{}));last=key();try{UI.fast=null}catch(x){}render();const y=s.y||0;scrollTo(0,y);[60,200,450].forEach(t=>setTimeout(()=>scrollTo(0,y),t));setTimeout(()=>{restoring=0;curY=scrollY},520)});
+const _go=A.go;A.go=el=>{if(S.ui.tab===el.dataset.t)return;_go(el)};
+window.__navCan=()=>!!(history.state&&history.state.n>0);
+let lt=0,lk='';document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tabbar button[data-t]');if(!b)return;const n=Date.now(),k=b.dataset.t;if(k===lk&&n-lt<450)scrollTo({top:0,behavior:'smooth'});lk=k;lt=n},true);
+})();
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
