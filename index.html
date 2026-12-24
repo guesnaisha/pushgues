@@ -922,6 +922,12 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .row .g span,.rmcell:not(.full)>.card:has([data-a=rtHist]) .row small{font-size:.68em!important}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .more-r,.ch [data-a=rtHist]{font-size:.74em!important}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .row .btn{font-size:.74em!important}
+/* original Ta-Da / BrainDirt / Routines cards at half size: all square like tiles */
+.rmcell:not(.full)>.card,.grid2>.card{aspect-ratio:1/1;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:10px 11px!important}
+.grid2>.tadap .row,.rmcell:not(.full)>.tadap .row{display:none!important}
+.rmcell:not(.full)>.card .hcm,.grid2>.card .hcm{display:none!important}
+.grid2>.card .ch,.rmcell:not(.full)>.card .ch{min-height:0}
+.grid2>.tadap .homepts,.rmcell:not(.full)>.tadap .homepts{justify-content:flex-start!important;gap:6px;flex:none!important;margin-top:6px}.grid2>.tadap .homepts span,.rmcell:not(.full)>.tadap .homepts span{font-size:.76em!important;line-height:1.25}
 </style>
 </head>
 <body>
@@ -972,7 +978,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.89.7';
+const APP_VER='2.90.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7280,9 +7286,7 @@ PAGES.home=function(){let h=homeRaw.apply(this,arguments);try{
  ['mood','sleep','steps','workouts','cal'].forEach(k=>{if(!hpOn(k))h=h.replace(new RegExp('<button class="tile"[^>]*data-k="'+k+'"[\\s\\S]*?</button>'),'')});
  const cust=!!((S.set&&S.set.hpo)||[]).length,pc={};
  HP_B.forEach(([k,t])=>{if(!hpOn(k)||cust){const r=hpTake(h,t);h=r.h;pc[k]=r.piece}});
- try{const gi=h.indexOf('<div class="grid2">');if(gi>=0&&typeof htTile==='function'){let dep=0,j=-1,re=/<div\b|<\/div>/g,m;re.lastIndex=gi;while((m=re.exec(h))){if(m[0]==='</div>'){dep--;if(!dep){j=m.index+6;break}}else dep++}
-  if(j>0){const t=document.createElement('div');t.innerHTML=h.slice(gi,j);const g=t.firstChild;[...g.children].forEach(c=>{if(!c.classList||!c.classList.contains('card'))return;const bd=/brain/i.test((c.querySelector('h3')||{}).textContent||'');const w=document.createElement('div');w.className='rmcell';w.innerHTML=htTile(bd?'b:braindirt':'b:tada',c.outerHTML,{pg:'things',k:'things',v:bd?'tasks':'tada'});c.replaceWith(w)});h=h.slice(0,gi)+g.outerHTML+h.slice(j)}}}catch(e){console.error(e)}
- let add='';const hz=(S.set&&S.set.hps)||{},cell=(id,pc2)=>pc2?(hz[id]&&typeof htTile==='function'&&!/\|(Routines|Favorite routines)$/.test(id)&&id!=='e:fv'?(()=>{const q=id.slice(2).split('|');const o=id[0]==='x'?{pg:q[0],k:q[1],v:q[2]}:id==='e:rc'?{pg:'push',k:'push',v:'overview'}:id==='e:fv'?{pg:'things',k:'things',v:'routine'}:{pg:({tada:'things',braindirt:'things'})[id.slice(2)]||'home',k:{tada:'things',braindirt:'things'}[id.slice(2)],v:{tada:'tada',braindirt:'tasks'}[id.slice(2)]};return `<div class="rmcell">${htTile(id,pc2,o)}</div>`})():`<div class="rmcell${hz[id]?'':' full'}${/^x:faith\|faith\|give/.test(id)?' gv':''}">${pc2}</div>`):'';const PER=/^x:wellness\|well\|period\|(Next period|Little lift|Cycle|Check-in|Past periods)/;let perDone=0;const perCell=ids=>{if(perDone||typeof htPeriod!=='function')return '';perDone=1;const pcs=ids.map(id=>[PER.exec(id)[1],hpPiece(id.slice(2))]);return `<div class="rmcell">${htPeriod(pcs)}</div>`};const perIds=(cust?hpList().map(x=>x.id):hpX().map(x=>'x:'+x)).filter(id=>PER.test(id));if(cust)hpList().forEach(it=>{if(PER.test(it.id)){add+=perCell(perIds);return}add+=cell(it.id,it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2)))});else hpX().forEach(id=>{if(PER.test('x:'+id)){add+=perCell(perIds);return}add+=cell('x:'+id,hpPiece(id))});if(add)add='<div class="rmgrid">'+add+'</div>';
+ let add='';const hz=(S.set&&S.set.hps)||{},cell=(id,pc2)=>pc2?(hz[id]&&typeof htTile==='function'&&!/^b:(tada|braindirt)$/.test(id)?(()=>{const q=id.slice(2).split('|');const o=id[0]==='x'?{pg:q[0],k:q[1],v:q[2]}:id==='e:rc'?{pg:'push',k:'push',v:'overview'}:id==='e:fv'?{pg:'things',k:'things',v:'routine'}:{pg:({tada:'things',braindirt:'things'})[id.slice(2)]||'home',k:{tada:'things',braindirt:'things'}[id.slice(2)],v:{tada:'tada',braindirt:'tasks'}[id.slice(2)]};return `<div class="rmcell">${htTile(id,pc2,o)}</div>`})():`<div class="rmcell${hz[id]?'':' full'}${/^x:faith\|faith\|give/.test(id)?' gv':''}">${pc2}</div>`):'';const PER=/^x:wellness\|well\|period\|(Next period|Little lift|Cycle|Check-in|Past periods)/;let perDone=0;const perCell=ids=>{if(perDone||typeof htPeriod!=='function')return '';perDone=1;const pcs=ids.map(id=>[PER.exec(id)[1],hpPiece(id.slice(2))]);return `<div class="rmcell">${htPeriod(pcs)}</div>`};const perIds=(cust?hpList().map(x=>x.id):hpX().map(x=>'x:'+x)).filter(id=>PER.test(id));if(cust)hpList().forEach(it=>{if(PER.test(it.id)){add+=perCell(perIds);return}add+=cell(it.id,it.id[0]==='b'?(pc[it.id.slice(2)]||''):hpPiece(it.id.slice(2)))});else hpX().forEach(id=>{if(PER.test('x:'+id)){add+=perCell(perIds);return}add+=cell('x:'+id,hpPiece(id))});if(add)add='<div class="rmgrid">'+add+'</div>';
  h+=add+`<div style="text-align:center;margin:4px 0 10px"><button class="more-r" data-a="homePin">Pin and arrange cards<span class="chv">›</span></button></div>`}catch(e){console.error(e)}return h};
 const hpEsc=s=>String(s).replace(/"/g,'&quot;');
 function hpListHTML(){const L=hpList();return L.length?L.map((x,i)=>`<div class="hpr"><span class="hpt"><b>${esc(x.t)}</b><small class="mut">${esc(x.pl)}</small></span><button type="button" class="hpb" style="width:auto;padding:0 10px;font-size:12px" data-a="hpSz" data-id="${hpEsc(x.id)}" aria-label="Card size">${((S.set&&S.set.hps)||{})[x.id]?'Half':'Full'}</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="-1" aria-label="Move up" ${i?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="hpMv" data-id="${hpEsc(x.id)}" data-d="1" aria-label="Move down" ${i<L.length-1?'':'disabled'}>▼</button><button type="button" class="hpb" data-a="hpRm" data-id="${hpEsc(x.id)}" aria-label="Remove from Home">✕</button></div>`).join(''):'<small class="mut">Nothing extra pinned yet. Tick cards below.</small>'}
@@ -7835,7 +7839,7 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
  const any=[1,2,3,4,5,6,0].some((i,k)=>pl[i]&&S.planDone[addDays(ws,k)]);
  if(any)h=h.replace('data-a="editPlan">Edit</button>','data-a="editPlan">Edit</button><button class="btn ghost sm" data-a="planClear" style="margin-left:6px">Clear checked</button>');
  const cur=planWeek(today()),keys=Object.keys(S.planH||{}).filter(w=>w<cur&&(S.planH[w]||[]).some(x=>x)).sort().reverse().slice(0,12);
- if(!keys.length)return h;
+ if(!keys.length||S.ui.tab!=='things')return h;
  S.ui.fold=S.ui.fold||{};const open=!!S.ui.fold.pastwk;
  const body=open?keys.map(w=>{const p=S.planH[w];return `<div class="sub-h">${fmtDate(w,{month:'short',day:'numeric'})} – ${fmtDate(addDays(w,6),{month:'short',day:'numeric'})}</div>`+[1,2,3,4,5,6,0].map((i,k)=>p[i]?`<div class="row"><div style="width:44px;font-weight:600;font-size:.85em">${WD[i].slice(0,3)}</div><div class="g"><span style="white-space:normal;font-size:.92em">${esc(p[i])}</span></div>${S.planDone[addDays(w,k)]?'<span class="chip ok">✓</span>':''}</div>`:'').join('')}).join(''):'';
  return h+`<section class="card"><div class="ch" data-a="fzTog" data-k="pastwk" role="button" style="cursor:pointer"><h3>Past weeks · ${keys.length}</h3><span class="fa${open?' up':''}" data-a="fzTog" data-k="pastwk">${open?'⌃':'⌄'}</span></div>${body}</section>`}}
