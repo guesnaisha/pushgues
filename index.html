@@ -927,6 +927,14 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .grid2>.card .ch,.rmcell:not(.full)>.card .ch{min-height:0}
 .grid2>.tadap .homepts,.rmcell:not(.full)>.tadap .homepts{justify-content:flex-start!important;gap:6px;flex:none!important;margin-top:6px}.grid2>.tadap .homepts span,.rmcell:not(.full)>.tadap .homepts span{font-size:.76em!important;line-height:1.25}
 .grid2>.card:not(.tadap) .row{padding-top:2px!important;padding-bottom:2px!important}.grid2>.card:not(.tadap) .more-r{margin-top:2px}
+/* v2.90: Ta-Da rewards, See all at bottom, no History on Home half card, meds 1 column */
+.hrw{font-size:.74em;line-height:1.25;margin-top:6px}.hrw div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0}
+.grid2>.card,.rmcell:not(.full)>.card{display:flex;flex-direction:column}
+.grid2>.card .hsa,.rmcell:not(.full)>.card .hsa{margin-top:auto!important;font-size:.74em;padding-top:3px}
+.rmcell:not(.full)>.card [data-a=rtHist],.grid2>.card [data-a=rtHist]{display:none!important}
+.ht .htg1{grid-template-columns:1fr}.ht .htg1 .htk{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;min-height:0;padding:4px 8px}.ht .htg1 .htk b{-webkit-line-clamp:1;flex:1;min-width:0}.ht .htg1 .htk span{flex:none}
+.grid2>.card .hsa,.rmcell:not(.full)>.card .hsa{text-align:left;align-self:flex-start;padding-left:0}
+.ht .htg1{gap:3px;margin-top:4px}.ht .htg1 .htk{padding:2px 8px}.ht .htg1 .htk b{font-size:.72em}.ht .htg1 .htk span{font-size:.64em}
 </style>
 </head>
 <body>
@@ -977,7 +985,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.89.9';
+const APP_VER='2.90.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1390,10 +1398,10 @@ PAGES.home=()=>{
   ${wayCard()}
   <div class="grid2">
     <section class="card tadap"><div class="ch"><h3>Ta-Da</h3><small>points</small></div>
-      <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button>${S.tada.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,4).map(x=>`<div class="row tkm"><div class="g"><b>${esc(x.text)}</b></div><small>${x.date===t?'Today':fmtDate(x.date)}</small></div>`).join('')}</section>
+      <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button><div class="hrw">${(((S.dop&&S.dop.rw)||[]).slice(0,3)).map(r=>`<div>🎁 ${esc(r.text)}</div>`).join('')||'<div class="mut">Add rewards in Things</div>'}</div>${S.tada.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,4).map(x=>`<div class="row tkm"><div class="g"><b>${esc(x.text)}</b></div><small>${x.date===t?'Today':fmtDate(x.date)}</small></div>`).join('')}</section>
     <section class="card"><div class="ch"><h3>BrainDirt</h3><small>${bdAll.length} open</small></div>
       ${bdAll.slice(0,4).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div>${x.due?`<small>${x.due===t?'Today':fmtDate(x.due)}</small>`:''}</div>`).join('')||empty('Nothing here yet.')}
-      <button class="more-r" data-a="goThings" data-v="tasks">${bdAll.length>4?'See all '+bdAll.length+' in BrainDirt ›':'Open BrainDirt ›'}</button></section>
+      <button class="more-r hsa" data-a="goThings" data-v="tasks">${bdAll.length>4?'See all '+bdAll.length+' in BrainDirt ›':'Open BrainDirt ›'}</button></section>
   </div>
   ${S.plan&&Object.values(S.plan).some(x=>String(x||'').trim())?planDash():''}
   ${funCard()}`};
@@ -7848,11 +7856,12 @@ A.planClear=()=>{const ws=planWeek(gDate('things')||today()),pl=planOf(ws).slice
  const m=h.match(/<button type="button" class="more-r" data-a="rtHist"[^>]*>History<span class="chv">›<\/span><\/button>/);if(!m)return h;
  h=h.replace(m[0],'');return h.replace(/(<h3>Routines<\/h3>)/,'$1<button type="button" class="more-r" data-a="rtHist">History<span class="chv">›</span></button>')}}
 
-/* Routines: show at most 4, +N more */
+/* Routines: show at most 3, See all N at the bottom */
 {const _r3=routineDash;routineDash=function(){let h=_r3.apply(this,arguments);if(typeof h!=='string'||!/<h3>Routines<\/h3>/.test(h))return h;
- const parts=h.split('<div class="row">');if(parts.length<=5)return h;const extra=parts.length-5;
- const last=parts[parts.length-1],tail=last.slice(last.lastIndexOf('</div>')+6);
- return parts.slice(0,5).join('<div class="row">')+tail+`<button type="button" class="more-r" data-a="goThings" data-v="routine">+${extra} more</button>`}}
+ const parts=h.split('<div class="row">');if(parts.length<=1)return h;const n=parts.length-1;
+ if(parts.length>4){const last=parts[parts.length-1],tail=last.slice(last.lastIndexOf('</div>')+6);h=parts.slice(0,4).join('<div class="row">')+tail}
+ const btn=`<button type="button" class="more-r hsa" data-a="goThings" data-v="routine">See all ${n} ›</button>`;
+ const k=h.lastIndexOf('</section>');return k>0?h.slice(0,k)+btn+h.slice(k):h+btn}}
 
 /* never show Past weeks on Home */
 {const _hm=PAGES.home;PAGES.home=function(){window.__hm=1;try{return _hm.apply(this,arguments)}finally{window.__hm=0}}}
@@ -7873,6 +7882,7 @@ function big(d){const e=d.querySelector('.big,.hpn,.bigv,.num');if(!e)return nul
 function plus(d){const b=[...d.querySelectorAll('.ch button,.ch .ib')].find(x=>/^[＋+]$/.test(tx(x))&&x.dataset.a);if(!b)return '';const at=[...b.attributes].filter(a=>/^data-/.test(a.name)).map(a=>`${a.name}="${a.value.replace(/"/g,'&quot;')}"`).join(' ');return `<button type="button" class="htp" ${at} aria-label="Add">＋</button>`}
 function empty(d){const sec=d.querySelector('section')||d;const c=sec.cloneNode(true);c.querySelectorAll('.ch,button,svg,script').forEach(x=>x.remove());const t=tx(c);if(t)return t.slice(0,140);const e=d.querySelector('.empty,p.mut,.mut:not(small):not(.ch *),p');return e?tx(e):''}
 const OV={
+ 'All meds':d=>{const R=rows(d);return {big:null,sub:R.length?'':'No meds yet',lines:R,col:1,foot:R.length>3?'See all '+R.length+' ›':''}},
  'Where is everyone':d=>({big:null,sub:'',lines:[...d.querySelectorAll('.ptrowb')].map(e=>[tx(e.querySelector('b')),tx(e.querySelector('small')).split(' · ')[0].replace(/^In the /,'').replace(/^Snuck into the /,'').replace(/^./,c=>c.toUpperCase())])}),
  'Today’s care':d=>({big:null,sub:'',lines:[...d.querySelectorAll('.pgcare button')].map(b=>[tx(b).replace(tx(b.querySelector('span')),'').trim(),b.classList.contains('on')?'Done ✓':'Not yet'])}),
  'Ta-Da':d=>{const h=d.querySelector('.hpn');if(!h)return null;return {big:tx(h),sub:tx(d.querySelector('.homepts span')).replace(/\s*›$/,''),lines:[...d.querySelectorAll('.row')].map(rowOf).filter(Boolean)}},
@@ -7895,10 +7905,10 @@ function tile(id,piece,opt){
  else{const b=big(d);bg=(b&&b.v)||hbig||null;L=rows(d);if(!L.length&&!bg)sub=empty(d);if(!sub&&sfx&&!hbig&&!title.includes(' · '))sub=sfx;if(!sub&&d.querySelector('.barsv')&&!d.querySelector('.barsv i:not(.dim)'))sub='No entries yet'}
  const ch=chart(d);if(ch&&!s&&!L.length)sub=/(\d+) days/i.test(full)?'Last '+RegExp.$1+' days':(sub==='No entries yet'?sub:'');const pl=d.querySelector('.pills');const mood=pl&&/moodQ/.test(pl.innerHTML)?`<div class="htmood">${pl.innerHTML}</div><div class="hts">${esc(sfx||'Today')}</div>`:'';
  
- const mx=(bg||mood||ch||sub)?2:4;const more=L.length>mx?L.length-mx:0;L=L.slice(0,mx);const sm=d.querySelector('.ch small');const hint=!bg&&sm&&!/Where is everyone|Room lights|Today’s care/i.test(full)?tx(sm):'';
+ const mx=s&&s.col?3:(bg||mood||ch||sub)?2:4;const more=L.length>mx?L.length-mx:0;L=L.slice(0,mx);const sm=d.querySelector('.ch small');const hint=!bg&&sm&&!/Where is everyone|Room lights|Today’s care|All meds/i.test(full)?tx(sm):'';
  const nav=opt&&opt.pg&&NB[opt.pg]?`data-a="htOpen" data-pg="${opt.pg}" data-k="${opt.k||''}" data-v="${opt.v||''}"`:`data-a="htOpen" data-pg="home"`;
- const lines=L.length?`<div class="htg">`+L.map(r=>`<div class="htk"><b>${esc(r[0])}</b>${r[1]?`<span>${esc(r[1])}</span>`:''}</div>`).join('')+`</div>`:'';
- return `<div class="ht" ${nav} role="button" tabindex="0"><div class="htc"><b>${esc(title)}</b>${plus(d)}</div>${bg?`<div class="htb">${esc(bg)}</div>`:''}${hint?`<div class="hts">${esc(hint)}</div>`:''}${mood}${ch&&!L.length&&!mood&&!pl?`<div class="htch">${ch}</div>`:''}${sub&&!mood?`<div class="hts hcl">${esc(sub)}</div>`:''}${lines}<div class="htf">${more?'+'+more+' more · ':''}Open ›</div></div>`}
+ const lines=L.length?`<div class="htg${s&&s.col?' htg1':''}">`+L.map(r=>`<div class="htk"><b>${esc(r[0])}</b>${r[1]?`<span>${esc(r[1])}</span>`:''}</div>`).join('')+`</div>`:'';
+ return `<div class="ht" ${nav} role="button" tabindex="0"><div class="htc"><b>${esc(title)}</b>${plus(d)}</div>${bg?`<div class="htb">${esc(bg)}</div>`:''}${hint?`<div class="hts">${esc(hint)}</div>`:''}${mood}${ch&&!L.length&&!mood&&!pl?`<div class="htch">${ch}</div>`:''}${sub&&!mood?`<div class="hts hcl">${esc(sub)}</div>`:''}${lines}<div class="htf">${s&&s.foot?esc(s.foot):(more?'+'+more+' more · ':'')+'Open ›'}</div></div>`}
 function cellsHTML(L){return L.length?`<div class="htg">`+L.map(r=>`<div class="htk"><b>${esc(r[0])}</b>${r[1]?`<span>${esc(r[1])}</span>`:''}</div>`).join('')+`</div>`:''}
 window.htPeriod=function(pcs,opt){const P={};pcs.forEach(x=>{const d=document.createElement('div');d.innerHTML=x[1];P[x[0]]=d});const g=k=>P[k]||document.createElement('div');
  const R=[];const cy=rows(g('Cycle'));const nx=cy.find(r=>/next/i.test(r[0]))||rows(g('Next period'))[0]||['Next period','—'];R.push(['Next period',nx[1]||'—']);
