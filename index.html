@@ -921,6 +921,12 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .row .g span,.rmcell:not(.full)>.card:has([data-a=rtHist]) .row small{font-size:.68em!important}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .more-r,.ch [data-a=rtHist]{font-size:.74em!important}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .row .btn{font-size:.74em!important}
+/* Ta-Da / BrainDirt original cards at half size: square like tiles */
+.rmcell:not(.full)>.card,.grid2>.card{aspect-ratio:1/1;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:10px 11px!important}
+.grid2>.tadap .row,.rmcell:not(.full)>.tadap .row{display:none!important}
+.grid2>.card .ch,.rmcell:not(.full)>.card .ch{min-height:0}
+.grid2>.tadap .homepts,.rmcell:not(.full)>.tadap .homepts{justify-content:flex-start!important;gap:6px;flex:none!important;margin-top:6px}.grid2>.tadap .homepts span,.rmcell:not(.full)>.tadap .homepts span{font-size:.76em!important;line-height:1.25}
+.grid2>.card:not(.tadap) .row{padding-top:2px!important;padding-bottom:2px!important}.grid2>.card:not(.tadap) .more-r{margin-top:2px}
 </style>
 </head>
 <body>
@@ -971,7 +977,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.89.8';
+const APP_VER='2.89.9';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
