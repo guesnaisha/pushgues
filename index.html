@@ -942,6 +942,16 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .grid2>.card:not(.tadap) .ch small{display:none}
 .rmcell:not(.full)>.card:has([data-a=rtHist]) .ch>button,.rmcell:not(.full)>.card:has([data-a=rtHist]) .ch>.ib{display:none!important}
 .ht .htg1 .htk{background:none!important;border-radius:0;padding:3px 0;border-top:1px solid var(--line)}.ht .htg1 .htk:first-child{border-top:0}
+/* v2.90.2: underline every half-card title, even spacing */
+.grid2>.card .ch,.rmcell:not(.full)>.card .ch{padding-bottom:7px!important;margin-bottom:5px!important;border-bottom:1px solid var(--line)}
+.grid2>.card .ch+.row,.rmcell:not(.full)>.card .ch+.row,.grid2>.card .ch+.tkm{border-top:0!important}
+.ht .htc{padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .row{padding:4px 0!important}
+.grid2>.tadap .homepts{margin-top:4px!important}
+.grid2>.card:not(.tadap) .ch small,.grid2>.card:not(.tadap) .ch>*:not(h3){display:none!important}
+.grid2>.card .ch,.rmcell:not(.full)>.card .ch,.ht .htc{box-sizing:border-box!important;height:30px!important;min-height:30px!important;padding:0 0 4px!important;margin:0 0 6px!important;align-items:center!important;border-bottom:1px solid var(--line)!important;flex-wrap:nowrap!important}
+.grid2>.card .ch h3,.rmcell:not(.full)>.card .ch h3{margin:0!important;line-height:1.1}
+.grid2>.tadap .homepts,.rmcell:not(.full)>.tadap .homepts{gap:3px!important;margin-top:0!important}.grid2>.tadap .homepts span,.rmcell:not(.full)>.tadap .homepts span{font-size:.7em!important;white-space:nowrap}.grid2>.tadap .hpn{font-size:1.1em;line-height:1.1}.grid2>.tadap .hrw{margin-top:4px;font-size:.72em}
 </style>
 </head>
 <body>
@@ -992,7 +1002,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.90.1';
+const APP_VER='2.90.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
