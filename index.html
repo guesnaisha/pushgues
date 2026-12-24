@@ -808,6 +808,11 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .btn.ghost[data-a=hardRefresh]{background:transparent!important;border:1px solid var(--line)!important;color:var(--mut)!important}
 .gv .gsave:disabled,.btn:disabled{opacity:.7!important}
 .gv .gsave:disabled,.btn:disabled{opacity:.7!important}
+
+.calc .tm{width:74px}.calc .tm .cdy{display:block;color:var(--txt);font-weight:600;font-size:12px}
+.star{font-size:15px!important;padding:0 6px 0 0!important}.star.on{color:#e5484d!important}.star:not(.on){opacity:.35}
+.sgb .card,.sgb>.card{background:color-mix(in srgb,var(--surf) 93%,var(--txt))!important}
+.tadap .row{padding:5px 0}.tadap .row b{font-size:.9em;font-weight:500}
 </style>
 </head>
 <body>
@@ -858,7 +863,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.82.0';
+const APP_VER='2.84.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1271,7 +1276,7 @@ PAGES.home=()=>{
   ${wayCard()}
   <div class="grid2">
     <section class="card tadap"><div class="ch"><h3>Ta-Da</h3><small>points</small></div>
-      <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button></section>
+      <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button>${S.tada.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,4).map(x=>`<div class="row tkm"><div class="g"><b>${esc(x.text)}</b></div><small>${x.date===t?'Today':fmtDate(x.date)}</small></div>`).join('')}</section>
     <section class="card"><div class="ch"><h3>BrainDirt</h3><small>${bdAll.length} open</small></div>
       ${bdAll.slice(0,6).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div>${x.due?`<small>${x.due===t?'Today':fmtDate(x.due)}</small>`:''}</div>`).join('')||empty('Nothing here yet.')}
       <button class="more-r" data-a="goThings" data-v="tasks">${bdAll.length>6?'See all '+bdAll.length+' in BrainDirt ›':'Open BrainDirt ›'}</button></section>
@@ -4552,7 +4557,7 @@ function ytdCard(){const s=sel(),yr=s.slice(0,4),pc=pct(),L=locked(),p=PV();
   const pays=S.give.filter(g=>g.kind==='paycheck'&&g.date.slice(0,4)===yr&&g.date<=today()),pay=sum(pays,g=>num(g.amount)),owed=sum(pays,owedOf),
     tithed=sum(S.give.filter(g=>g.kind==='tithe'&&g.date.slice(0,4)===yr),g=>num(g.amount)),left=owed-tithed;
   const V=(txt,cls='')=>L?`<span class="lk ${cls}">$••,•••.••</span>`:txt;
-  const btns=`<span class="ytdh">${p.on?(L?`<button type="button" data-a="gUnlockAsk" aria-label="Unlock">🔒</button>`:`<button type="button" data-a="gLockNow" aria-label="Lock">🔓</button>`):''}<button type="button" data-a="gPriv" aria-label="Paycheck privacy">⚙︎</button></span>`;
+  const btns=`<span class="ytdh">${p.on?(L?`<button type="button" data-a="gUnlockAsk" aria-label="Unlock">🔒</button>`:`<button type="button" data-a="gLockNow" aria-label="Lock">🔓</button>`):''}<button type="button" data-a="gPriv" aria-label="Paycheck privacy">⚙</button></span>`;
   return card(`Paychecks · ${yr}${yr===today().slice(0,4)?' to date':''}`,btns,`
    <div class="big">${V(money(pay))}</div><small class="mut">${L?'Locked':pays.length+' paycheck'+(pays.length===1?'':'s')}</small>
    <div class="kv" style="margin-top:10px"><div><small>Tithe owed</small><b>${V(money(owed))}</b></div><div><small>Tithed</small><b>${V(money(tithed))}</b></div><div><small>${left>0.005?'Still to give':'Ahead by'}</small><b class="${left>0.005?'dn':'up'}">${V(money(Math.abs(left)))}</b></div></div>
@@ -5938,7 +5943,7 @@ function ptPhotos(){const p=PT();return card('Photos',`<label class="cl-pill" st
 function ptSet(){const p=PT();return card('Pets settings','',`<div class="setr" data-a="ptTog" data-k="on" style="cursor:pointer"><span>Show pets<br><small class="mut">Cats roam your Closet, Notebooks and more</small></span>${clSw(p.on)}</div>`)}
 PAGES.pets=()=>{const p=PT();
   if(!p.on)return phead('Pets','',null,true)+card('Pets are off','',`<div class="setr" data-a="ptTog" data-k="on" style="cursor:pointer"><span>Show pets</span>${clSw(false)}</div>`);
-  const t=segOf('pets',PT_TABS);return phead('Pets','4 cats',`<button class="cl-pill" data-a="go" data-t="settings" style="margin:0">⚙︎</button>`,true)+ptSeg()+(t==='over'?ptOver():t==='care'?ptCareTab():t==='health'?ptHealth():t==='bond'?ptBondTab():ptPhotos())};
+  const t=segOf('pets',PT_TABS);return phead('Pets','4 cats',`<button class="cl-pill" data-a="go" data-t="settings" style="margin:0">⚙</button>`,true)+ptSeg()+(t==='over'?ptOver():t==='care'?ptCareTab():t==='health'?ptHealth():t==='bond'?ptBondTab():ptPhotos())};
 A.ptTog=el=>{const p=PT();p.on=!p.on;save();ptSpread(true);render()};
 A.ptCare=el=>{const c=ptTodayCare(),k=+el.dataset.k;c[k]=c[k]?0:1;save();render()};
 A.pgVisit=el=>{const i=+el.dataset.i,w=ptWhere(i);if(w==='lounge'){S.ui.tab='pets';S.ui.seg.pets='room';UI.petcat=null}else if(w==='closet'){S.ui.tab='closet';UI.clo='closet';UI.clview='rack'}else if(w==='notebooks'){NB().view='hang';UI.nbk=null;S.ui.tab='notebooks'}else if(w==='myroom'){S.ui.tab='faith';UI.rmdb=null;UI.rmed=0}else{S.ui.tab='faith';S.ui.seg.faith='closet';UI.tag=0;UI.fast=null}save();scrollTo(0,0);render()};
@@ -7458,7 +7463,7 @@ A.rtDup=el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;const
 /* routine list: favorites on top, stars, history link, Run goes to the live screen when a trip is set */
 {const _rd=routineDash;routineDash=function(){const orig=S.routines;let h;try{S.routines=orig.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));h=_rd.apply(this,arguments)}finally{S.routines=orig}
  h=h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id)=>{const t=tripOf(id),on=t&&t.on&&tp1(t);return on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Run'}</button>`:m});
- h=h.replace(/(<div class="row">)((?:(?!<div class="row">)[\s\S]){0,500}?data-c="routine" data-id="([^"]+)")/g,(m,a,b,id)=>{const r=orig.find(x=>x.id===id);return `${a}<button type="button" class="star ${r&&r.fav?'on':''}" data-a="fav" data-id="${id}" aria-label="Favorite">${r&&r.fav?'★':'☆'}</button>${b}`});
+ h=h.replace(/(<div class="row">)((?:(?!<div class="row">)[\s\S]){0,500}?data-c="routine" data-id="([^"]+)")/g,(m,a,b,id)=>{const r=orig.find(x=>x.id===id);return `${a}<button type="button" class="star ${r&&r.fav?'on':''}" data-a="fav" data-id="${id}" aria-label="Favorite">${r&&r.fav?'♥':'♡'}</button>${b}`});
  if(!/data-a="rtHist"/.test(h))h=h.replace(/(<h3>Routines<\/h3>)/,'$1<button type="button" class="more-r" data-a="rtHist" style="margin-left:auto;margin-right:8px">History<span class="chv">›</span></button>');return h}}
 /* --- Go mode (live getting-ready screen) --- */
 let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
@@ -7620,9 +7625,10 @@ function calItems(days){const now=Date.now(),end=now+days*864e5,out=[],src=calSr
  if(src.tada)(S.tada||[]).forEach(t=>{if(t.date===today())out.push({k:'t',s:t.ts||Date.now(),n:t.text,a:1,done:1})});
  return out.sort((a,b)=>a.s-b.s)}
 const TAG={c:['tg-c','Calendar'],t:['tg-t','Ta-Da'],r:['tg-r','Reminder'],w:['tg-w','Week plan']};
+const calDayL=x=>{const d=new Date(x.s),t=new Date();t.setHours(0,0,0,0);const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-t)/864e5);return n<=0?"Today":n===1?"Tomorrow":d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})};
 const calTime=x=>x.a?'All day':fT(x.s);
 const calDay=ts=>{const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const df=Math.round((new Date(d).setHours(0,0,0,0)-t)/864e5);return df===0?'Today':df===1?'Tomorrow':d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})};
-function calRow(x,full){return `<div class="ev"><span class="tm">${calTime(x)}</span><div class="eg"><b>${esc(x.n)}</b>${x.l?`<small>${esc(x.l)}</small>`:''}</div><span class="tag ${TAG[x.k][0]}">${TAG[x.k][1]}</span>${x.k==='c'&&x.a===undefined?'':''}${full&&x.k==='c'&&x.l&&S.routines.length?`<button type="button" class="btn ghost sm" data-a="calGet" data-s="${x.s}">Get ready</button>`:''}</div>`}
+function calRow(x,full){return `<div class="ev"><span class="tm">${full?"":`<b class="cdy">${calDayL(x)}</b>`}${calTime(x)}</span><div class="eg"><b>${esc(x.n)}</b>${x.l?`<small>${esc(x.l)}</small>`:''}</div><span class="tag ${TAG[x.k][0]}">${TAG[x.k][1]}</span>${x.k==='c'&&x.a===undefined?'':''}${full&&x.k==='c'&&x.l&&S.routines.length?`<button type="button" class="btn ghost sm" data-a="calGet" data-s="${x.s}">Get ready</button>`:''}</div>`}
 function calCardHTML(){const L=calLinks();
  if(!L.length)return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3></div><div class="mut" style="font-size:.9em;margin-bottom:8px">See your iPhone or Android calendar here, along with Ta-Da, Reminders and Week plan. Paste a private calendar link once.</div><div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="calLink">Paste calendar link</button><button type="button" class="btn ghost" style="flex:1" data-a="calHow">How to find it</button></div></section>`;
  const it=calItems(7).filter(x=>!x.done).slice(0,4);
@@ -7710,6 +7716,19 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
  const go=()=>{mo.observe(document.body,{childList:true,subtree:true});fix();snap()};
  if(document.body)go();else addEventListener('DOMContentLoaded',go);
 })();
+
+/* Week plan: Clear checked + collapsible Past weeks (v2.84) */
+{const _pd=planDash;planDash=function(){
+ let h=_pd.apply(this,arguments);
+ const sel=gDate('things')||today(),ws=planWeek(sel),pl=planOf(ws);S.planDone=S.planDone||{};
+ const any=[1,2,3,4,5,6,0].some((i,k)=>pl[i]&&S.planDone[addDays(ws,k)]);
+ if(any)h=h.replace('data-a="editPlan">Edit</button>','data-a="editPlan">Edit</button><button class="btn ghost sm" data-a="planClear" style="margin-left:6px">Clear checked</button>');
+ const cur=planWeek(today()),keys=Object.keys(S.planH||{}).filter(w=>w<cur&&(S.planH[w]||[]).some(x=>x)).sort().reverse().slice(0,12);
+ if(!keys.length)return h;
+ S.ui.fold=S.ui.fold||{};const open=!!S.ui.fold.pastwk;
+ const body=open?keys.map(w=>{const p=S.planH[w];return `<div class="sub-h">${fmtDate(w,{month:'short',day:'numeric'})} – ${fmtDate(addDays(w,6),{month:'short',day:'numeric'})}</div>`+[1,2,3,4,5,6,0].map((i,k)=>p[i]?`<div class="row"><div style="width:44px;font-weight:600;font-size:.85em">${WD[i].slice(0,3)}</div><div class="g"><span style="white-space:normal;font-size:.92em">${esc(p[i])}</span></div>${S.planDone[addDays(w,k)]?'<span class="chip ok">✓</span>':''}</div>`:'').join('')}).join(''):'';
+ return h+`<section class="card"><div class="ch" data-a="fzTog" data-k="pastwk" role="button" style="cursor:pointer"><h3>Past weeks · ${keys.length}</h3><span class="fa${open?' up':''}" data-a="fzTog" data-k="pastwk">${open?'⌃':'⌄'}</span></div>${body}</section>`}}
+A.planClear=()=>{const ws=planWeek(gDate('things')||today()),pl=planOf(ws).slice();S.planDone=S.planDone||{};[1,2,3,4,5,6,0].forEach((i,k)=>{const d=addDays(ws,k);if(pl[i]&&S.planDone[d]){pl[i]='';delete S.planDone[d]}});S.planH=S.planH||{};S.planH[ws]=pl;if(ws===planWeek(today()))S.plan=pl;save();render();toast('Cleared checked days')};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
