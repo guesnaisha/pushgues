@@ -811,7 +811,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.78.1';
+const APP_VER='2.79.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1765,12 +1765,12 @@ COLS.topics={p:'topics',t:'Study Topic',f:[{k:'title',l:'Topic',req:1,af:1},{k:'
 function studyDash(){
   const fp=k=>`<button class="ib" data-a="ftNew" data-k="${k}" aria-label="Add">＋</button>`,op=(c,x)=>x.board?`data-a="ftOpen" data-k="${c}" data-id="${x.id}"`:`data-a="edit" data-c="${c}" data-id="${x.id}"`;
   const li=(c,arr,txt,sub)=>arr.length?arr.slice().reverse().slice(0,5).map(x=>`<div class="row tap" ${op(c,x)} style="padding:7px 0">${th(x)}<div class="g"><b>${esc(txt(x)||'Untitled')}</b><span>${sub(x)}</span></div></div>`).join('')+(arr.length>5?`<small class="mut">+${arr.length-5} older</small>`:''):empty('Nothing yet');
-  return `<div class="grid2">
-   ${card('Bible Study Guide',fp('study'),li('study',S.studies,x=>x.passage||'Untitled study',x=>fmtDate(x.date)))}
-   ${card('Prayers',fp('prayer'),li('prayer',S.prayers,x=>x.title,x=>(x.answered?'✓ answered · ':'')+fmtDate(x.date)))}</div>
-  <div class="grid2">
-   ${card('Faith with Works',fp('works'),S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" ${op('works',x)}><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'))}
-   ${card('Study Topics',fp('topics'),S.topics.length?S.topics.map(x=>`<div class="row tap" ${op('topics',x)} style="padding:7px 0">${th(x)}<div class="g"><b>${esc(x.title)}</b><span>${x.status}</span></div></div>`).join(''):empty('Add topics to study.'))}</div>`}
+  const FC=(k,t,act,body)=>{const cl=((S.ui&&S.ui.fold)||{})[k];return `<section class="card"><div class="ch"><h3 class="tap" data-a="fzTog" data-k="${k}" style="flex:1;cursor:pointer">${t}</h3>${act||''}<button class="ib" data-a="fzTog" data-k="${k}" aria-label="${cl?'Open':'Fold'}" style="margin-left:6px">${cl?'▾':'▴'}</button></div>${cl?'':body}</section>`};
+  return `${FC('study','Bible Study Guide',fp('study'),li('study',S.studies,x=>x.passage||'Untitled study',x=>fmtDate(x.date)))}
+   ${FC('prayer','Prayers',fp('prayer'),li('prayer',S.prayers,x=>x.title,x=>(x.answered?'✓ answered · ':'')+fmtDate(x.date)))}
+   ${FC('works','Faith with Works',fp('works'),S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" ${op('works',x)}><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'))}
+   ${FC('topics','Study Topics',fp('topics'),S.topics.length?S.topics.map(x=>`<div class="row tap" ${op('topics',x)} style="padding:7px 0">${th(x)}<div class="g"><b>${esc(x.title)}</b><span>${x.status}</span></div></div>`).join(''):empty('Add topics to study.'))}`}
+A.fzTog=el=>{S.ui=S.ui||{};S.ui.fold=S.ui.fold||{};S.ui.fold[el.dataset.k]=!S.ui.fold[el.dataset.k];save();render()};
 
 /* ---- Giving ---- */
 const GKIND={tithe:'Tithe',offering:'Offering',giving:'Giving'};
@@ -7245,7 +7245,7 @@ let trSyncT=0;
 function tripSync(){clearTimeout(trSyncT);trSyncT=setTimeout(async()=>{try{const list=[];for(const t0 of TRS()){const t=tN(t0);if(!t.on)continue;const d=tp1(t);if(!d)continue;const o=(!t.from||t.from==='cur')?trLast():plOf(t.from),r=S.routines.find(x=>x.id===t.rid);if(!r)continue;const ats=trOccs(t,Date.now(),14,60);if(!ats.length)continue;
   list.push({k:t.id,title:r.name,d:[d.lng,d.lat],o:o?[o.lng,o.lat]:null,arrive:trTime(t,new Date(ats[0])),ats,smart:t.smart?1:0,days:t.days||[],dt:t.dt||'',buf:tBuf(t),rm:rmUsual(r),mode:t.mode||'driving'})}
  if(list.length||lsg('pg_trsent')){await trApi('/trips',{trips:list});lss('pg_trsent',list.length?'1':'')}}catch(e){}},1500)}
-setTimeout(()=>{try{if(TRS().length){trPos().then(tripSync)}}catch(e){}},4000);
+setTimeout(()=>{try{if(TRS().length){tripSync()}}catch(e){}},4000);
 /* --- places: picker + editor (overlay, so a routine you are editing is never lost) --- */
 let PLP=null,PLE=null,plT=0;
 const plIc=p=>String(p.ic||p.name||'?').slice(0,2).toUpperCase();
