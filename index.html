@@ -935,6 +935,13 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .ht .htg1{grid-template-columns:1fr}.ht .htg1 .htk{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;min-height:0;padding:4px 8px}.ht .htg1 .htk b{-webkit-line-clamp:1;flex:1;min-width:0}.ht .htg1 .htk span{flex:none}
 .grid2>.card .hsa,.rmcell:not(.full)>.card .hsa{text-align:left;align-self:flex-start;padding-left:0}
 .ht .htg1{gap:3px;margin-top:4px}.ht .htg1 .htk{padding:2px 8px}.ht .htg1 .htk b{font-size:.72em}.ht .htg1 .htk span{font-size:.64em}
+/* v2.90.1 */
+.grid2{gap:0 8px!important}
+.grid2>.card:not(.tadap) .chk-b{width:18px!important;height:18px!important;min-width:18px;font-size:10px!important;flex:none}
+.grid2>.card:not(.tadap) .row{gap:6px}
+.grid2>.card:not(.tadap) .ch small{display:none}
+.rmcell:not(.full)>.card:has([data-a=rtHist]) .ch>button,.rmcell:not(.full)>.card:has([data-a=rtHist]) .ch>.ib{display:none!important}
+.ht .htg1 .htk{background:none!important;border-radius:0;padding:3px 0;border-top:1px solid var(--line)}.ht .htg1 .htk:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -985,7 +992,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.90.0';
+const APP_VER='2.90.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
