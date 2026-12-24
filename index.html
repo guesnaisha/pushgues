@@ -813,6 +813,26 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .star{font-size:15px!important;padding:0 6px 0 0!important}.star.on{color:#e5484d!important}.star:not(.on){opacity:.35}
 .sgb .card,.sgb>.card{background:color-mix(in srgb,var(--surf) 93%,var(--txt))!important}
 .tadap .row{padding:5px 0}.tadap .row b{font-size:.9em;font-weight:500}
+
+.calc{padding:10px 12px!important}.calc .ch{margin-bottom:4px}.calc .ch .ib{width:24px;height:24px;font-size:12px}
+.calc .lbl{font-size:.72em;margin:2px 0}
+.calc .ev{padding:3px 0!important;font-size:13px!important;gap:6px!important}
+.calc .tm{width:78px!important;color:var(--txt)!important;font-size:11px!important;line-height:1.2}.calc .tm .cdy{font-size:11px!important}
+.calc .eg small{font-size:11px;color:var(--txt)!important;opacity:.8}
+.calc .tag{font-size:10px!important;padding:2px 7px!important}
+.calc .more-r{font-size:.82em;margin-top:4px!important}
+.calc .btn{font-size:.82em;padding:6px 10px;min-height:0}.calc>.mut{font-size:.82em!important;color:var(--txt)!important}
+.calc .tm,.calc .tm .cdy{text-transform:none!important;letter-spacing:0!important;white-space:nowrap}.calc .tm{width:88px!important}
+.calc .more-r,.calc .more-r .chv{color:var(--txt)!important}
+
+.ch:has([data-a=rtHist]){flex-wrap:nowrap;gap:6px}.ch:has([data-a=rtHist]) h3{white-space:nowrap;letter-spacing:.06em}
+.ch [data-a=rtHist]{font-size:.72em!important;white-space:nowrap;margin:0 2px 0 auto!important;padding:0!important;flex:none}.ch [data-a=rtHist] .chv{width:9px;margin-left:1px}
+.grid2 .ch:has([data-a=rtHist]) .btn.addc,.grid2 .ch:has([data-a=rtHist]) .ib{width:22px;height:22px;flex:none}
+
+.grid2>.card{min-height:248px}
+.grid2 .row .g span{font-size:.78em}
+
+.grid2 .row{padding-top:4px!important;padding-bottom:4px!important;gap:6px}.grid2 .row .btn.sm{padding:3px 11px;font-size:.84em;min-height:0}.grid2 .row .g b{font-size:.92em}.grid2 .row .g span{font-size:.74em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 </style>
 </head>
 <body>
@@ -863,7 +883,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.84.1';
+const APP_VER='2.85.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1278,8 +1298,8 @@ PAGES.home=()=>{
     <section class="card tadap"><div class="ch"><h3>Ta-Da</h3><small>points</small></div>
       <button class="homepts" data-a="goThings" data-v="tada"><b class="hpn">${dopPts()}</b>${dopBar(dopInfo())}<span>${dopInfo().avail?'🎁 Reward unlocked — claim it ›':dopInfo().left+' pts to your next reward ›'}</span></button>${S.tada.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,4).map(x=>`<div class="row tkm"><div class="g"><b>${esc(x.text)}</b></div><small>${x.date===t?'Today':fmtDate(x.date)}</small></div>`).join('')}</section>
     <section class="card"><div class="ch"><h3>BrainDirt</h3><small>${bdAll.length} open</small></div>
-      ${bdAll.slice(0,6).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div>${x.due?`<small>${x.due===t?'Today':fmtDate(x.due)}</small>`:''}</div>`).join('')||empty('Nothing here yet.')}
-      <button class="more-r" data-a="goThings" data-v="tasks">${bdAll.length>6?'See all '+bdAll.length+' in BrainDirt ›':'Open BrainDirt ›'}</button></section>
+      ${bdAll.slice(0,4).map(x=>`<div class="row tkm">${chk(0,`data-a="tog" data-c="tasks" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="tasks" data-id="${x.id}"><b>${esc(x.text)}</b></div>${x.due?`<small>${x.due===t?'Today':fmtDate(x.due)}</small>`:''}</div>`).join('')||empty('Nothing here yet.')}
+      <button class="more-r" data-a="goThings" data-v="tasks">${bdAll.length>4?'See all '+bdAll.length+' in BrainDirt ›':'Open BrainDirt ›'}</button></section>
   </div>
   ${S.plan&&Object.values(S.plan).some(x=>String(x||'').trim())?planDash():''}
   ${funCard()}`};
@@ -7464,7 +7484,7 @@ A.rtDup=el=>{const r=S.routines.find(x=>x.id===el.dataset.id);if(!r)return;const
 {const _rd=routineDash;routineDash=function(){const orig=S.routines;let h;try{S.routines=orig.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));h=_rd.apply(this,arguments)}finally{S.routines=orig}
  h=h.replace(/<button class="btn sm" data-a="rrStart" data-id="([^"]+)"([^>]*)>Run<\/button>/g,(m,id)=>{const t=tripOf(id),on=t&&t.on&&tp1(t);return on?`<button class="btn sm" data-a="goOpen" data-id="${id}">${GO&&GO.rid===id?'Open':'Run'}</button>`:m});
  h=h.replace(/(<div class="row">)((?:(?!<div class="row">)[\s\S]){0,500}?data-c="routine" data-id="([^"]+)")/g,(m,a,b,id)=>{const r=orig.find(x=>x.id===id);return `${a}<button type="button" class="star ${r&&r.fav?'on':''}" data-a="fav" data-id="${id}" aria-label="Favorite">${r&&r.fav?'♥':'♡'}</button>${b}`});
- if(!/data-a="rtHist"/.test(h))h=h.replace(/(<h3>Routines<\/h3>)/,'$1<button type="button" class="more-r" data-a="rtHist" style="margin-left:auto;margin-right:8px">History<span class="chv">›</span></button>');return h}}
+ if(!/data-a="rtHist"/.test(h)&&/<h3>Routines<\/h3>/.test(h)){const k=h.lastIndexOf('</section>');if(k>0)h=h.slice(0,k)+'<button type="button" class="more-r" data-a="rtHist" style="margin-top:6px">History<span class="chv">›</span></button>'+h.slice(k)}return h}}
 /* --- Go mode (live getting-ready screen) --- */
 let GO=null,goIv=0,goWL=null,goURL='',goAl=0;
 try{GO=JSON.parse(lsg('pg_go')||'null')}catch(e){}
@@ -7729,6 +7749,16 @@ new MutationObserver(scan).observe(document.documentElement,{childList:true,subt
  const body=open?keys.map(w=>{const p=S.planH[w];return `<div class="sub-h">${fmtDate(w,{month:'short',day:'numeric'})} – ${fmtDate(addDays(w,6),{month:'short',day:'numeric'})}</div>`+[1,2,3,4,5,6,0].map((i,k)=>p[i]?`<div class="row"><div style="width:44px;font-weight:600;font-size:.85em">${WD[i].slice(0,3)}</div><div class="g"><span style="white-space:normal;font-size:.92em">${esc(p[i])}</span></div>${S.planDone[addDays(w,k)]?'<span class="chip ok">✓</span>':''}</div>`:'').join('')}).join(''):'';
  return h+`<section class="card"><div class="ch" data-a="fzTog" data-k="pastwk" role="button" style="cursor:pointer"><h3>Past weeks · ${keys.length}</h3><span class="fa${open?' up':''}" data-a="fzTog" data-k="pastwk">${open?'⌃':'⌄'}</span></div>${body}</section>`}}
 A.planClear=()=>{const ws=planWeek(gDate('things')||today()),pl=planOf(ws).slice();S.planDone=S.planDone||{};[1,2,3,4,5,6,0].forEach((i,k)=>{const d=addDays(ws,k);if(pl[i]&&S.planDone[d]){pl[i]='';delete S.planDone[d]}});S.planH=S.planH||{};S.planH[ws]=pl;if(ws===planWeek(today()))S.plan=pl;save();render();toast('Cleared checked days')};
+/* Routines: small History link in the header */
+{const _r2=routineDash;routineDash=function(){let h=_r2.apply(this,arguments);if(typeof h!=='string'||!/<h3>Routines<\/h3>/.test(h))return h;
+ const m=h.match(/<button type="button" class="more-r" data-a="rtHist"[^>]*>History<span class="chv">›<\/span><\/button>/);if(!m)return h;
+ h=h.replace(m[0],'');return h.replace(/(<h3>Routines<\/h3>)/,'$1<button type="button" class="more-r" data-a="rtHist">History<span class="chv">›</span></button>')}}
+
+/* Routines: show at most 4, +N more */
+{const _r3=routineDash;routineDash=function(){let h=_r3.apply(this,arguments);if(typeof h!=='string'||!/<h3>Routines<\/h3>/.test(h))return h;
+ const parts=h.split('<div class="row">');if(parts.length<=5)return h;const extra=parts.length-5;
+ const last=parts[parts.length-1],tail=last.slice(last.lastIndexOf('</div>')+6);
+ return parts.slice(0,5).join('<div class="row">')+tail+`<button type="button" class="more-r" data-a="goThings" data-v="routine">+${extra} more</button>`}}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
