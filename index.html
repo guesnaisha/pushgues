@@ -811,7 +811,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.77.0';
+const APP_VER='2.78.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1376,7 +1376,7 @@ async function openJournal(id,pre,tpl,draft){
    ${tpl&&tpl.compact?bdCompact(tpl,ex):''}${tpl&&!tpl.compact?`<div class="bdate"><span>📅 Date</span><input type="date" name="date" form="bdform" value="${esc((ex&&ex.date)||(BD&&BD.tpl&&BD.tpl.tk&&/^nb:/.test(BD.tpl.tk)?today():viewDay()))}"></div>${(tpl.exs||(tpl.ex?[tpl.ex]:[])).map(x=>`<div class="bdate bdx"><span>${esc(x.l)}</span>${x.t==='stars'||x.t==='text'?bdXs(x,ex):x.t==='check'?`<label class="bdxc"><input type="checkbox" name="x_${x.k}" form="bdform" ${(ex&&ex[x.k])?'checked':''}></label>`:x.t==='date'?`<input type="date" name="x_${x.k}" form="bdform" value="${esc((ex&&ex[x.k])||x.def||today())}">`:`<select name="x_${x.k}" form="bdform" ${x.k==='type'?'data-ft="1"':''}>${(x.k==='type'?ftTypes(x.o,ex&&ex[x.k]):x.o).map(o=>`<option ${((ex&&ex[x.k])||x.def)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`}</div>`).join('')}`:''}
    <div class="bdsc" id="bdsc"><div class="bdb" id="bdboard"></div></div>
    <div class="bdtb"><div id="bdsel" hidden><button type="button" data-a="bdFs" data-d="-1" aria-label="Smaller text" class="txo">A−</button><button type="button" data-a="bdFs" data-d="1" aria-label="Bigger text" class="txo">A+</button><button type="button" data-a="bdBg" aria-label="Note colour" class="txo">🎨</button><button type="button" data-a="bdSz" data-d="-1" aria-label="Smaller photo" class="imo">−</button><button type="button" data-a="bdSz" data-d="1" aria-label="Bigger photo" class="imo">＋</button><button type="button" data-a="bdCrop" class="imo" aria-label="Crop photo">✂︎ Crop</button><button type="button" data-a="bdSaveStk" class="imo" aria-label="Save as sticker">⭐ Save</button><button type="button" data-a="bdEditDr" class="imo dro" aria-label="Edit drawing">✏️ Edit</button><button type="button" data-a="bdSplit" class="imo dro" aria-label="Split drawing">✂ Split</button><button type="button" data-a="bdBack" class="imo" aria-label="Send behind">⤓ Back</button><button type="button" data-a="bdRm" class="bad" aria-label="Remove">✕</button></div>
-    <div class="bdmain"><button type="button" class="btn ghost sm" data-a="bdText">＋ Text</button><button type="button" class="btn ghost sm" data-a="bdPhoto">📷 Photo</button><button type="button" class="btn ghost sm" data-a="bdDraw">✏️ Draw</button><button type="button" class="btn ghost sm" data-a="bdStk">⭐ Sticker</button><button type="button" class="btn ghost sm" data-a="bdAudio">🎙 Audio</button><button type="button" class="btn ghost sm" data-a="bdLink">🔗 Link</button></div>
+    <div class="bdmain"><button type="button" class="btn ghost sm" data-a="bdText">＋ Text</button><button type="button" class="btn ghost sm" data-a="bdPhoto">📷 Photo</button><button type="button" class="btn ghost sm" data-a="bdVerse" aria-label="Add a verse" title="Verse">📖</button><button type="button" class="btn ghost sm" data-a="bdDraw">✏️ Draw</button><button type="button" class="btn ghost sm" data-a="bdStk">⭐ Sticker</button><button type="button" class="btn ghost sm" data-a="bdAudio">🎙 Audio</button><button type="button" class="btn ghost sm" data-a="bdLink">🔗 Link</button></div>
     <div class="bddr"><button type="button" class="btn sm" data-a="bdDrawDone">✓ Done</button><button type="button" data-a="bdUndo" aria-label="Undo">↶</button><span class="bdcol">${BD_COL.map(c=>`<button type="button" class="sw" data-a="bdCol" data-c="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}<label class="sw wheel" aria-label="Custom colour"><input type="color" value="#ff6b3d" data-ch="bdColW"></label></span><button type="button" data-a="bdHl" class="hlb" aria-label="Highlighter">🖍</button><button type="button" data-a="bdW" data-w="3" class="wd"><i style="height:3px"></i></button><button type="button" data-a="bdW" data-w="7" class="wd"><i style="height:7px"></i></button><button type="button" data-a="bdW" data-w="14" class="wd"><i style="height:14px"></i></button><button type="button" data-a="bdEr" aria-label="Eraser" class="er">🧽</button><button type="button" data-a="bdScr" data-d="-1" aria-label="Scroll up">▲</button><button type="button" data-a="bdScr" data-d="1" aria-label="Scroll down">▼</button></div></div>
    <div id="bdstk" class="bdp" hidden><div class="stt" id="bdstt"></div><div class="stg" id="bdstg"></div><form class="qa" data-s="bdStkOwn"><input name="e" placeholder="Type or paste any emoji" autocomplete="off"><button aria-label="Add">＋</button></form></div>
    <input type="file" id="bdsfile" accept="image/*" multiple class="hide" data-ch="bdStkFiles"><input type="file" id="bdfile" accept="image/*,video/*" multiple class="hide" data-ch="bdFiles">`;
@@ -1438,7 +1438,7 @@ A.bdCrop=async()=>{const o=BD&&BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='i')
 A.bdSz=el=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t==='t')return;const W=bdW();o.w=Math.max(28,Math.min(W-o.x,o.w*(el.dataset.d>0?1.18:.85)));bdStyle($(`.bi[data-id="${o.id}"]`,bdB()),o);bdFit();BD.dirty=1};
 A.bdRm=()=>{if(BD.sel)bdRemove(BD.sel)};
 A.bdDel=async()=>{const ex=BD&&BD.ex;if(!ex||!await askOk('Delete this entry?','Delete'))return;const arr=BD.tpl?S[BD.tpl.col]:S.journal,i=arr.indexOf(ex);arr.splice(i,1);save();bdClose();render();undoToast('Entry deleted',()=>{arr.splice(Math.min(i,arr.length),0,ex);save();render()})};
-A.bdDone=()=>{if(!BD)return;const W=bdW(),b=bdB(),items=[];
+A.bdDone=()=>{if(!BD)return;if(typeof BDR!=='undefined'&&BDR)A.bdDrawDone();const W=bdW(),b=bdB(),items=[];
   BD.items.forEach(it=>{const d=$(`.bi[data-id="${it.id}"]`,b);if(!d)return;
     if(it.t==='t'){const v=($('.bte',d).innerText||'').replace(/​/g,'').replace(/\n+$/,'');if(!v.trim())return;items.push({t:'t',x:+(it.x/W*100).toFixed(2),y:+(it.y/W*100).toFixed(2),w:+(it.w/W*100).toFixed(2),fs:+(it.fs/W*100).toFixed(2),bg:it.bg||'',v,z:it.z,h:bdH($('.bte',d)).h,ff:it.ff||'',ta:it.ta||'',_h:d.offsetHeight})}
     else if(it.t==='d')items.push({t:'d',x:+(it.x/W*100).toFixed(2),y:+(it.y/W*100).toFixed(2),w:+(it.w/W*100).toFixed(2),vbw:it.vbw,vbh:it.vbh,paths:it.paths,z:it.z,_h:d.offsetHeight});
@@ -1446,7 +1446,7 @@ A.bdDone=()=>{if(!BD)return;const W=bdW(),b=bdB(),items=[];
     else if(it.t==='a'||it.t==='e')items.push({t:it.t,x:+(it.x/W*100).toFixed(2),y:+(it.y/W*100).toFixed(2),w:+(it.w/W*100).toFixed(2),v:it.v,z:it.z,_h:d.offsetHeight});
     else if(it.t==='s')items.push({t:'s',x:+(it.x/W*100).toFixed(2),y:+(it.y/W*100).toFixed(2),w:+(it.w/W*100).toFixed(2),v:it.v,z:it.z,_h:d.offsetHeight});
     else items.push({t:'i',x:+(it.x/W*100).toFixed(2),y:+(it.y/W*100).toFixed(2),w:+(it.w/W*100).toFixed(2),ar:it.ar,v:it.v,z:it.z,_h:d.offsetHeight})});
-  if(!items.length){toast('Add some text or a photo first');return}
+  if(!items.length){toast('Draw or add something first');return}
   const x0=Math.min(...items.map(i=>i.y));items.forEach(i=>{i.y=+(i.y-x0+3).toFixed(2)});
   const bh=+(Math.max(...items.map(i=>i.y+i._h/W*100))+3).toFixed(2);items.forEach(i=>delete i._h);
   const ord=items.filter(i=>i.t==='t'||i.t==='i').slice().sort((a,c)=>Math.round(a.y/4)-Math.round(c.y/4)||a.x-c.x);
@@ -1649,6 +1649,12 @@ A.bdPdf=async()=>{if(!BD)return;const dd=$('.bdd');if(dd)dd.open=false;
 function bdDrStrokes(o){const W=bdW(),sx=o.w/o.vbw,bv=1000/W;return o.paths.map(p=>{const pts=[];(p.d.match(/[MQL][^MQLl]*/g)||[]).forEach(m=>{const n=m.slice(1).trim().split(/[\s,]+/).map(Number);if(n.length>=2)pts.push([(o.x+n[0]*sx)*bv,(o.y+n[1]*sx)*bv])});return {c:p.c,s:p.s*sx*bv,...(p.o?{o:p.o}:{}),pts,g:o.id}})}
 A.bdEditDr=()=>{const o=BD&&BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='d'||BDR)return;const z=o.z,st=bdDrStrokes(o);bdRemove(o.id);A.bdDraw();BDR.strokes=st;BDR.zs={[o.id]:z};bdDrawRender();toast('Edit mode — 🧽 erases, ✓ Done saves')};
 
+A.bdVerse=async()=>{if(!BD)return;let q=((await askText('Which verse? For example John 3:16 or Psalm 23','')||'')).trim();if(!q)return;
+ toast('Looking it up…');
+ try{const r=await fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation=kjv');if(!r.ok)throw 0;const j=await r.json();const t=(j.text||'').replace(/\s+/g,' ').trim();if(!t)throw 0;
+  const sc=$('#bdsc'),W=bdW(),{d}=bdAddText(Math.round(W*.08)+(BD.items.length%4)*14,sc.scrollTop+24+(BD.items.length%4)*14,t+'\n— '+(j.reference||q)+' KJV',Math.round(W*.84));BD.dirty=1;bdSel(d.dataset.id);bdFit&&bdFit()}
+ catch(e){toast('Couldn’t find that verse. Check the spelling, or you may be offline.')}};
+
 /* ================= FAITH ================= */
 const FAST_TYPES=['Partial fast','Water fast','Daniel fast','Sunrise to sunset','Media / dopamine fast','24-hour fast','Custom'];
 const REFL=[
@@ -1741,7 +1747,7 @@ function openRefl(fid,date){
 COLS.study={p:'studies',t:'Bible Study',f:[
  {k:'date',l:'Date',t:'date'},
  {k:'h1',t:'h',l:'Prayer'},{k:'prayer',l:'Start with prayer and ask for understanding',t:'area',r:2},
- {k:'passage',l:'Passage / Scripture',req:1},
+ {k:'passage',l:'Passage / Scripture'},
  {k:'h2',t:'h',l:'Study notes'},
  {k:'keywords',l:'Keywords',t:'area',r:2},{k:'observation',l:'Observation',t:'area'},{k:'context',l:'Context',t:'area'},{k:'cross',l:'Cross-references',t:'area',r:2},{k:'interp',l:'Interpretation / Translation',t:'area'},{k:'application',l:'Application',t:'area'},
  {k:'h3',t:'h',l:'Reflection'},
@@ -1760,7 +1766,7 @@ function studyDash(){
   const fp=k=>`<button class="ib" data-a="ftNew" data-k="${k}" aria-label="Add">＋</button>`,op=(c,x)=>x.board?`data-a="ftOpen" data-k="${c}" data-id="${x.id}"`:`data-a="edit" data-c="${c}" data-id="${x.id}"`;
   const li=(c,arr,txt,sub)=>arr.length?arr.slice().reverse().slice(0,5).map(x=>`<div class="row tap" ${op(c,x)} style="padding:7px 0">${th(x)}<div class="g"><b>${esc(txt(x)||'Untitled')}</b><span>${sub(x)}</span></div></div>`).join('')+(arr.length>5?`<small class="mut">+${arr.length-5} older</small>`:''):empty('Nothing yet');
   return `<div class="grid2">
-   ${card('Bible Study Guide',fp('study'),li('study',S.studies,x=>x.passage,x=>fmtDate(x.date)))}
+   ${card('Bible Study Guide',fp('study'),li('study',S.studies,x=>x.passage||'Untitled study',x=>fmtDate(x.date)))}
    ${card('Prayers',fp('prayer'),li('prayer',S.prayers,x=>x.title,x=>(x.answered?'✓ answered · ':'')+fmtDate(x.date)))}</div>
   <div class="grid2">
    ${card('Faith with Works',fp('works'),S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" ${op('works',x)}><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'))}
@@ -7633,7 +7639,9 @@ const SG_MAP={'About this version':'look','Time zone':'look','Profile':'look','D
 const _sgPrev=PAGES.settings;
 PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),head=parts[0],cards=parts.slice(1);
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
- const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(ntCard());if(window.keysCard)G.data.push(keysCard());if(window.hpCard)G.look.push(hpCard());if(window.qaCard)G.look.push(qaCard());if(window.plCard)G.pages.push(plCard());if(window.sndCard)G.media.push(sndCard());if(window.rcCard)G.look.push(rcCard());
+ const FZ=c=>{const m=c.match(/^(<section class="card[^"]*">)<div class="ch">(<h3>[\s\S]*?<\/h3>)([\s\S]*?)<\/div>([\s\S]*)<\/section>\s*$/);if(!m)return c;const t=m[2].replace(/<[^>]*>/g,'').trim(),op=UI.setOpen=UI.setOpen||(()=>{try{return JSON.parse(localStorage.getItem('pg_setopen')||'{}')}catch(e){return {}}})(),o=!!op[t];
+  return `${m[1]}<div class="ch" style="cursor:pointer;${o?'':'margin:0'}" data-a="setFold" data-t="${esc(t)}">${m[2]}${m[3]}<span class="mut" style="margin-left:auto;font-size:14px">${o?'▴':'▾'}</span></div>${o?m[4]:''}</section>`};
+ const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(FZ(ntCard()));if(window.keysCard)G.data.push(FZ(keysCard()));if(window.hpCard)G.look.push(FZ(hpCard()));if(window.qaCard)G.look.push(FZ(qaCard()));if(window.plCard)G.pages.push(FZ(plCard()));if(window.sndCard)G.media.push(FZ(sndCard()));if(window.rcCard)G.look.push(FZ(rcCard()));
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
  {const R=['About this version','Profile','Time zone','Design','Home cards','Quick add','Weekly recap'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
