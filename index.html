@@ -963,6 +963,9 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .cl-ed{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-style:normal;font-weight:400;background:rgba(0,0,0,.6);color:#fff;z-index:2}
 .cl-ed{background:color-mix(in srgb,var(--acc) 26%,#171716)!important;color:var(--txt)!important}
 .pe .btn,.pe-btn{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;border:0!important}
+.cl-ch button.on{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;border-color:transparent!important}
+.cl-bottom{background:#171716!important;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--txt)!important}
+.cl-bottom .cl-pill{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;font-size:13px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -1013,7 +1016,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.91.2';
+const APP_VER='2.92.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5485,7 +5488,7 @@ CLV.closet=()=>{const c=C(),vw=UI.clview||(c.set.d3?(c.set.view||'rack'):'grid')
   return bar+`<div class="cl-ch">${[['','All'],...CL_CATS.map(x=>[x[0],x[1]])].map(([k,l])=>`<button class="${cat===k?'on':''}" data-a="clCat" data-v="${k}">${l}</button>`).join('')}</div>`+(q?`<div class="cl-r"><span>🔍 “${esc(q)}”</span><b data-a="clSearchX" style="color:var(--acc)">Clear</b></div>`:'')
   +(list.length?`<div class="cl-g">${list.map(i=>clTile(i,`data-a="clSelT" data-id="${i.id}"`).replace('class="cl-t ',UI.clsel.includes(i.id)?'class="cl-t sel ':'class="cl-t ')).join('')}</div>`:`<div class="mut" style="text-align:center;padding:26px 8px">${c.items.length?'Nothing here.':'Your closet is empty.'}<br><button class="btn" style="margin-top:10px" data-a="clQuick">📷 Quick add photos</button></div>`)
   +(st.length?`<div class="cl-r" style="margin-top:8px;border:0"><span>🗃 In storage (${st.length}) · out of season</span><b style="color:var(--acc)" data-a="clSwap">Swap seasons<span class="chv">›</span></b></div>`:'')+clSelBar()};
-const clSelBar=()=>UI.clsel.length?`<div class="cl-bottom"><span><b>${UI.clsel.length} picked</b> · ${clMini(UI.clsel,26)}</span><span><button class="cl-pill" style="background:#fff;margin:0 4px 0 0" data-a="clComplete">🪷 Complete the look</button><button class="cl-pill" style="background:#fff;margin:0" data-a="clSelX">✕</button></span></div>`:'';
+const clSelBar=()=>UI.clsel.length?`<div class="cl-bottom"><span><b>${UI.clsel.length} picked</b> · ${clMini(UI.clsel,26)}</span><span><button class="cl-pill" style="margin:0 4px 0 0" data-a="clComplete">🪷 Complete the look</button><button class="cl-pill" style="margin:0" data-a="clSelX">✕</button></span></div>`:'';
 A.clView=el=>{UI.clview=el.dataset.v;if(el.dataset.v==='grid'||el.dataset.v==='rack'){C().set.view=el.dataset.v;save()}render()};
 A.clCat=el=>{UI.clcat=el.dataset.v;render()};
 A.clSearch=async()=>{const v=await dlg('Search your closet',{input:1,ph:'name, color, brand',def:UI.clq||'',ok:'Search'});if(v!=null){UI.clq=String(v).trim();UI.clview='grid';render()}};
@@ -8006,6 +8009,28 @@ const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=funct
 ['clItemSheet','clOutfitSheet'].forEach(wrap);
 new MutationObserver(()=>decorate(document)).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* Closet plan: Day | Week views (v2.92) */
+function clWeek(){const c=C(),s=clWeekStart(UI.clwk),days=[...Array(7)].map((_,i)=>clD(s,i)),t=today(),h=c.hair,hs=id=>h.styles.find(x=>x.id===id);
+ const mode=UI.clplm||'day';
+ const info=d=>{const ids=clPlanItems(d),p=c.plan[d]||{},oo=clOcc(p.occ),hh=h.plan[d]&&hs(h.plan[d]),nl=p.nails&&c.nails.looks.find(x=>x.id===p.nails);return{ids,p,oo,hh,nl}};
+ const ph=(it,sz)=>it?(it.ph?`<img src="${it.ph}" alt="" style="width:${sz};height:${sz==='100%'?'auto':sz};${sz==='100%'?'aspect-ratio:1;':''}object-fit:cover;border-radius:10px;display:block">`:`<span class="cl-t" style="width:${sz};${sz==='100%'?'aspect-ratio:1;height:auto;':'height:'+sz+';'}font-size:30px">${clCat(it.cat)[2]}</span>`):'';
+ const extra=x=>{const a=[];if(x.hh)a.push('💇 '+esc(x.hh.name));if(x.nl)a.push('💅 '+esc(x.nl.name));else if(x.p.nails)a.push('💅 nails');return a.length?`<div class="mut" style="font-size:12px;margin-top:4px">${a.join(' · ')}</div>`:''};
+ const dn=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short'});
+ let body;
+ if(mode==='week'){
+  body=days.map(d=>{const x=info(d);return `<div data-a="clWkSel" data-d="${d}" style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--line);cursor:pointer;${d===t?'background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px;border-top-color:transparent':''}"><span style="width:38px;flex:none;line-height:1.25"><small class="mut">${dn(d)}</small><br><b>${+d.slice(8)}</b></span><span style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;flex-wrap:wrap">${x.ids.length?x.ids.slice(0,4).map(id=>ph(clIt(id),'62px')).join(''):'<span class="mut" style="font-size:13px;padding:10px 0">＋ Plan</span>'}</span>${x.oo||x.hh||x.p.nails?`<span class="mut" style="font-size:11px;text-align:right;flex:none;max-width:84px">${x.oo?x.oo.e+' '+esc(x.oo.name)+'<br>':''}${x.hh?'💇 ':''}${x.p.nails?'💅':''}</span>`:''}</div>`}).join('');
+ }else{
+  const sel=days.includes(UI.clwkSel)?UI.clwkSel:(days.includes(t)?t:days[0]),x=info(sel);
+  const strip=`<div style="display:flex;gap:4px;margin-bottom:10px">${days.map(d=>{const y=info(d);return `<button type="button" data-a="clWkSel" data-d="${d}" style="flex:1;min-width:0;padding:6px 0;border-radius:10px;border:1px solid ${d===sel?'var(--acc)':'var(--line)'};background:${d===sel?'color-mix(in srgb,var(--acc) 26%,transparent)':'transparent'};color:var(--txt);text-align:center;line-height:1.2;font-size:12px"><small class="mut">${dn(d).slice(0,3)}</small><br><b>${+d.slice(8)}</b><br><span style="font-size:8px;color:var(--acc)">${y.ids.length?'●':'&nbsp;'}</span></button>`}).join('')}</div>`;
+  const big=x.ids.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${x.ids.slice(0,6).map(id=>ph(clIt(id),'100%')).join('')}</div>`:`<div class="mut" style="text-align:center;padding:26px 0">Nothing planned</div>`;
+  body=strip+`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><b>${clLab(sel)}${sel===t?' · Today':''}</b><span class="mut">${x.oo?x.oo.e+' '+esc(x.oo.name):''}</span></div>`+big+extra(x)+`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn block" style="padding:8px;font-size:13px" data-a="clDay" data-d="${sel}">${x.ids.length?'Edit day':'＋ Plan this day'}</button></div>`;
+ }
+ const lab=clLab(days[0])+' – '+clLab(days[6]);
+ const seg=`<span class="cl-seg sm" style="display:inline-flex;margin:0">${[['day','Day'],['week','Week']].map(([k,l])=>`<button style="padding:2px 10px" class="${mode===k?'on':''}" data-a="clPlm" data-v="${k}">${l}</button>`).join('')}</span>`;
+ return clCrd(lab,`<span><span data-a="clWkN" data-n="-1" class="cl-pill" style="margin:0 3px 0 0">‹</span><span data-a="clWkN" data-n="0" class="cl-pill" style="margin:0 3px 0 0">Today</span><span data-a="clWkN" data-n="1" class="cl-pill" style="margin:0 8px 0 0">›</span>${seg}</span>`,body+`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn block" style="padding:8px;font-size:13px" data-a="clAuto">🪷 Auto-fill empty days</button><button class="btn ghost block" style="padding:8px;font-size:13px" data-a="clShareWk">Share week</button></div>`)}
+A.clPlm=el=>{UI.clplm=el.dataset.v;render()};
+A.clWkSel=el=>{UI.clwkSel=el.dataset.d;UI.clplm='day';render()};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
