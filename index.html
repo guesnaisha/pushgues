@@ -952,6 +952,14 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .grid2>.card .ch,.rmcell:not(.full)>.card .ch,.ht .htc{box-sizing:border-box!important;height:30px!important;min-height:30px!important;padding:0 0 4px!important;margin:0 0 6px!important;align-items:center!important;border-bottom:1px solid var(--line)!important;flex-wrap:nowrap!important}
 .grid2>.card .ch h3,.rmcell:not(.full)>.card .ch h3{margin:0!important;line-height:1.1}
 .grid2>.tadap .homepts,.rmcell:not(.full)>.tadap .homepts{gap:3px!important;margin-top:0!important}.grid2>.tadap .homepts span,.rmcell:not(.full)>.tadap .homepts span{font-size:.7em!important;white-space:nowrap}.grid2>.tadap .hpn{font-size:1.1em;line-height:1.1}.grid2>.tadap .hrw{margin-top:4px;font-size:.72em}
+/* closet: readable picked bar + photo editor */
+.cl-bottom .cl-pill{background:#fff!important;color:#0f3a2b!important;font-weight:600;font-size:13px;padding:5px 12px}
+.cl-bottom b{color:#fff}
+.imgf:not(:has(img)) .pe-btn{display:none}
+.pe{margin-top:8px;display:flex;flex-direction:column;gap:6px}.pe[hidden]{display:none}
+.pec{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--sub)}
+.per{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.per .btn.on{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}
+.pel{display:flex;align-items:center;gap:8px;font-size:.85em}.pel span{width:84px;color:var(--mut);flex:none}.pel input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1002,7 +1010,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.90.2';
+const APP_VER='2.91.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7954,6 +7962,46 @@ addEventListener('popstate',e=>{const s=e.state;if(!s||!S||!S.ui)return;restorin
 const _go=A.go;A.go=el=>{if(S.ui.tab===el.dataset.t)return;_go(el)};
 window.__navCan=()=>!!(history.state&&history.state.n>0);
 let lt=0,lk='';document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tabbar button[data-t]');if(!b)return;const n=Date.now(),k=b.dataset.t;if(k===lk&&n-lt<450)scrollTo({top:0,behavior:'smooth'});lk=k;lt=n},true);
+})();
+
+/* Closet photo editor: rotate, crop, zoom, brightness, contrast (v2.91) */
+(function(){
+const E={};
+function load(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+function draw(st,cv,max){
+ const im=st.im;if(!im)return;const q=st.rot%2;const sw=q?im.height:im.width,sh=q?im.width:im.height;
+ // rotated source canvas
+ const rc=document.createElement('canvas');rc.width=sw;rc.height=sh;const rx=rc.getContext('2d');rx.translate(sw/2,sh/2);rx.rotate(st.rot*Math.PI/2);rx.drawImage(im,-im.width/2,-im.height/2);
+ let ar=st.asp==='sq'?1:st.asp==='45'?4/5:sw/sh;
+ let cw=sw,ch=sw/ar;if(ch>sh){ch=sh;cw=sh*ar}
+ cw/=st.zoom;ch/=st.zoom;const mx=sw-cw,my=sh-ch;const cx=mx/2+st.px*mx/2,cy=my/2+st.py*my/2;
+ const sc=Math.min(1,max/Math.max(cw,ch));const ow=Math.round(cw*sc),oh=Math.round(ch*sc);
+ cv.width=ow;cv.height=oh;const x=cv.getContext('2d');x.drawImage(rc,cx,cy,cw,ch,0,0,ow,oh);
+ if(st.br||st.co){const d=x.getImageData(0,0,ow,oh),p=d.data,c=1+st.co/100,b=st.br*2.55;for(let i=0;i<p.length;i+=4){p[i]=(p[i]-128)*c+128+b;p[i+1]=(p[i+1]-128)*c+128+b;p[i+2]=(p[i+2]-128)*c+128+b}x.putImageData(d,0,0)}
+}
+const panel=()=>`<div class="pe" hidden><canvas class="pec"></canvas>
+<div class="per"><button type="button" class="btn ghost sm" data-pe="rl">⟲</button><button type="button" class="btn ghost sm" data-pe="rr">⟳</button><span class="mut" style="margin-left:6px">Crop</span><button type="button" class="btn ghost sm on" data-pe="a" data-v="orig">Original</button><button type="button" class="btn ghost sm" data-pe="a" data-v="sq">Square</button><button type="button" class="btn ghost sm" data-pe="a" data-v="45">4:5</button></div>
+<label class="pel"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="1" data-pe="zoom"></label>
+<label class="pel"><span>Move ↔</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="px"></label>
+<label class="pel"><span>Move ↕</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="py"></label>
+<label class="pel"><span>Brightness</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="br"></label>
+<label class="pel"><span>Contrast</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="co"></label>
+<div class="per"><button type="button" class="btn ghost sm" data-pe="reset">Reset</button><button type="button" class="btn ghost sm" data-pe="cancel">Cancel</button><button type="button" class="btn sm" data-pe="apply">Apply</button></div></div>`;
+function decorate(root){root.querySelectorAll('.imgf:not([data-pe])').forEach(w=>{if(!w.querySelector('.clphv'))return;w.setAttribute('data-pe','1');const b=document.createElement('button');b.type='button';b.className='btn ghost sm pe-btn';b.textContent='Edit photo';b.setAttribute('data-pe','open');w.appendChild(b);const p=document.createElement('div');p.innerHTML=panel();w.parentElement.appendChild(p.firstChild)})}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-pe]');if(!t||t.tagName==='INPUT')return;const f=t.closest('.f');if(!f)return;const w=f.querySelector('.imgf'),pn=f.querySelector('.pe'),hv=f.querySelector('.clphv'),cv=pn&&pn.querySelector('.pec');const a=t.dataset.pe;let st=pn&&pn._st;
+ const up=()=>draw(pn._st,cv,520);
+ if(a==='open'){const src=hv.value;if(!src)return;const im=await load(src).catch(()=>null);if(!im){toast('Could not open photo');return}pn._st={im,rot:0,asp:'orig',zoom:1,px:0,py:0,br:0,co:0,src};pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));pn.hidden=false;w.hidden=true;up();return}
+ if(!st)return;
+ if(a==='rl'){st.rot=(st.rot+3)%4;up()}else if(a==='rr'){st.rot=(st.rot+1)%4;up()}
+ else if(a==='a'){st.asp=t.dataset.v;pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x===t));up()}
+ else if(a==='reset'){st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;st.br=0;st.co=0;pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up()}
+ else if(a==='cancel'){pn.hidden=true;w.hidden=false;pn._st=null}
+ else if(a==='apply'){const o=document.createElement('canvas');draw(st,o,1000);const u=o.toDataURL('image/jpeg',.85);hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;pn.hidden=true;w.hidden=false;pn._st=null;toast('Photo updated · tap Save')}
+},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.pe||t.type!=='range')return;const pn=t.closest('.pe');if(!pn||!pn._st)return;pn._st[t.dataset.pe]=+t.value;cancelAnimationFrame(pn._raf);pn._raf=requestAnimationFrame(()=>draw(pn._st,pn.querySelector('.pec'),520))},true);
+const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{const s=document.querySelector('#sheet,.sheet,dialog[open]')||document.body;decorate(document)}catch(e){}return r}};
+['clItemSheet','clOutfitSheet'].forEach(wrap);
+new MutationObserver(()=>decorate(document)).observe(document.body,{childList:true,subtree:true});
 })();
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
