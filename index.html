@@ -960,6 +960,9 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .pec{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--sub)}
 .per{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.per .btn.on{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}
 .pel{display:flex;align-items:center;gap:8px;font-size:.85em}.pel span{width:84px;color:var(--mut);flex:none}.pel input{flex:1;min-width:0}
+.cl-ed{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-style:normal;font-weight:400;background:rgba(0,0,0,.6);color:#fff;z-index:2}
+.cl-ed{background:color-mix(in srgb,var(--acc) 26%,#171716)!important;color:var(--txt)!important}
+.pe .btn,.pe-btn{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;border:0!important}
 </style>
 </head>
 <body>
@@ -1010,7 +1013,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.91.0';
+const APP_VER='2.91.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5408,7 +5411,7 @@ const clOcc=id=>C().occ.find(o=>o.id===id);
 const clD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return ymd(x)};
 const clDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 const clLab=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-const clTile=(it,x='')=>`<div class="cl-t ${it.status==='dirty'?'dirty':''}" ${x}>${it.ph?`<img class="cl-im" src="${it.ph}" alt="">`:`<span>${clCat(it.cat)[2]}</span>`}<small>${esc(it.name)}${it.wears?' · '+it.wears+'×':''}</small>${it.status==='dirty'?'<span class="cl-dr">🧺</span>':it.status==='storage'?'<span class="cl-dr">🗃</span>':''}${it.fav?'<i>♥</i>':''}</div>`;
+const clTile=(it,x='')=>`<div class="cl-t ${it.status==='dirty'?'dirty':''}" ${x}>${it.ph?`<img class="cl-im" src="${it.ph}" alt="">`:`<span>${clCat(it.cat)[2]}</span>`}<small>${esc(it.name)}${it.wears?' · '+it.wears+'×':''}</small>${it.status==='dirty'?'<span class="cl-dr">🧺</span>':it.status==='storage'?'<span class="cl-dr">🗃</span>':''}${it.fav?'<i>♥</i>':''}${x.includes('clSelT')?`<b class="cl-ed" data-a="clItemOpen" data-id="${it.id}">✎</b>`:''}</div>`;
 const clMini=(ids,sz=34)=>`<span style="display:inline-flex;gap:3px;vertical-align:middle">${(ids||[]).slice(0,5).map(id=>{const it=clIt(id);return it?`<span class="cl-t" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px;border-radius:9px;flex:none">${it.ph?`<img class="cl-im" src="${it.ph}" alt="" style="border-radius:8px">`:clCat(it.cat)[2]}</span>`:''}).join('')}</span>`;
 const clEmo=ids=>(ids||[]).map(id=>{const it=clIt(id);return it?clCat(it.cat)[2]:''}).join('');
 const clRw=(a,b)=>`<div class="cl-r"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
