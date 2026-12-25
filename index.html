@@ -968,6 +968,12 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .cl-bottom .cl-pill{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;font-size:13px;padding:6px 12px}
 .cl-t.msel{outline:2px solid var(--acc);outline-offset:-2px}
 .cl-t.msel::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--acc) 60%,#171716);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;z-index:2}
+#clprog{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9999;background:#171716;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;color:var(--txt);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#clprog .cpt{font-size:14px}#clprog .cpb{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+#clprog .cpb i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s}
+#clprog .cpb i.ind{width:35%;animation:clind 1.1s ease-in-out infinite alternate}
+@keyframes clind{from{margin-left:0}to{margin-left:65%}}
+#clprog .cl-pill{align-self:flex-end;margin:0;padding:6px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1018,7 +1024,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.95.0';
+const APP_VER='2.96.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8065,20 +8071,27 @@ function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
    {save:'Add items',on:d=>{const f=UI.clfind,pick=f.cands.filter((x,i)=>d['m'+i]);if(!pick.length){toast('Nothing ticked');return false}const c=C();pick.forEach(x=>c.items.push(clMk(x)));
      if(f.replaceId){const i=c.items.findIndex(z=>z.id===f.replaceId);if(i>=0){const id=f.replaceId;c.items.splice(i,1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(z=>z!==id)});c.outfits.forEach(o=>o.items=o.items.filter(z=>z!==id))}}
      save();toast(pick.length+' item'+(pick.length===1?'':'s')+' added')}})}
-A.clQuick=async()=>{const fs=await clFile('image/*',true);if(!fs.length)return;const cat=UI.clcat||'tops';toast('Adding '+fs.length+' photo'+(fs.length>1?'s':'')+'…');
-  const cands=[];let multi=false;
-  for(const f of fs){const d=await imgToData(f,560,.68);if(!d)continue;
+A.clQuick=async()=>{const fs=await clFile('image/*',true);if(!fs.length)return;const cat=UI.clcat||'tops';UI.clcancel=false;clProg('Photo 1 of '+fs.length+' · starting…',2);
+  const cands=[];let multi=false;let fi=0;
+  try{for(const f of fs){if(UI.clcancel)break;fi++;clProg('Photo '+fi+' of '+fs.length+(clGemOK()?' · looking for items…':' · adding…')+(cands.length?' · '+cands.length+' found':''),(fi-1)/fs.length*100);const d=await imgToData(f,560,.68);if(!d)continue;
     if(clGemOK()){const d1=await imgToData(f,1200,.8);let found=[];try{found=await clDetect(d1||d)}catch(e){}
       if(found.length>=2){multi=true;found.forEach(x=>cands.push(x));continue}
       let t=null;try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}
       cands.push({name:t&&t.name?String(t.name).slice(0,40):clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d})}
-    else cands.push({name:clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat,color:'',season:'All year',ph:d})}
+    else cands.push({name:clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat,color:'',season:'All year',ph:d})}}finally{clProgX()}
+  if(UI.clcancel){UI.clcancel=false;if(!cands.length){toast('Stopped');return}}
   if(!cands.length)return;
   if(multi){clFindReview(cands);return}
   const c=C();cands.forEach(x=>c.items.push(clMk(x)));save();render();toast(cands.length+' item'+(cands.length===1?'':'s')+' added'+(clGemOK()?' · sorted for you':' · tap one to name it'))};
 const clSplitBtn=id=>clGemOK()?`<div class="f" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-a="clFill">🪷 Fill in details</button><button type="button" class="btn ghost sm" data-a="clSplit" data-id="${id}">🪷 Split into items</button></div>`:'';
-A.clSplit=async el=>{const it=clIt(el.dataset.id);if(!it||!it.ph)return;closeSheet();toast('Looking for items…');let f=[];try{f=await clDetect(it.ph)}catch(e){}
+A.clSplit=async el=>{const it=clIt(el.dataset.id);if(!it||!it.ph)return;closeSheet();UI.clcancel=false;clProg('Looking for items in the photo…',null);let f=[];try{f=await clDetect(it.ph)}catch(e){}clProgX();
+  if(UI.clcancel){UI.clcancel=false;toast('Stopped');return}
   if(f.length<2){toast('Only one item found');return}clFindReview(f,it.id)};
+
+function clProg(txt,pct){let e=document.getElementById('clprog');if(!e){e=document.createElement('div');e.id='clprog';e.innerHTML='<div class="cpt"></div><div class="cpb"><i></i></div><button type="button" class="cl-pill" data-a="clProgCancel">Cancel</button>';document.body.appendChild(e)}
+ e.querySelector('.cpt').textContent=txt;const i=e.querySelector('.cpb i');if(pct==null){i.className='ind';i.style.width=''}else{i.className='';i.style.width=Math.round(pct)+'%'}}
+function clProgX(){const e=document.getElementById('clprog');if(e)e.remove()}
+A.clProgCancel=()=>{UI.clcancel=true;clProg('Stopping…')};
 
 /* Closet: keep strip scroll positions; fill in item details from photo (v2.95) */
 (function(){
