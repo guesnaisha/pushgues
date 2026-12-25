@@ -1018,7 +1018,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.93.0';
+const APP_VER='2.94.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5455,7 +5455,7 @@ function clPick(title,pre,max,on,opts){opts=opts||{};UI.clpk=new Set(pre||[]);co
 /* ---- add / edit item ---- */
 const CL_SEAS=['All year','Spring · Summer','Fall · Winter'];
 function clItemSheet(id,pre){const c=C(),ex=id?clIt(id):null,v=ex||Object.assign({cat:UI.clcat||'tops',status:'clean',season:'All year',occ:[]},pre||{});
-  const body=clPh('ph',v.ph)+fields([{k:'name',l:'Name',req:1,d:'',af:!ex},{k:'cat',l:'Category',t:'select',o:CL_CATS.map(x=>[x[0],x[2]+' '+x[1]])},{k:'color',l:'Color',ph:'Red, navy…'},{k:'season',l:'Season',t:'select',o:CL_SEAS},{k:'brand',l:'Brand'},{k:'price',l:'Price paid',t:'number'},{k:'status',l:'Status',t:'select',o:[['clean','✓ Clean'],['dirty','🧺 Dirty'],['wash','🫧 Washing'],['storage','🗃 In storage']]},{k:'fav',l:'♥ Favorite',t:'check'},{k:'note',l:'Note',t:'area',r:2,ph:'Hand wash, needs a slip…'}],v)
+  const body=clPh('ph',v.ph)+(ex&&ex.ph&&typeof clSplitBtn==='function'?clSplitBtn(ex.id):'')+fields([{k:'name',l:'Name',req:1,d:'',af:!ex},{k:'cat',l:'Category',t:'select',o:CL_CATS.map(x=>[x[0],x[2]+' '+x[1]])},{k:'color',l:'Color',ph:'Red, navy…'},{k:'season',l:'Season',t:'select',o:CL_SEAS},{k:'brand',l:'Brand'},{k:'price',l:'Price paid',t:'number'},{k:'status',l:'Status',t:'select',o:[['clean','✓ Clean'],['dirty','🧺 Dirty'],['wash','🫧 Washing'],['storage','🗃 In storage']]},{k:'fav',l:'♥ Favorite',t:'check'},{k:'note',l:'Note',t:'area',r:2,ph:'Hand wash, needs a slip…'}],v)
    +`<div class="f"><span>Occasions</span><div class="pills" style="flex-wrap:wrap">${c.occ.map(o=>`<label><input type="checkbox" name="oc_${o.id}" ${(v.occ||[]).includes(o.id)?'checked':''}><span>${o.e} ${esc(o.name)}</span></label>`).join('')}</div></div>`;
   sheet(ex?'Edit item':'Add item',body,{req:['name'],del:ex?()=>{c.items.splice(c.items.indexOf(ex),1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(i=>i!==ex.id)});c.outfits.forEach(o=>o.items=o.items.filter(i=>i!==ex.id))}:null,
    on:d=>{const it=ex||{id:uid(),ts:Date.now(),wears:0,wc:0};Object.assign(it,{name:d.name.trim(),cat:d.cat,color:d.color,season:d.season,brand:d.brand,price:d.price===''?'':num(d.price),status:d.status,fav:!!d.fav,note:d.note,ph:d.ph||''});it.occ=c.occ.filter(o=>d['oc_'+o.id]).map(o=>o.id);if(it.status==='clean')it.wc=0;if(!ex)c.items.push(it);save()}})}
@@ -8043,6 +8043,42 @@ A.clMsDel=()=>{const a=UI.cldel||[];if(!a.length){toast('Tap items to select');r
  if(!UI.clmconf){UI.clmconf=1;render();return}
  const c=C();c.items=c.items.filter(i=>!a.includes(i.id));Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(i=>!a.includes(i))});c.outfits.forEach(o=>o.items=o.items.filter(i=>!a.includes(i)));
  const n=a.length;UI.cldel=[];UI.clmconf=0;UI.clmulti=false;save();render();toast('Deleted '+n+' item'+(n===1?'':'s'))};
+
+/* Closet: find each item inside a photo (v2.94) */
+const clGemOK=()=>aiKey()&&typeof aiProv==='function'&&aiProv()==='gemini';
+async function clGem(prompt,d){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});const j=await r.json();const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');return akParse(t)}
+const clLoadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const clTagP='"name":"short name like Green chain slide","cat":"one of '+CL_CATS.map(x=>x[0]).join('|')+'","color":"main color","season":"All year|Spring · Summer|Fall · Winter"';
+async function clDetect(d){
+  const o=await clGem('Find every separate clothing, shoe, bag or accessory item in this photo. A pair of shoes is ONE item. Reply ONLY JSON {"items":[{'+clTagP+',"box_2d":[ymin,xmin,ymax,xmax]}]} with box_2d coordinates from 0 to 1000. At most 24 items.',d);
+  const a=o&&Array.isArray(o.items)?o.items:[];const im=await clLoadImg(d);if(!im)return [];const out=[];
+  for(const x of a.slice(0,24)){const b=x.box_2d;if(!Array.isArray(b)||b.length!==4||b.some(v=>typeof v!=='number'))continue;
+    let [y0,x0,y1,x1]=b.map(v=>Math.max(0,Math.min(1000,v)));if((y1-y0)*(x1-x0)<15000)continue;
+    const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);x1=Math.min(1000,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(1000,y1+ph);
+    const sx=x0/1000*im.width,sy=y0/1000*im.height,sw=(x1-x0)/1000*im.width,sh=(y1-y0)/1000*im.height;if(sw<20||sh<20)continue;
+    const k=Math.min(1,560/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+    out.push({name:String(x.name||'Item').slice(0,40),cat:CL_CATS.some(z=>z[0]===x.cat)?x.cat:'tops',color:x.color?String(x.color).slice(0,20):'',season:CL_SEAS.includes(x.season)?x.season:'All year',ph:c.toDataURL('image/jpeg',.72)})}
+  return out}
+const clMk=x=>({id:uid(),ts:Date.now(),wears:0,wc:0,name:x.name,cat:x.cat,color:x.color||'',ph:x.ph,status:'clean',season:x.season||'All year',occ:[]});
+function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
+  sheet('Items found ('+cands.length+')',`<div class="mut" style="font-size:12.5px;margin-bottom:8px">Untick any you don't want. You can rename them later with ✎.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${cands.map((x,i)=>`<label style="position:relative;display:block"><input type="checkbox" name="m${i}" checked style="position:absolute;top:6px;left:6px;width:22px;height:22px;z-index:2"><img src="${x.ph}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#222"><small style="display:block;margin-top:2px;font-size:11px;line-height:1.2">${esc(x.name)}</small></label>`).join('')}</div>`,
+   {save:'Add items',on:d=>{const f=UI.clfind,pick=f.cands.filter((x,i)=>d['m'+i]);if(!pick.length){toast('Nothing ticked');return false}const c=C();pick.forEach(x=>c.items.push(clMk(x)));
+     if(f.replaceId){const i=c.items.findIndex(z=>z.id===f.replaceId);if(i>=0){const id=f.replaceId;c.items.splice(i,1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(z=>z!==id)});c.outfits.forEach(o=>o.items=o.items.filter(z=>z!==id))}}
+     save();toast(pick.length+' item'+(pick.length===1?'':'s')+' added')}})}
+A.clQuick=async()=>{const fs=await clFile('image/*',true);if(!fs.length)return;const cat=UI.clcat||'tops';toast('Adding '+fs.length+' photo'+(fs.length>1?'s':'')+'…');
+  const cands=[];let multi=false;
+  for(const f of fs){const d=await imgToData(f,560,.68);if(!d)continue;
+    if(clGemOK()){const d1=await imgToData(f,1200,.8);let found=[];try{found=await clDetect(d1||d)}catch(e){}
+      if(found.length>=2){multi=true;found.forEach(x=>cands.push(x));continue}
+      let t=null;try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}
+      cands.push({name:t&&t.name?String(t.name).slice(0,40):clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d})}
+    else cands.push({name:clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat,color:'',season:'All year',ph:d})}
+  if(!cands.length)return;
+  if(multi){clFindReview(cands);return}
+  const c=C();cands.forEach(x=>c.items.push(clMk(x)));save();render();toast(cands.length+' item'+(cands.length===1?'':'s')+' added'+(clGemOK()?' · sorted for you':' · tap one to name it'))};
+const clSplitBtn=id=>clGemOK()?`<div class="f"><button type="button" class="btn ghost sm" data-a="clSplit" data-id="${id}">🪷 Split into items</button></div>`:'';
+A.clSplit=async el=>{const it=clIt(el.dataset.id);if(!it||!it.ph)return;closeSheet();toast('Looking for items…');let f=[];try{f=await clDetect(it.ph)}catch(e){}
+  if(f.length<2){toast('Only one item found');return}clFindReview(f,it.id)};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
