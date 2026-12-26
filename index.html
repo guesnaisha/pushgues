@@ -1060,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.5.0';
+const APP_VER='3.5.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8495,11 +8495,11 @@ async function clRmBg(d){
     o[a]=p[a]*al+255*(1-al);o[a+1]=p[a+1]*al+255*(1-al);o[a+2]=p[a+2]*al+255*(1-al);o[a+3]=255}
   x.putImageData(out,0,0);return cv.toDataURL('image/jpeg',.9)}
 /* --- circle an item the scan missed --- */
-{const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);let r=[];if(clGemOK()){try{r=await _d.call(this,d,hi)}catch(e){}}
-  if(r.length<2){try{const l=await clDetectLocal(d,hi);if(l.length>=2)r=l}catch(e){}}return r};
+{const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);let r=[];if(clGemOK()){try{r=await _d.call(this,d,hi);for(const x of r)await clTrimCrop(x)}catch(e){}}
+  if(r.length<2){try{const l=await clDetectLocal(d,hi);if(l.length>=2){r=l;if(clGemOK())await clNameCands(r)}}catch(e){}}return r};
  const _q=A.clQuick;A.clQuick=function(){UI.clsrcs=[];return _q.apply(this,arguments)};
  const _s=A.clSplit;A.clSplit=function(){UI.clsrcs=[];return _s.apply(this,arguments)};
- const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<button type="button" class="btn ghost sm" style="margin-top:10px" data-a="clCircle">＋ Circle one I missed</button>');c.forEach((x,i)=>{if(x.off){const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)cb.checked=false}})}catch(e){}}}
+ const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost sm" data-a="clCircle">✎ Circle one I missed</button>'+(c.some(x=>x.gen)?'<button type="button" class="btn ghost sm" data-a="clNameAll">🪷 Name them</button>':'')+'</div>');c.forEach((x,i)=>{if(x.off){const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)cb.checked=false}})}catch(e){}}}
 const LS={circles:[]};
 A.clCircle=()=>{if(!(UI.clsrcs||[]).length)return;LS.f=UI.clfind;LS.i=0;LS.circles=[];LS.f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked;const ni=document.querySelector('#sheet input[name="n'+i+'"]');if(ni&&ni.value.trim())x.name=ni.value.trim().slice(0,40)});closeSheet();lasOpen()};
 function lasOpen(){let e=document.getElementById('cllas');if(e)e.remove();e=document.createElement('div');e.id='cllas';
@@ -8561,25 +8561,44 @@ function clBgMask(im,maxSide){const k=Math.min(1,maxSide/Math.max(im.width,im.he
     if(cy>0&&!isbg[c-W]&&dist(c-W)<T){isbg[c-W]=1;q[qe++]=c-W}
     if(cy<H-1&&!isbg[c+W]&&dist(c+W)<T){isbg[c+W]=1;q[qe++]=c+W}}
   return {W,H,isbg,frac:qe/N}}
+const clColName=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,sat=mx-mn;if(mx<55)return 'Black';if(mn>205)return 'White';if(sat<28)return l>150?'Light grey':'Grey';
+  let h=0;const dd=mx-mn;if(mx===r)h=((g-b)/dd+6)%6;else if(mx===g)h=(b-r)/dd+2;else h=(r-g)/dd+4;h*=60;
+  if(h<15||h>=340)return l>175?'Pink':'Red';if(h<40)return l<120?'Brown':l>185?'Beige':'Orange';if(h<70)return l>170?'Cream':'Yellow';if(h<170)return 'Green';if(h<260)return 'Blue';if(h<300)return 'Purple';return 'Pink'};
 async function clDetectLocal(d,hi){
-  const im=await clLoadImg(d);if(!im)return [];const m=clBgMask(im,640),W=m.W,H=m.H;if(m.frac<.12||m.frac>.97)return [];
-  let fg=new Uint8Array(W*H);for(let i=0;i<fg.length;i++)fg[i]=m.isbg[i]?0:1;
-  const r=Math.max(2,Math.round(Math.max(W,H)*.012));
+  const im=await clLoadImg(d);if(!im)return [];const m=clBgMask(im,900),W=m.W,H=m.H;if(m.frac<.12||m.frac>.97)return [];
+  const fg=new Uint8Array(W*H);for(let i=0;i<fg.length;i++)fg[i]=m.isbg[i]?0:1;
+  const r=Math.max(2,Math.round(Math.max(W,H)*.01));
   const dil=(a,rad)=>{const t=new Uint8Array(W*H),o=new Uint8Array(W*H);for(let y=0;y<H;y++){let run=0;for(let x=0;x<W;x++){if(a[y*W+x])run=rad+1;else if(run>0)run--;t[y*W+x]=run>0?1:0}run=0;for(let x=W-1;x>=0;x--){if(a[y*W+x])run=rad+1;else if(run>0)run--;if(run>0)t[y*W+x]=1}}
     for(let x=0;x<W;x++){let run=0;for(let y=0;y<H;y++){if(t[y*W+x])run=rad+1;else if(run>0)run--;o[y*W+x]=run>0?1:0}run=0;for(let y=H-1;y>=0;y--){if(t[y*W+x])run=rad+1;else if(run>0)run--;if(run>0)o[y*W+x]=1}}return o};
-  const g=dil(fg,r),lab=new Int32Array(W*H),st=new Int32Array(W*H),boxes=[];let n=0;
+  const g=dil(fg,r),lab=new Int32Array(W*H),st=new Int32Array(W*H),comps=[];let n=0;
   for(let s=0;s<W*H;s++){if(!g[s]||lab[s])continue;n++;let a=0,b=0,x0=W,y0=H,x1=0,y1=0,cnt=0;st[b++]=s;lab[s]=n;
-    while(a<b){const c=st[a++],cx=c%W,cy=(c/W)|0;if(fg[c]){cnt++}if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
+    while(a<b){const c=st[a++],cx=c%W,cy=(c/W)|0;if(fg[c]){cnt++;if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy}
       if(cx>0&&g[c-1]&&!lab[c-1]){lab[c-1]=n;st[b++]=c-1}if(cx<W-1&&g[c+1]&&!lab[c+1]){lab[c+1]=n;st[b++]=c+1}if(cy>0&&g[c-W]&&!lab[c-W]){lab[c-W]=n;st[b++]=c-W}if(cy<H-1&&g[c+W]&&!lab[c+W]){lab[c+W]=n;st[b++]=c+W}}
-    if(cnt>W*H*.004&&x1-x0>W*.04&&y1-y0>H*.04)boxes.push([x0,y0,x1+1,y1+1])}
-  if(boxes.length<2)return [];
-  const rowH=H*.12;boxes.sort((u,v)=>Math.abs(u[1]-v[1])<rowH?u[0]-v[0]:u[1]-v[1]);
-  const src=await clLoadImg(hi||d)||im,out=[],cat=UI.clcat||'tops';
-  boxes.slice(0,24).forEach((b,i)=>{let [x0,y0,x1,y1]=[b[0]/W,b[1]/H,b[2]/W,b[3]/H];const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);x1=Math.min(1,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(1,y1+ph);
-    const sx=x0*src.width,sy=y0*src.height,sw=(x1-x0)*src.width,sh=(y1-y0)*src.height,k=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
-    out.push({name:clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+i+1),cat,color:'',season:'All year',ph:c.toDataURL('image/jpeg',.86),box:[x0,y0,x1,y1],si:(UI.clsrcs||[]).length-1})});
+    if(cnt>W*H*.004&&x1-x0>W*.04&&y1-y0>H*.04)comps.push({n,b:[x0,y0,x1+1,y1+1]})}
+  if(comps.length<2)return [];
+  const rowH=H*.12;comps.sort((u,v)=>Math.abs(u.b[1]-v.b[1])<rowH?u.b[0]-v.b[0]:u.b[1]-v.b[1]);
+  const src=await clLoadImg(hi||d)||im,out=[],cat=UI.clcat||'tops',pd=im.width/W;
+  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const mx=mk.getContext('2d',{willReadFrequently:true});const dm=mx.createImageData(W,H);
+  const mtx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});mtx.canvas.width=W;mtx.canvas.height=H;mtx.drawImage(im,0,0,W,H);const px=mtx.getImageData(0,0,W,H).data;
+  comps.slice(0,24).forEach((cp,i)=>{let [x0,y0,x1,y1]=cp.b;const pw=Math.round((x1-x0)*.02)+1,ph=Math.round((y1-y0)*.02)+1;x0=Math.max(0,x0-pw);x1=Math.min(W,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(H,y1+ph);
+    const bw=x1-x0,bh=y1-y0;let sr=0,sg=0,sb=0,sc=0;
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const q=(y0+y)*W+x0+x,v=(lab[q]===cp.n&&fg[q])?255:0;const o=(y*bw+x)*4;dm.data[o]=255;dm.data[o+1]=255;dm.data[o+2]=255;dm.data[o+3]=v;if(v&&((x+y)%3===0)){sr+=px[q*4];sg+=px[q*4+1];sb+=px[q*4+2];sc++}}
+    const mc=document.createElement('canvas');mc.width=bw;mc.height=bh;mc.getContext('2d').putImageData(new ImageData(dm.data.slice(0,bw*bh*4),bw,bh),0,0);
+    const sx=x0/W*src.width,sy=y0/H*src.height,sw=bw/W*src.width,sh=bh/H*src.height,k=Math.min(1,900/Math.max(sw,sh)),cw=Math.max(2,Math.round(sw*k)),ch=Math.max(2,Math.round(sh*k));
+    const L=document.createElement('canvas');L.width=cw;L.height=ch;const lx=L.getContext('2d');lx.imageSmoothingQuality='high';lx.drawImage(mc,0,0,cw,ch);lx.globalCompositeOperation='source-in';lx.drawImage(src,sx,sy,sw,sh,0,0,cw,ch);
+    const F=document.createElement('canvas');F.width=cw;F.height=ch;const fx=F.getContext('2d');fx.fillStyle='#fff';fx.fillRect(0,0,cw,ch);fx.drawImage(L,0,0);
+    const col=sc?clColName(sr/sc,sg/sc,sb/sc):'';
+    out.push({name:(col||'Item')+' item '+(C().items.length+i+1),gen:true,cat,color:col.toLowerCase(),season:'All year',ph:F.toDataURL('image/jpeg',.88),box:[x0/W,y0/H,x1/W,y1/H],si:(UI.clsrcs||[]).length-1})});
   return out}
-
+async function clNameCands(cands,idx){const todo=(idx||cands.map((x,i)=>i)).filter(i=>cands[i]&&cands[i].gen);if(!todo.length)return 0;let ok=0,bad=0;UI.clcancel=false;
+  for(let n=0;n<todo.length;n++){if(UI.clcancel)break;const x=cands[todo[n]];clProg('Naming '+(n+1)+' of '+todo.length,n/todo.length*100);let t=null;
+    for(let r=0;r<2&&!(t&&t.name);r++){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',x.ph)}catch(e){}if(!(t&&t.name))await new Promise(z=>setTimeout(z,1200))}
+    if(t&&t.name){x.name=String(t.name).slice(0,40);if(CL_CATS.some(z=>z[0]===t.cat))x.cat=t.cat;if(t.color)x.color=String(t.color).slice(0,20);if(CL_SEAS.includes(t.season))x.season=t.season;x.gen=false;ok++;bad=0}else{bad++;if(bad>=2)break}}
+  clProgX();return ok}
+A.clNameAll=async()=>{const f=UI.clfind;if(!f)return;f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked;const ni=document.querySelector('#sheet input[name="n'+i+'"]');if(ni&&ni.value.trim()&&ni.value.trim()!==x.name){x.name=ni.value.trim().slice(0,40);x.gen=false}});
+  closeSheet();let ok=0;if(clGemOK())ok=await clNameCands(f.cands);
+  if(!ok&&f.cands.some(x=>x.gen))toast(clGemOK()?'Google is not answering right now. Names left as colors':'Add your Gemini key in Settings to name items');
+  clFindReview(f.cands,f.replaceId)};
 /* --- outline an item by hand to remove a busy background --- */
 const OL={};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pe=outl]');if(!t)return;const f=t.closest('.f');if(!f)return;const hv=f.querySelector('.clphv'),w=f.querySelector('.imgf');if(!hv||!hv.value){toast('Add a photo first');return}
@@ -8600,6 +8619,13 @@ A.clOlOk=()=>{const p=OL.pts||[];if(p.length<8){toast('Draw around the item firs
   const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8){toast('Draw a bit bigger');return}const s=Math.min(1,1100/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   x.save();x.beginPath();p.forEach((q,i)=>{const px=(q[0]/k-x0)*s,py=(q[1]/k-y0)*s;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.clip();x.drawImage(im,x0,y0,sw,sh,0,0,c.width,c.height);x.restore();
   const u=c.toDataURL('image/jpeg',.9),cb=OL_cb;A.clOlX();cb&&cb(u)};
+
+async function clTrimCrop(x){try{const im=await clLoadImg(x.ph);if(!im)return;const m=clBgMask(im,500),W=m.W,H=m.H;if(m.frac<.12||m.frac>.95)return;
+  const cs=new Int32Array(W),rs=new Int32Array(H);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(!m.isbg[y*W+xx]){cs[xx]++;rs[y]++}
+  const tc=Math.max(2,H*.015),tr=Math.max(2,W*.015);let x0=0,x1=W-1,y0=0,y1=H-1;while(x0<W-1&&cs[x0]<tc)x0++;while(x1>0&&cs[x1]<tc)x1--;while(y0<H-1&&rs[y0]<tr)y0++;while(y1>0&&rs[y1]<tr)y1--;
+  if(x1-x0<W*.2||y1-y0<H*.2)return;const pw=(x1-x0)*.03+1,ph=(y1-y0)*.03+1;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(W-1,x1+pw);y1=Math.min(H-1,y1+ph);
+  if((x1-x0)*(y1-y0)>W*H*.9)return;const sx=x0/W*im.width,sy=y0/H*im.height,sw=(x1-x0)/W*im.width,sh=(y1-y0)/H*im.height,c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);x.ph=c.toDataURL('image/jpeg',.88);
+  if(x.box){const [a,b,cc,dd]=x.box,bw=cc-a,bh=dd-b;x.box=[a+x0/W*bw,b+y0/H*bh,a+x1/W*bw,b+y1/H*bh]}}catch(e){}}
 
 /* ===== v3.1: stay where you were after iOS drops the app; resume an interrupted photo scan ===== */
 (function(){
