@@ -1025,6 +1025,9 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .verse.vq .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.verse.vq .vh cite{margin:0}.verse.vq .vh .rfb{position:static;width:28px;height:28px;font-size:1em}
 .calc{padding:8px 10px!important}.calc .ch h3{font-size:.8em!important}.calc .ev{font-size:12px!important;padding:2px 0!important}.calc .tm,.calc .tm .cdy{font-size:10.5px!important}.calc .tm{width:66px!important}.calc .tag{font-size:9px!important;padding:1px 6px!important}.calc .lbl{display:none}.calc .more-r{font-size:.76em!important;margin-top:2px!important}.calc>.mut{font-size:.74em!important}.calc .btn{font-size:.76em!important;padding:5px 8px!important}
 .cx-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.cx-t{background:var(--sub);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;overflow:hidden;min-height:0;height:auto}.cx-t .cx-d{font-size:10.5px;color:var(--acc);font-weight:600;line-height:1.15}.cx-t .cx-n{font-size:11.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.mp-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mp-t,.mp-add{aspect-ratio:1;border-radius:10px;position:relative;overflow:hidden;background:var(--sub)}.mp-t img{width:100%;height:100%;object-fit:cover;display:block}.mp-add{border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--acc);cursor:pointer}.mp-s,.mp-x{position:absolute;bottom:3px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:0}.mp-s{left:3px;color:#f2c14e}.mp-x{right:3px}
+.cl-vw.mp-vw{flex-direction:column;padding:10px 0 6px}.mp-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;gap:0}.mp-strip img{flex:0 0 100%;scroll-snap-align:center;width:100%;max-height:58vh;object-fit:contain;mix-blend-mode:multiply;cursor:zoom-in}.mp-n{color:#6a665e;font-size:11px;margin-top:4px}
+#mpz{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center}.mpz-s{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;height:80vh}.mpz-s img{flex:0 0 100%;scroll-snap-align:center;width:100%;height:100%;object-fit:contain;background:#efebe4}.mpz-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;z-index:2}.mpz-n{color:#bbb;font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -1075,7 +1078,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.9.6';
+const APP_VER='3.10.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3597,13 +3600,18 @@ PS_T.late.push('Take a few deep breaths. A late period is common and usually has
 const aiLive=()=>navigator.onLine!==false&&!!aiKey();
 const aiJSON=async p=>{const t=await aiAsk(aiKey(),null,null,p),m=/\{[\s\S]*\}/.exec(t);if(!m)throw 0;return JSON.parse(m[0])};
 const recent=(k,v)=>{let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}if(v!=null){a.push(v);a=a.slice(-25);try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}return a};
+const FUN_TOPICS=['space and planets','the ocean','the human body','animals and insects','birds','plants and trees','weather and sky','ancient history','inventions','food and cooking','geography and countries','music and sound','sleep and the brain','sports','math and numbers','language and words','the Bible and its world','rocks, volcanoes and earth','art and color','everyday objects'];
+const funRecent=(v)=>{let a=[];try{a=JSON.parse(localStorage.getItem('pg_funrec')||'[]')}catch(e){}if(v){a.push(v);a=a.slice(-60);try{localStorage.setItem('pg_funrec',JSON.stringify(a))}catch(e){}}return a};
+const funWords=s=>new Set(String(s||'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w.length>=5));
+const funSim=(f,list)=>{const a=funWords(f);return list.some(r=>{const b=funWords(r);let n=0;for(const w of a)if(b.has(w))n++;return n>=3||(a.size&&n/Math.min(a.size,b.size||1)>=.6)})};
 function bankFact(){let seen=[];try{seen=JSON.parse(localStorage.getItem('pg_funseen')||'[]')}catch(e){}
- let left=FUN.map((_,i)=>i).filter(i=>!seen.includes(i));if(!left.length){seen=[];left=FUN.map((_,i)=>i)}
- const i=left[Math.floor(Math.random()*left.length)];seen.push(i);try{localStorage.setItem('pg_funseen',JSON.stringify(seen))}catch(e){}return FUN[i]}
+ const rec=funRecent();let left=FUN.map((_,i)=>i).filter(i=>!seen.includes(i)&&!funSim(FUN[i],rec));if(!left.length){seen=[];left=FUN.map((_,i)=>i).filter(i=>!funSim(FUN[i],rec));if(!left.length)left=FUN.map((_,i)=>i)}
+ const i=left[Math.floor(Math.random()*left.length)];seen.push(i);try{localStorage.setItem('pg_funseen',JSON.stringify(seen))}catch(e){}funRecent(FUN[i]);return FUN[i]}
 A.funFact=async()=>{if(UI.fbusy)return;
  if(aiLive()){UI.fbusy=1;UI.fun='…';render();
-  try{const r=recent('pg_funlive'),o=await aiJSON('Give me one surprising, TRUE, family-friendly fun fact (science, nature, history, body, food, space, or the Bible). Avoid these recent ones: '+JSON.stringify(r.slice(-12))+'. Reply ONLY with JSON: {"fact":"one or two sentences"}');
-   if(!o.fact||String(o.fact).length>300)throw 0;UI.fun=o.fact;recent('pg_funlive',String(o.fact).slice(0,80));UI.fbusy=0;render();return}
+  try{const rec=funRecent();let got='';for(let k=0;k<3&&!got;k++){const t=FUN_TOPICS[Math.floor(Math.random()*FUN_TOPICS.length)],o=await aiJSON('Give me one surprising, TRUE, family-friendly fun fact about '+t+'. Pick a lesser-known one, not a famous one. It must be different from all of these: '+JSON.stringify(rec.slice(-30))+'. Reply ONLY with JSON: {"fact":"one or two sentences"}');
+    const f=o&&o.fact?String(o.fact):'';if(f&&f.length<=300&&!funSim(f,rec))got=f}
+   if(!got)throw 0;UI.fun=got;funRecent(got);UI.fbusy=0;render();return}
   catch(e){UI.fbusy=0}}
  UI.fun=bankFact();render()};
 A.freshVerse=async()=>{if(UI.vbusy)return;
@@ -8794,6 +8802,28 @@ A.clAlt=el=>{const i=+el.dataset.i,inp=document.querySelector('#sheet input[name
 /* one photo added on its own: name it too */
 async function clTagOne(d){let t=null;try{const r=await cfTag(d);if(r&&r.name)t={name:r.name,cat:r.cat,color:r.color,alts:[r.name].concat(r.alts||[])}}catch(e){}
   if(!t&&clGemOK()){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}}return t}
+
+/* v3.10: several photos per closet item. it.ph = main, it.ph2 = extra photos */
+const MP_MAX=8;
+const mpList=it=>[it.ph,...(it.ph2||[])].filter(Boolean);
+function mpThumbs(arr){return arr.map((p,i)=>`<div class="mp-t" data-i="${i}"><img src="${p}" alt=""><button type="button" class="mp-s" data-a="mpMain" aria-label="Make main">★</button><button type="button" class="mp-x" data-a="mpDel" aria-label="Remove photo">✕</button></div>`).join('')}
+function mpSection(arr){return `<div class="f mp"><span>More photos <small class="mut" style="font-weight:400">· ★ makes it the main photo</small></span><div class="mp-g" id="mpg">${mpThumbs(arr)}<label class="mp-add">＋<input type="file" accept="image/*" multiple data-mpadd style="display:none"></label></div><input type="hidden" name="ph2" id="mpv" value="${esc(JSON.stringify(arr))}"></div>`}
+const mpGet=()=>{try{return JSON.parse($('#mpv').value||'[]')}catch(e){return[]}};
+function mpSet(a){$('#mpv').value=JSON.stringify(a);const g=$('#mpg');g.querySelectorAll('.mp-t').forEach(x=>x.remove());g.insertAdjacentHTML('afterbegin',mpThumbs(a))}
+function mpMainSet(d){const hv=$('.clphv',$('#sheet')),w=hv.closest('.imgf');hv.value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d}
+async function mpAddFiles(files){const hv=$('.clphv',$('#sheet'));let ex=mpGet();let n=0;for(const f of files){const d=await imgToData(f,1100,.84);if(!d)continue;if(!hv.value)mpMainSet(d);else{if(ex.length>=MP_MAX){toast('Up to '+MP_MAX+' extra photos');break}ex.push(d)}n++}mpSet(ex);if(n>1)toast(n+' photos added')}
+document.addEventListener('change',async e=>{const el=e.target;if(!el.matches)return;
+ if(el.matches('input[data-mpadd]')&&el.files.length){e.stopPropagation();const fs=[...el.files];el.value='';await mpAddFiles(fs);return}
+ if(el.matches('input[type=file][data-clph]')&&el.files.length>1&&$('#mpg')){e.stopPropagation();const fs=[...el.files];el.value='';await mpAddFiles(fs)}},true);
+A.mpDel=el=>{const i=+el.closest('.mp-t').dataset.i,a=mpGet();a.splice(i,1);mpSet(a)};
+A.mpMain=el=>{const i=+el.closest('.mp-t').dataset.i,a=mpGet(),hv=$('.clphv',$('#sheet')),old=hv.value;const nm=a[i];if(!nm)return;if(old)a[i]=old;else a.splice(i,1);mpMainSet(nm);mpSet(a);toast('Main photo changed')};
+{const _cis=clItemSheet;clItemSheet=function(id,pre){_cis.apply(this,arguments);try{const ex=id?clIt(id):null,f=$('#sheet .imgf');if(!f||!SHEET)return;const inp=$('input[data-clph]',f);if(inp)inp.multiple=true;f.closest('.f').insertAdjacentHTML('afterend',mpSection(ex&&ex.ph2||[]));
+  const o=SHEET.o,_on=o.on;o.on=async function(d,fm){const r=await _on.apply(this,arguments);try{const c=C(),it=ex||c.items[c.items.length-1];if(it){let a=[];try{a=JSON.parse(d.ph2||'[]')}catch(e){}it.ph2=a.slice(0,MP_MAX);save()}}catch(e){console.error(e)}return r}}catch(e){console.error(e)}}}
+/* viewer */
+{const _v=A.clItemView;A.clItemView=function(el){_v.apply(this,arguments);try{const it=clIt(el.dataset.id);if(!it||!it.ph)return;const arr=mpList(it);UI.mpv=arr;const vw=$('#sheet .cl-vw');if(!vw)return;
+  vw.innerHTML=`<div class="mp-strip">${arr.map((p,i)=>`<img src="${p}" alt="" data-a="mpZoom" data-i="${i}">`).join('')}</div>`+(arr.length>1?`<small class="mp-n">${arr.length} photos · swipe</small>`:'');vw.classList.add('mp-vw')}catch(e){console.error(e)}}}
+A.mpZoom=el=>{const a=UI.mpv||[],i=+el.dataset.i||0;if(!a.length)return;const o=document.createElement('div');o.id='mpz';o.innerHTML=`<button type="button" class="mpz-x" data-a="mpZoomX" aria-label="Close">✕</button><div class="mpz-s">${a.map(p=>`<img src="${p}" alt="" data-a="mpZoomX">`).join('')}</div>${a.length>1?`<small class="mpz-n">${a.length} photos · swipe</small>`:''}`;document.body.appendChild(o);const s=$('.mpz-s',o);s.scrollLeft=i*s.clientWidth};
+A.mpZoomX=()=>{const o=$('#mpz');if(o)o.remove()};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
