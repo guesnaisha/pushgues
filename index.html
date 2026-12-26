@@ -1060,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.4.0';
+const APP_VER='3.4.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8042,12 +8042,12 @@ function decorate(root){root.querySelectorAll('.imgf:not([data-pe])').forEach(w=
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-pe]');if(!t||t.tagName==='INPUT')return;const f=t.closest('.f');if(!f)return;const w=f.querySelector('.imgf'),pn=f.querySelector('.pe'),hv=f.querySelector('.clphv'),cv=pn&&pn.querySelector('.pec');const a=t.dataset.pe;let st=pn&&pn._st;
  const up=()=>draw(pn._st,cv,520);
  if(a==='open'){const src=hv.value;if(!src)return;const im=await load(src).catch(()=>null);if(!im){toast('Could not open photo');return}pn._st={im,rot:0,asp:'orig',zoom:1,px:0,py:0,br:0,co:0,src};pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));pn.hidden=false;w.hidden=true;up();return}
- if(a==='bgq'){const src=hv.value;if(!src){toast('Add a photo first');return}if(!(typeof clGemOK==='function'&&clGemOK())){toast('Add your Gemini key in Settings first');return}UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(src)}catch(x){er=x.message}clProgX();if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;toast('Background removed · tap Save');return}
+ if(a==='bgq'){const src=hv.value;if(!src){toast('Add a photo first');return}UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(src)}catch(x){er=x.message}clProgX();if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;toast('Background removed · tap Save');return}
  if(!st)return;
  if(a==='rl'){st.rot=(st.rot+3)%4;up()}else if(a==='rr'){st.rot=(st.rot+1)%4;up()}
  else if(a==='a'){st.asp=t.dataset.v;pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x===t));up()}
  else if(a==='reset'){st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;st.br=0;st.co=0;pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up()}
- else if(a==='bg'){if(!(typeof clGemOK==='function'&&clGemOK())){toast('Add your Gemini key in Settings first');return}
+ else if(a==='bg'){
   const o=document.createElement('canvas');draw(st,o,1100);UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(o.toDataURL('image/jpeg',.88))}catch(x){er=x.message}clProgX();
   if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}
   const ni=await load(u).catch(()=>null);if(!ni){toast('Could not open the result');return}st.im=ni;st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;
@@ -8453,7 +8453,7 @@ setInterval(()=>{if(document.hidden)return;if(wkNeed())wkOn();else wkOff()},2000
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{ctPaint()}catch(e){}try{tick()}catch(e){}try{if(typeof gyRestTick==='function')gyRestTick()}catch(e){}if(wkNeed())wkOn()});
 
 /* --- remove background (needs the Gemini key) --- */
-async function clRmBg(d){
+async function clRmBgAI(d){
   const body={contents:[{parts:[{text:'Remove the background from this photo. Keep only the clothing, shoe, bag or accessory item exactly as it is, centered, on a plain pure white background. Do not change, redraw or crop the item.'},{inline_data:{mime_type:d.slice(5,d.indexOf(';'))||'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}};
   let err='',tried=new Set();
   const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
@@ -8471,6 +8471,29 @@ async function clRmBg(d){
     if(!ms.length)err='Your key has no picture-editing model. Image editing may need a paid Gemini plan.'}catch(e){}
   throw new Error(err)}
 
+
+/* --- remove a plain background on the phone (no key, works offline) --- */
+async function clRmBg(d){
+  const im=await clLoadImg(d);if(!im)throw new Error('Could not open the photo');
+  const k=Math.min(1,1100/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+  const id=x.getImageData(0,0,W,H),p=id.data,N=W*H;
+  const edge=[];for(let i=0;i<W;i++){edge.push(i,(H-1)*W+i)}for(let j=1;j<H-1;j++){edge.push(j*W,j*W+W-1)}
+  const med=c=>{const a=edge.map(e=>p[e*4+c]).sort((u,v)=>u-v);return a[a.length>>1]},br=med(0),bg=med(1),bb=med(2);
+  const dist=i=>{const o=i*4,r=p[o]-br,g=p[o+1]-bg,b=p[o+2]-bb;return Math.sqrt(r*r+g*g+b*b)};
+  const ds=edge.map(dist).sort((u,v)=>u-v),T=Math.max(30,Math.min(60,ds[Math.floor(ds.length*.9)]*1.6+14));
+  const isbg=new Uint8Array(N),q=new Int32Array(N);let qs=0,qe=0;
+  for(const e of edge){if(!isbg[e]&&dist(e)<T){isbg[e]=1;q[qe++]=e}}
+  while(qs<qe){const c=q[qs++],cx=c%W,cy=(c/W)|0;
+    if(cx>0&&!isbg[c-1]&&dist(c-1)<T){isbg[c-1]=1;q[qe++]=c-1}
+    if(cx<W-1&&!isbg[c+1]&&dist(c+1)<T){isbg[c+1]=1;q[qe++]=c+1}
+    if(cy>0&&!isbg[c-W]&&dist(c-W)<T){isbg[c-W]=1;q[qe++]=c-W}
+    if(cy<H-1&&!isbg[c+W]&&dist(c+W)<T){isbg[c+W]=1;q[qe++]=c+W}}
+  const frac=qe/N;if(frac<.04)throw new Error('No plain background found');if(frac>.93)throw new Error('The item looks the same color as the background');
+  const out=x.createImageData(W,H),o=out.data;
+  for(let i=0;i<N;i++){const a=i*4;let al=1;
+    if(isbg[i])al=0;else{const cx=i%W,cy=(i/W)|0;if((cx>0&&isbg[i-1])||(cx<W-1&&isbg[i+1])||(cy>0&&isbg[i-W])||(cy<H-1&&isbg[i+W])){al=Math.max(.15,Math.min(1,(dist(i)-T)/28+.4))}}
+    o[a]=p[a]*al+255*(1-al);o[a+1]=p[a+1]*al+255*(1-al);o[a+2]=p[a+2]*al+255*(1-al);o[a+3]=255}
+  x.putImageData(out,0,0);return cv.toDataURL('image/jpeg',.9)}
 /* --- circle an item the scan missed --- */
 {const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);return _d.apply(this,arguments)};
  const _q=A.clQuick;A.clQuick=function(){UI.clsrcs=[];return _q.apply(this,arguments)};
@@ -8511,7 +8534,7 @@ A.clLasOk=async()=>{const cl=LS.circles.slice();if(!cl.length){toast('Circle an 
   clProgX();LS.circles=[];UI.clcancel=false;clFindReview(f.cands,f.replaceId)};
 function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;const cs=(LS.f&&LS.f.cands)||[];e.innerHTML=cs.length?'<div class="lsh">Already selected ('+cs.filter(x=>!x.off).length+')</div><div class="lsr">'+cs.map((x,i)=>'<span class="'+(x.off?'off':'')+'"><img src="'+x.ph+'" alt=""><b>'+(i+1)+'</b></span>').join('')+'</div>':''}
 {const _p=clProg,_x=clProgX;let t0=0,iv=0,tx='',pc=null;
- const DEF={scan:30000,bg:15000,name:5000,split:25000,misc:15000};
+ const DEF={scan:30000,bg:2500,name:5000,split:25000,misc:15000};
  const kind=t=>/^Photo \d+ of/.test(t)?'scan':/^Removing background/.test(t)?'bg':/^(Naming|Adding item)/.test(t)?'name':/^Looking for items/.test(t)?'split':/^Stopping/.test(t)?'':'misc';
  const dur=()=>{try{return JSON.parse(localStorage.getItem('pg_dur')||'{}')}catch(e){return {}}};
  const avg=k=>{const a=dur()[k];return a&&a.length?a.reduce((s,v)=>s+v,0)/a.length:DEF[k]};
