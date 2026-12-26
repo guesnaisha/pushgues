@@ -1058,7 +1058,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.0.0';
+const APP_VER='3.1.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3295,7 +3295,7 @@ A.noop=()=>{};
   await load();if(!S.set.rv){if(S.set.radius===14)S.set.radius=22;S.set.rv=1;save()}if(!S.set.rseed){if(!S.wroutines.length){const n=Date.now(),R=(id,name,day,l)=>({id:'seed_'+id,ts:n,name,day,items:l.join('\n')});S.wroutines.push(R('leg','Leg day','Legs',['Squat','Hip hinge (RDL)','Single-leg lunge','Leg press','Calf raise']),R('push','Push day','Push',['Bench press','Overhead press','Incline dumbbell press','Lateral raise','Tricep pushdown']),R('pull','Pull day','Pull',['Deadlift','Barbell row','Lat pulldown','Face pull','Bicep curl']),R('upper','Upper body','Upper',['Bench press','Barbell row','Overhead press','Pull-up','Bicep curl']),R('core','Core','Core',['Plank','Hanging leg raise','Cable crunch','Russian twist']))}S.set.rseed=1;save()}autoImg();applyDesign();render();
   if(!STORE_OK&&!LS_OK)toast('⚠ Storage unavailable here — back up often');
   snapshot();
-  try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;save(true).catch(()=>{}).then(()=>location.reload())}})}}catch(e){}
+  try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;save(true).catch(()=>{})}})}}catch(e){}
   matchMedia('(prefers-color-scheme:dark)').addEventListener&&matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyDesign);
 })();
 
@@ -4232,7 +4232,7 @@ let _lastDay=today(),_hiddenAt=0;
 function resetDates(){Object.keys(UI.dates).forEach(k=>delete UI.dates[k]);UI.gd=null;UI.jdate=null;Object.keys(UI.months).forEach(k=>delete UI.months[k])}
 function planSnap(){try{S.planH=S.planH||{};const w=planWeek(today());if(!S.planH[w]&&(S.plan||[]).some(x=>x))S.planH[w]=S.plan.slice();}catch(e){}}
 function dayCheck(away){const t=today();if(t!==_lastDay||away){const hadSel=Object.keys(UI.dates).some(k=>UI.dates[k]!==t)||UI.gd||UI.jdate;_lastDay=t;resetDates();planSnap();save();render()}else planSnap()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){_hiddenAt=Date.now()}else{const away=_hiddenAt&&Date.now()-_hiddenAt>30*60*1000;_hiddenAt=0;if(today()!==_lastDay||away)dayCheck(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){_hiddenAt=Date.now()}else{const away=_hiddenAt&&Date.now()-_hiddenAt>3*60*60*1000;_hiddenAt=0;if(today()!==_lastDay||away)dayCheck(true)}});
 window.addEventListener('pageshow',()=>{if(today()!==_lastDay)dayCheck(true)});
 setInterval(()=>{if(today()!==_lastDay)dayCheck(true)},60000);
 setTimeout(planSnap,600);
@@ -8112,7 +8112,7 @@ function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
    {save:'Add items',on:d=>{const f=UI.clfind,pick=f.cands.filter((x,i)=>d['m'+i]);if(!pick.length){toast('Nothing ticked');return false}const c=C();pick.forEach(x=>c.items.push(clMk(x)));
      if(f.replaceId){const i=c.items.findIndex(z=>z.id===f.replaceId);if(i>=0){const id=f.replaceId;c.items.splice(i,1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(z=>z!==id)});c.outfits.forEach(o=>o.items=o.items.filter(z=>z!==id))}}
      save();toast(pick.length+' item'+(pick.length===1?'':'s')+' added')}})}
-A.clQuick=async()=>{const fs=await clFile('image/*',true);if(!fs.length)return;const cat=UI.clcat||'tops';UI.clcancel=false;clProg('Photo 1 of '+fs.length+' · starting…',2);
+A.clQuick=async()=>{const fs=UI.clresume||await clFile('image/*',true);UI.clresume=null;if(!fs.length)return;if(UI.clscan)scPut(fs);const cat=UI.clcat||'tops';UI.clcancel=false;clProg('Photo 1 of '+fs.length+' · starting…',2);
   const cands=[];let multi=false;let fi=0;
   try{for(const f of fs){if(UI.clcancel)break;fi++;clProg('Photo '+fi+' of '+fs.length+(clGemOK()?' · looking for items…':' · adding…')+(cands.length?' · '+cands.length+' found':''),(fi-1)/fs.length*100);const d=await imgToData(f,1100,.84);if(!d)continue;
     if(clGemOK()){const d1=await imgToData(f,1200,.8),dh=await imgToData(f,2600,.9);let found=[];try{found=await clDetect(d1||d,dh)}catch(e){}
@@ -8492,6 +8492,25 @@ A.clLasOk=async()=>{const p=LS.pts||[];if(p.length<8){toast('Draw a circle aroun
   if(clGemOK()){UI.clcancel=false;clProg('Naming the item…',null);try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}clProgX()}
   const f=LS.f;f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d});
   clFindReview(f.cands,f.replaceId)};
+
+/* ===== v3.1: stay where you were after iOS drops the app; resume an interrupted photo scan ===== */
+(function(){
+ const K='pg_uikeep',TTL=6*36e5,KEYS=['clo','clcat','clpl','clsp','clsr','clsec','cltrip','clcol'];
+ const snap=()=>{try{const o={};KEYS.forEach(k=>{if(UI[k]!=null&&UI[k]!=='')o[k]=UI[k]});localStorage.setItem(K,JSON.stringify({t:Date.now(),o}))}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)snap()});addEventListener('pagehide',snap);
+ try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&Date.now()-j.t<TTL)Object.assign(UI,j.o)}catch(e){}
+})();
+/* --- photo scan job kept in the phone's database --- */
+const SCDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('pg_scan',1);r.onupgradeneeded=()=>r.result.createObjectStore('j');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function scPut(files){try{const d=await SCDB();d.transaction('j','readwrite').objectStore('j').put({files:[...files],ts:Date.now()},'job')}catch(e){}}
+async function scDel(){try{const d=await SCDB();d.transaction('j','readwrite').objectStore('j').delete('job')}catch(e){}}
+async function scGet(){try{const d=await SCDB();return await new Promise(res=>{const q=d.transaction('j').objectStore('j').get('job');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+{ const _q=A.clQuick;A.clQuick=async function(){UI.clscan=true;try{await _q.apply(this,arguments)}finally{UI.clscan=false;if(!document.hidden)scDel()}}}
+(function scBoot(){const t=setInterval(async()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function'||!document.querySelector('#view'))return;clearInterval(t);
+  const j=await scGet();if(!j||!j.files||!j.files.length)return;if(Date.now()-j.ts>864e5){scDel();return}
+  setTimeout(async()=>{if(!(typeof clGemOK==='function'&&clGemOK())){scDel();return}
+    const ok=await dlg('Continue your photo scan?',{ok:'Continue ('+j.files.length+' photo'+(j.files.length===1?'':'s')+')'});
+    if(!ok){scDel();return}UI.clresume=j.files;A.clQuick()},2500)},300)})();
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
