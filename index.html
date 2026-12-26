@@ -1021,9 +1021,8 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .verse.vq .qth span{font-size:.72em;letter-spacing:.1em;color:var(--acc);font-weight:600;text-transform:uppercase}
 .verse.vq .qth .rfb{position:static;width:28px;height:28px;font-size:1em}
 .verse.vq .qtf p{font-family:ui-serif,"New York",Georgia,serif;font-size:.95em;line-height:1.45;color:var(--mut);margin:0;padding:0}
-.back:not(.gyh>.back){margin:2px 0 8px!important;padding:7px 16px!important;font-size:14px!important}
-.hasqd{position:relative}
-.qdx{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt);font-size:12px;line-height:24px;padding:0;text-align:center;z-index:2}
+.back:not(.gyh>.back){background:var(--acc)!important;color:var(--acc-t)!important;margin:0 0 12px!important;padding:8px 18px!important;font-size:15px!important;font-weight:600!important}
+.verse.vq .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.verse.vq .vh cite{margin:0}.verse.vq .vh .rfb{position:static;width:28px;height:28px;font-size:1em}
 </style>
 </head>
 <body>
@@ -1074,7 +1073,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.9.0';
+const APP_VER='3.9.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1474,7 +1473,7 @@ PAGES.home=()=>{
   ${pcBanner()}${rwBanner()}
   ${due.map(r=>`<div class="banner"><span>⏰ <b>${esc(r.title)}</b></span><button class="btn sm ghost" data-a="ack" data-id="${r.id}">Done</button></div>`).join('')}
   ${stale&&hasData?`<div class="banner"><span>💾 ${S.lastBackup?'Backup is '+Math.floor((Date.now()-S.lastBackup)/864e5)+' days old':'No backup yet'}</span><button class="btn sm" data-a="exportBackup">Back up</button></div>`:''}
-  <section class="card verse hasr vq"><cite>${esc(v.r)} · KJV</cite><q>${esc(v.t)}</q>${qtFoot(v.t)}</section>
+  <section class="card verse hasr vq"><div class="vh"><cite>${esc(v.r)} · KJV</cite><button class="rfb" data-a="freshVerse" aria-label="Fresh verse">${UI.vbusy?'…':'↻'}</button></div><q>${esc(v.t)}</q>${qtFoot(v.t)}</section>
   <div class="tiles">
     <button class="tile" data-a="tile" data-k="streak"><small class="mut">Streak</small><b>${st}<span style="font-size:13px;font-weight:600"> d</span></b><i>${st?'🔥 going':'start today'}</i></button>
     ${tile('mood','Mood',a.mood?MOODS[a.mood]:'–',a.mood,b.mood,x=>x,'')}
@@ -5959,7 +5958,7 @@ const _pgMore=PAGES.more;PAGES.more=()=>{const h=_pgMore(),parts=h.split('<butto
   const out=rows.filter(r=>!b.includes(key(r)));
   PG_ALL.forEach(([k,l,sub])=>{if(['journal','faith','push','pets'].includes(k)&&!b.includes(k)&&!have.includes(k))out.push(`${k}"><span><b>${l}</b><small>${sub}</small></span><span class="chv">›</span></button>`)});
   const ord=pgMoreOrd();out.sort((a,c)=>ord.indexOf(key(a))-ord.indexOf(key(c)));
-  const ed=UI.pgEdit?pgPanel():`<div style="text-align:right;margin:-4px 0 8px"><button class="btn ghost sm" data-a="pgEdit">✎ Arrange pages</button></div>`;
+  const ed=UI.pgEdit?pgPanel():`<button class="btn block" style="width:100%;padding:18px 16px;font-size:1.1em;margin:0 0 12px" data-a="pgEdit">✎ Arrange pages</button>`;
   return parts[0].replace('<section class="card menu">','')+ed+'<section class="card menu">'+out.map(r=>'<button data-a="go" data-t="'+r).join('')+'</section>'};
 A.pgEdit=()=>{UI.pgEdit=!UI.pgEdit;render()};
 A.pgSlot=el=>{const b=pgBar(),i=+el.dataset.i,v=el.value,j=b.indexOf(v);if(j>=0)b[j]=b[i];b[i]=v;S.set.bar=b;save();render()};
@@ -8204,8 +8203,9 @@ A.clSelT=el=>A.clItemView(el);
 A.clItemView=el=>{const it=clIt(el.dataset.id);if(!it)return;
   sheet(it.name,`<div class="cl-vw">${it.ph?`<img src="${it.ph}" alt="">`:`<span style="font-size:90px">${clCat(it.cat)[2]}</span>`}</div>
   <div class="mut" style="margin:10px 0;font-size:13.5px">${esc(clCat(it.cat)[1])}${it.color?' · '+esc(it.color):''}${it.season?' · '+esc(it.season):''}${it.status&&it.status!=='clean'?' · '+esc(it.status):''}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cl-pill" style="margin:0;padding:9px 16px;font-size:14px" data-a="clVEdit" data-id="${it.id}">Edit</button><button type="button" class="cl-pill" style="margin:0;padding:9px 16px;font-size:14px" data-a="clVSel" data-id="${it.id}">Pick for outfit</button></div>`,{noSave:true})};
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="cl-pill" style="margin:0;padding:9px 16px;font-size:14px" data-a="clVEdit" data-id="${it.id}">Edit</button><button type="button" class="cl-pill" style="margin:0;padding:9px 16px;font-size:14px" data-a="clVSel" data-id="${it.id}">Pick for outfit</button><button type="button" class="cl-pill bad" style="margin:0;padding:9px 16px;font-size:14px" data-a="clVDel" data-id="${it.id}">Delete</button></div>`,{noSave:true})};
 A.clVEdit=el=>clItemSheet(el.dataset.id);
+A.clVDel=async el=>{const c=C(),ex=clIt(el.dataset.id);if(!ex||!await askOk('Delete “'+ex.name+'”? This can’t be undone.','Delete'))return;c.items.splice(c.items.indexOf(ex),1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(i=>i!==ex.id)});c.outfits.forEach(o=>o.items=o.items.filter(i=>i!==ex.id));save();closeSheet();render()};
 A.clVSel=el=>{closeSheet();_selT({dataset:{id:el.dataset.id}})};
 A.clOutV=el=>{const o=C().outfits.find(x=>x.id===el.dataset.id);if(!o)return;const oo=clOcc(o.occ);
   sheet(o.name,`${clCollage(o.items)}<div class="mut" style="margin:8px 0;font-size:13.5px">${oo?oo.e+' '+esc(oo.name):'Any occasion'}${o.worn?' · worn '+o.worn+'×':''} · tap a piece to see it</div>
@@ -8463,7 +8463,7 @@ const qtVerse=()=>{const e=document.querySelector('.verse q');return e?e.textCon
 const qtDay=vt=>{const d=today(),n=Math.abs([...d].reduce((a,ch)=>a*37+ch.charCodeAt(0),11));for(let i=0;i<QT.length;i++){const q=QT[(n+i)%QT.length];if(!QT_BAD.test(q)&&!qtRel(q,vt))return q}return QT[n%QT.length]};
 const qtOn=()=>!(S.set&&S.set.qt===0);
 function qtCard(){return ''}
-function qtFoot(vt){if(!qtOn())return `<button class="rfb" data-a="freshVerse" aria-label="Fresh verse">${UI.vbusy?'…':'↻'}</button>`;const q=UI.qt||(S.set&&S.set.qtx&&S.set.qtx.d===today()?S.set.qtx.t:'')||qtDay(vt);return `<div class="qtf"><div class="qth"><span>Today’s quote</span><button class="rfb" data-a="freshQuote" aria-label="New quote">${UI.qtbusy?'…':'↻'}</button></div><p>${esc(q)}</p></div>`}
+function qtFoot(vt){if(!qtOn())return '';const q=UI.qt||(S.set&&S.set.qtx&&S.set.qtx.d===today()?S.set.qtx.t:'')||qtDay(vt);return `<div class="qtf"><div class="qth"><span>Today’s quote</span><button class="rfb" data-a="freshQuote" aria-label="New quote">${UI.qtbusy?'…':'↻'}</button></div><p>${esc(q)}</p></div>`}
 A.freshQuote=async()=>{if(UI.qtbusy)return;
  const bank=()=>{let s=[];try{s=JSON.parse(localStorage.getItem('pg_qtseen')||'[]')}catch(e){}const vt=qtVerse();let left=QT.map((_,i)=>i).filter(i=>!s.includes(i)&&!QT_BAD.test(QT[i])&&!qtRel(QT[i],vt));if(!left.length){s=[];left=QT.map((_,i)=>i).filter(i=>!QT_BAD.test(QT[i])&&!qtRel(QT[i],vt))}const i=left[Math.floor(Math.random()*left.length)];s.push(i);try{localStorage.setItem('pg_qtseen',JSON.stringify(s))}catch(e){}UI.qt=QT[i];render()};
  if(!aiLive()){bank();return}
@@ -8793,12 +8793,6 @@ A.clAlt=el=>{const i=+el.dataset.i,inp=document.querySelector('#sheet input[name
 /* one photo added on its own: name it too */
 async function clTagOne(d){let t=null;try{const r=await cfTag(d);if(r&&r.name)t={name:r.name,cat:r.cat,color:r.color,alts:[r.name].concat(r.alts||[])}}catch(e){}
   if(!t&&clGemOK()){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}}return t}
-
-/* v3.9: back pill under title + quick delete X */
-function qdBack(){document.querySelectorAll('.back').forEach(b=>{if(b.closest('.gyh')||b.dataset.mv)return;const n=b.nextElementSibling;if(!n||n.classList.contains('lock')||!(n.classList.contains('ph')||n.tagName==='DIV'))return;b.dataset.mv='1';n.after(b)})}
-function qdRows(){document.querySelectorAll('[data-a]').forEach(el=>{if(!ACTS[el.dataset.a]||!el.dataset.id)return;const row=rowEl(el);if(!row||row===el&&!el.matches('.row,.post,.gc,.lgc,.rpill,li,tr'))return;if(row.querySelector(':scope>.qdx,:scope>*>.qdx'))return;const r=resolveRow(el);if(!r)return;const b=document.createElement('button');b.type='button';b.className='qdx';b.setAttribute('aria-label','Delete');b.textContent='✕';b.dataset.qd=el.dataset.a+'|'+el.dataset.id+'|'+(el.dataset.c||'');row.appendChild(b);row.classList.add('hasqd')})}
-document.addEventListener('click',e=>{const b=e.target.closest('.qdx');if(!b)return;e.stopPropagation();e.preventDefault();const row=b.closest('.hasqd');const el=[...row.querySelectorAll('[data-a]')].find(x=>x.dataset.a+'|'+x.dataset.id+'|'+(x.dataset.c||'')===b.dataset.qd)||(row.matches('[data-a]')?row:null);const r=el&&resolveRow(el);if(r)delRow(r)},true);
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{qdBack();qdRows()}catch(e){console.error(e)}return r}}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
