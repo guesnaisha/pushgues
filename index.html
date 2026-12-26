@@ -1074,7 +1074,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.9.4';
+const APP_VER='3.9.5';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5959,7 +5959,7 @@ const _pgMore=PAGES.more;PAGES.more=()=>{const h=_pgMore(),parts=h.split('<butto
   const out=rows.filter(r=>!b.includes(key(r)));
   PG_ALL.forEach(([k,l,sub])=>{if(['journal','faith','push','pets'].includes(k)&&!b.includes(k)&&!have.includes(k))out.push(`${k}"><span><b>${l}</b><small>${sub}</small></span><span class="chv">›</span></button>`)});
   const ord=pgMoreOrd();out.sort((a,c)=>ord.indexOf(key(a))-ord.indexOf(key(c)));
-  const ed=UI.pgEdit?pgPanel():'';let p0=parts[0].replace('<section class="card menu">','');if(!UI.pgEdit)p0=p0.replace('<div class="ph"><div><h2>More</h2></div></div>','<div class="ph"><div><h2 style="font-size:46px;line-height:1.05">More</h2></div><button class="btn ghost sm" data-a="pgEdit">✎ Arrange pages</button></div>');
+  const ed=UI.pgEdit?pgPanel():'';let p0=parts[0].replace('<section class="card menu">','');if(!UI.pgEdit)p0=p0.replace('<div class="ph"><div><h2>More</h2></div></div>','<div class="ph"><div><h2 style="font-size:46px;line-height:1.05;color:var(--acc)">More</h2></div><button class="btn ghost sm" data-a="pgEdit">✎ Arrange pages</button></div>');
   return p0+ed+'<section class="card menu">'+out.map(r=>'<button data-a="go" data-t="'+r).join('')+'</section>'};
 A.pgEdit=()=>{UI.pgEdit=!UI.pgEdit;render()};
 A.pgSlot=el=>{const b=pgBar(),i=+el.dataset.i,v=el.value,j=b.indexOf(v);if(j>=0)b[j]=b[i];b[i]=v;S.set.bar=b;save();render()};
