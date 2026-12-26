@@ -1060,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.3.0';
+const APP_VER='3.3.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8111,8 +8111,8 @@ async function clDetect(d,hi){
   return out}
 const clMk=x=>({id:uid(),ts:Date.now(),wears:0,wc:0,name:x.name,cat:x.cat,color:x.color||'',ph:x.ph,status:'clean',season:x.season||'All year',occ:[]});
 function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
-  sheet('Items found ('+cands.length+')',`<div class="mut" style="font-size:12.5px;margin-bottom:8px">Untick any you don't want. You can rename them later with ✎.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${cands.map((x,i)=>`<label style="position:relative;display:block"><input type="checkbox" name="m${i}" checked style="position:absolute;top:6px;left:6px;width:22px;height:22px;z-index:2"><img src="${x.ph}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#222"><small style="display:block;margin-top:2px;font-size:11px;line-height:1.2">${esc(x.name)}</small></label>`).join('')}</div>`,
-   {save:'Add items',on:d=>{const f=UI.clfind,pick=f.cands.filter((x,i)=>d['m'+i]);if(!pick.length){toast('Nothing ticked');return false}const c=C();pick.forEach(x=>c.items.push(clMk(x)));
+  sheet('Items found ('+cands.length+')',`<div class="mut" style="font-size:12.5px;margin-bottom:8px">Untick any you don't want. Tap a name to change it.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${cands.map((x,i)=>`<label style="position:relative;display:block"><input type="checkbox" name="m${i}" checked style="position:absolute;top:6px;left:6px;width:22px;height:22px;z-index:2"><img src="${x.ph}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#222"><input name="n${i}" value="${esc(x.name)}" maxlength="40" aria-label="Name" style="display:block;width:100%;margin-top:3px;padding:5px 6px;font-size:12px;border-radius:8px;box-sizing:border-box"></label>`).join('')}</div>`,
+   {save:'Add items',on:d=>{const f=UI.clfind;f.cands.forEach((x,i)=>{const n=String(d['n'+i]||'').trim();if(n)x.name=n.slice(0,40)});const pick=f.cands.filter((x,i)=>d['m'+i]);if(!pick.length){toast('Nothing ticked');return false}const c=C();pick.forEach(x=>c.items.push(clMk(x)));
      if(f.replaceId){const i=c.items.findIndex(z=>z.id===f.replaceId);if(i>=0){const id=f.replaceId;c.items.splice(i,1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(z=>z!==id)});c.outfits.forEach(o=>o.items=o.items.filter(z=>z!==id))}}
      save();toast(pick.length+' item'+(pick.length===1?'':'s')+' added')}})}
 A.clQuick=async()=>{const fs=UI.clresume||await clFile('image/*',true);UI.clresume=null;if(!fs.length)return;if(UI.clscan)scPut(fs);const cat=UI.clcat||'tops';UI.clcancel=false;clProg('Photo 1 of '+fs.length+' · starting…',2);
@@ -8454,14 +8454,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{
 
 /* --- remove background (needs the Gemini key) --- */
 async function clRmBg(d){
-  const body={contents:[{parts:[{text:'Remove the background from this photo. Keep only the clothing, shoe, bag or accessory item exactly as it is, centered, on a plain pure white background. Do not change, redraw or crop the item.'},{inline_data:{mime_type:d.slice(5,d.indexOf(';'))||'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseModalities:['IMAGE','TEXT']}};
-  let err='';
-  for(const m of ['gemini-2.5-flash-image','gemini-2.5-flash-image-preview']){
-    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});const j=await r.json();
-      if(j.error){err=j.error.message||'error';continue}
+  const body={contents:[{parts:[{text:'Remove the background from this photo. Keep only the clothing, shoe, bag or accessory item exactly as it is, centered, on a plain pure white background. Do not change, redraw or crop the item.'},{inline_data:{mime_type:d.slice(5,d.indexOf(';'))||'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}};
+  let err='',tried=new Set();
+  const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+  const run=async m=>{tried.add(m);try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});const j=await r.json();
+      if(j.error){err=j.error.message||'error';return null}
       const ps=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts||[];const im=ps.find(p=>(p.inlineData||p.inline_data));
-      if(im){const x=im.inlineData||im.inline_data,raw='data:'+(x.mimeType||x.mime_type||'image/png')+';base64,'+x.data,pi=await clLoadImg(raw);if(!pi)return raw;const cv=document.createElement('canvas'),k=Math.min(1,1100/Math.max(pi.width,pi.height));cv.width=Math.round(pi.width*k);cv.height=Math.round(pi.height*k);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(pi,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.88)}
-      err='No picture came back'}catch(e){err='Offline or blocked'}}
+      if(!im){err='No picture came back';return null}
+      const x=im.inlineData||im.inline_data,raw='data:'+(x.mimeType||x.mime_type||'image/png')+';base64,'+x.data,pi=await clLoadImg(raw);try{localStorage.setItem('pg_imgmodel',m)}catch(e){}
+      if(!pi)return raw;const cv=document.createElement('canvas'),k=Math.min(1,1100/Math.max(pi.width,pi.height));cv.width=Math.round(pi.width*k);cv.height=Math.round(pi.height*k);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(pi,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.88)}catch(e){err='Offline or blocked';return null}};
+  const first=[lsg('pg_imgmodel'),'gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-lite-image','gemini-2.5-flash-image'].filter(Boolean);
+  for(const m of first){if(tried.has(m))continue;const u=await run(m);if(u)return u;if(/quota|rate|exceed|permission|API key|billing/i.test(err))break}
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':aiKey()}});const j=await r.json();
+    const ms=(j.models||[]).filter(m=>/image/i.test(m.name)&&!/imagen/i.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+    for(const m of ms){if(tried.has(m))continue;const u=await run(m);if(u)return u}
+    if(!ms.length)err='Your key has no picture-editing model. Image editing may need a paid Gemini plan.'}catch(e){}
   throw new Error(err)}
 
 /* --- circle an item the scan missed --- */
@@ -8470,7 +8477,7 @@ async function clRmBg(d){
  const _s=A.clSplit;A.clSplit=function(){UI.clsrcs=[];return _s.apply(this,arguments)};
  const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<button type="button" class="btn ghost sm" style="margin-top:10px" data-a="clCircle">＋ Circle one I missed</button>');c.forEach((x,i)=>{if(x.off){const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)cb.checked=false}})}catch(e){}}}
 const LS={circles:[]};
-A.clCircle=()=>{if(!(UI.clsrcs||[]).length)return;LS.f=UI.clfind;LS.i=0;LS.circles=[];LS.f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked});closeSheet();lasOpen()};
+A.clCircle=()=>{if(!(UI.clsrcs||[]).length)return;LS.f=UI.clfind;LS.i=0;LS.circles=[];LS.f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked;const ni=document.querySelector('#sheet input[name="n'+i+'"]');if(ni&&ni.value.trim())x.name=ni.value.trim().slice(0,40)});closeSheet();lasOpen()};
 function lasOpen(){let e=document.getElementById('cllas');if(e)e.remove();e=document.createElement('div');e.id='cllas';
   const n=UI.clsrcs.length;
   e.innerHTML='<div class="lt">Circle each item you want to add</div>'+(n>1?'<div class="lth">'+UI.clsrcs.map((s,i)=>'<img src="'+s+'" data-a="clLasI" data-i="'+i+'" alt="">').join('')+'</div>':'')+'<div class="lsel"></div><div class="lw"><canvas></canvas></div><div class="lb"><button type="button" class="btn ghost" data-a="clLasX">Cancel</button><button type="button" class="btn ghost" data-a="clLasU">Undo</button><button type="button" class="btn ghost" data-a="clLasC">Clear</button><button type="button" class="btn" id="clLasB" data-a="clLasOk">Add item</button></div>';
@@ -8499,7 +8506,7 @@ A.clLasOk=async()=>{const cl=LS.circles.slice();if(!cl.length){toast('Circle an 
     const xs=c.p.map(q=>q[0]*im.width),ys=c.p.map(q=>q[1]*im.height);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
     const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
     const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8)continue;const s=Math.min(1,900/Math.max(sw,sh)),cv=document.createElement('canvas');cv.width=Math.round(sw*s);cv.height=Math.round(sh*s);cv.getContext('2d').drawImage(im,x0,y0,sw,sh,0,0,cv.width,cv.height);
-    const d=cv.toDataURL('image/jpeg',.86);let t=null;if(clGemOK()){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}}
+    const d=cv.toDataURL('image/jpeg',.86);let t=null;if(clGemOK()){for(let r=0;r<3&&!(t&&t.name);r++){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}if(!(t&&t.name))await new Promise(z=>setTimeout(z,1500))}}
     f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d,box:[x0/im.width,y0/im.height,x1/im.width,y1/im.height],si:c.si})}
   clProgX();LS.circles=[];UI.clcancel=false;clFindReview(f.cands,f.replaceId)};
 function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;const cs=(LS.f&&LS.f.cands)||[];e.innerHTML=cs.length?'<div class="lsh">Already selected ('+cs.filter(x=>!x.off).length+')</div><div class="lsr">'+cs.map((x,i)=>'<span class="'+(x.off?'off':'')+'"><img src="'+x.ph+'" alt=""><b>'+(i+1)+'</b></span>').join('')+'</div>':''}
