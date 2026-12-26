@@ -1024,6 +1024,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .back:not(.gyh>.back){background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;margin:0 0 10px!important;padding:7px 14px!important;font-size:13px!important;font-weight:500!important}
 .verse.vq .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.verse.vq .vh cite{margin:0}.verse.vq .vh .rfb{position:static;width:28px;height:28px;font-size:1em}
 .calc{padding:8px 10px!important}.calc .ch h3{font-size:.8em!important}.calc .ev{font-size:12px!important;padding:2px 0!important}.calc .tm,.calc .tm .cdy{font-size:10.5px!important}.calc .tm{width:66px!important}.calc .tag{font-size:9px!important;padding:1px 6px!important}.calc .lbl{display:none}.calc .more-r{font-size:.76em!important;margin-top:2px!important}.calc>.mut{font-size:.74em!important}.calc .btn{font-size:.76em!important;padding:5px 8px!important}
+.cx-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.cx-t{background:var(--sub);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;overflow:hidden;min-height:0;height:auto}.cx-t .cx-d{font-size:10.5px;color:var(--acc);font-weight:600;line-height:1.15}.cx-t .cx-n{font-size:11.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 </style>
 </head>
 <body>
@@ -1074,7 +1075,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.9.5';
+const APP_VER='3.9.6';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7842,8 +7843,8 @@ const calDay=ts=>{const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const df
 function calRow(x,full){return `<div class="ev"><span class="tm">${full?"":`<b class="cdy">${calDayL(x)}</b>`}${calTime(x)}</span><div class="eg"><b>${esc(x.n)}</b>${x.l?`<small>${esc(x.l)}</small>`:''}</div><span class="tag ${TAG[x.k][0]}">${TAG[x.k][1]}</span>${x.k==='c'&&x.a===undefined?'':''}${full&&x.k==='c'&&x.l&&S.routines.length?`<button type="button" class="btn ghost sm" data-a="calGet" data-s="${x.s}">Get ready</button>`:''}</div>`}
 function calCardHTML(){const L=calLinks();
  if(!L.length)return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3></div><div class="mut" style="font-size:.9em;margin-bottom:8px">See your iPhone or Android calendar here, along with Ta-Da, Reminders and Week plan. Paste a private calendar link once.</div><div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="calLink">Paste calendar link</button><button type="button" class="btn ghost" style="flex:1" data-a="calHow">How to find it</button></div></section>`;
- const it=calItems(7).filter(x=>!x.done).slice(0,2);
- return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3><span><button class="ib" data-a="calMgr" aria-label="Calendar settings">⚙</button></span></div>${it.length?`<div class="lbl">Next up</div>`+it.map(x=>calRow(x)).join(''):'<div class="mut">Nothing coming up.</div>'}${ICAL.err?`<small class="mut" style="display:block;margin-top:6px">${esc(ICAL.err)}</small>`:''}<button type="button" class="more-r" data-a="calAgenda" style="margin-top:8px">See all<span class="chv">›</span></button></section>`}
+ const it=calItems(21).filter(x=>!x.done).slice(0,8);
+ return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3><span><button class="ib" data-a="calMgr" aria-label="Calendar settings">⚙</button></span></div>${it.length?`<div class="cx-g">${it.map(x=>`<div class="cx-t" data-a="calAgenda"><span class="cx-d">${esc(calDayL(x))}</span><span class="cx-n">${esc(x.n)}</span></div>`).join('')}</div>`:'<div class="mut">Nothing coming up.</div>'}${ICAL.err?`<small class="mut" style="display:block;margin-top:6px">${esc(ICAL.err)}</small>`:''}<button type="button" class="more-r" data-a="calAgenda" style="margin-top:6px">See all<span class="chv">›</span></button></section>`}
 {const _m=PAGES.more;PAGES.more=function(){const h=_m.apply(this,arguments);setTimeout(()=>calFetch(),50);const i=h.indexOf('</div>');/* after phead */const k=h.indexOf('<section');return k<0?h+calCardHTML():h.slice(0,k)+calCardHTML()+h.slice(k)}}
 let CF='all';
 A.calAgenda=()=>{sheet('Agenda',calAgHTML(),{noSave:true});calFetch(1)};
