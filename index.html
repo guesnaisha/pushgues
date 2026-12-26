@@ -1064,7 +1064,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.7.0';
+const APP_VER='3.7.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8099,8 +8099,9 @@ A.clMsDel=()=>{const a=UI.cldel||[];if(!a.length){toast('Tap items to select');r
  const n=a.length;UI.cldel=[];UI.clmconf=0;UI.clmulti=false;save();render();toast('Deleted '+n+' item'+(n===1?'':'s'))};
 
 /* Closet: find each item inside a photo (v2.94) */
+let clGemErr='';
 const clGemOK=()=>aiKey()&&typeof aiProv==='function'&&aiProv()==='gemini';
-async function clGem(prompt,d){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});const j=await r.json();const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');return akParse(t)}
+async function clGem(prompt,d){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});const j=await r.json();clGemErr=(j&&j.error&&j.error.message)||'';const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');return akParse(t)}
 const clLoadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const clTagP='"name":"short name like Green chain slide","cat":"one of '+CL_CATS.map(x=>x[0]).join('|')+'","color":"main color","season":"All year|Spring · Summer|Fall · Winter"';
 async function clDetect(d,hi){
@@ -8155,8 +8156,9 @@ render=function(){
 A.clFill=async el=>{const f=el.closest('form');if(!f)return;const src=(f.querySelector('.clphv')||{}).value;if(!src){toast('Add a photo first');return}
  const b=el;const t0=b.textContent;b.textContent='Reading photo…';b.style.opacity=.6;
  let o=null;try{const im=await clLoadImg(src);let d=src;if(im){const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.8)}
-  o=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}
- b.textContent=t0;b.style.opacity=1;if(!o){toast('Could not read the photo');return}
+  CFN.bad=0;const r=await cfTag(d);if(r&&r.name)o={name:r.name,cat:r.cat,color:r.color};
+  if(!o&&clGemOK())o=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}
+ b.textContent=t0;b.style.opacity=1;if(!o){toast(cfWhy()||(clGemOK()?(/quota|exceed|limit|rate/i.test(clGemErr)?'Google daily limit reached. Try again later':'Google is not answering right now'):'Could not read the photo'));return}
  const set=(n,v)=>{const x=f.querySelector('[name="'+n+'"]');if(x&&v!=null&&v!=='')x.value=v};
  if(o.name)set('name',String(o.name).slice(0,40));if(CL_CATS.some(z=>z[0]===o.cat))set('cat',o.cat);if(o.color)set('color',String(o.color).slice(0,20));if(CL_SEAS.includes(o.season))set('season',o.season);
  toast('Filled in · check and tap Save')};
@@ -8534,8 +8536,9 @@ A.clLasOk=async()=>{const cl=LS.circles.slice();if(!cl.length){toast('Circle an 
     const xs=c.p.map(q=>q[0]*im.width),ys=c.p.map(q=>q[1]*im.height);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
     const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
     const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8)continue;const [cw,ch,up]=clOutSize(sw,sh),cv=clUpTo(im,x0,y0,sw,sh,cw,ch);
-    const d=clFin(cv,up);let t=null;if(clGemOK()){for(let r=0;r<3&&!(t&&t.name);r++){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}if(!(t&&t.name))await new Promise(z=>setTimeout(z,1500))}}
-    f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d,box:[x0/im.width,y0/im.height,x1/im.width,y1/im.height],si:c.si})}
+    const d=clFin(cv,up);
+    f.cands.push({name:'Item '+(C().items.length+f.cands.length+1),gen:true,cat,color:'',season:'All year',ph:d,box:[x0/im.width,y0/im.height,x1/im.width,y1/im.height],si:c.si})}
+  if(!UI.clcancel&&f.cands.some(x=>x.gen)){CFN.bad=0;await clNameAuto(f.cands)}
   clProgX();LS.circles=[];UI.clcancel=false;clFindReview(f.cands,f.replaceId)};
 function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;const cs=(LS.f&&LS.f.cands)||[];e.innerHTML=cs.length?'<div class="lsh">Already selected ('+cs.filter(x=>!x.off).length+')</div><div class="lsr">'+cs.map((x,i)=>'<span class="'+(x.off?'off':'')+'"><img src="'+x.ph+'" alt=""><b>'+(i+1)+'</b></span>').join('')+'</div>':''}
 {const _p=clProg,_x=clProgX;let t0=0,iv=0,tx='',pc=null;
