@@ -1021,7 +1021,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .verse.vq .qth span{font-size:.72em;letter-spacing:.1em;color:var(--acc);font-weight:600;text-transform:uppercase}
 .verse.vq .qth .rfb{position:static;width:28px;height:28px;font-size:1em}
 .verse.vq .qtf p{font-family:ui-serif,"New York",Georgia,serif;font-size:.95em;line-height:1.45;color:var(--mut);margin:0;padding:0}
-.back:not(.gyh>.back){background:var(--acc)!important;color:var(--acc-t)!important;margin:0 0 12px!important;padding:8px 18px!important;font-size:15px!important;font-weight:600!important}
+.back:not(.gyh>.back){background:var(--acc)!important;color:var(--acc-t)!important;margin:0 0 14px!important;padding:13px 24px!important;font-size:18px!important;font-weight:700!important}
 .verse.vq .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.verse.vq .vh cite{margin:0}.verse.vq .vh .rfb{position:static;width:28px;height:28px;font-size:1em}
 </style>
 </head>
@@ -1073,7 +1073,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.9.1';
+const APP_VER='3.9.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -3208,7 +3208,7 @@ function resolveRow(el){const a=el.dataset.a,id=el.dataset.id;if(!ACTS[a]||!id)r
 function rowEl(el){return el.closest('.row,.post,.gc,.lgc,.rpill,li,tr')||el}
 function delRow(r){const i=r.arr.indexOf(r.item);if(i<0)return;r.arr.splice(i,1);try{r.C&&r.C.after&&r.C.after(r.item)}catch(e){}if(r.c==='fast')UI.fast=null;save();render();undoToast('Deleted “'+r.name+'”',()=>{r.arr.splice(Math.min(i,r.arr.length),0,r.item);try{r.C&&r.C.after&&r.C.after()}catch(e){}save();render()})}
 function undoToast(msg,fn){let t=$('#utoast');if(!t){t=document.createElement('div');t.id='utoast';document.body.appendChild(t)}t.innerHTML=`<span>${esc(msg)}</span><button type="button" id="uundo">Undo</button>`;t.classList.add('on');clearTimeout(undoToast._t);
-  $('#uundo').onclick=()=>{t.classList.remove('on');fn()};undoToast._t=setTimeout(()=>t.classList.remove('on'),6000)}
+  $('#uundo').onclick=()=>{t.classList.remove('on');fn()};undoToast._t=setTimeout(()=>t.classList.remove('on'),15000)}
 let PR=null,SUPP=0,REL=0;
 function rowMenu(el){const r=resolveRow(el);if(!r)return;PR={el,r};
   sheet(r.name,`<div class="menu2"><button type="button" class="btn block" data-a="rmOpen">${r.c==='fast'?'Open':'Edit'}</button>${r.c!=='fast'&&r.c!=='journal'?'<button type="button" class="btn ghost block" data-a="rmDup">Duplicate</button>':''}<button type="button" class="btn ghost block bad" data-a="rmDel">Delete</button></div>`,{noSave:true})}
@@ -5958,7 +5958,7 @@ const _pgMore=PAGES.more;PAGES.more=()=>{const h=_pgMore(),parts=h.split('<butto
   const out=rows.filter(r=>!b.includes(key(r)));
   PG_ALL.forEach(([k,l,sub])=>{if(['journal','faith','push','pets'].includes(k)&&!b.includes(k)&&!have.includes(k))out.push(`${k}"><span><b>${l}</b><small>${sub}</small></span><span class="chv">›</span></button>`)});
   const ord=pgMoreOrd();out.sort((a,c)=>ord.indexOf(key(a))-ord.indexOf(key(c)));
-  const ed=UI.pgEdit?pgPanel():`<button class="btn block" style="width:100%;padding:18px 16px;font-size:1.1em;margin:0 0 12px" data-a="pgEdit">✎ Arrange pages</button>`;
+  const ed=UI.pgEdit?pgPanel():`<div style="text-align:right;margin:-4px 0 8px"><button class="btn ghost sm" data-a="pgEdit">✎ Arrange pages</button></div>`;
   return parts[0].replace('<section class="card menu">','')+ed+'<section class="card menu">'+out.map(r=>'<button data-a="go" data-t="'+r).join('')+'</section>'};
 A.pgEdit=()=>{UI.pgEdit=!UI.pgEdit;render()};
 A.pgSlot=el=>{const b=pgBar(),i=+el.dataset.i,v=el.value,j=b.indexOf(v);if(j>=0)b[j]=b[i];b[i]=v;S.set.bar=b;save();render()};
@@ -8218,7 +8218,7 @@ A.clOvEdit=el=>clOutfitSheet(el.dataset.id);
 /* --- Occasion sheet with pieces + outfits --- */
 function clOcSel(i){return `<div class="cl-pk" style="position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#efebe4;display:flex;align-items:center;justify-content:center">${i.ph?`<img src="${i.ph}" alt="" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply">`:`<span style="font-size:30px">${clCat(i.cat)[2]}</span>`}<button type="button" data-a="clOcRm" data-id="${i.id}" aria-label="Remove" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:1;padding:0">✕</button></div>`}
 function clOcPieces(){const c=C(),sel=c.items.filter(i=>UI.clocI&&UI.clocI.has(i.id));
-  if(UI.clocPick)return `<div class="cl-g" style="grid-template-columns:repeat(4,minmax(0,1fr))">${c.items.map(i=>`<div data-a="clOcI" data-id="${i.id}" class="cl-t cl-pk ${UI.clocI.has(i.id)?'on':''}" style="aspect-ratio:1;height:auto;font-size:24px">${i.ph?`<img class="cl-im" src="${i.ph}" alt="">`:clCat(i.cat)[2]}<small style="font-size:9px">${esc(i.name)}</small></div>`).join('')||'<div class="mut">Add clothes first</div>'}</div><button type="button" class="btn block" style="margin-top:8px;padding:8px" data-a="clOcDone">Done</button>`;
+  if(UI.clocPick)return `<button type="button" class="back" data-a="clOcDone">‹ Back</button><div class="cl-g" style="grid-template-columns:repeat(4,minmax(0,1fr))">${c.items.map(i=>`<div data-a="clOcI" data-id="${i.id}" class="cl-t cl-pk ${UI.clocI.has(i.id)?'on':''}" style="aspect-ratio:1;height:auto;font-size:24px">${i.ph?`<img class="cl-im" src="${i.ph}" alt="">`:clCat(i.cat)[2]}<small style="font-size:9px">${esc(i.name)}</small></div>`).join('')||'<div class="mut">Add clothes first</div>'}</div><button type="button" class="btn block" style="margin-top:8px;padding:8px" data-a="clOcDone">Done</button>`;
   return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${sel.map(clOcSel).join('')}<button type="button" data-a="clOcAdd" aria-label="Add pieces" style="aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--mut);font-size:28px;padding:0">＋</button></div>`}
 function clOccSheet(id){UI.clocPick=false;const c=C(),ex=id?clOcc(id):null,oid=ex?ex.id:'o'+uid();
   UI.clocI=new Set(c.items.filter(i=>(i.occ||[]).includes(oid)).map(i=>i.id));UI.clocO=new Set(c.outfits.filter(x=>x.occ===oid).map(x=>x.id));
