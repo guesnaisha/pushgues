@@ -1003,6 +1003,11 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .cl-seg button{padding-left:6px;padding-right:6px}
 .pt2:not(.plus){min-width:0;padding:6px 14px;border-radius:99px;border:1px solid var(--line);border-bottom:2px solid var(--pc)}.pt2:not(.plus)::before{display:none}.pt2:not(.plus) small{font-size:12.5px}.pt2.plus{width:auto;padding:6px 14px;border-radius:99px;flex-direction:row}.pt2.plus small{display:none}.pt2.plus span{font-size:17px}.pstrip{gap:6px}
 #qtcard q{display:block;padding-right:40px}
+/* v3.0 */
+#cllas{position:fixed;inset:0;z-index:10000;background:#0d0d0c;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px));color:var(--txt)}
+#cllas .lt{font-size:15px}#cllas .lw{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}#cllas canvas{touch-action:none;border-radius:10px;max-width:100%}
+#cllas .lth{display:flex;gap:6px;overflow-x:auto;max-width:100%}#cllas .lth img{height:52px;border-radius:8px;border:2px solid transparent;opacity:.6}#cllas .lth img.on{border-color:var(--acc);opacity:1}
+#cllas .lb{display:flex;gap:8px;width:100%}#cllas .lb .btn{flex:1}
 </style>
 </head>
 <body>
@@ -1053,7 +1058,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.99.1';
+const APP_VER='3.0.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8024,6 +8029,7 @@ function draw(st,cv,max){
 }
 const panel=()=>`<div class="pe" hidden><canvas class="pec"></canvas>
 <div class="per"><button type="button" class="btn ghost sm" data-pe="rl">⟲</button><button type="button" class="btn ghost sm" data-pe="rr">⟳</button><span class="mut" style="margin-left:6px">Crop</span><button type="button" class="btn ghost sm on" data-pe="a" data-v="orig">Original</button><button type="button" class="btn ghost sm" data-pe="a" data-v="sq">Square</button><button type="button" class="btn ghost sm" data-pe="a" data-v="45">4:5</button></div>
+<div class="per"><button type="button" class="btn ghost sm" data-pe="bg">🪷 Remove background</button></div>
 <label class="pel"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="1" data-pe="zoom"></label>
 <label class="pel"><span>Move ↔</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="px"></label>
 <label class="pel"><span>Move ↕</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="py"></label>
@@ -8038,6 +8044,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
  if(a==='rl'){st.rot=(st.rot+3)%4;up()}else if(a==='rr'){st.rot=(st.rot+1)%4;up()}
  else if(a==='a'){st.asp=t.dataset.v;pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x===t));up()}
  else if(a==='reset'){st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;st.br=0;st.co=0;pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up()}
+ else if(a==='bg'){if(!(typeof clGemOK==='function'&&clGemOK())){toast('Add your Gemini key in Settings first');return}
+  const o=document.createElement('canvas');draw(st,o,1100);UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(o.toDataURL('image/jpeg',.88))}catch(x){er=x.message}clProgX();
+  if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}
+  const ni=await load(u).catch(()=>null);if(!ni){toast('Could not open the result');return}st.im=ni;st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;
+  pn.querySelectorAll('input[type=range]').forEach(r=>{if(r.dataset.pe==='zoom'||r.dataset.pe==='px'||r.dataset.pe==='py')r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up();toast('Background removed · tap Apply, then Save')}
  else if(a==='cancel'){pn.hidden=true;w.hidden=false;pn._st=null}
  else if(a==='apply'){const o=document.createElement('canvas');draw(st,o,1000);const u=o.toDataURL('image/jpeg',.85);hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;pn.hidden=true;w.hidden=false;pn._st=null;toast('Photo updated · tap Save')}
 },true);
@@ -8420,6 +8431,67 @@ function qtRowRefresh(){const r=document.getElementById('qtrow');if(r){r.outerHT
 A.qtMv=el=>{const b=qtBlocks(),k=qtK(b);S.set.qtk=Math.max(0,Math.min(b.length,k+ +el.dataset.d));qtRowRefresh()};
 A.qtOnOff=()=>{S.set.qt=qtOn()?0:1;if(!qtOn()){const q=document.getElementById('qtcard');q&&q.remove()}else{render()}qtRowRefresh()};
 {const _hp=A.homePin;A.homePin=function(){_hp.apply(this,arguments);try{const l=document.getElementById('hplist');if(l){const w=l.previousElementSibling;(w||l).insertAdjacentHTML('beforebegin',qtRowHTML())}}catch(e){console.error(e)}}}
+
+/* ===== v3.0: keep going when away, remove background, circle missed items ===== */
+/* --- cardio survives the app being closed; screen stays awake while something runs --- */
+const ctSaveSt=()=>{try{if(CT.run||CT.el>0)localStorage.setItem('pg_ct',JSON.stringify({run:CT.run,el:CT.el,t0:CT.t0,dist:CT.dist,act:CT.act}));else localStorage.removeItem('pg_ct')}catch(e){}};
+['ctStart','ctPause','ctReset','ctStop','ctAct'].forEach(k=>{const f=A[k];if(typeof f!=='function')return;A[k]=function(){const r=f.apply(this,arguments);ctSaveSt();return r}});
+setInterval(()=>{if(CT.run)ctSaveSt()},4000);
+(function ctBoot(){const t=setInterval(()=>{if(typeof S==='undefined'||!S||!S.set||typeof render!=='function')return;clearInterval(t);
+  let o=null;try{o=JSON.parse(localStorage.getItem('pg_ct')||'null')}catch(e){}
+  if(!o||CT.run||CT.el>0)return;
+  CT.act=o.act||CT.act;CT.dist=+o.dist||0;CT.el=(+o.el||0)+(o.run?Math.max(0,Date.now()-o.t0):0);
+  if(o.run){A.ctStart();toast('Cardio kept running')}else render()},1500)})();
+let wkLock=null;
+async function wkOn(){try{if(navigator.wakeLock&&!wkLock){wkLock=await navigator.wakeLock.request('screen');wkLock.addEventListener('release',()=>{wkLock=null})}}catch(e){}}
+function wkOff(){try{wkLock&&wkLock.release()}catch(e){}wkLock=null}
+const wkNeed=()=>CT.run||(UI.ktm&&UI.ktm.run)||(typeof GY!=='undefined'&&GY.end>Date.now())||!!document.getElementById('clprog');
+setInterval(()=>{if(document.hidden)return;if(wkNeed())wkOn();else wkOff()},2000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;try{ctPaint()}catch(e){}try{tick()}catch(e){}try{if(typeof gyRestTick==='function')gyRestTick()}catch(e){}if(wkNeed())wkOn()});
+
+/* --- remove background (needs the Gemini key) --- */
+async function clRmBg(d){
+  const body={contents:[{parts:[{text:'Remove the background from this photo. Keep only the clothing, shoe, bag or accessory item exactly as it is, centered, on a plain pure white background. Do not change, redraw or crop the item.'},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseModalities:['IMAGE','TEXT']}};
+  let err='';
+  for(const m of ['gemini-2.5-flash-image','gemini-2.5-flash-image-preview']){
+    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});const j=await r.json();
+      if(j.error){err=j.error.message||'error';continue}
+      const ps=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts||[];const im=ps.find(p=>(p.inlineData||p.inline_data));
+      if(im){const x=im.inlineData||im.inline_data;return 'data:'+(x.mimeType||x.mime_type||'image/png')+';base64,'+x.data}
+      err='No picture came back'}catch(e){err='Offline or blocked'}}
+  throw new Error(err)}
+
+/* --- circle an item the scan missed --- */
+{const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);return _d.apply(this,arguments)};
+ const _q=A.clQuick;A.clQuick=function(){UI.clsrcs=[];return _q.apply(this,arguments)};
+ const _s=A.clSplit;A.clSplit=function(){UI.clsrcs=[];return _s.apply(this,arguments)};
+ const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<button type="button" class="btn ghost sm" style="margin-top:10px" data-a="clCircle">＋ Circle one I missed</button>')}catch(e){}}}
+const LS={};
+A.clCircle=()=>{if(!(UI.clsrcs||[]).length)return;LS.f=UI.clfind;LS.i=0;closeSheet();lasOpen()};
+function lasOpen(){let e=document.getElementById('cllas');if(e)e.remove();e=document.createElement('div');e.id='cllas';
+  const n=UI.clsrcs.length;
+  e.innerHTML='<div class="lt">Draw a circle around the item</div>'+(n>1?'<div class="lth">'+UI.clsrcs.map((s,i)=>'<img src="'+s+'" data-a="clLasI" data-i="'+i+'" alt="">').join('')+'</div>':'')+'<div class="lw"><canvas></canvas></div><div class="lb"><button type="button" class="btn ghost" data-a="clLasX">Cancel</button><button type="button" class="btn ghost" data-a="clLasC">Clear</button><button type="button" class="btn" data-a="clLasOk">Add item</button></div>';
+  document.body.appendChild(e);document.body.classList.add('noscroll');lasLoad(0)}
+async function lasLoad(i){LS.i=i;LS.pts=[];const e=document.getElementById('cllas');if(!e)return;e.querySelectorAll('.lth img').forEach((x,j)=>x.classList.toggle('on',j===i));
+  const im=await clLoadImg(UI.clsrcs[i]);if(!im)return;LS.im=im;const cv=e.querySelector('canvas'),aw=innerWidth-24,ah=innerHeight-(UI.clsrcs.length>1?250:190),k=Math.min(aw/im.width,ah/im.height);LS.k=k;cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);lasDraw();
+  if(!cv._on){cv._on=1;let dn=false;const pt=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
+    cv.addEventListener('pointerdown',ev=>{dn=true;LS.pts=[pt(ev)];try{cv.setPointerCapture(ev.pointerId)}catch(x){}ev.preventDefault()});
+    cv.addEventListener('pointermove',ev=>{if(!dn)return;LS.pts.push(pt(ev));lasDraw();ev.preventDefault()});
+    const up=()=>{dn=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}}
+function lasDraw(){const cv=document.querySelector('#cllas canvas');if(!cv||!LS.im)return;const x=cv.getContext('2d');x.drawImage(LS.im,0,0,cv.width,cv.height);const p=LS.pts||[];if(p.length>1){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle='rgba(76,185,140,.22)';x.fill();x.lineWidth=3;x.strokeStyle='#4cb98c';x.lineJoin='round';x.stroke()}}
+A.clLasI=el=>lasLoad(+el.dataset.i);
+A.clLasC=()=>{LS.pts=[];lasDraw()};
+function lasClose(){const e=document.getElementById('cllas');if(e)e.remove();document.body.classList.remove('noscroll')}
+A.clLasX=()=>{lasClose();if(LS.f)clFindReview(LS.f.cands,LS.f.replaceId)};
+A.clLasOk=async()=>{const p=LS.pts||[];if(p.length<8){toast('Draw a circle around the item first');return}
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),k=LS.k,im=LS.im;let x0=Math.min(...xs)/k,x1=Math.max(...xs)/k,y0=Math.min(...ys)/k,y1=Math.max(...ys)/k;
+  if(x1-x0<20||y1-y0<20){toast('Circle a bit bigger');return}
+  const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
+  const sw=x1-x0,sh=y1-y0,s=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);c.getContext('2d').drawImage(im,x0,y0,sw,sh,0,0,c.width,c.height);
+  const d=c.toDataURL('image/jpeg',.86),cat=UI.clcat||'tops';let t=null;lasClose();
+  if(clGemOK()){UI.clcancel=false;clProg('Naming the item…',null);try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}clProgX()}
+  const f=LS.f;f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d});
+  clFindReview(f.cands,f.replaceId)};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
