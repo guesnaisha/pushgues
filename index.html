@@ -974,7 +974,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 #clprog .cpb i.ind{width:35%;animation:clind 1.1s ease-in-out infinite alternate}
 @keyframes clind{from{margin-left:0}to{margin-left:65%}}
 #clprog .cl-pill{align-self:flex-end;margin:0;padding:6px 14px;font-size:13px}
-.cl-col{position:relative;width:100%;aspect-ratio:1.1;background:#efebe4;border-radius:14px;overflow:hidden}
+.cl-col{position:relative;width:100%;aspect-ratio:.909;background:#efebe4;border-radius:14px;overflow:hidden}
 .cl-col>div{position:absolute;display:flex;align-items:center;justify-content:center}
 .cl-col img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .cl-vw{background:#efebe4;border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:200px}
@@ -985,7 +985,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .cl-pnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.cl-pnb{display:flex;gap:4px}.cl-pnb .cl-pill{margin:0}
 .cl-pbt{display:flex;gap:8px;margin-top:10px}.cl-pbt .btn{flex:1;min-width:0;white-space:nowrap;padding:10px 6px;font-size:13.5px;color:var(--txt)}
 .cl-rr>span:first-child{flex:1;min-width:0;padding-right:10px}.cl-st{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap}.cl-st b{min-width:30px;text-align:center}.cl-st .cl-pill{margin:0}
-.cl-sq{cursor:pointer;min-width:0}.cl-sq .cl-col{aspect-ratio:1}.cl-sqn{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-sq{cursor:pointer;min-width:0}.cl-sq .cl-col{aspect-ratio:.909}.cl-sqn{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-pk{position:relative}.cl-pk.on{outline:3px solid var(--acc);outline-offset:-3px;background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .cl-pk.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#04170e;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
 .hk small[data-a="habPts"]{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--txt);font-weight:600;cursor:pointer}
@@ -1064,7 +1064,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.7.1';
+const APP_VER='3.8.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8078,7 +8078,7 @@ function clWeek(){const c=C(),s=clWeekStart(UI.clwk),days=[...Array(7)].map((_,i
  }else{
   const sel=days.includes(UI.clwkSel)?UI.clwkSel:(days.includes(t)?t:days[0]),x=info(sel);
   const strip=`<div style="display:flex;gap:4px;margin-bottom:10px">${days.map(d=>{const y=info(d);return `<button type="button" data-a="clWkSel" data-d="${d}" style="flex:1;min-width:0;padding:6px 0;border-radius:10px;border:1px solid ${d===sel?'var(--acc)':'var(--line)'};background:${d===sel?'color-mix(in srgb,var(--acc) 26%,transparent)':'transparent'};color:var(--txt);text-align:center;line-height:1.2;font-size:12px"><small class="mut">${dn(d).slice(0,3)}</small><br><b>${+d.slice(8)}</b><br><span style="font-size:8px;color:var(--acc)">${y.ids.length?'●':'&nbsp;'}</span></button>`}).join('')}</div>`;
-  const big=x.ids.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${x.ids.slice(0,6).map(id=>ph(clIt(id),'100%')).join('')}</div>`:`<div class="mut" style="text-align:center;padding:26px 0">Nothing planned</div>`;
+  const big=x.ids.length?clCollage(x.ids):`<div class="mut" style="text-align:center;padding:26px 0">Nothing planned</div>`;
   body=strip+`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><b>${clLab(sel)}${sel===t?' · Today':''}</b><span class="mut">${x.oo?x.oo.e+' '+esc(x.oo.name):''}</span></div>`+big+extra(x)+`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn block" style="padding:8px;font-size:13px" data-a="clDay" data-d="${sel}">${x.ids.length?'Edit day':'＋ Plan this day'}</button></div>`;
  }
  const dm=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),lab=dm(days[0])+' – '+(days[0].slice(5,7)===days[6].slice(5,7)?+days[6].slice(8):dm(days[6]));
@@ -8116,7 +8116,7 @@ async function clDetect(d,hi){
   return out}
 const clMk=x=>({id:uid(),ts:Date.now(),wears:0,wc:0,name:x.name,cat:x.cat,color:x.color||'',ph:x.ph,status:'clean',season:x.season||'All year',occ:[]});
 function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
-  sheet('Items found ('+cands.length+')',`<div class="mut" style="font-size:12.5px;margin-bottom:8px">Untick any you don't want. Tap a name to change it.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${cands.map((x,i)=>`<label style="position:relative;display:block"><input type="checkbox" name="m${i}" checked style="position:absolute;top:6px;left:6px;width:22px;height:22px;z-index:2"><img src="${x.ph}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#222"><input name="n${i}" value="${esc(x.name)}" maxlength="40" aria-label="Name" style="display:block;width:100%;margin-top:3px;padding:5px 6px;font-size:12px;border-radius:8px;box-sizing:border-box"></label>`).join('')}</div>`,
+  sheet('Items found ('+cands.length+')',`<div class="mut" style="font-size:12.5px;margin-bottom:8px">Untick any you don't want. Tap a name to change it.</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${cands.map((x,i)=>`<label style="position:relative;display:block;min-width:0"><input type="checkbox" name="m${i}" checked style="position:absolute;top:6px;left:6px;width:22px;height:22px;z-index:2"><img src="${x.ph}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:#222"><input name="n${i}" value="${esc(x.name)}" maxlength="40" aria-label="Name" style="display:block;width:100%;margin-top:3px;padding:5px 6px;font-size:12px;border-radius:8px;box-sizing:border-box"></label>`).join('')}</div>`,
    {save:'Add items',on:d=>{const f=UI.clfind;f.cands.forEach((x,i)=>{const n=String(d['n'+i]||'').trim();if(n)x.name=n.slice(0,40)});const pick=f.cands.filter((x,i)=>d['m'+i]);if(!pick.length){toast('Nothing ticked');return false}const c=C();pick.forEach(x=>c.items.push(clMk(x)));
      if(f.replaceId){const i=c.items.findIndex(z=>z.id===f.replaceId);if(i>=0){const id=f.replaceId;c.items.splice(i,1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(z=>z!==id)});c.outfits.forEach(o=>o.items=o.items.filter(z=>z!==id))}}
      save();toast(pick.length+' item'+(pick.length===1?'':'s')+' added')}})}
@@ -8165,11 +8165,30 @@ A.clFill=async el=>{const f=el.closest('form');if(!f)return;const src=(f.querySe
 
 /* Closet: item photo viewer, outfit collage + viewer (v2.97) */
 const clRole=cat=>({dresses:0,tops:0,sweaters:0,outerwear:0,activewear:0,sleepwear:0,pants:1,shoes:2,bags:3}[cat]??4);
-const CL_SLOTS=[[3,3,46,52],[36,12,36,80],[3,58,36,38],[70,3,27,30],[72,60,25,28],[50,62,22,30]];
+const CL_BM={hat:[112,8,76,34],outer:[12,52,100,130],top:[96,46,108,100],dress:[88,44,124,224],bag:[214,72,76,76],jewel:[214,30,46,34],belt:[104,150,92,12],pants:[100,166,100,104],shoes:[74,278,152,44]};
+const CL_OV=[[12,190,70,70],[218,160,70,70],[12,270,56,50]];
+const CL_ORD=['outer','dress','top','pants','belt','bag','jewel','hat','shoes','o0','o1','o2'];
+function clBodyMap(its){const sl={},ov=[],put=(k,it)=>{sl[k]=it},free=k=>!sl[k],spill=it=>{if(ov.length<3)ov.push(it)};
+  const has=c=>its.some(i=>i.cat===c);
+  its.forEach(it=>{const c=it.cat;
+    if(c==='hats'){free('hat')?put('hat',it):spill(it)}
+    else if(c==='jewelry'){free('jewel')?put('jewel',it):spill(it)}
+    else if(c==='bags'){free('bag')?put('bag',it):spill(it)}
+    else if(c==='belts'){free('belt')?put('belt',it):spill(it)}
+    else if(c==='shoes'){free('shoes')?put('shoes',it):spill(it)}
+    else if(c==='pants'){free('pants')?put('pants',it):spill(it)}
+    else if(c==='outerwear'){free('outer')?put('outer',it):spill(it)}
+    else if(c==='dresses'){const alone=!its.some(i=>['tops','sweaters','pants','activewear','sleepwear'].includes(i.cat));if(alone&&free('dress'))put('dress',it);else if(free('top'))put('top',it);else spill(it)}
+    else if(c==='tops'||c==='sweaters'||c==='activewear'||c==='sleepwear'){if(free('top'))put('top',it);else if((c==='activewear'||c==='sleepwear')&&free('pants'))put('pants',it);else if(free('outer'))put('outer',it);else spill(it)}
+    else spill(it)});
+  const out=[];CL_ORD.forEach(k=>{if(k[0]==='o'&&k.length===2){const it=ov[+k[1]];if(it)out.push({it,s:CL_OV[+k[1]]})}else if(sl[k])out.push({it:sl[k],s:CL_BM[k]})});
+  return out}
 function clCollage(ids,thumb){
-  const its=(ids||[]).map(clIt).filter(Boolean).map((it,i)=>({it,r:clRole(it.cat),i})).sort((a,b)=>a.r-b.r||a.i-b.i).slice(0,6);
-  const n=its.length,sl=n===1?[[8,6,84,88]]:n===2?[[3,5,46,90],[51,5,46,90]]:CL_SLOTS;
-  return `<div class="cl-col">${its.map((x,i)=>{const s=sl[i];return `<div ${thumb?'':`data-a="clItemView" data-id="${x.it.id}"`} style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}%;height:${s[3]}%">${x.it.ph?`<img src="${x.it.ph}" alt="">`:`<span style="font-size:34px">${clCat(x.it.cat)[2]}</span>`}</div>`}).join('')||'<div style="left:0;top:0;width:100%;height:100%;color:#777">Empty</div>'}</div>`}
+  const its=(ids||[]).map(clIt).filter(Boolean).slice(0,9),W=300,H=330;let L=its.length===1?[{it:its[0],s:[0,0,W,H]}]:clBodyMap(its);
+  if(L.length>1){let x0=1e9,y0=1e9,x1=0,y1=0;L.forEach(q=>{x0=Math.min(x0,q.s[0]);y0=Math.min(y0,q.s[1]);x1=Math.max(x1,q.s[0]+q.s[2]);y1=Math.max(y1,q.s[1]+q.s[3])});
+    const k=Math.min((W-16)/(x1-x0),(H-16)/(y1-y0)),ox=(W-(x1-x0)*k)/2-x0*k,oy=(H-(y1-y0)*k)/2-y0*k;L=L.map(q=>({it:q.it,s:[q.s[0]*k+ox,q.s[1]*k+oy,q.s[2]*k,q.s[3]*k]}))}
+  else if(L.length===1){L[0].s=[W*.06,H*.05,W*.88,H*.9]}
+  return `<div class="cl-col">${L.map(q=>{const s=q.s,it=q.it;return `<div ${thumb?'':`data-a="clItemView" data-id="${it.id}"`} style="left:${(s[0]/W*100).toFixed(2)}%;top:${(s[1]/H*100).toFixed(2)}%;width:${(s[2]/W*100).toFixed(2)}%;height:${(s[3]/H*100).toFixed(2)}%">${it.ph?`<img src="${it.ph}" alt="">`:`<span style="font-size:34px">${clCat(it.cat)[2]}</span>`}</div>`}).join('')||'<div style="left:0;top:0;width:100%;height:100%;color:#777">Empty</div>'}</div>`}
 const _selT=A.clSelT;
 A.clSelT=el=>A.clItemView(el);
 A.clItemView=el=>{const it=clIt(el.dataset.id);if(!it)return;
@@ -8187,17 +8206,24 @@ A.clOvEdit=el=>clOutfitSheet(el.dataset.id);
 
 /* ===== v2.98: occasion items, idea cards, Ta-Da points, daily fun fact ===== */
 /* --- Occasion sheet with pieces + outfits --- */
-function clOccSheet(id){const c=C(),ex=id?clOcc(id):null,oid=ex?ex.id:'o'+uid();
+function clOcSel(i){return `<div class="cl-pk" style="position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#efebe4;display:flex;align-items:center;justify-content:center">${i.ph?`<img src="${i.ph}" alt="" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply">`:`<span style="font-size:30px">${clCat(i.cat)[2]}</span>`}<button type="button" data-a="clOcRm" data-id="${i.id}" aria-label="Remove" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:1;padding:0">✕</button></div>`}
+function clOcPieces(){const c=C(),sel=c.items.filter(i=>UI.clocI&&UI.clocI.has(i.id));
+  if(UI.clocPick)return `<div class="cl-g" style="grid-template-columns:repeat(4,minmax(0,1fr))">${c.items.map(i=>`<div data-a="clOcI" data-id="${i.id}" class="cl-t cl-pk ${UI.clocI.has(i.id)?'on':''}" style="aspect-ratio:1;height:auto;font-size:24px">${i.ph?`<img class="cl-im" src="${i.ph}" alt="">`:clCat(i.cat)[2]}<small style="font-size:9px">${esc(i.name)}</small></div>`).join('')||'<div class="mut">Add clothes first</div>'}</div><button type="button" class="btn block" style="margin-top:8px;padding:8px" data-a="clOcDone">Done</button>`;
+  return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${sel.map(clOcSel).join('')}<button type="button" data-a="clOcAdd" aria-label="Add pieces" style="aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--mut);font-size:28px;padding:0">＋</button></div>`}
+function clOccSheet(id){UI.clocPick=false;const c=C(),ex=id?clOcc(id):null,oid=ex?ex.id:'o'+uid();
   UI.clocI=new Set(c.items.filter(i=>(i.occ||[]).includes(oid)).map(i=>i.id));UI.clocO=new Set(c.outfits.filter(x=>x.occ===oid).map(x=>x.id));
   const ti=i=>`<div data-a="clOcI" data-id="${i.id}" class="cl-t cl-pk ${UI.clocI.has(i.id)?'on':''}" style="aspect-ratio:1;height:auto;font-size:24px">${i.ph?`<img class="cl-im" src="${i.ph}" alt="">`:clCat(i.cat)[2]}<small style="font-size:9px">${esc(i.name)}</small></div>`;
   const to=o=>`<div data-a="clOcO" data-id="${o.id}" class="cl-pk ${UI.clocO.has(o.id)?'on':''}" style="position:relative;border-radius:12px;cursor:pointer">${clCollage(o.items,1)}<div class="cl-sqn">${esc(o.name)}</div></div>`;
   const body=fields([{k:'name',l:'Name',req:1,af:!ex},{k:'e',l:'Emoji',ph:'🥞'},{k:'code',l:'Dress code / notes',ph:'Smart casual'}],ex||{})
-   +`<div class="f"><span>Pieces <b id="clocin" style="font-weight:600">${UI.clocI.size} picked</b></span><div class="cl-g" style="grid-template-columns:repeat(4,1fr)">${c.items.map(ti).join('')||'<div class="mut">Add clothes first</div>'}</div></div>`
+   +`<div class="f"><span>Pieces <b id="clocin" style="font-weight:600">${UI.clocI.size} picked</b></span><div id="clocpc">${clOcPieces()}</div></div>`
    +`<div class="f"><span>Outfits <b id="clocon" style="font-weight:600">${UI.clocO.size} picked</b></span><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${c.outfits.map(to).join('')||'<div class="mut">No saved outfits yet</div>'}</div></div>`;
   sheet(ex?'Edit occasion':'New occasion',body,{req:['name'],del:ex?()=>{c.occ.splice(c.occ.indexOf(ex),1);c.items.forEach(i=>{i.occ=(i.occ||[]).filter(z=>z!==oid)});c.outfits.forEach(x=>{if(x.occ===oid)x.occ=''})}:null,
    on:d=>{const o=ex||{id:oid};Object.assign(o,{name:d.name,e:d.e||'📌',code:d.code||''});if(!ex)c.occ.push(o);
     c.items.forEach(i=>{const a=(i.occ||[]).filter(z=>z!==oid);if(UI.clocI.has(i.id))a.push(oid);i.occ=a});
     c.outfits.forEach(x=>{if(UI.clocO.has(x.id))x.occ=oid;else if(x.occ===oid)x.occ=''});save()}})}
+A.clOcAdd=()=>{UI.clocPick=true;const e=$('#clocpc');if(e)e.innerHTML=clOcPieces()};
+A.clOcDone=()=>{UI.clocPick=false;const e=$('#clocpc');if(e)e.innerHTML=clOcPieces()};
+A.clOcRm=el=>{UI.clocI.delete(el.dataset.id);const n=$('#clocin');if(n)n.textContent=UI.clocI.size+' picked';const e=$('#clocpc');if(e)e.innerHTML=clOcPieces()};
 A.clOccE=el=>clOccSheet(el.dataset.id);
 A.clOccNew=()=>clOccSheet();
 A.clOcI=el=>{const s=UI.clocI,id=el.dataset.id;if(s.has(id))s.delete(id);else s.add(id);el.classList.toggle('on',s.has(id));const n=$('#clocin');if(n)n.textContent=s.size+' picked'};
