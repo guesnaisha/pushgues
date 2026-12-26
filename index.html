@@ -1053,7 +1053,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.99.0';
+const APP_VER='2.99.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5490,10 +5490,10 @@ function clPick(title,pre,max,on,opts){opts=opts||{};UI.clpk=new Set(pre||[]);co
 /* ---- add / edit item ---- */
 const CL_SEAS=['All year','Spring · Summer','Fall · Winter'];
 function clItemSheet(id,pre){const c=C(),ex=id?clIt(id):null,v=ex||Object.assign({cat:UI.clcat||'tops',status:'clean',season:'All year',occ:[]},pre||{});
-  const body=clPh('ph',v.ph)+(ex&&ex.ph&&typeof clSplitBtn==='function'?clSplitBtn(ex.id):'')+fields([{k:'name',l:'Name',req:1,d:'',af:!ex},{k:'cat',l:'Category',t:'select',o:CL_CATS.map(x=>[x[0],x[2]+' '+x[1]])},{k:'color',l:'Color',ph:'Red, navy…'},{k:'season',l:'Season',t:'select',o:CL_SEAS},{k:'brand',l:'Brand'},{k:'price',l:'Price paid',t:'number'},{k:'status',l:'Status',t:'select',o:[['clean','✓ Clean'],['dirty','🧺 Dirty'],['wash','🫧 Washing'],['storage','🗃 In storage']]},{k:'fav',l:'♥ Favorite',t:'check'},{k:'note',l:'Note',t:'area',r:2,ph:'Hand wash, needs a slip…'}],v)
+  const body=clPh('ph',v.ph)+(ex&&ex.ph&&typeof clSplitBtn==='function'?clSplitBtn(ex.id):'')+fields([{k:'name',l:'Name',req:1,d:'',af:!ex},{k:'cat',l:'Category',t:'select',o:CL_CATS.map(x=>[x[0],x[2]+' '+x[1]])},{k:'color',l:'Color',ph:'Red, navy…'},{k:'season',l:'Season',t:'select',o:CL_SEAS},{k:'brand',l:'Brand'},{k:'price',l:'Price paid',t:'number'},{k:'bought',l:'Bought on (optional)',t:'date'},{k:'status',l:'Status',t:'select',o:[['clean','✓ Clean'],['dirty','🧺 Dirty'],['wash','🫧 Washing'],['storage','🗃 In storage']]},{k:'fav',l:'♥ Favorite',t:'check'},{k:'note',l:'Note',t:'area',r:2,ph:'Hand wash, needs a slip…'}],v)
    +`<div class="f"><span>Occasions</span><div class="pills" style="flex-wrap:wrap">${c.occ.map(o=>`<label><input type="checkbox" name="oc_${o.id}" ${(v.occ||[]).includes(o.id)?'checked':''}><span>${o.e} ${esc(o.name)}</span></label>`).join('')}</div></div>`;
   sheet(ex?'Edit item':'Add item',body,{req:['name'],del:ex?()=>{c.items.splice(c.items.indexOf(ex),1);Object.values(c.plan).forEach(p=>{if(p.items)p.items=p.items.filter(i=>i!==ex.id)});c.outfits.forEach(o=>o.items=o.items.filter(i=>i!==ex.id))}:null,
-   on:d=>{const it=ex||{id:uid(),ts:Date.now(),wears:0,wc:0};Object.assign(it,{name:d.name.trim(),cat:d.cat,color:d.color,season:d.season,brand:d.brand,price:d.price===''?'':num(d.price),status:d.status,fav:!!d.fav,note:d.note,ph:d.ph||''});it.occ=c.occ.filter(o=>d['oc_'+o.id]).map(o=>o.id);if(it.status==='clean')it.wc=0;if(!ex)c.items.push(it);save()}})}
+   on:d=>{const it=ex||{id:uid(),ts:Date.now(),wears:0,wc:0};Object.assign(it,{name:d.name.trim(),cat:d.cat,color:d.color,season:d.season,brand:d.brand,price:d.price===''?'':num(d.price),bought:d.bought||'',status:d.status,fav:!!d.fav,note:d.note,ph:d.ph||''});it.occ=c.occ.filter(o=>d['oc_'+o.id]).map(o=>o.id);if(it.status==='clean')it.wc=0;if(!ex)c.items.push(it);save()}})}
 A.clAdd=()=>clItemSheet(null);
 A.clEdit=el=>clItemSheet(el.dataset.id);
 A.clQuick=async()=>{const fs=await clFile('image/*',true);if(!fs.length)return;const cat=UI.clcat||'tops';let n=0;toast('Adding '+fs.length+' photo'+(fs.length>1?'s':'')+'…');
@@ -8365,19 +8365,31 @@ function clBars(labels,vals,fmt){const W=340,H=150,L=44,T=14,B=26,n=vals.length,
   const bars=vals.map((v,i)=>{const x=L+gap*i+(gap-bw)/2,y=ys(v);return `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0,H-B-y)}" rx="3" fill="var(--acc)"/>${v?`<text x="${x+bw/2}" y="${y-3}" font-size="9" text-anchor="middle" fill="var(--txt)">${fmt(v)}</text>`:''}<text x="${x+bw/2}" y="${H-9}" font-size="10" text-anchor="middle" fill="var(--mut)">${esc(labels[i])}</text>`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Spending chart">${g}${bars}</svg>`}
 const clM0=v=>'$'+Math.round(v).toLocaleString();
-CLV.spend=()=>{const c=C(),all=c.items.filter(i=>+i.price>0),mode=UI.clsp||'month',now=new Date(),yr=now.getFullYear();
-  const tot=sum(all,i=>+i.price),ty=sum(all.filter(i=>new Date(i.ts||0).getFullYear()===yr),i=>+i.price);
+const clPD=i=>i.bought?new Date(i.bought+'T12:00:00'):new Date(i.ts||0);
+const clSR=()=>{const n=new Date(),y=n.getFullYear();return UI.clsr||{from:y+'-01-01',to:ymd(n),q:'yr'}};
+CLV.spend=()=>{const c=C(),all=c.items.filter(i=>+i.price>0),mode=UI.clsp||'month',now=new Date(),R=clSR();
+  const f=new Date(R.from+'T00:00:00'),t=new Date(R.to+'T23:59:59'),inR=all.filter(i=>{const d=clPD(i);return d>=f&&d<=t});
+  const tot=sum(all,i=>+i.price),ty=sum(inR,i=>+i.price);
   let chart='';
   if(!all.length)chart='<div class="mut" style="padding:10px 0">Add a price to your pieces (tap a piece, then Edit) and they show up here.</div>';
-  else if(mode==='month'){const ms=[...Array(8)].map((_,k)=>{const d=new Date(now.getFullYear(),now.getMonth()-7+k,1);return {k:d.getFullYear()+'-'+d.getMonth(),l:d.toLocaleDateString(undefined,{month:'short'})}});
-    const vals=ms.map(m=>sum(all.filter(i=>{const d=new Date(i.ts||0);return d.getFullYear()+'-'+d.getMonth()===m.k}),i=>+i.price));chart=clBars(ms.map(m=>m.l),vals,clM0)}
-  else if(mode==='cat'){const cs=CL_CATS.map(x=>[x[1].slice(0,6),sum(all.filter(i=>i.cat===x[0]),i=>+i.price)]).filter(x=>x[1]>0);chart=clBars(cs.map(x=>x[0]),cs.map(x=>x[1]),clM0)}
+  else if(mode==='month'){let ms=[],d=new Date(f.getFullYear(),f.getMonth(),1);while(d<=t&&ms.length<36){ms.push({k:d.getFullYear()+'-'+d.getMonth(),y:d.getFullYear(),m:d.getMonth()});d=new Date(d.getFullYear(),d.getMonth()+1,1)}
+    if(!ms.length)ms=[{k:'x',y:f.getFullYear(),m:f.getMonth()}];
+    const lab=m=>ms.length<=12?new Date(m.y,m.m,1).toLocaleDateString(undefined,{month:'short'}):(m.m+1)+'/'+String(m.y).slice(2);
+    const vals=ms.map(m=>sum(inR.filter(i=>{const d=clPD(i);return d.getFullYear()+'-'+d.getMonth()===m.k}),i=>+i.price));const sk=ms.length>24?3:ms.length>12?2:1;chart=clBars(ms.map((m,i)=>i%sk?'':lab(m)),vals,clM0)}
+  else if(mode==='cat'){const cs=CL_CATS.map(x=>[x[1].slice(0,6),sum(inR.filter(i=>i.cat===x[0]),i=>+i.price)]).filter(x=>x[1]>0);chart=cs.length?clBars(cs.map(x=>x[0]),cs.map(x=>x[1]),clM0):'<div class="mut" style="padding:10px 0">Nothing bought in this range.</div>'}
   else{const w=all.filter(i=>i.wears>0).map(i=>({n:i.name,v:i.price/i.wears,id:i.id})).sort((a,b)=>a.v-b.v).slice(0,8);chart=w.length?`<div>${w.map(x=>`<div class="cl-r" data-a="clItemView" data-id="${x.id}"><span>${esc(x.n)}</span><span class="mut">${'$'+x.v.toFixed(2)} per wear</span></div>`).join('')}</div>`:'<div class="mut" style="padding:10px 0">Wear a few priced pieces and cost per wear appears here.</div>'}
   const seg=`<div class="cl-ch" style="margin-bottom:8px">${[['month','By month'],['cat','By category'],['cpw','Cost per wear']].map(([k,l])=>`<button class="${mode===k?'on':''}" data-a="clSp" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const rec=all.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,8);
-  return `<div class="cl-big"><div><b>${clM0(tot)}</b>Total value</div><div><b>${clM0(ty)}</b>Added this year</div></div>`
-   +clCrd('Spending','',seg+chart)
-   +(rec.length?clCrd('Latest pieces','',rec.map(i=>`<div class="cl-r" data-a="clItemView" data-id="${i.id}"><span>${esc(i.name)}</span><span class="mut">${clM0(+i.price)} · ${new Date(i.ts||0).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join('')):'')};
+  const ins='background:transparent;color:var(--txt);color-scheme:dark;border:1px solid var(--line);border-radius:12px;padding:7px 8px;font:inherit;font-size:13px;min-width:0;flex:1';
+  const rng=mode==='cpw'?'':`<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><input type="date" style="${ins}" value="${R.from}" max="${R.to}" onchange="A.clSr(this,'from')" aria-label="From"><span class="mut">–</span><input type="date" style="${ins}" value="${R.to}" min="${R.from}" onchange="A.clSr(this,'to')" aria-label="To"></div><div class="cl-ch" style="margin-bottom:8px">${[['mo','This month'],['3m','3 mo'],['yr','This year'],['all','All time']].map(([k,l])=>`<button class="${R.q===k?'on':''}" data-a="clSq" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const rec=inR.slice().sort((a,b)=>clPD(b)-clPD(a)).slice(0,8),cy=now.getFullYear();
+  return `<div class="cl-big"><div><b>${clM0(tot)}</b>Total value</div><div><b>${clM0(ty)}</b>In range</div></div>`
+   +clCrd('Spending','',seg+rng+chart)
+   +(rec.length?clCrd('Latest pieces','',rec.map(i=>{const d=clPD(i);return `<div class="cl-r" data-a="clItemView" data-id="${i.id}"><span>${esc(i.name)}</span><span class="mut">${clM0(+i.price)} · ${d.toLocaleDateString(undefined,d.getFullYear()===cy?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'})}</span></div>`}).join('')):'')};
+A.clSr=(el,k)=>{const R=Object.assign({},clSR());R[k]=el.value||R[k];R.q='';UI.clsr=R;render()};
+A.clSq=el=>{const n=new Date(),y=n.getFullYear(),v=el.dataset.v;let from;
+  if(v==='mo')from=ymd(new Date(y,n.getMonth(),1));else if(v==='3m')from=ymd(new Date(y,n.getMonth()-2,1));else if(v==='yr')from=y+'-01-01';
+  else{const ds=C().items.filter(i=>+i.price>0).map(i=>clPD(i).getTime());from=ymd(new Date(ds.length?Math.min(...ds):n))}
+  UI.clsr={from,to:ymd(n),q:v};render()};
 A.clSp=el=>{UI.clsp=el.dataset.v;render()};
 /* --- Collapsible cards on Worn and Laundry --- */
 const clColSt=()=>{try{return JSON.parse(localStorage.getItem('pg_clcol')||'{}')}catch(e){return {}}};
