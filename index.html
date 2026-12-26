@@ -1014,6 +1014,16 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 #sheet .alts{display:flex;flex-direction:column;gap:3px;margin-top:3px}
 #sheet .altc{font:inherit;font-size:10.5px;line-height:1.2;text-align:left;padding:3px 7px;border-radius:999px;border:0;background:#222;color:#9a9a96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
 #sheet .altc.on{background:color-mix(in srgb,var(--acc) 26%,transparent);color:#fff}
+/* v3.9 */
+.verse.vq cite{margin:0 0 9px}
+.verse.vq .qtf{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.verse.vq .qth{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.verse.vq .qth span{font-size:.72em;letter-spacing:.1em;color:var(--acc);font-weight:600;text-transform:uppercase}
+.verse.vq .qth .rfb{position:static;width:28px;height:28px;font-size:1em}
+.verse.vq .qtf p{font-family:ui-serif,"New York",Georgia,serif;font-size:.95em;line-height:1.45;color:var(--mut);margin:0;padding:0}
+.back:not(.gyh>.back){margin:2px 0 8px!important;padding:7px 16px!important;font-size:14px!important}
+.hasqd{position:relative}
+.qdx{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt);font-size:12px;line-height:24px;padding:0;text-align:center;z-index:2}
 </style>
 </head>
 <body>
@@ -1064,7 +1074,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.8.0';
+const APP_VER='3.9.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1464,7 +1474,7 @@ PAGES.home=()=>{
   ${pcBanner()}${rwBanner()}
   ${due.map(r=>`<div class="banner"><span>⏰ <b>${esc(r.title)}</b></span><button class="btn sm ghost" data-a="ack" data-id="${r.id}">Done</button></div>`).join('')}
   ${stale&&hasData?`<div class="banner"><span>💾 ${S.lastBackup?'Backup is '+Math.floor((Date.now()-S.lastBackup)/864e5)+' days old':'No backup yet'}</span><button class="btn sm" data-a="exportBackup">Back up</button></div>`:''}
-  <section class="card verse hasr"><q>${esc(v.t)}</q><cite>${esc(v.r)} · KJV</cite><hr><p>${esc(v.m)}</p><button class="rfb" data-a="freshVerse" aria-label="Fresh verse">${UI.vbusy?'…':'↻'}</button></section>
+  <section class="card verse hasr vq"><cite>${esc(v.r)} · KJV</cite><q>${esc(v.t)}</q>${qtFoot(v.t)}</section>
   <div class="tiles">
     <button class="tile" data-a="tile" data-k="streak"><small class="mut">Streak</small><b>${st}<span style="font-size:13px;font-weight:600"> d</span></b><i>${st?'🔥 going':'start today'}</i></button>
     ${tile('mood','Mood',a.mood?MOODS[a.mood]:'–',a.mood,b.mood,x=>x,'')}
@@ -8444,27 +8454,32 @@ function clColInit(){if(S.ui.tab!=='closet'||!['worn','laundry'].includes(UI.clo
   document.querySelectorAll('section.card.tight').forEach(sec=>{const ch=sec.querySelector(':scope>.ch');if(!ch||ch.dataset.a)return;const h=ch.querySelector('h3');if(!h)return;const k=UI.clo+'|'+h.textContent.replace(/\s*\(\d+\)\s*$/,'').trim();ch.setAttribute('data-a','clCol');ch.dataset.k=k;ch.classList.add('cl-colh');sec.classList.toggle('cl-folded',!!s[k])})}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{clColInit();qtPlace()}catch(e){console.error(e)}return r}}
 /* --- Home: Daily quote card (looks like the verse card) --- */
-const QT=['Small steps every day still move you forward.','You don’t have to be perfect. You just have to keep going.','Today is a good day to begin again.','Progress, not perfection.','Be gentle with yourself. You are doing better than you think.','One good choice can change the whole day.','Start where you are. Use what you have. Do what you can.','Showing up is already a win.','You were made for more than worry.','Do it tired. Do it scared. Do it anyway.','Consistency beats intensity.','Rest is part of the work.','Your future self is cheering for you right now.','Take the next right step, then the one after.','Strength grows in the quiet moments nobody sees.','Tiny habits, big change.','You can do hard things.','Let today be lighter than yesterday.','Focus on what you can control, and give the rest away.','Every day is a fresh page.','Don’t wait for motivation. Build the habit.','Choose peace over perfect.','Keep going. Your story isn’t finished.','Grace for today, hope for tomorrow.','Be proud of how far you’ve come.','Slow progress is still progress.','Make today count, even in a small way.','You are stronger than this moment.','Plant good seeds. Water them daily.','Joy is a decision you can make again and again.','Finish what you started, one bite at a time.','Doing your best is enough.','Courage is taking the step while you’re still afraid.','Great things come from daily effort.','Speak kindly to yourself today.','The best time to start was yesterday. The next best time is now.','Light a candle instead of cursing the dark.','Trust the process and keep walking.','Your pace is your pace.','Today’s effort is tomorrow’s ease.','Gratitude turns enough into plenty.','Believe you can, and you’re halfway there.','You’re allowed to start small.','Hard days build strong people.','Keep your eyes forward and your heart open.','Celebrate the little wins.','Show up for yourself like you would for someone you love.','Be the calm in your own storm.','What you do daily matters more than what you do occasionally.','Breathe. You’ve got this.','Hope is a habit. Practice it.','Every no to distraction is a yes to your goals.','Put your best foot forward, then take the next step.','Get a little better today than yesterday.','You are not behind. You are on your own path.','Make room for what matters.','The work you do now will thank you later.','Be brave enough to rest.','Today you get to choose how to begin.','Peace begins with a deep breath.','Push a little today. Rest a little tonight.'];
-const qtDay=()=>{const d=today(),n=[...d].reduce((a,ch)=>a*37+ch.charCodeAt(0),11);return QT[Math.abs(n)%QT.length]};
+const QT=['Small steps every day still move you forward.','You don’t have to be perfect. You just have to keep going.','Today is a good day to begin again.','Progress, not perfection.','Be gentle with yourself. You are doing better than you think.','One good choice can change the whole day.','Start where you are. Use what you have. Do what you can.','Showing up is already a win.','Do it tired. Do it scared. Do it anyway.','Consistency beats intensity.','Rest is part of the work.','Your future self is cheering for you right now.','Take the next right step, then the one after.','Strength grows in the quiet moments nobody sees.','Tiny habits, big change.','You can do hard things.','Let today be lighter than yesterday.','Focus on what you can control, and give the rest away.','Every day is a fresh page.','Don’t wait for motivation. Build the habit.','Choose peace over perfect.','Keep going. Your story isn’t finished.','Be proud of how far you’ve come.','Slow progress is still progress.','Make today count, even in a small way.','You are stronger than this moment.','Joy is a decision you can make again and again.','Finish what you started, one bite at a time.','Doing your best is enough.','Courage is taking the step while you’re still afraid.','Great things come from daily effort.','Speak kindly to yourself today.','The best time to start was yesterday. The next best time is now.','Light a candle instead of cursing the dark.','Trust the process and keep walking.','Your pace is your pace.','Today’s effort is tomorrow’s ease.','Gratitude turns enough into plenty.','Believe you can, and you’re halfway there.','You’re allowed to start small.','Hard days build strong people.','Keep your eyes forward and your heart open.','Celebrate the little wins.','Show up for yourself like you would for someone you love.','Be the calm in your own storm.','What you do daily matters more than what you do occasionally.','Breathe. You’ve got this.','Hope is a habit. Practice it.','Every no to distraction is a yes to your goals.','Put your best foot forward, then take the next step.','Get a little better today than yesterday.','You are not behind. You are on your own path.','Make room for what matters.','The work you do now will thank you later.','Be brave enough to rest.','Today you get to choose how to begin.','Peace begins with a deep breath.','Push a little today. Rest a little tonight.'];
+const QT_NEW=['Momentum starts with one small move.','Done is better than perfect.','You have already survived every hard day so far.','Ask for help. It is a strength.','Take a walk. Clear your head. Come back stronger.'];QT.push(...QT_NEW);
+const QT_BAD=/\b(god|lord|faith|pray|prayer|bible|verse|spirit|spiritual|soul|grace|bless|blessed|heaven|christ|jesus|church|scripture|holy|sacred|divine|angel|worship|amen)\b/i;
+const qtWords=s=>new Set(String(s||'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w.length>=5));
+const qtRel=(q,v)=>{if(!v)return false;const a=qtWords(q),b=qtWords(v);for(const w of a)if(b.has(w))return true;return false};
+const qtVerse=()=>{const e=document.querySelector('.verse q');return e?e.textContent:''};
+const qtDay=vt=>{const d=today(),n=Math.abs([...d].reduce((a,ch)=>a*37+ch.charCodeAt(0),11));for(let i=0;i<QT.length;i++){const q=QT[(n+i)%QT.length];if(!QT_BAD.test(q)&&!qtRel(q,vt))return q}return QT[n%QT.length]};
 const qtOn=()=>!(S.set&&S.set.qt===0);
-function qtCard(){if(!qtOn())return '';const q=UI.qt||(S.set&&S.set.qtx&&S.set.qtx.d===today()?S.set.qtx.t:'')||qtDay();return `<section class="card verse hasr" id="qtcard"><q>${esc(q)}</q><button class="rfb" data-a="freshQuote" aria-label="New quote">${UI.qtbusy?'…':'↻'}</button></section>`}
+function qtCard(){return ''}
+function qtFoot(vt){if(!qtOn())return `<button class="rfb" data-a="freshVerse" aria-label="Fresh verse">${UI.vbusy?'…':'↻'}</button>`;const q=UI.qt||(S.set&&S.set.qtx&&S.set.qtx.d===today()?S.set.qtx.t:'')||qtDay(vt);return `<div class="qtf"><div class="qth"><span>Today’s quote</span><button class="rfb" data-a="freshQuote" aria-label="New quote">${UI.qtbusy?'…':'↻'}</button></div><p>${esc(q)}</p></div>`}
 A.freshQuote=async()=>{if(UI.qtbusy)return;
- const bank=()=>{let s=[];try{s=JSON.parse(localStorage.getItem('pg_qtseen')||'[]')}catch(e){}let left=QT.map((_,i)=>i).filter(i=>!s.includes(i));if(!left.length){s=[];left=QT.map((_,i)=>i)}const i=left[Math.floor(Math.random()*left.length)];s.push(i);try{localStorage.setItem('pg_qtseen',JSON.stringify(s))}catch(e){}UI.qt=QT[i];render()};
+ const bank=()=>{let s=[];try{s=JSON.parse(localStorage.getItem('pg_qtseen')||'[]')}catch(e){}const vt=qtVerse();let left=QT.map((_,i)=>i).filter(i=>!s.includes(i)&&!QT_BAD.test(QT[i])&&!qtRel(QT[i],vt));if(!left.length){s=[];left=QT.map((_,i)=>i).filter(i=>!QT_BAD.test(QT[i])&&!qtRel(QT[i],vt))}const i=left[Math.floor(Math.random()*left.length)];s.push(i);try{localStorage.setItem('pg_qtseen',JSON.stringify(s))}catch(e){}UI.qt=QT[i];render()};
  if(!aiLive()){bank();return}
  UI.qtbusy=1;render();
- try{const r=recent('pg_qtlive'),o=await aiJSON('Write one short, original, uplifting motivational quote (one or two sentences) for someone building good daily habits, faith and self-care. No attribution. Avoid these recent ones: '+JSON.stringify(r.slice(-12))+'. Reply ONLY with JSON: {"quote":"text"}');
-  if(!o.quote||String(o.quote).length>220)throw 0;UI.qt=String(o.quote);recent('pg_qtlive',UI.qt.slice(0,70));UI.qtbusy=0;render()}
+ try{const r=recent('pg_qtlive');const TH=['getting started','rest and recovery','courage','focus','kindness to yourself','health and energy','consistency','learning something new','friendship','finishing what you start','patience','confidence'],th=TH[Math.floor(Math.random()*TH.length)];const o=await aiJSON('Write one short, original, encouraging quote (one or two sentences) about '+th+'. It must have nothing to do with religion, faith, God, prayer, the soul, grace, blessings or the Bible, and nothing to do with this verse: "'+qtVerse().slice(0,160)+'". Keep it warm and practical, for anyone. No attribution. Avoid these recent ones: '+JSON.stringify(r.slice(-12))+'. Reply ONLY with JSON: {"quote":"text"}');
+  if(!o.quote||String(o.quote).length>220||QT_BAD.test(o.quote)||qtRel(o.quote,qtVerse()))throw 0;UI.qt=String(o.quote);recent('pg_qtlive',UI.qt.slice(0,70));UI.qtbusy=0;render()}
  catch(e){UI.qtbusy=0;bank()}};
-{const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{h+=qtCard()}catch(e){console.error(e)}return h}}
 const qtBlocks=()=>{const q=document.getElementById('qtcard');if(!q||!q.parentElement)return [];return [...q.parentElement.children].filter(e=>e!==q&&!e.classList.contains('tbar')&&!e.querySelector('[data-a=homePin]')&&!e.matches('[data-a=homePin]'))};
 const qtK=b=>{const k=S.set&&S.set.qtk;if(k!=null)return Math.max(0,Math.min(b.length,k));const v=b.findIndex(e=>e.matches('.verse')||e.querySelector('.verse'));return v>=0?v+1:Math.min(1,b.length)};
 function qtPlace(){if(S.ui.tab!=='home')return;const q=document.getElementById('qtcard');if(!q)return;const b=qtBlocks(),k=qtK(b);if(k>=b.length){const last=b[b.length-1];if(last)last.after(q)}else b[k].before(q)}
 const qtName=e=>{if(!e)return 'the top';const h=e.querySelector('h3');if(h)return h.textContent.replace(/\s+/g,' ').trim();if(e.matches('.verse')||e.querySelector('.verse'))return 'Verse';if(e.querySelector('.tile'))return 'Tiles';return 'Section'};
-function qtRowHTML(){const b=qtBlocks(),k=qtK(b),on=qtOn();
-  return `<div class="hph">DAILY QUOTE</div><div class="hpr" id="qtrow"><span class="hpt"><b>${on?'Under: '+esc(k?qtName(b[k-1]):'the date'):'Off'}</b><small class="mut">Shows on Home</small></span><button type="button" class="hpb" style="width:auto;padding:0 10px;font-size:12px" data-a="qtOnOff">${on?'On':'Off'}</button><button type="button" class="hpb" data-a="qtMv" data-d="-1" aria-label="Move up" ${on&&k>0?'':'disabled'}>▲</button><button type="button" class="hpb" data-a="qtMv" data-d="1" aria-label="Move down" ${on&&k<b.length?'':'disabled'}>▼</button></div>`}
+function qtRowHTML(){const on=qtOn();
+  return `<div class="hph">DAILY QUOTE</div><div class="hpr" id="qtrow"><span class="hpt"><b>${on?'Shows in the verse card':'Off'}</b><small class="mut">Encouraging, not spiritual</small></span><button type="button" class="hpb" style="width:auto;padding:0 10px;font-size:12px" data-a="qtOnOff">${on?'On':'Off'}</button></div>`}
 function qtRowRefresh(){const r=document.getElementById('qtrow');if(r){r.outerHTML=qtRowHTML().replace(/^<div class="hph">DAILY QUOTE<\/div>/,'')}window.__hpD=1;save();try{qtPlace()}catch(e){}}
 A.qtMv=el=>{const b=qtBlocks(),k=qtK(b);S.set.qtk=Math.max(0,Math.min(b.length,k+ +el.dataset.d));qtRowRefresh()};
-A.qtOnOff=()=>{S.set.qt=qtOn()?0:1;if(!qtOn()){const q=document.getElementById('qtcard');q&&q.remove()}else{render()}qtRowRefresh()};
+A.qtOnOff=()=>{S.set.qt=qtOn()?0:1;render();qtRowRefresh()};
 {const _hp=A.homePin;A.homePin=function(){_hp.apply(this,arguments);try{const l=document.getElementById('hplist');if(l){const w=l.previousElementSibling;(w||l).insertAdjacentHTML('beforebegin',qtRowHTML())}}catch(e){console.error(e)}}}
 
 /* ===== v3.0: keep going when away, remove background, circle missed items ===== */
@@ -8778,6 +8793,12 @@ A.clAlt=el=>{const i=+el.dataset.i,inp=document.querySelector('#sheet input[name
 /* one photo added on its own: name it too */
 async function clTagOne(d){let t=null;try{const r=await cfTag(d);if(r&&r.name)t={name:r.name,cat:r.cat,color:r.color,alts:[r.name].concat(r.alts||[])}}catch(e){}
   if(!t&&clGemOK()){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}}return t}
+
+/* v3.9: back pill under title + quick delete X */
+function qdBack(){document.querySelectorAll('.back').forEach(b=>{if(b.closest('.gyh')||b.dataset.mv)return;const n=b.nextElementSibling;if(!n||n.classList.contains('lock')||!(n.classList.contains('ph')||n.tagName==='DIV'))return;b.dataset.mv='1';n.after(b)})}
+function qdRows(){document.querySelectorAll('[data-a]').forEach(el=>{if(!ACTS[el.dataset.a]||!el.dataset.id)return;const row=rowEl(el);if(!row||row===el&&!el.matches('.row,.post,.gc,.lgc,.rpill,li,tr'))return;if(row.querySelector(':scope>.qdx,:scope>*>.qdx'))return;const r=resolveRow(el);if(!r)return;const b=document.createElement('button');b.type='button';b.className='qdx';b.setAttribute('aria-label','Delete');b.textContent='✕';b.dataset.qd=el.dataset.a+'|'+el.dataset.id+'|'+(el.dataset.c||'');row.appendChild(b);row.classList.add('hasqd')})}
+document.addEventListener('click',e=>{const b=e.target.closest('.qdx');if(!b)return;e.stopPropagation();e.preventDefault();const row=b.closest('.hasqd');const el=[...row.querySelectorAll('[data-a]')].find(x=>x.dataset.a+'|'+x.dataset.id+'|'+(x.dataset.c||'')===b.dataset.qd)||(row.matches('[data-a]')?row:null);const r=el&&resolveRow(el);if(r)delRow(r)},true);
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{qdBack();qdRows()}catch(e){console.error(e)}return r}}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
