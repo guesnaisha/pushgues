@@ -980,6 +980,23 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .cl-vw{background:#efebe4;border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:200px}
 .cl-vw img{width:100%;max-height:58vh;object-fit:contain;mix-blend-mode:multiply;display:block}
 .back:not(.gyh>.back){background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)!important;font-size:16px;font-weight:500;padding:10px 18px;border-radius:999px;margin:0 0 12px;border:0}
+
+/* v2.98 */
+.cl-pnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.cl-pnb{display:flex;gap:4px}.cl-pnb .cl-pill{margin:0}
+.cl-pbt{display:flex;gap:8px;margin-top:10px}.cl-pbt .btn{flex:1;min-width:0;white-space:nowrap;padding:10px 6px;font-size:13.5px;color:var(--txt)}
+.cl-rr>span:first-child{flex:1;min-width:0;padding-right:10px}.cl-st{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap}.cl-st b{min-width:30px;text-align:center}.cl-st .cl-pill{margin:0}
+.cl-sq{cursor:pointer;min-width:0}.cl-sq .cl-col{aspect-ratio:1}.cl-sqn{font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-pk{position:relative}.cl-pk.on{outline:3px solid var(--acc);outline-offset:-3px;background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.cl-pk.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#04170e;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3}
+.hk small[data-a="habPts"]{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--txt);font-weight:600;cursor:pointer}
+.pt2:not(.plus)>span{display:none}.pt2:not(.plus){width:auto;min-width:72px;padding:12px 12px 10px;background:var(--surf);border:1px solid var(--line)}.pt2:not(.plus)::before{content:'';position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;background:var(--pc);opacity:.85}.pt2 small{font-size:12.5px;font-weight:500}
+.pills input:checked+span{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}
+.spill.on{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt);border-color:transparent}
+.rpp{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}.spill.rp.on .rpp{background:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--txt)}
+.gocont{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}
+#goov .gotp{display:block;text-align:center;margin:8px 0 10px}#goov .gobg{font-size:44px;font-weight:600;line-height:1.1}#goov .gotr{text-align:center;font-size:12.5px;margin-top:6px;white-space:nowrap;color:var(--mut)}
+#goov .gorg .grc:first-child{display:none}#goov .gorg .gring{width:min(58vw,210px);height:min(58vw,210px)}#goov .gorg .gring .grt div{font-size:26px}
+#goov .gobt .btn,#goov .gomain,#goov .gwb .btn{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}#goov .gobt .btn.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -1030,7 +1047,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='2.97.0';
+const APP_VER='2.98.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2117,9 +2134,9 @@ A.ctPause=()=>{ctHalt();render()};
 A.ctReset=()=>{ctHalt();CT.el=0;CT.dist=0;CT.last=null;render()};
 A.ctStop=()=>{ctHalt();const s=ctSec();if(s<5){A.ctReset();return}const pre={name:CT.act,min:+(s/60).toFixed(1),dist:+ctDist().toFixed(2),date:dateOf('push')};CT.el=0;CT.dist=0;CT.last=null;render();openCol('cardio',null,pre)};
 function ctBody(){const run=CT.run,has=ctSec()>0;
-  return `<div class="pills" style="margin-bottom:8px">${acts().map(a=>`<label><input type="radio" name="ctact" ${CT.act===a?'checked':''} data-a="ctAct" data-v="${esc(a)}"><span>${({Walk:'🚶',Run:'🏃',Bike:'🚴',Row:'🚣',Swim:'🏊',Hike:'🥾',Elliptical:'🌀',HIIT:'⚡'})[a]||'🏃'} ${esc(a)}</span></label>`).join('')}<button type="button" class="pladd" data-a="ctAdd" aria-label="Add activity">＋</button></div>
+  return `<div class="pills" style="margin-bottom:8px">${acts().map(a=>`<label><input type="radio" name="ctact" ${CT.act===a?'checked':''} data-a="ctAct" data-v="${esc(a)}"><span>${esc(a)}</span></label>`).join('')}<button type="button" class="pladd" data-a="ctAdd" aria-label="Add activity">＋</button></div>
     <div class="ctbig"><div><small>Time</small><b id="ctT">${fmtT(ctSec())}</b></div><div><small>${ctUnit()}</small><b id="ctD">${ctDist().toFixed(2)}</b></div><div><small>Pace</small><b id="ctP">–</b></div></div>
-    <div style="display:flex;gap:8px">${run?'<button class="btn ghost block" data-a="ctPause">⏸ Pause</button>':`<button class="btn block" data-a="ctStart">${has?'▶ Resume':'▶ Start'}</button>`}${has?'<button class="btn ghost block" data-a="ctStop">■ Stop & save</button>':''}${has&&!run?'<button class="btn ghost sm" data-a="ctReset">Reset</button>':''}</div>
+    <div style="display:flex;gap:8px">${run?'<button class="btn ghost block" data-a="ctPause">Pause</button>':`<button class="btn block" data-a="ctStart">${has?'Resume':'Start'}</button>`}${has?'<button class="btn ghost block" data-a="ctStop">Stop & save</button>':''}${has&&!run?'<button class="btn ghost sm" data-a="ctReset">Reset</button>':''}</div>
     <p class="mut" style="font-size:.76em;margin-top:8px">Distance uses GPS while this screen stays open. Stop to add a photo and notes.</p>`}
 
 /* ---- per-set helpers ---- */
@@ -2184,7 +2201,7 @@ function routinesDash(){const days=rdays(),flt=UI.rday&&days.includes(UI.rday)?U
   const list=S.wroutines.slice().filter(r=>!flt||(r.day||'Other')===flt).sort((a,b)=>days.indexOf(a.day||'Other')-days.indexOf(b.day||'Other')||(b.ts||0)-(a.ts||0));
   const lastOf=r=>{const n=parseEx(r.items).map(e=>e.n.toLowerCase());const x=S.work.filter(w=>n.includes((w.name||'').toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date))[0];return x?fmtDate(x.date,{month:'short',day:'numeric'}):'–'};
   const g=S.ui.gym;
-  return (g?`<button class="gocont" data-a="gyOpen"><span>▶ Continue <b>${esc(g.name)}</b></span><small>in progress</small></button>`:'')
+  return (g?`<button class="gocont" data-a="gyOpen"><span>Continue <b>${esc(g.name)}</b></span><small>in progress</small></button>`:'')
   +`<div class="rfl"><div class="chips2" style="margin:0;flex:1"><button class="chip ${flt?'':'acc'}" data-a="rday" data-d="">All</button>${days.filter(x=>have.has(x)).map(x=>`<button class="chip ${flt===x?'acc':''}" data-a="rday" data-d="${esc(x)}">${RMEMO[x]||'⭐'} ${esc(x)}</button>`).join('')}</div><button class="btn sm" data-a="add" data-c="wroutine">＋ New</button></div>`
   +(list.length?`<div class="rgrid2">${list.map(r=>{const ex=parseEx(r.items),dy=r.day||'Other',pc=PCOL[({Push:'Chest',Pull:'Back',Legs:'Legs',Upper:'Shoulders',Lower:'Glutes','Full body':'Full body',Core:'Core',Cardio:'Cardio'})[dy]||dy],sv=r.ts>1e12?fmtDate(ymd(new Date(r.ts)),{month:'short',day:'numeric'}):'';
     return `<div class="rpill"><div class="tap" data-a="edit" data-c="wroutine" data-id="${r.id}"><b>${esc(r.name)}</b><small><i class="dotc" style="background:${pc}"></i>${esc(dy)} · ${ex.length} ex</small><small>${sv?'Saved '+sv:'&nbsp;'}</small></div><button class="rgo" data-a="gyStart" data-r="${r.id}" aria-label="Start ${esc(r.name)}">▶</button></div>`}).join('')}</div>`:empty('No routines yet. Log a workout and tap “Save as routine”, or tap New.'))}
@@ -2227,7 +2244,7 @@ A.pkStart=()=>{const k=PK();if(!k.key){toast('Pick a routine first');return}if(S
 function pickCard(){const k=PK(),by={};S.wroutines.forEach(r=>{(by[r.day||'Other']=by[r.day||'Other']||[]).push(r)});
   const dys=rdays(),sel=k.key||'';
   const pill=(key,label,cls)=>`<button class="spill ${cls||''} ${sel===key?'on':''}" data-a="pkPick" data-k="${esc(key)}">${label}</button>`;
-  const rp=dys.filter(x=>by[x]).map(dy=>by[dy].map(r=>`<span class="spill rp ${sel==='r:'+r.id?'on':''}"><button class="rpn" data-a="pkPick" data-k="r:${r.id}">${RMEMO[dy]||'⭐'} ${esc(r.name)}</button><button class="rpp" data-a="gyStart" data-r="${r.id}" aria-label="Start ${esc(r.name)}">▶</button></span>`).join('')).join('');
+  const rp=dys.filter(x=>by[x]).map(dy=>by[dy].map(r=>`<span class="spill rp ${sel==='r:'+r.id?'on':''}"><button class="rpn" data-a="pkPick" data-k="r:${r.id}">${esc(r.name)}</button><button class="rpp" data-a="gyStart" data-r="${r.id}" aria-label="Start ${esc(r.name)}">▶</button></span>`).join('')).join('');
   const names=k.list.map(e=>e.n.toLowerCase()),sug=k.day?exLib(k.day).filter(n=>!names.includes(n.toLowerCase())):[];
   return `<section class="card tight pick"><div class="sct">Start a routine <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:400">· ▶ to play · tap a name to edit its list</span></div>
    <div class="pkslide">${rp}<button class="spill tpl" data-a="add" data-c="wroutine">＋ New routine</button></div>
@@ -2938,7 +2955,7 @@ function tadaDash(){dop();const d=dateOf('things'),I=dopInfo(),H=S.dop.h,cnt=h=>
   const hero=`<section class="card dop"><div class="dopn"><b>${I.p}</b><span>points</span></div>${dopBar(I,1)}<div class="mut" style="font-size:.85em;margin-top:6px;display:flex;justify-content:space-between"><span>${I.into} / 100</span><span>${I.left} to next reward</span></div>
    ${I.avail?`<button class="btn block rwgo" data-a="claimRw">🎁 Claim a reward (${I.avail} ready)</button>`:''}</section>`;
   const habs=card((isT?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'}))+` <span class="mut" style="font-weight:400;font-size:.8em">· ${done.length}/${H.length} · +${gained} pts</span>`,plus('dhab'),
-   H.length?`<div class="hl">${H.map(h=>{const n=cnt(h),on=n>0;return `<div class="row hk ${on?'on':''}" data-a="habT" data-id="${h.id}"><span class="hkc">${n>1?n:on?'✓':''}</span><div class="g"><b>${esc(h.text)}</b></div><small>+${+h.pts||0}</small>${on?`<button type="button" class="hkm" data-a="habM" data-id="${h.id}" aria-label="Remove one">−</button>`:''}</div>`}).join('')}</div><p class="mut" style="font-size:.78em;margin-top:8px">Tap a habit each time you do it — it can count more than once a day. Tap − to take one off. Hold or swipe to edit or delete.</p>`:empty('Add your first habit with ＋'));
+   H.length?`<div class="hl">${H.map(h=>{const n=cnt(h),on=n>0;return `<div class="row hk ${on?'on':''}" data-a="habT" data-id="${h.id}"><span class="hkc">${n>1?n:on?'✓':''}</span><div class="g"><b>${esc(h.text)}</b></div><small data-a="habPts" data-id="${h.id}" aria-label="Change points">+${+h.pts||0}</small>${on?`<button type="button" class="hkm" data-a="habM" data-id="${h.id}" aria-label="Remove one">−</button>`:''}</div>`}).join('')}</div><p class="mut" style="font-size:.78em;margin-top:8px">Tap a habit each time you do it — it can count more than once a day. Tap − to take one off. Hold or swipe to edit or delete.</p>`:empty('Add your first habit with ＋'));
   const rw=card('Rewards',plus('dreward'),`<p class="mut" style="font-size:.85em;margin:0 0 8px">Every 100 points you earn a reward.</p><div class="wrapf">${S.dop.rw.map(r=>`<span class="ichip rwi" data-a="edit" data-c="dreward" data-id="${r.id}">🎁 ${esc(r.text)}</span>`).join('')||'<span class="mut">Add rewards with ＋</span>'}</div>`
    +(S.dop.claims.length?`<div class="sub-h" style="margin-top:12px">Claimed</div>${S.dop.claims.slice().reverse().slice(0,10).map(c=>`<div class="row" style="padding:5px 0"><div class="g"><b style="font-weight:450">🎁 ${esc(c.text)}</b></div><small class="mut">${fmtDate(c.date)}</small><button class="x" data-a="rwUndo" data-id="${c.id}" aria-label="Undo claim">✕</button></div>`).join('')}`:''));
   const free=S.tada.filter(x=>!x.h).length;
@@ -5434,7 +5451,7 @@ const clEmo=ids=>(ids||[]).map(id=>{const it=clIt(id);return it?clCat(it.cat)[2]
 const clRw=(a,b)=>`<div class="cl-r"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
 const clCrd=(h,r,b,x='')=>`<section class="card tight" ${x}><div class="ch"><h3>${h}</h3>${r?`<small class="mut">${r}</small>`:''}</div>${b}</section>`;
 const clPh=(k,val,l='Photo')=>`<div class="f"><span>${l}</span><div class="imgf">${val?`<img src="${val}" alt="">`:''}<input type="hidden" name="${k}" value="${esc(val||'')}" class="clphv"><input type="file" accept="image/*" data-clph><button type="button" class="btn ghost sm" data-a="clPhX">Remove</button></div></div>`;
-document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-clph]')&&el.files[0]){const d=await imgToData(el.files[0],560,.68);if(!d)return;const w=el.closest('.imgf');$('.clphv',w).value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d}});
+document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-clph]')&&el.files[0]){const d=await imgToData(el.files[0],1100,.84);if(!d)return;const w=el.closest('.imgf');$('.clphv',w).value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d}});
 A.clPhX=el=>{const w=el.closest('.imgf');$('.clphv',w).value='';const im=$('img',w);if(im)im.remove()};
 const clFile=(accept='image/*',multi=false)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept;if(multi)i.multiple=true;i.style.display='none';i.onchange=()=>{res([...i.files]);i.remove()};document.body.appendChild(i);i.click()});
 /* ---- laundry / wear logic ---- */
@@ -5447,7 +5464,7 @@ function clGen(o){o=o||{};const c=C(),start=(o.start||[]).map(clIt).filter(Boole
   const score=(i)=>{let s=Math.random()*2;if(o.occ&&(i.occ||[]).includes(o.occ))s+=3;else if(o.occ&&(i.occ||[]).length)s-=1;if(i.last)s+=Math.min(2,clDays(i.last,today())/30);else s+=1;const se=i.season||'All year';if(se!=='All year'){const cold=temp==='cold';if((se==='Fall · Winter')===cold)s+=1.2;else s-=1.2}if(/boot/i.test(i.name)){s+=temp==='cold'?2:-2}if(/sandal|flip/i.test(i.name))s+=temp==='warm'||temp==='hot'?2:-3;return s};
   const best=(k,ex)=>{const p=pool(k).filter(i=>!(ex||[]).includes(i.id)).sort((a,b)=>score(b)-score(a));return p[Math.floor(Math.random()*Math.min(2,p.length))]};
   const has=k=>start.some(i=>i.cat===k);const outs=[];const seen=new Set();
-  for(let t=0;t<14&&outs.length<3;t++){const ids=start.map(i=>i.id);const add=(k)=>{if(has(k))return;const i=best(k,ids);if(i)ids.push(i.id)};
+  for(let t=0;t<30&&outs.length<4;t++){const ids=start.map(i=>i.id);const add=(k)=>{if(has(k))return;const i=best(k,ids);if(i)ids.push(i.id)};
     const useDress=has('dresses')||(!has('tops')&&!has('pants')&&pool('dresses').length&&(Math.random()<.5||!pool('tops').length));
     if(useDress){add('dresses')}else{add('tops');add('pants')}
     if(temp==='cold'||temp==='rain'){if(!has('outerwear'))add('outerwear');if(Math.random()<.4&&!useDress)add('sweaters')}else if(temp==='mild'&&Math.random()<.35)add('outerwear');
@@ -5456,8 +5473,8 @@ function clGen(o){o=o||{};const c=C(),start=(o.start||[]).map(clIt).filter(Boole
   return outs}
 async function clAI(o){if(!aiKey()){toast('Add your key in Settings first');return null}const c=C();const list=c.items.filter(clAvail).map(i=>i.name+' ['+clCat(i.cat)[1]+(i.color?', '+i.color:'')+']');if(!list.length){toast('Add some clothes first');return null}
   const start=(o.start||[]).map(id=>clIt(id)).filter(Boolean).map(i=>i.name);
-  const p='You are a stylist. Use ONLY these clean wardrobe items (names exactly): '+list.slice(0,150).join('; ')+'.\nOccasion: '+(o.occName||'any')+'. Weather: '+(o.wxTxt||'mild')+'. '+(start.length?'Must include: '+start.join(', ')+'. ':'')+'Give 3 complete outfits (top+bottom or dress, shoes, plus layers/accessories if useful). Reply ONLY JSON: {"outfits":[{"name":"short name","items":["exact item name",...],"why":"one short reason"}]}';
-  try{const t=await akCall(p),j=akParse(t);if(!j||!Array.isArray(j.outfits))throw 0;const byN=n=>c.items.find(i=>i.name.toLowerCase()===String(n).toLowerCase());return j.outfits.slice(0,3).map(x=>({ids:(x.items||[]).map(byN).filter(Boolean).map(i=>i.id),name:x.name||'',why:x.why||''})).filter(x=>x.ids.length)}catch(e){toast(typeof akErr==='function'?akErr(e):'Unavailable right now');return null}}
+  const p='You are a stylist. Use ONLY these clean wardrobe items (names exactly): '+list.slice(0,150).join('; ')+'.\nOccasion: '+(o.occName||'any')+'. Weather: '+(o.wxTxt||'mild')+'. '+(start.length?'Must include: '+start.join(', ')+'. ':'')+'Give 4 complete outfits (top+bottom or dress, shoes, plus layers/accessories if useful). Reply ONLY JSON: {"outfits":[{"name":"short name","items":["exact item name",...],"why":"one short reason"}]}';
+  try{const t=await akCall(p),j=akParse(t);if(!j||!Array.isArray(j.outfits))throw 0;const byN=n=>c.items.find(i=>i.name.toLowerCase()===String(n).toLowerCase());return j.outfits.slice(0,4).map(x=>({ids:(x.items||[]).map(byN).filter(Boolean).map(i=>i.id),name:x.name||'',why:x.why||''})).filter(x=>x.ids.length)}catch(e){toast(typeof akErr==='function'?akErr(e):'Unavailable right now');return null}}
 /* ---- pickers ---- */
 UI.clpk=new Set();
 A.clPk=el=>{const id=el.dataset.id,mx=+el.dataset.max||99;if(UI.clpk.has(id)){UI.clpk.delete(id);el.classList.remove('on')}else{if(UI.clpk.size>=mx){toast('Max '+mx);return}UI.clpk.add(id);el.classList.add('on')}const b=$('#clpkn');if(b)b.textContent=UI.clpk.size+' picked'};
@@ -5525,7 +5542,7 @@ const clBuyView=()=>{const c=C();return clCrd(`🛍 To buy (${c.buy.length})`,`<
 CLV.outfits=()=>{const c=C(),sm=UI.clsm||{},wx=clWxClass();const oc=c.occ.find(o=>o.id===sm.occ);
   return clCrd('🪷 Style me',`<span><button class="cl-pill" data-a="clSmOcc">${oc?oc.e+' '+esc(oc.name):'Any occasion'} ▾</button><button class="cl-pill" data-a="clSmTemp">${({cold:'❄️ Cold',mild:'🌤 Mild',warm:'☀️ Warm',hot:'🔥 Hot',rain:'🌧 Rain'})[sm.temp||wx]||'🌤 Mild'} ▾</button></span>`,
    `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><small class="mut">Start with</small>${(sm.start||[]).map(id=>{const i=clIt(id);return i?`<span data-a="clSmX" data-id="${id}">${clMini([id],46)}</span>`:''}).join('')}<button class="cl-pill" data-a="clSmPick">＋ 0–2 items</button></div><button class="btn block" style="padding:8px" data-a="clSmGo">🪷 Style me</button><button class="btn ghost block" style="padding:8px;margin-top:6px" data-a="clSmAI">🪷 Ask for ideas (uses your key)</button>`
-   +(UI.clres?`<div style="margin-top:8px">${UI.clres.map((r,i)=>`<div style="margin-bottom:14px">${clCollage(r.ids)}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><small class="mut" style="flex:1;min-width:0">${esc(r.name||'')}${r.why?(r.name?' · ':'')+esc(r.why):''}</small><span style="flex:none"><button class="cl-pill" style="margin:0 4px 0 0" data-a="clResWear" data-i="${i}">Wear</button><button class="cl-pill" style="margin:0" data-a="clResSave" data-i="${i}">Save</button></span></div></div>`).join('')}<div class="cl-r" style="border:0;font-size:12.5px"><span data-a="clSmGo" style="color:var(--acc)">🔄 Shuffle</span><span class="mut">🧺 skips dirty items</span></div></div>`:'<div class="mut" style="font-size:12.5px">Pick an occasion and tap Style me — it only uses clean clothes and the weather.</div>'))
+   +(UI.clres?`<div style="margin-top:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${UI.clres.map((r,i)=>`<div class="cl-sq" data-a="clIdeaV" data-i="${i}">${clCollage(r.ids,1)}<div class="cl-sqn">${esc(r.name||'Idea '+(i+1))}</div></div>`).join('')}</div><div class="cl-r" style="border:0;font-size:12.5px"><span data-a="clSmGo" style="color:var(--acc)">🔄 Shuffle</span><span class="mut">🧺 skips dirty items</span></div></div>`:'<div class="mut" style="font-size:12.5px">Pick an occasion and tap Style me — it only uses clean clothes and the weather.</div>'))
   +clCrd(`Saved (${c.outfits.length})`,`<span data-a="clPlus" style="color:var(--acc)">＋ New</span>`,c.outfits.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 10px">${c.outfits.map(o=>{const oo=clOcc(o.occ);return `<div data-a="clOutV" data-id="${o.id}">${clCollage(o.items,1)}<div style="margin-top:5px;font-size:13.5px">${esc(o.name)}</div><small class="mut">${oo?oo.e+' '+esc(oo.name):''}${(o.worn||0)?(oo?' · ':'')+'worn '+o.worn+'×':''}</small></div>`}).join('')}</div>`:'<div class="mut">Save a combination you like and it shows up here.</div>')};
 A.clSmOcc=()=>{const c=C();sheet('Occasion',`<div class="cl-ch" style="flex-wrap:wrap;overflow:visible"><button data-a="clSmOccSet" data-id="">Any</button>${c.occ.map(o=>`<button data-a="clSmOccSet" data-id="${o.id}" style="margin:0 5px 5px 0">${o.e} ${esc(o.name)}</button>`).join('')}</div>`,{noSave:true})};
 A.clSmOccSet=el=>{UI.clsm=UI.clsm||{};UI.clsm.occ=el.dataset.id;closeSheet();render()};
@@ -5545,13 +5562,13 @@ A.clOutE=el=>clOutfitSheet(el.dataset.id);
 /* ---- occasions ---- */
 function clOccSheet(id){const c=C(),ex=id?clOcc(id):null;sheet(ex?'Edit occasion':'New occasion',fields([{k:'name',l:'Name',req:1,af:1},{k:'e',l:'Emoji',ph:'🥞'},{k:'code',l:'Dress code / notes',ph:'Smart casual'}],ex||{}),{req:['name'],del:ex?()=>{c.occ.splice(c.occ.indexOf(ex),1)}:null,on:d=>{d.e=d.e||'📌';if(ex)Object.assign(ex,d);else c.occ.push(Object.assign({id:'o'+uid()},d));save()}})}
 A.clOccE=el=>clOccSheet(el.dataset.id);
-CLV.occasions=()=>{const c=C();return clCrd(`Occasions (${c.occ.length})`,'<span class="mut">tap to edit</span>',c.occ.map(o=>{const n=c.items.filter(i=>(i.occ||[]).includes(o.id)).length,ou=c.outfits.filter(x=>x.occ===o.id).length;return `<div class="cl-r" data-a="clOccE" data-id="${o.id}"><span style="font-size:15px">${o.e} <b>${esc(o.name)}</b>${o.code?`<br><small class="mut">${esc(o.code)}</small>`:''}</span><span class="mut" style="font-size:12.5px">${n} items · ${ou} outfits</span></div>`}).join(''))+clCrd('Tip','',`<div class="mut" style="font-size:13px">Tag items with occasions (edit an item) and Style me will prefer them for that occasion.</div>`)};
+CLV.occasions=()=>{const c=C();return clCrd(`Occasions (${c.occ.length})`,'<span class="cl-pill" data-a="clOccNew" style="margin:0">＋ New occasion</span>',c.occ.map(o=>{const n=c.items.filter(i=>(i.occ||[]).includes(o.id)).length,ou=c.outfits.filter(x=>x.occ===o.id).length;return `<div class="cl-r" data-a="clOccE" data-id="${o.id}"><span style="font-size:15px">${o.e} <b>${esc(o.name)}</b>${o.code?`<br><small class="mut">${esc(o.code)}</small>`:''}</span><span class="mut" style="font-size:12.5px">${n} items · ${ou} outfits</span></div>`}).join(''))+clCrd('Tip','',`<div class="mut" style="font-size:13px">Tag items with occasions (edit an item) and Style me will prefer them for that occasion.</div>`)};
 /* ---- laundry ---- */
 CLV.laundry=()=>{const c=C(),n=s=>c.items.filter(i=>(i.status||'clean')===s).length,d=c.items.filter(i=>i.status==='dirty'),w=c.items.filter(i=>i.status==='wash');
   return `<div class="cl-big"><div><b>${n('clean')}</b>Clean</div><div style="border-color:#c98a2b"><b>${d.length}</b>Dirty 🧺</div><div><b>${w.length}</b>Washing</div></div>`
   +clCrd(`Dirty (${d.length})`,d.length?`<button class="cl-pill" data-a="clWashAll">Mark all washing</button>`:'',d.length?`<div class="cl-g">${d.map(i=>clTile(i,`data-a="clItemOpen" data-id="${i.id}"`)).join('')}</div>`:'<div class="mut">Nothing dirty — nice.</div>')
   +(w.length?clCrd(`Washing (${w.length})`,`<button class="cl-pill" data-a="clCleanAll">All clean ✓</button>`,`<div class="cl-g">${w.map(i=>clTile(i,`data-a="clItemOpen" data-id="${i.id}"`)).join('')}</div>`):'')
-  +clCrd('Rules','',`<div class="cl-r"><span>Mark dirty after wearing (tops, dresses, activewear)</span><span><button class="cl-pill" data-a="clStep" data-k="dl" data-n="-1">−</button> <b>${c.set.dl}×</b> <button class="cl-pill" data-a="clStep" data-k="dl" data-n="1">＋</button></span></div><div class="cl-r" style="border:0"><span>Pants (sweaters in between)</span><span><button class="cl-pill" data-a="clStep" data-k="dh" data-n="-1">−</button> <b>${c.set.dh}×</b> <button class="cl-pill" data-a="clStep" data-k="dh" data-n="1">＋</button></span></div><small class="mut">Coats after 8 wears. Bags, shoes and jewelry never go dirty on their own.</small>`)};
+  +clCrd('Rules','',`<div class="cl-r cl-rr"><span>Mark dirty after wearing (tops, dresses, activewear)</span><span class="cl-st"><button class="cl-pill" data-a="clStep" data-k="dl" data-n="-1">−</button> <b>${c.set.dl}×</b> <button class="cl-pill" data-a="clStep" data-k="dl" data-n="1">＋</button></span></div><div class="cl-r cl-rr" style="border:0"><span>Pants (sweaters in between)</span><span class="cl-st"><button class="cl-pill" data-a="clStep" data-k="dh" data-n="-1">−</button> <b>${c.set.dh}×</b> <button class="cl-pill" data-a="clStep" data-k="dh" data-n="1">＋</button></span></div><small class="mut">Coats after 8 wears. Bags, shoes and jewelry never go dirty on their own.</small>`)};
 A.clWashAll=()=>{C().items.forEach(i=>{if(i.status==='dirty')i.status='wash'});save();render()};
 A.clCleanAll=()=>{C().items.forEach(i=>{if(i.status==='wash'){i.status='clean';i.wc=0}});save();render();toast('All clean ✓')};
 A.clStep=el=>{const s=C().set,k=el.dataset.k;s[k]=Math.max(1,Math.min(14,(s[k]||1)+ +el.dataset.n));save();render()};
@@ -7667,7 +7684,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function goShow(){let o=$('#goov');if(o)return;o=document.createElement('div');o.id='goov';
  const ring=(i,c)=>`<div class="grc"><div class="lbl" id="gl${i}" style="color:${c}"></div><div class="gring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="goa${i}" cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg><div class="grt"><div id="got${i}" style="color:${c}"></div><small id="gos${i}" class="mut"></small></div></div></div>`;
  o.innerHTML=`<div class="goh"><button type="button" class="btn ghost sm" data-a="goMin">‹ Back</button><b id="gonm"></b><span id="gopill" class="gpl"></span></div>
- <div class="gotp"><div><div class="lbl">Leave by · est.</div><div class="gobg" id="gobg"></div></div><div class="gotr" id="gotr"></div></div>
+ <div class="gotp"><div class="gobg" id="gobg"></div><div class="gotr" id="gotr"></div></div>
  <div class="goblk" id="goblk"></div>
  <div class="gorg">${ring(1,'var(--acc)')}${ring(2,isDark()?'#5aa9ff':'#1d6fd1')}</div>
  <div id="gowarn"></div>
@@ -7694,7 +7711,7 @@ function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,
  const o=$('#goov');if(!o)return;
  o.style.setProperty('--gst',col);o.className=(o.classList.contains('goflash')?'goflash ':'')+'gs-'+st;
  $('#gonm').textContent=r.name;const pl=$('#gopill');pl.className='gpl '+(st==='bad'?'bad':st==='warn'?'mid':'ok');pl.textContent=pillTxt;
- $('#gobg').textContent='~'+fT(c.leaveBy);$('#gotr').innerHTML=`In ${Math.max(0,Math.round((c.leaveBy-now)/6e4))} min · now ${fT(now)}<br>Drive ${mins} min · be there ${fT(c.arrive-c.early)}`;
+ $('#gobg').textContent=fT(now);$('#gotr').textContent=`Start ${fT(c.s0)} · Drive ${mins} min · There by ${fT(c.arrive-c.early)}`;
  const dn=c.segs.length,blk=c.segs.map(x=>`<div class="${x.sk?'sk':x.ok?'gdn':(cur&&x.i===cur.i)?'nw':''}"><b>${esc(x.n)}</b><small>${x.m} min</small></div>`).join('')+`<div class="${ph==='drive'?'nw':''}"><b>Drive</b><small>${mins} min</small></div>`;$('#goblk').innerHTML=blk;
  /* ring 1 */
  let l1,v1,s1,f1,c1='var(--acc)';
@@ -7708,7 +7725,7 @@ function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,
  let l2,v2,s2,f2,c2=BL;const ref=Math.min(c.s0,G.t0);
  if(ph==='drive'||ph==='done'){l2='Drive';v2=mins+' min';s2=G.eta?'live':'estimate';f2=1}
  else if(c.late){l2='Leave now';v2='+'+goFmt(now-c.leaveBy);s2='late';c2='var(--bad)';f2=1}
- else{l2='Leave in';v2=goFmt(c.leaveBy-now);s2='at ~'+fT(c.leaveBy);f2=(c.leaveBy-now)/Math.max(6e4,c.leaveBy-ref)}
+ else{l2='Leave in';v2=goFmt(c.leaveBy-now);s2='';f2=(c.leaveBy-now)/Math.max(6e4,c.leaveBy-ref);{const toL=c.leaveBy-now,tot=Math.max(6e5,c.leaveBy-ref);if(toL<=6e5)c2='var(--bad)';else{const t=Math.max(0,Math.min(1,1-(toL-6e5)/Math.max(1,tot-6e5)));c2='hsl('+Math.round(145-t*105)+' 68% 52%)'}}}
  $('#gl2').textContent=l2;$('#gl2').style.color=c2;$('#got2').textContent=v2;$('#got2').style.color=c2;$('#gos2').textContent=s2;{const a=$('#goa2');a.setAttribute('stroke',c2);a.setAttribute('stroke-dashoffset',String(276*(1-Math.max(0,Math.min(1,f2)))))}
  /* warning with fixes */
  let w='';if((st==='warn'||st==='bad')&&(ph==='wait'||ph==='steps'||ph==='slack')&&!c.late){const nx=c.segs.find(x=>(cur?x.i>cur.i:true)&&!x.ok&&!x.sk);w=`<div class="gwn ${st==='warn'?'t':''}"><b>${st==='warn'?'Tight.':behind+' min behind.'}</b> ${st==='warn'?'Little spare time left.':'You will be late to leave at this pace.'}${nx?`<div class="gwb"><button type="button" class="btn sm" data-a="goShort" data-i="${nx.i}">Shorten ${esc(nx.n)} to ${Math.max(1,Math.round(nx.m/2))}</button><button type="button" class="btn sm ghost" data-a="goSkipI" data-i="${nx.i}">Skip ${esc(nx.n)}</button></div>`:''}</div>`}
@@ -7719,7 +7736,7 @@ function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,
  else if(G.err==='loc')el='<small class="mut">Allow location, or pick a start place in the trip, to see traffic.</small>';else if(G.err==='nokey'||G.err==='nourl')el='<small class="mut">Live traffic isn’t set up yet. Using your estimate. “Open in Maps” still works.</small>';else if(G.err)el=`<small class="mut">Couldn’t get traffic (${esc(G.err)}). Using your estimate.</small>`;else el='<small class="mut">Getting traffic…</small>';
  const lg=(c.t.legs||[]);if(lg.length)el+=`<br><small class="mut">${lg.map(x=>'Then '+esc(x.n)+' about '+Math.round(x.dur/60)+' min').join(' · ')}</small>`;
  $('#goeta').innerHTML=el;$('#gomap').style.display=goURL?'block':'none';
- const sb=$('#gostep');sb.style.display=(ph==='wait'||ph==='steps'||ph==='slack')?'':'none';sb.textContent=ph==='wait'?'Start now':ph==='slack'?'Leaving now':'Step done';
+ const sb=$('#gostep');sb.style.display=(ph==='wait'||ph==='steps'||ph==='slack')?'':'none';sb.textContent=ph==='wait'?'Start now':ph==='slack'?'Leaving now':(cur?'Step done · '+(sleft<0?'+':'')+goFmt(Math.abs(sleft))+(sleft<0?' over':' left'):'Step done');
  $('#goskip').style.display=ph==='steps'?'':'none';$('#goadd').style.display=(ph==='steps'||ph==='slack'||ph==='wait')?'':'none';$('#goleave').style.display=(ph==='drive'||ph==='done'||ph==='slack')?'none':''}
 async function goEta(force){const G=GO;if(!G||G.busy)return;const t=TRS().find(x=>x.id===G.tid),d=t&&tp1(t);if(!d)return;G.busy=1;try{let o;if(!t.from||t.from==='cur'){const p=await trPos();if(!p){G.err='loc';return}o={lng:p.lng,lat:p.lat}}else o=plOf(t.from);if(!o){G.err='from';return}
  const r=await trApi('/eta',{o:[o.lng,o.lat],d:[d.lng,d.lat],mode:t.mode||'driving'});if(r&&r.dur){G.err='';G.eta={t:Date.now(),dur:r.dur,typ:r.typ,dist:r.dist,geom:r.geom,o:[o.lng,o.lat]};t.lastDur=r.dur;t.lastTyp=r.typ||r.dur;save();goSave();goMap();tripSync()}else G.err=(r&&r.err)||'net'}finally{G.busy=0;goPaint()}}
@@ -8040,9 +8057,10 @@ function clWeek(){const c=C(),s=clWeekStart(UI.clwk),days=[...Array(7)].map((_,i
   const big=x.ids.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${x.ids.slice(0,6).map(id=>ph(clIt(id),'100%')).join('')}</div>`:`<div class="mut" style="text-align:center;padding:26px 0">Nothing planned</div>`;
   body=strip+`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><b>${clLab(sel)}${sel===t?' · Today':''}</b><span class="mut">${x.oo?x.oo.e+' '+esc(x.oo.name):''}</span></div>`+big+extra(x)+`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn block" style="padding:8px;font-size:13px" data-a="clDay" data-d="${sel}">${x.ids.length?'Edit day':'＋ Plan this day'}</button></div>`;
  }
- const lab=clLab(days[0])+' – '+clLab(days[6]);
- const seg=`<span class="cl-seg sm" style="display:inline-flex;margin:0">${[['day','Day'],['week','Week']].map(([k,l])=>`<button style="padding:2px 10px" class="${mode===k?'on':''}" data-a="clPlm" data-v="${k}">${l}</button>`).join('')}</span>`;
- return clCrd(lab,`<span><span data-a="clWkN" data-n="-1" class="cl-pill" style="margin:0 3px 0 0">‹</span><span data-a="clWkN" data-n="0" class="cl-pill" style="margin:0 3px 0 0">Today</span><span data-a="clWkN" data-n="1" class="cl-pill" style="margin:0 8px 0 0">›</span>${seg}</span>`,body+`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn block" style="padding:8px;font-size:13px" data-a="clAuto">🪷 Auto-fill empty days</button><button class="btn ghost block" style="padding:8px;font-size:13px" data-a="clShareWk">Share week</button></div>`)}
+ const dm=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),lab=dm(days[0])+' – '+(days[0].slice(5,7)===days[6].slice(5,7)?+days[6].slice(8):dm(days[6]));
+ const seg=`<span class="cl-seg sm" style="display:inline-flex;margin:0">${[['day','Day'],['week','Week']].map(([k,l])=>`<button style="padding:4px 14px" class="${mode===k?'on':''}" data-a="clPlm" data-v="${k}">${l}</button>`).join('')}</span>`;
+ const nav=`<div class="cl-pnav"><span class="cl-pnb"><span data-a="clWkN" data-n="-1" class="cl-pill">‹</span><span data-a="clWkN" data-n="0" class="cl-pill">Today</span><span data-a="clWkN" data-n="1" class="cl-pill">›</span></span>${seg}</div>`;
+ return clCrd(lab,'',nav+body+`<div class="cl-pbt"><button class="btn block" data-a="clAuto">🪷 Auto-fill days</button><button class="btn block" data-a="clShareWk">Share week</button></div>`)}
 A.clPlm=el=>{UI.clplm=el.dataset.v;render()};
 A.clWkSel=el=>{UI.clwkSel=el.dataset.d;UI.clplm='day';render()};
 
@@ -8061,15 +8079,15 @@ const clGemOK=()=>aiKey()&&typeof aiProv==='function'&&aiProv()==='gemini';
 async function clGem(prompt,d){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});const j=await r.json();const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');return akParse(t)}
 const clLoadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const clTagP='"name":"short name like Green chain slide","cat":"one of '+CL_CATS.map(x=>x[0]).join('|')+'","color":"main color","season":"All year|Spring · Summer|Fall · Winter"';
-async function clDetect(d){
+async function clDetect(d,hi){
   const o=await clGem('Find every separate clothing, shoe, bag or accessory item in this photo. A pair of shoes is ONE item. Reply ONLY JSON {"items":[{'+clTagP+',"box_2d":[ymin,xmin,ymax,xmax]}]} with box_2d coordinates from 0 to 1000. At most 24 items.',d);
-  const a=o&&Array.isArray(o.items)?o.items:[];const im=await clLoadImg(d);if(!im)return [];const out=[];
+  const a=o&&Array.isArray(o.items)?o.items:[];const im=await clLoadImg(hi||d);if(!im)return [];const out=[];
   for(const x of a.slice(0,24)){const b=x.box_2d;if(!Array.isArray(b)||b.length!==4||b.some(v=>typeof v!=='number'))continue;
     let [y0,x0,y1,x1]=b.map(v=>Math.max(0,Math.min(1000,v)));if((y1-y0)*(x1-x0)<15000)continue;
     const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);x1=Math.min(1000,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(1000,y1+ph);
     const sx=x0/1000*im.width,sy=y0/1000*im.height,sw=(x1-x0)/1000*im.width,sh=(y1-y0)/1000*im.height;if(sw<20||sh<20)continue;
-    const k=Math.min(1,560/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
-    out.push({name:String(x.name||'Item').slice(0,40),cat:CL_CATS.some(z=>z[0]===x.cat)?x.cat:'tops',color:x.color?String(x.color).slice(0,20):'',season:CL_SEAS.includes(x.season)?x.season:'All year',ph:c.toDataURL('image/jpeg',.72)})}
+    const k=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+    out.push({name:String(x.name||'Item').slice(0,40),cat:CL_CATS.some(z=>z[0]===x.cat)?x.cat:'tops',color:x.color?String(x.color).slice(0,20):'',season:CL_SEAS.includes(x.season)?x.season:'All year',ph:c.toDataURL('image/jpeg',.86)})}
   return out}
 const clMk=x=>({id:uid(),ts:Date.now(),wears:0,wc:0,name:x.name,cat:x.cat,color:x.color||'',ph:x.ph,status:'clean',season:x.season||'All year',occ:[]});
 function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
@@ -8079,8 +8097,8 @@ function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
      save();toast(pick.length+' item'+(pick.length===1?'':'s')+' added')}})}
 A.clQuick=async()=>{const fs=await clFile('image/*',true);if(!fs.length)return;const cat=UI.clcat||'tops';UI.clcancel=false;clProg('Photo 1 of '+fs.length+' · starting…',2);
   const cands=[];let multi=false;let fi=0;
-  try{for(const f of fs){if(UI.clcancel)break;fi++;clProg('Photo '+fi+' of '+fs.length+(clGemOK()?' · looking for items…':' · adding…')+(cands.length?' · '+cands.length+' found':''),(fi-1)/fs.length*100);const d=await imgToData(f,560,.68);if(!d)continue;
-    if(clGemOK()){const d1=await imgToData(f,1200,.8);let found=[];try{found=await clDetect(d1||d)}catch(e){}
+  try{for(const f of fs){if(UI.clcancel)break;fi++;clProg('Photo '+fi+' of '+fs.length+(clGemOK()?' · looking for items…':' · adding…')+(cands.length?' · '+cands.length+' found':''),(fi-1)/fs.length*100);const d=await imgToData(f,1100,.84);if(!d)continue;
+    if(clGemOK()){const d1=await imgToData(f,1200,.8),dh=await imgToData(f,2600,.9);let found=[];try{found=await clDetect(d1||d,dh)}catch(e){}
       if(found.length>=2){multi=true;found.forEach(x=>cands.push(x));continue}
       let t=null;try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}
       cands.push({name:t&&t.name?String(t.name).slice(0,40):clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d})}
@@ -8140,6 +8158,198 @@ A.clOutV=el=>{const o=C().outfits.find(x=>x.id===el.dataset.id);if(!o)return;con
 A.clOvWear=el=>{const o=C().outfits.find(x=>x.id===el.dataset.id);if(!o)return;clWear(today(),o.items,o.id);const p=C().plan[today()]=C().plan[today()]||{};p.items=o.items;save();closeSheet();render();toast('Logged for today ✓')};
 A.clOvPlan=el=>{const o=C().outfits.find(x=>x.id===el.dataset.id);if(!o)return;const d=UI.cld||today();const p=C().plan[d]=C().plan[d]||{};p.items=o.items;save();closeSheet();render();toast('Added to plan')};
 A.clOvEdit=el=>clOutfitSheet(el.dataset.id);
+
+/* ===== v2.98: occasion items, idea cards, Ta-Da points, daily fun fact ===== */
+/* --- Occasion sheet with pieces + outfits --- */
+function clOccSheet(id){const c=C(),ex=id?clOcc(id):null,oid=ex?ex.id:'o'+uid();
+  UI.clocI=new Set(c.items.filter(i=>(i.occ||[]).includes(oid)).map(i=>i.id));UI.clocO=new Set(c.outfits.filter(x=>x.occ===oid).map(x=>x.id));
+  const ti=i=>`<div data-a="clOcI" data-id="${i.id}" class="cl-t cl-pk ${UI.clocI.has(i.id)?'on':''}" style="aspect-ratio:1;height:auto;font-size:24px">${i.ph?`<img class="cl-im" src="${i.ph}" alt="">`:clCat(i.cat)[2]}<small style="font-size:9px">${esc(i.name)}</small></div>`;
+  const to=o=>`<div data-a="clOcO" data-id="${o.id}" class="cl-pk ${UI.clocO.has(o.id)?'on':''}" style="position:relative;border-radius:12px;cursor:pointer">${clCollage(o.items,1)}<div class="cl-sqn">${esc(o.name)}</div></div>`;
+  const body=fields([{k:'name',l:'Name',req:1,af:!ex},{k:'e',l:'Emoji',ph:'🥞'},{k:'code',l:'Dress code / notes',ph:'Smart casual'}],ex||{})
+   +`<div class="f"><span>Pieces <b id="clocin" style="font-weight:600">${UI.clocI.size} picked</b></span><div class="cl-g" style="grid-template-columns:repeat(4,1fr)">${c.items.map(ti).join('')||'<div class="mut">Add clothes first</div>'}</div></div>`
+   +`<div class="f"><span>Outfits <b id="clocon" style="font-weight:600">${UI.clocO.size} picked</b></span><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${c.outfits.map(to).join('')||'<div class="mut">No saved outfits yet</div>'}</div></div>`;
+  sheet(ex?'Edit occasion':'New occasion',body,{req:['name'],del:ex?()=>{c.occ.splice(c.occ.indexOf(ex),1);c.items.forEach(i=>{i.occ=(i.occ||[]).filter(z=>z!==oid)});c.outfits.forEach(x=>{if(x.occ===oid)x.occ=''})}:null,
+   on:d=>{const o=ex||{id:oid};Object.assign(o,{name:d.name,e:d.e||'📌',code:d.code||''});if(!ex)c.occ.push(o);
+    c.items.forEach(i=>{const a=(i.occ||[]).filter(z=>z!==oid);if(UI.clocI.has(i.id))a.push(oid);i.occ=a});
+    c.outfits.forEach(x=>{if(UI.clocO.has(x.id))x.occ=oid;else if(x.occ===oid)x.occ=''});save()}})}
+A.clOccE=el=>clOccSheet(el.dataset.id);
+A.clOccNew=()=>clOccSheet();
+A.clOcI=el=>{const s=UI.clocI,id=el.dataset.id;if(s.has(id))s.delete(id);else s.add(id);el.classList.toggle('on',s.has(id));const n=$('#clocin');if(n)n.textContent=s.size+' picked'};
+A.clOcO=el=>{const s=UI.clocO,id=el.dataset.id;if(s.has(id))s.delete(id);else s.add(id);el.classList.toggle('on',s.has(id));const n=$('#clocon');if(n)n.textContent=s.size+' picked'};
+/* --- Idea card opens big --- */
+A.clIdeaV=el=>{const i=+el.dataset.i,r=(UI.clres||[])[i];if(!r)return;
+  sheet(r.name||'Outfit idea',`<div>${clCollage(r.ids)}</div>${r.why?`<p class="mut" style="margin:8px 0 0">${esc(r.why)}</p>`:''}<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" data-a="clIdW" data-i="${i}">Wear today</button><button type="button" class="btn ghost" data-a="clIdS" data-i="${i}">Save</button><button type="button" class="btn ghost" data-a="clIdP" data-i="${i}">Add to plan</button></div>`,{noSave:true})};
+A.clIdW=el=>{closeSheet();A.clResWear(el)};
+A.clIdS=async el=>{closeSheet();await A.clResSave(el)};
+A.clIdP=el=>{const r=(UI.clres||[])[+el.dataset.i];if(!r)return;closeSheet();const d=UI.clwkSel||today(),p=C().plan[d]=C().plan[d]||{};p.items=r.ids.slice();save();render();toast('Added to '+clLab(d))};
+/* --- Ta-Da: change points for a task --- */
+A.habPts=el=>{dop();const h=S.dop.h.find(x=>x.id===el.dataset.id);if(!h)return;
+  sheet(esc(h.text),fields([{k:'pts',l:'Points each time',t:'number',af:1}],{pts:+h.pts||0}),{req:['pts'],on:d=>{h.pts=Math.max(0,Math.round(+d.pts||0));save()}})};
+/* --- Fun fact: new one each day, and your key makes fresh ones --- */
+const dayFun=()=>{const d=today(),n=[...d].reduce((a,ch)=>a*31+ch.charCodeAt(0),7);return FUN[Math.abs(n)%FUN.length]};
+function funCard(){const f=UI.fun||dayFun();return `<section class="card hasr"><button class="rfb" data-a="funFact" aria-label="New fun fact">${UI.fbusy?'…':'↻'}</button><small class="mut" style="letter-spacing:.08em;text-transform:uppercase;font-weight:600">💡 Fun fact</small><p style="margin:8px 34px 0 0;font-size:1.02em">${esc(f)}</p></section>`}
+setTimeout(()=>{try{const d=today();if(aiLive()&&localStorage.getItem('pg_funday')!==d){localStorage.setItem('pg_funday',d);A.funFact()}}catch(e){}},2500);
+
+/* ===== v2.98: many more fun facts ===== */
+FUN.push(
+'A day on Venus is longer than its year.',
+'The Sun holds about 99.8% of all the mass in our solar system.',
+'Light from the Sun takes about 8 minutes to reach Earth.',
+'Saturn is less dense than water, so it would float in a big enough bathtub.',
+'Footprints on the Moon may last for millions of years because there is no wind to erase them.',
+'Jupiter’s Great Red Spot is a storm that has been watched for more than 150 years.',
+'Olympus Mons on Mars is the tallest volcano in the solar system, about 22 km high.',
+'More than a million Earths could fit inside the Sun.',
+'The International Space Station circles Earth about every 90 minutes.',
+'Venus spins backward compared with most planets.',
+'Uranus rotates on its side.',
+'The Moon drifts about 3.8 cm farther from Earth every year.',
+'A year on Mercury lasts just 88 Earth days.',
+'Voyager 1 launched in 1977 and is the farthest human-made object from Earth.',
+'Pluto has not yet finished one trip around the Sun since it was discovered in 1930.',
+'Earth is the only planet in our solar system not named after a Greek or Roman god.',
+'Total solar eclipses happen because the Sun is about 400 times wider than the Moon and about 400 times farther away.',
+'A group of flamingos is called a flamboyance.',
+'Crows can recognize individual human faces.',
+'Sea otters hold hands while they sleep so they do not drift apart.',
+'Hummingbirds are the only birds that can fly backward.',
+'Butterflies taste with their feet.',
+'Dolphins sleep with one half of their brain at a time.',
+'Blue whales are the largest animals known ever to have lived.',
+'Giraffes have seven neck bones, the same number as humans.',
+'A shrimp’s heart is located in its head.',
+'Wombat droppings are shaped like cubes.',
+'Honeybees do a waggle dance to tell each other where flowers are.',
+'Cats sleep for most of the day, often 12 to 16 hours.',
+'Every dog has a unique nose print, like a fingerprint.',
+'Horses can sleep standing up.',
+'An ant can carry 10 to 50 times its own body weight.',
+'Starfish have no brain and no blood.',
+'Jellyfish have been around for more than 500 million years, long before dinosaurs.',
+'Sharks existed before trees did.',
+'Axolotls can regrow lost limbs.',
+'Koalas have fingerprints that look almost like human ones.',
+'An owl can turn its head about 270 degrees.',
+'A camel’s hump stores fat, not water.',
+'Tardigrades, tiny water bears, can survive in outer space.',
+'Bats are the only mammals that can truly fly.',
+'Male gentoo penguins sometimes offer a pebble to a mate.',
+'Octopus arms have neurons of their own, so each arm can act a bit on its own.',
+'Elephants can recognize themselves in a mirror.',
+'A snail can seal itself up and sleep for months in dry weather.',
+'Rabbits cannot vomit.',
+'Cows have best friends and get stressed when separated from them.',
+'Your heart beats about 100,000 times a day.',
+'Babies are born with about 300 bones; adults have 206.',
+'Your fingernails grow faster than your toenails.',
+'The cornea of your eye has no blood vessels; it takes oxygen straight from the air.',
+'Your brain uses about 20% of your body’s energy.',
+'The femur in your thigh is the longest bone in your body.',
+'The smallest bone in your body is the stapes, inside your ear.',
+'Babies are born without kneecaps; they are soft cartilage at first.',
+'Hair grows about half an inch a month.',
+'The adult human body is about 60% water.',
+'The lining of your stomach is replaced every few days.',
+'You blink about 15 to 20 times a minute.',
+'Your taste buds are replaced about every two weeks.',
+'Humans shed tens of thousands of skin cells every minute.',
+'Apples float because about a quarter of their volume is air.',
+'A pineapple plant takes around two years to produce a single fruit.',
+'Peanuts are not true nuts; they are legumes, like beans.',
+'Early cultivated carrots were purple or yellow, not orange.',
+'Cashews grow at the bottom of a fruit called the cashew apple.',
+'Bananas are slightly radioactive because of natural potassium.',
+'Cucumbers are about 95% water.',
+'Vanilla is the second most expensive spice, after saffron.',
+'Cinnamon comes from the inner bark of a tree.',
+'Almonds are the seeds of a fruit related to peaches.',
+'Coffee beans are the seeds of a small cherry-like fruit.',
+'In the 1830s, ketchup was sold as a medicine.',
+'Popcorn pops because the water inside each kernel turns to steam.',
+'Saffron comes from crocus flowers, and each flower gives only three tiny threads.',
+'Mangoes are cousins of cashews and pistachios.',
+'Lightning can be about five times hotter than the surface of the Sun.',
+'Antarctica is the largest desert on Earth.',
+'Coast redwoods can grow taller than 350 feet.',
+'Rainbows are really full circles; from the ground we only see an arc.',
+'Oceans cover about 71% of Earth’s surface.',
+'A day on Earth gets about 2 milliseconds longer every hundred years.',
+'The Dead Sea shore is the lowest dry land on Earth, about 430 meters below sea level.',
+'Some bamboo species can grow almost a yard in a single day.',
+'Young sunflowers turn to follow the sun across the sky.',
+'Many trees share nutrients through underground fungal networks.',
+'Water is densest at about 4°C (39°F), which is why ice floats.',
+'Every snowflake has six arms.',
+'Earth’s inner core is about as hot as the surface of the Sun.',
+'Lake Baikal in Siberia holds about a fifth of the world’s fresh surface water.',
+'Alaska has more coastline than all the other US states combined.',
+'The Sahara was green and full of lakes about 6,000 years ago.',
+'A Venus flytrap only snaps shut after two touches in quick succession.',
+'Psalms has 150 chapters, the most of any book in the Bible.',
+'Psalm 117 is the shortest chapter in the Bible, and Psalm 119 is the longest.',
+'“Jesus wept” (John 11:35) is the shortest verse in the English Bible.',
+'The book of Esther never mentions God by name.',
+'Methuselah lived 969 years, the longest life recorded in the Bible.',
+'The Bible was written over about 1,500 years by roughly 40 different authors.',
+'Parts of the Bible have been translated into more than 3,000 languages.',
+'Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.',
+'Oxford University is older than the Aztec Empire.',
+'The shortest war in history, between Britain and Zanzibar in 1896, lasted under 45 minutes.',
+'The Eiffel Tower grows about 15 cm taller in summer as the iron expands in the heat.',
+'The first email was sent in 1971 by Ray Tomlinson.',
+'The QWERTY keyboard layout dates back to the 1870s.',
+'The first webcam was pointed at a coffee pot at Cambridge University.',
+'The first computer mouse, built in 1964, was made of wood.',
+'LEGO bricks made in 1958 still fit with the ones made today.',
+'Bubble wrap was first invented as wallpaper.',
+'Post-it notes came from a glue that was too weak for its original purpose.',
+'Velcro was inspired by burrs stuck to a dog’s fur.',
+'Strengths is the longest English word with just one vowel.',
+'The little dot over an i or a j is called a tittle.',
+'A piano has 88 keys: 52 white and 36 black.',
+'Sound travels about four times faster through water than through air.',
+'A googol is a 1 followed by 100 zeros.',
+'A group of crows is called a murder, and a group of owls is a parliament.',
+'The Hawaiian alphabet has only 13 letters.',
+'Scotland’s national animal is the unicorn.',
+'Finland has roughly one sauna for every two people.',
+'Venice is built across about 118 small islands.',
+'Vatican City is the smallest country in the world.',
+'Russia spans 11 time zones.',
+'Canada has more lakes than the rest of the world combined.',
+'The Great Wall of China is very hard to see from space with the naked eye.',
+'A cat’s purr falls in the range of 25 to 150 hertz.',
+'Honey from ancient Egyptian tombs was still safe to eat thousands of years later.',
+'There are more stars in the universe than grains of sand on all of Earth’s beaches.',
+'The smell of rain on dry ground has a name: petrichor.',
+'Polar bear fur is actually clear, and their skin is black.',
+'Sloths can hold their breath for up to 40 minutes underwater.',
+'Goats have rectangular pupils, which give them a wide field of view.',
+'A group of ravens is called an unkindness.',
+'The heart of a hummingbird beats up to about 1,200 times a minute.',
+'Seahorse dads are the ones who carry and give birth to the babies.',
+'Penguins can leap out of the water onto ice about two meters high.',
+'The fingerprints of identical twins are not exactly the same.',
+'Your stomach gets a new lining every three to four days.',
+'Human teeth are as hard as some rocks: enamel is the hardest substance in the body.',
+'You are about a centimeter taller in the morning than at night.',
+'Wasabi served in many restaurants is often horseradish dyed green.',
+'Chocolate was first used as a bitter drink in ancient Mesoamerica.',
+'Honeybees visit about two million flowers to make a pound of honey.',
+'Rice feeds more than half of the world’s population.',
+'The tallest tree ever measured grew in Australia and was over 400 feet tall.',
+'The longest river in Europe is the Volga.',
+'The Nile and the Amazon compete for the title of longest river.',
+'Mount Everest rises a few millimeters every year.',
+'The Mariana Trench is deeper than Mount Everest is tall.',
+'Bees can recognize human faces.',
+'Cheetahs can go from 0 to 60 mph in about three seconds.',
+'A snail has thousands of tiny teeth on its tongue.',
+'Peacocks shed and regrow their showy tail feathers every year.',
+'Dragonflies have been around for about 300 million years.',
+'Spiders’ silk is stronger than steel of the same thickness.',
+'Most of the oxygen we breathe comes from the ocean’s tiny plants and plankton.'
+);
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
