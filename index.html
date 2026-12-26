@@ -1010,6 +1010,10 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 #cllas .lb{display:flex;gap:8px;width:100%}#cllas .lb .btn{flex:1}
 #cllas .lsel{width:100%}#cllas .lsh{font-size:12px;color:var(--mut);margin-bottom:4px}#cllas .lsr{display:flex;gap:6px;overflow-x:auto}#cllas .lsr span{position:relative;flex:none}#cllas .lsr img{height:44px;width:44px;object-fit:cover;border-radius:8px;border:2px solid var(--acc);display:block}#cllas .lsr .off img{opacity:.35;border-color:transparent}#cllas .lsr b{position:absolute;left:0;top:0;background:var(--acc);color:#0d0d0c;font-size:11px;line-height:14px;padding:0 4px;border-radius:6px 0 6px 0}
 #cllas .lb .btn{padding-left:6px;padding-right:6px;white-space:nowrap}#cllas .lb #clLasB{flex:1.8}
+/* v3.7 */
+#sheet .alts{display:flex;flex-direction:column;gap:3px;margin-top:3px}
+#sheet .altc{font:inherit;font-size:10.5px;line-height:1.2;text-align:left;padding:3px 7px;border-radius:999px;border:0;background:#222;color:#9a9a96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+#sheet .altc.on{background:color-mix(in srgb,var(--acc) 26%,transparent);color:#fff}
 </style>
 </head>
 <body>
@@ -1060,7 +1064,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.6.0';
+const APP_VER='3.7.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5553,8 +5557,8 @@ function clGaps(){const c=C(),n=k=>c.items.filter(i=>i.cat===k).length,g=[];if(c
 const clBuyView=()=>{const c=C();return clCrd(`🛍 To buy (${c.buy.length})`,`<span data-a="clPlus" style="color:var(--acc)">＋ Add</span>`,c.buy.length?c.buy.map(b=>`<div class="cl-r" data-a="clBuyE" data-id="${b.id}"><span><b>${esc(b.name)}</b><br><small class="mut">${[b.price?money(b.price):'',b.store,b.note].filter(Boolean).map(esc).join(' · ')}</small></span><span class="chv">›</span></div>`).join(''):'<div class="mut">Nothing on your list.</div>')+clCrd('🪷 Gaps in your closet','',`<div class="mut" style="font-size:13px">${clGaps().map(esc).join(' · ')}</div>`)};
 /* ---- style me / outfits ---- */
 CLV.outfits=()=>{const c=C(),sm=UI.clsm||{},wx=clWxClass();const oc=c.occ.find(o=>o.id===sm.occ);
-  return clCrd('🪷 Style me',`<span><button class="cl-pill" data-a="clSmOcc">${oc?oc.e+' '+esc(oc.name):'Any occasion'} ▾</button><button class="cl-pill" data-a="clSmTemp">${({cold:'❄️ Cold',mild:'🌤 Mild',warm:'☀️ Warm',hot:'🔥 Hot',rain:'🌧 Rain'})[sm.temp||wx]||'🌤 Mild'} ▾</button></span>`,
-   `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><small class="mut">Start with</small>${(sm.start||[]).map(id=>{const i=clIt(id);return i?`<span data-a="clSmX" data-id="${id}">${clMini([id],46)}</span>`:''}).join('')}<button class="cl-pill" data-a="clSmPick">＋ 0–2 items</button></div><button class="btn block" style="padding:8px" data-a="clSmGo">🪷 Style me</button><button class="btn ghost block" style="padding:8px;margin-top:6px" data-a="clSmAI">🪷 Ask for ideas (uses your key)</button>`
+  return clCrd('Style me',`<span><button class="cl-pill" data-a="clSmOcc">${oc?oc.e+' '+esc(oc.name):'Any occasion'} ▾</button><button class="cl-pill" data-a="clSmTemp">${({cold:'❄️ Cold',mild:'🌤 Mild',warm:'☀️ Warm',hot:'🔥 Hot',rain:'🌧 Rain'})[sm.temp||wx]||'🌤 Mild'} ▾</button></span>`,
+   `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><small class="mut">Start with</small>${(sm.start||[]).map(id=>{const i=clIt(id);return i?`<span data-a="clSmX" data-id="${id}">${clMini([id],46)}</span>`:''}).join('')}<button class="cl-pill" data-a="clSmPick">＋ 0–2 items</button></div><button class="btn block" style="padding:8px" data-a="clSmGo">Style me</button><button class="btn ghost block" style="padding:8px;margin-top:6px" data-a="clSmAI">🪷 Style me</button>`
    +(UI.clres?`<div style="margin-top:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${UI.clres.map((r,i)=>`<div class="cl-sq" data-a="clIdeaV" data-i="${i}">${clCollage(r.ids,1)}<div class="cl-sqn">${esc(r.name||'Idea '+(i+1))}</div></div>`).join('')}</div><div class="cl-r" style="border:0;font-size:12.5px"><span data-a="clSmGo" style="color:var(--acc)">🔄 Shuffle</span><span class="mut">🧺 skips dirty items</span></div></div>`:'<div class="mut" style="font-size:12.5px">Pick an occasion and tap Style me — it only uses clean clothes and the weather.</div>'))
   +clCrd(`Saved (${c.outfits.length})`,`<span data-a="clPlus" style="color:var(--acc)">＋ New</span>`,c.outfits.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 10px">${c.outfits.map(o=>{const oo=clOcc(o.occ);return `<div data-a="clOutV" data-id="${o.id}">${clCollage(o.items,1)}<div style="margin-top:5px;font-size:13.5px">${esc(o.name)}</div><small class="mut">${oo?oo.e+' '+esc(oo.name):''}${(o.worn||0)?(oo?' · ':'')+'worn '+o.worn+'×':''}</small></div>`}).join('')}</div>`:'<div class="mut">Save a combination you like and it shows up here.</div>')};
 A.clSmOcc=()=>{const c=C();sheet('Occasion',`<div class="cl-ch" style="flex-wrap:wrap;overflow:visible"><button data-a="clSmOccSet" data-id="">Any</button>${c.occ.map(o=>`<button data-a="clSmOccSet" data-id="${o.id}" style="margin:0 5px 5px 0">${o.e} ${esc(o.name)}</button>`).join('')}</div>`,{noSave:true})};
@@ -8106,8 +8110,8 @@ async function clDetect(d,hi){
     let [y0,x0,y1,x1]=b.map(v=>Math.max(0,Math.min(1000,v)));if((y1-y0)*(x1-x0)<15000)continue;
     const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);x1=Math.min(1000,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(1000,y1+ph);
     const sx=x0/1000*im.width,sy=y0/1000*im.height,sw=(x1-x0)/1000*im.width,sh=(y1-y0)/1000*im.height;if(sw<20||sh<20)continue;
-    const k=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
-    out.push({name:String(x.name||'Item').slice(0,40),cat:CL_CATS.some(z=>z[0]===x.cat)?x.cat:'tops',color:x.color?String(x.color).slice(0,20):'',season:CL_SEAS.includes(x.season)?x.season:'All year',ph:c.toDataURL('image/jpeg',.86),box:[x0/1000,y0/1000,x1/1000,y1/1000],si:(UI.clsrcs||[]).length-1})}
+    const [cw,ch,up]=clOutSize(sw,sh),c=clUpTo(im,sx,sy,sw,sh,cw,ch);
+    out.push({name:String(x.name||'Item').slice(0,40),cat:CL_CATS.some(z=>z[0]===x.cat)?x.cat:'tops',color:x.color?String(x.color).slice(0,20):'',season:CL_SEAS.includes(x.season)?x.season:'All year',ph:clFin(c,up),box:[x0/1000,y0/1000,x1/1000,y1/1000],si:(UI.clsrcs||[]).length-1})}
   return out}
 const clMk=x=>({id:uid(),ts:Date.now(),wears:0,wc:0,name:x.name,cat:x.cat,color:x.color||'',ph:x.ph,status:'clean',season:x.season||'All year',occ:[]});
 function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
@@ -8120,7 +8124,7 @@ A.clQuick=async()=>{const fs=UI.clresume||await clFile('image/*',true);UI.clresu
   try{for(const f of fs){if(UI.clcancel)break;fi++;clProg('Photo '+fi+' of '+fs.length+(clGemOK()?' · looking for items…':' · adding…')+(cands.length?' · '+cands.length+' found':''),(fi-1)/fs.length*100);const d=await imgToData(f,1100,.84);if(!d)continue;
     {const d1=await imgToData(f,1200,.8),dh=await imgToData(f,2600,.9);let found=[];try{found=await clDetect(d1||d,dh)}catch(e){}
       if(found.length>=2){multi=true;found.forEach(x=>cands.push(x));continue}
-      let t=null;try{t=clGemOK()?await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d):null}catch(e){}
+      let t=null;try{t=await clTagOne(d)}catch(e){}
       cands.push({name:t&&t.name?String(t.name).slice(0,40):clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d})}
     }}finally{clProgX()}
   if(UI.clcancel){UI.clcancel=false;if(!cands.length){toast('Stopped');return}}
@@ -8475,7 +8479,7 @@ async function clRmBgAI(d){
 /* --- remove a plain background on the phone (no key, works offline) --- */
 async function clRmBg(d){
   const im=await clLoadImg(d);if(!im)throw new Error('Could not open the photo');
-  const k=Math.min(1,1100/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+  const [W,H,up]=clOutSize(im.width,im.height,760,1400),cv=clUpTo(im,0,0,im.width,im.height,W,H),x=cv.getContext('2d',{willReadFrequently:true});
   const id=x.getImageData(0,0,W,H),p=id.data,N=W*H;
   const edge=[];for(let i=0;i<W;i++){edge.push(i,(H-1)*W+i)}for(let j=1;j<H-1;j++){edge.push(j*W,j*W+W-1)}
   const med=c=>{const a=edge.map(e=>p[e*4+c]).sort((u,v)=>u-v);return a[a.length>>1]},br=med(0),bg=med(1),bb=med(2);
@@ -8493,10 +8497,10 @@ async function clRmBg(d){
   for(let i=0;i<N;i++){const a=i*4;let al=1;
     if(isbg[i])al=0;else{const cx=i%W,cy=(i/W)|0;if((cx>0&&isbg[i-1])||(cx<W-1&&isbg[i+1])||(cy>0&&isbg[i-W])||(cy<H-1&&isbg[i+W])){al=Math.max(.15,Math.min(1,(dist(i)-T)/28+.4))}}
     o[a]=p[a]*al+255*(1-al);o[a+1]=p[a+1]*al+255*(1-al);o[a+2]=p[a+2]*al+255*(1-al);o[a+3]=255}
-  x.putImageData(out,0,0);return cv.toDataURL('image/jpeg',.9)}
+  x.putImageData(out,0,0);return clFin(cv,up)}
 /* --- circle an item the scan missed --- */
 {const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);let r=[];if(clGemOK()){try{r=await _d.call(this,d,hi);for(const x of r)await clTrimCrop(x)}catch(e){}}
-  if(r.length<2){try{const l=await clDetectLocal(d,hi);if(l.length>=2){r=l;if(clGemOK())await clNameCands(r)}}catch(e){}}return r};
+  if(r.length<2){try{const l=await clDetectLocal(d,hi);if(l.length>=2){r=l;await clNameAuto(r)}}catch(e){}}return r};
  const _q=A.clQuick;A.clQuick=function(){UI.clsrcs=[];return _q.apply(this,arguments)};
  const _s=A.clSplit;A.clSplit=function(){UI.clsrcs=[];return _s.apply(this,arguments)};
  const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost sm" data-a="clCircle">✎ Circle one I missed</button>'+(c.some(x=>x.gen)?'<button type="button" class="btn ghost sm" data-a="clNameAll">🪷 Name them</button>':'')+'</div>');c.forEach((x,i)=>{if(x.off){const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)cb.checked=false}})}catch(e){}}}
@@ -8529,8 +8533,8 @@ A.clLasOk=async()=>{const cl=LS.circles.slice();if(!cl.length){toast('Circle an 
     clProg('Adding item '+(n+1)+' of '+cl.length,n/cl.length*100);
     const xs=c.p.map(q=>q[0]*im.width),ys=c.p.map(q=>q[1]*im.height);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
     const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
-    const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8)continue;const s=Math.min(1,900/Math.max(sw,sh)),cv=document.createElement('canvas');cv.width=Math.round(sw*s);cv.height=Math.round(sh*s);cv.getContext('2d').drawImage(im,x0,y0,sw,sh,0,0,cv.width,cv.height);
-    const d=cv.toDataURL('image/jpeg',.86);let t=null;if(clGemOK()){for(let r=0;r<3&&!(t&&t.name);r++){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}if(!(t&&t.name))await new Promise(z=>setTimeout(z,1500))}}
+    const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8)continue;const [cw,ch,up]=clOutSize(sw,sh),cv=clUpTo(im,x0,y0,sw,sh,cw,ch);
+    const d=clFin(cv,up);let t=null;if(clGemOK()){for(let r=0;r<3&&!(t&&t.name);r++){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}if(!(t&&t.name))await new Promise(z=>setTimeout(z,1500))}}
     f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d,box:[x0/im.width,y0/im.height,x1/im.width,y1/im.height],si:c.si})}
   clProgX();LS.circles=[];UI.clcancel=false;clFindReview(f.cands,f.replaceId)};
 function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;const cs=(LS.f&&LS.f.cands)||[];e.innerHTML=cs.length?'<div class="lsh">Already selected ('+cs.filter(x=>!x.off).length+')</div><div class="lsr">'+cs.map((x,i)=>'<span class="'+(x.off?'off':'')+'"><img src="'+x.ph+'" alt=""><b>'+(i+1)+'</b></span>').join('')+'</div>':''}
@@ -8547,6 +8551,25 @@ function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;
  const paint=()=>{const e=document.querySelector('#clprog .cpt');if(!e){clearInterval(iv);iv=0;return}const r=eta();e.textContent=tx+(pc!=null?' · '+Math.round(pc)+'%':'')+(r?' · '+r:'')};
  clProg=function(txt,pct){tx=txt;pc=pct;if(!document.getElementById('clprog'))t0=Date.now();_p(txt,pct);paint();if(!iv)iv=setInterval(paint,1000)};
  clProgX=function(){clearInterval(iv);iv=0;try{if(document.getElementById('clprog')&&!UI.clcancel){const k=kind(tx),m=tx.match(/^(?:Photo|Naming|Adding item) \d+ of (\d+)/);if(k){const d=dur();let v=Date.now()-t0;if(m)v=v/Math.max(1,+m[1]);if(v>800){d[k]=(d[k]||[]).concat(v).slice(-6);localStorage.setItem('pg_dur',JSON.stringify(d))}}}}catch(e){}_x()}}
+
+
+/* --- sharper cut-outs (v3.7): smooth resize, soft mask edges, light sharpen --- */
+function clOutSize(sw,sh,mn,mx){mn=mn||760;mx=mx||1200;const L=Math.max(sw,sh),t=L<mn?Math.min(mn,L*3):Math.min(L,mx),k=t/L;return [Math.max(2,Math.round(sw*k)),Math.max(2,Math.round(sh*k)),k]}
+function clUpTo(src,sx,sy,sw,sh,cw,ch){let c=document.createElement('canvas'),w=Math.max(1,Math.round(sw)),h=Math.max(1,Math.round(sh));c.width=w;c.height=h;let x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,sx,sy,sw,sh,0,0,w,h);
+  for(let g=0;g<14&&(w!==cw||h!==ch);g++){const r=cw/w,st=r>1?Math.min(r,1.5):Math.max(r,.5),last=st===r,nw=last?cw:Math.max(1,Math.round(w*st)),nh=last?ch:Math.max(1,Math.round(h*st)),n=document.createElement('canvas');n.width=nw;n.height=nh;const nx=n.getContext('2d',{willReadFrequently:true});nx.imageSmoothingEnabled=true;nx.imageSmoothingQuality='high';nx.drawImage(c,0,0,w,h,0,0,nw,nh);c=n;w=nw;h=nh}
+  return c}
+function clSharpen(cv,amt){const w=cv.width,h=cv.height,x=cv.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,w,h),p=id.data,o=new Uint8ClampedArray(p.length);
+  for(let y=0;y<h;y++){const y0=y?y-1:0,y1=y<h-1?y+1:y;for(let xx=0;xx<w;xx++){const x0=xx?xx-1:0,x1=xx<w-1?xx+1:xx,i=(y*w+xx)*4,a=(y0*w+x0)*4,b=(y0*w+xx)*4,c=(y0*w+x1)*4,d=(y*w+x0)*4,e=(y*w+x1)*4,f=(y1*w+x0)*4,g=(y1*w+xx)*4,hh=(y1*w+x1)*4;
+    for(let k=0;k<3;k++){const m=(p[a+k]+p[b+k]+p[c+k]+p[d+k]+p[i+k]+p[e+k]+p[f+k]+p[g+k]+p[hh+k])/9;o[i+k]=p[i+k]+amt*(p[i+k]-m)}o[i+3]=p[i+3]}}
+  x.putImageData(new ImageData(o,w,h),0,0)}
+function clFin(cv,k){clSharpen(cv,k>1.2?.5:.2);return cv.toDataURL('image/jpeg',.92)}
+/* mask 0/1 -> soft alpha 0..255 (erodes the fringe of thick shapes, keeps thin ones, blurs the stair-steps) */
+function clSoftAlpha(al,w,h){const n=w*h,e=new Uint8Array(n);let a0=0,a1=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!al[i])continue;a0++;if((x>0?al[i-1]:1)&&(x<w-1?al[i+1]:1)&&(y>0?al[i-w]:1)&&(y<h-1?al[i+w]:1)){e[i]=1;a1++}}
+  const m=a1>a0*.8?e:al,t=new Float32Array(n),o=new Uint8Array(n);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let dy=-1;dy<=1;dy++){const yy=Math.min(h-1,Math.max(0,y+dy));for(let dx=-1;dx<=1;dx++){s+=m[yy*w+Math.min(w-1,Math.max(0,x+dx))]}}t[y*w+x]=s/9}
+  for(let i=0;i<n;i++)o[i]=Math.round(t[i]*255);return o}
+function clRamp(cv){const w=cv.width,h=cv.height,x=cv.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,w,h),p=id.data;for(let i=3;i<p.length;i+=4){const a=p[i];p[i]=a<=89?0:a>=178?255:Math.round((a-89)/89*255)}x.putImageData(id,0,0)}
 
 /* --- find items on a plain background without AI --- */
 function clBgMask(im,maxSide){const k=Math.min(1,maxSide/Math.max(im.width,im.height)),W=Math.max(2,Math.round(im.width*k)),H=Math.max(2,Math.round(im.height*k)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);const p=x.getImageData(0,0,W,H).data,N=W*H;
@@ -8582,14 +8605,15 @@ async function clDetectLocal(d,hi){
   const mk=document.createElement('canvas');mk.width=W;mk.height=H;const mx=mk.getContext('2d',{willReadFrequently:true});const dm=mx.createImageData(W,H);
   const mtx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});mtx.canvas.width=W;mtx.canvas.height=H;mtx.drawImage(im,0,0,W,H);const px=mtx.getImageData(0,0,W,H).data;
   comps.slice(0,24).forEach((cp,i)=>{let [x0,y0,x1,y1]=cp.b;const pw=Math.round((x1-x0)*.02)+1,ph=Math.round((y1-y0)*.02)+1;x0=Math.max(0,x0-pw);x1=Math.min(W,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(H,y1+ph);
-    const bw=x1-x0,bh=y1-y0;let sr=0,sg=0,sb=0,sc=0;
-    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const q=(y0+y)*W+x0+x,v=(lab[q]===cp.n&&fg[q])?255:0;const o=(y*bw+x)*4;dm.data[o]=255;dm.data[o+1]=255;dm.data[o+2]=255;dm.data[o+3]=v;if(v&&((x+y)%3===0)){sr+=px[q*4];sg+=px[q*4+1];sb+=px[q*4+2];sc++}}
-    const mc=document.createElement('canvas');mc.width=bw;mc.height=bh;mc.getContext('2d').putImageData(new ImageData(dm.data.slice(0,bw*bh*4),bw,bh),0,0);
-    const sx=x0/W*src.width,sy=y0/H*src.height,sw=bw/W*src.width,sh=bh/H*src.height,k=Math.min(1,900/Math.max(sw,sh)),cw=Math.max(2,Math.round(sw*k)),ch=Math.max(2,Math.round(sh*k));
-    const L=document.createElement('canvas');L.width=cw;L.height=ch;const lx=L.getContext('2d');lx.imageSmoothingQuality='high';lx.drawImage(mc,0,0,cw,ch);lx.globalCompositeOperation='source-in';lx.drawImage(src,sx,sy,sw,sh,0,0,cw,ch);
-    const F=document.createElement('canvas');F.width=cw;F.height=ch;const fx=F.getContext('2d');fx.fillStyle='#fff';fx.fillRect(0,0,cw,ch);fx.drawImage(L,0,0);
+    const bw=x1-x0,bh=y1-y0;let sr=0,sg=0,sb=0,sc=0;const al=new Uint8Array(bw*bh);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const q=(y0+y)*W+x0+x;if(lab[q]===cp.n&&fg[q]){al[y*bw+x]=1;if((x+y)%3===0){sr+=px[q*4];sg+=px[q*4+1];sb+=px[q*4+2];sc++}}}
+    const sm=clSoftAlpha(al,bw,bh),dm2=new ImageData(bw,bh);for(let j=0;j<bw*bh;j++){const o=j*4;dm2.data[o]=255;dm2.data[o+1]=255;dm2.data[o+2]=255;dm2.data[o+3]=sm[j]}
+    const mc=document.createElement('canvas');mc.width=bw;mc.height=bh;mc.getContext('2d').putImageData(dm2,0,0);
+    const sx=x0/W*src.width,sy=y0/H*src.height,sw=bw/W*src.width,sh=bh/H*src.height,[cw,ch,up]=clOutSize(sw,sh);
+    const L=clUpTo(src,sx,sy,sw,sh,cw,ch),lx=L.getContext('2d');lx.globalCompositeOperation='destination-in';lx.imageSmoothingEnabled=true;lx.imageSmoothingQuality='high';lx.drawImage(mc,0,0,cw,ch);clRamp(L);
+    const F=document.createElement('canvas');F.width=cw;F.height=ch;const fx=F.getContext('2d',{willReadFrequently:true});fx.fillStyle='#fff';fx.fillRect(0,0,cw,ch);fx.drawImage(L,0,0);
     const col=sc?clColName(sr/sc,sg/sc,sb/sc):'';
-    out.push({name:(col||'Item')+' item '+(C().items.length+i+1),gen:true,cat,color:col.toLowerCase(),season:'All year',ph:F.toDataURL('image/jpeg',.88),box:[x0/W,y0/H,x1/W,y1/H],si:(UI.clsrcs||[]).length-1})});
+    out.push({name:(col||'Item')+' item '+(C().items.length+i+1),gen:true,cat,color:col.toLowerCase(),season:'All year',ph:clFin(F,up),box:[x0/W,y0/H,x1/W,y1/H],si:(UI.clsrcs||[]).length-1})});
   return out}
 async function clNameCands(cands,idx){const todo=(idx||cands.map((x,i)=>i)).filter(i=>cands[i]&&cands[i].gen);if(!todo.length)return 0;let ok=0,bad=0;UI.clcancel=false;
   for(let n=0;n<todo.length;n++){if(UI.clcancel)break;const x=cands[todo[n]];clProg('Naming '+(n+1)+' of '+todo.length,n/todo.length*100);let t=null;
@@ -8617,15 +8641,15 @@ A.clOlC=()=>{OL.pts=[];olDraw()};
 A.clOlX=()=>{const e=document.getElementById('cllas');if(e)e.remove();document.body.classList.remove('noscroll')};
 A.clOlOk=()=>{const p=OL.pts||[];if(p.length<8){toast('Draw around the item first');return}const im=OL.im,k=OL.k;
   const xs=p.map(q=>q[0]/k),ys=p.map(q=>q[1]/k);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const pw=(x1-x0)*.06,ph=(y1-y0)*.06;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
-  const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8){toast('Draw a bit bigger');return}const s=Math.min(1,1100/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-  x.save();x.beginPath();p.forEach((q,i)=>{const px=(q[0]/k-x0)*s,py=(q[1]/k-y0)*s;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.clip();x.drawImage(im,x0,y0,sw,sh,0,0,c.width,c.height);x.restore();
-  const u=c.toDataURL('image/jpeg',.9),cb=OL_cb;A.clOlX();cb&&cb(u)};
+  const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8){toast('Draw a bit bigger');return}const [cw,ch,up]=clOutSize(sw,sh,760,1400),s=cw/sw,c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true}),Lc=clUpTo(im,x0,y0,sw,sh,cw,ch);x.fillStyle='#fff';x.fillRect(0,0,cw,ch);
+  x.save();x.beginPath();p.forEach((q,i)=>{const px=(q[0]/k-x0)*s,py=(q[1]/k-y0)*s;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.clip();x.drawImage(Lc,0,0);x.restore();
+  const u=clFin(c,up),cb=OL_cb;A.clOlX();cb&&cb(u)};
 
 async function clTrimCrop(x){try{const im=await clLoadImg(x.ph);if(!im)return;const m=clBgMask(im,500),W=m.W,H=m.H;if(m.frac<.12||m.frac>.95)return;
   const cs=new Int32Array(W),rs=new Int32Array(H);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(!m.isbg[y*W+xx]){cs[xx]++;rs[y]++}
   const tc=Math.max(2,H*.015),tr=Math.max(2,W*.015);let x0=0,x1=W-1,y0=0,y1=H-1;while(x0<W-1&&cs[x0]<tc)x0++;while(x1>0&&cs[x1]<tc)x1--;while(y0<H-1&&rs[y0]<tr)y0++;while(y1>0&&rs[y1]<tr)y1--;
   if(x1-x0<W*.2||y1-y0<H*.2)return;const pw=(x1-x0)*.03+1,ph=(y1-y0)*.03+1;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(W-1,x1+pw);y1=Math.min(H-1,y1+ph);
-  if((x1-x0)*(y1-y0)>W*H*.9)return;const sx=x0/W*im.width,sy=y0/H*im.height,sw=(x1-x0)/W*im.width,sh=(y1-y0)/H*im.height,c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);x.ph=c.toDataURL('image/jpeg',.88);
+  if((x1-x0)*(y1-y0)>W*H*.9)return;const sx=x0/W*im.width,sy=y0/H*im.height,sw=(x1-x0)/W*im.width,sh=(y1-y0)/H*im.height,[cw,ch,up]=clOutSize(sw,sh),c=clUpTo(im,sx,sy,sw,sh,cw,ch);x.ph=clFin(c,up);
   if(x.box){const [a,b,cc,dd]=x.box,bw=cc-a,bh=dd-b;x.box=[a+x0/W*bw,b+y0/H*bh,a+x1/W*bw,b+y1/H*bh]}}catch(e){}}
 
 /* ===== v3.1: stay where you were after iOS drops the app; resume an interrupted photo scan ===== */
@@ -8668,20 +8692,23 @@ async function scGet(){try{const d=await SCDB();return await new Promise(res=>{c
 
 /* ===== v3.6: name pieces on the phone (small model, downloaded once, no key, no limit) ===== */
 const NM_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5',NM_MODEL='Xenova/clip-vit-base-patch32';
-const NM_L=[['a dress','dress','dresses'],['a shirt dress','shirt dress','dresses'],['a maxi dress','maxi dress','dresses'],['a jumpsuit','jumpsuit','dresses'],['a t-shirt','t-shirt','tops'],['a blouse','blouse','tops'],['a tank top','tank top','tops'],['a crop top','crop top','tops'],['a bodysuit','bodysuit','tops'],['a long sleeve top','long sleeve top','tops'],['a sweater','sweater','sweaters'],['a cardigan','cardigan','sweaters'],['a hoodie','hoodie','sweaters'],['a jacket','jacket','outerwear'],['a coat','coat','outerwear'],['a blazer','blazer','outerwear'],['jeans','jeans','pants'],['trousers','pants','pants'],['leggings','leggings','pants'],['shorts','shorts','pants'],['a skirt','skirt','pants'],['a mini skirt','mini skirt','pants'],['a pajama set','pajama set','sleepwear'],['a nightgown','nightgown','sleepwear'],['a slip dress','slip dress','sleepwear'],['lingerie','lingerie','sleepwear'],['a sports bra','sports bra','activewear'],['a swimsuit','swimsuit','activewear'],['sneakers','sneakers','shoes'],['boots','boots','shoes'],['knee-high boots','knee-high boots','shoes'],['ankle boots','ankle boots','shoes'],['sandals','sandals','shoes'],['high heels','heels','shoes'],['flat shoes','flats','shoes'],['slide sandals','slides','shoes'],['loafers','loafers','shoes'],['a handbag','handbag','bags'],['a shoulder bag','shoulder bag','bags'],['a backpack','backpack','bags'],['a clutch','clutch','bags'],['a belt','belt','belts'],['a scarf','scarf','belts'],['a hat','hat','hats'],['sunglasses','sunglasses','hats'],['earrings','earrings','jewelry'],['a necklace','necklace','jewelry'],['a bracelet','bracelet','jewelry'],['a ring','ring','jewelry'],['a watch','watch','more'],['socks','socks','more'],['tights','tights','more'],['a hair accessory','hair accessory','more'],['gloves','gloves','more']];
+const NM_L=[['a dress','dress','dresses'],['a shirt dress','shirt dress','dresses'],['a maxi dress','maxi dress','dresses'],['a jumpsuit','jumpsuit','dresses'],['a t-shirt','t-shirt','tops'],['a blouse','blouse','tops'],['a tank top','tank top','tops'],['a crop top','crop top','tops'],['a bodysuit','bodysuit','tops'],['a long sleeve top','long sleeve top','tops'],['a sweater','sweater','sweaters'],['a cardigan','cardigan','sweaters'],['a hoodie','hoodie','sweaters'],['a jacket','jacket','outerwear'],['a coat','coat','outerwear'],['a blazer','blazer','outerwear'],['jeans','jeans','pants'],['trousers','pants','pants'],['leggings','leggings','pants'],['shorts','shorts','pants'],['a skirt','skirt','pants'],['a mini skirt','mini skirt','pants'],['a pajama set','pajama set','sleepwear'],['a nightgown','nightgown','sleepwear'],['a slip dress','slip dress','sleepwear'],['lingerie','lingerie','sleepwear'],['a sports bra','sports bra','activewear'],['a swimsuit','swimsuit','activewear'],['sneakers','sneakers','shoes'],['boots','boots','shoes'],['knee-high boots','knee-high boots','shoes'],['ankle boots','ankle boots','shoes'],['sandals','sandals','shoes'],['high heels','heels','shoes'],['flat shoes','flats','shoes'],['slide sandals','slides','shoes'],['loafers','loafers','shoes'],['a handbag','handbag','bags'],['a shoulder bag','shoulder bag','bags'],['a backpack','backpack','bags'],['a clutch','clutch','bags'],['a belt','belt','belts'],['a scarf','scarf','belts'],['a hat','hat','hats'],['sunglasses','sunglasses','hats'],['earrings','earrings','jewelry'],['a necklace','necklace','jewelry'],['a bracelet','bracelet','jewelry'],['a ring','ring','jewelry'],['a watch','watch','more'],['socks','socks','more'],['tights','tights','more'],['a hair accessory','hair accessory','more'],['gloves','gloves','more'],['a denim skirt','denim skirt','pants'],['a pleated skirt','pleated skirt','pants'],['a maxi skirt','maxi skirt','pants'],['denim shorts','denim shorts','pants'],['wide leg pants','wide leg pants','pants'],['cargo pants','cargo pants','pants'],['sweatpants','sweatpants','pants'],['joggers','joggers','pants'],['biker shorts','biker shorts','activewear'],['a tank top','tank top','tops'],['a camisole','cami','tops'],['a halter top','halter top','tops'],['a tube top','tube top','tops'],['a corset top','corset top','tops'],['a turtleneck','turtleneck','tops'],['a polo shirt','polo shirt','tops'],['a button-up shirt','button-up shirt','tops'],['a graphic tee','graphic tee','tops'],['a sweatshirt','sweatshirt','sweaters'],['a sweater vest','sweater vest','sweaters'],['a denim jacket','denim jacket','outerwear'],['a leather jacket','leather jacket','outerwear'],['a puffer jacket','puffer jacket','outerwear'],['a trench coat','trench coat','outerwear'],['a bomber jacket','bomber jacket','outerwear'],['a vest','vest','outerwear'],['a kimono','kimono','outerwear'],['a romper','romper','dresses'],['a wrap dress','wrap dress','dresses'],['a mini dress','mini dress','dresses'],['a sundress','sundress','dresses'],['a bodycon dress','bodycon dress','dresses'],['a bikini','bikini','activewear'],['a sports bra','sports bra','activewear'],['a bralette','bralette','sleepwear'],['a robe','robe','sleepwear'],['combat boots','combat boots','shoes'],['chelsea boots','chelsea boots','shoes'],['platform shoes','platform shoes','shoes'],['wedge sandals','wedges','shoes'],['mules','mules','shoes'],['slippers','slippers','shoes'],['ballet flats','ballet flats','shoes'],['a tote bag','tote bag','bags'],['a crossbody bag','crossbody bag','bags'],['a belt bag','belt bag','bags'],['a bucket hat','bucket hat','hats'],['a beanie','beanie','hats'],['a baseball cap','baseball cap','hats'],['a headband','headband','hats'],['a scrunchie','scrunchie','more'],['hoop earrings','hoop earrings','jewelry'],['stud earrings','stud earrings','jewelry'],['a chain necklace','chain necklace','jewelry'],['a pendant necklace','pendant necklace','jewelry'],['a bangle','bangle','jewelry'],['a brooch','brooch','jewelry'],['a hair clip','hair clip','more'],['a tie','tie','more'],['a hijab','hijab','hats']].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
 let NM_P=null;
 const nmReady=()=>{try{return localStorage.getItem('pg_nmready')==='1'}catch(e){return false}};
 async function nmLoad(){if(window.clClassifyStub)return window.clClassifyStub;if(NM_P)return NM_P;
   NM_P=(async()=>{const T=await import(NM_URL),files={};try{T.env.useBrowserCache=true}catch(e){}
     const clf=await T.pipeline('zero-shot-image-classification',NM_MODEL,{dtype:'q8',progress_callback:p=>{if(p&&p.status==='progress'&&p.total){files[p.file]={l:p.loaded,t:p.total};let l=0,t=0;for(const k in files){l+=files[k].l;t+=files[k].t}clProg('Downloading naming model',t?l/t*100:null)}}});
     try{localStorage.setItem('pg_nmready','1')}catch(e){}
-    return async(img)=>{const r=await clf(img,NM_L.map(x=>x[0]),{hypothesis_template:'a product photo of {}'});return r}})();
+    return async(img)=>{const labs=NM_L.map(x=>x[0]),T=['a product photo of {}','a photo of {}, a piece of clothing'],sc={};for(const t of T){const r=await clf(img,labs,{hypothesis_template:t});(Array.isArray(r)?r:[]).forEach(z=>{sc[z.label]=(sc[z.label]||0)+z.score/T.length})}return Object.keys(sc).map(k=>({label:k,score:sc[k]})).sort((a,b)=>b.score-a.score)}})();
   NM_P.catch(()=>{NM_P=null});return NM_P}
 async function clNameLocal(cands,idx){const todo=(idx||cands.map((x,i)=>i)).filter(i=>cands[i]&&cands[i].gen);if(!todo.length)return 0;
   UI.clcancel=false;clProg('Downloading naming model',null);let f;try{f=await nmLoad()}catch(e){clProgX();throw e}
   let ok=0;for(let n=0;n<todo.length;n++){if(UI.clcancel)break;const x=cands[todo[n]];clProg('Naming '+(n+1)+' of '+todo.length,n/todo.length*100);
     try{const r=await f(x.ph),top=(Array.isArray(r)?r:[])[0];const row=top&&NM_L.find(z=>z[0]===top.label);
-      if(row){const col=x.color?x.color.charAt(0).toUpperCase()+x.color.slice(1)+' ':'';x.name=(col+row[1]).slice(0,40);x.cat=row[2];x.gen=false;ok++}}catch(e){}}
+      if(row){const col=x.color?x.color.charAt(0).toUpperCase()+x.color.slice(1)+' ':'';let nm=row[1],cat=row[2];
+        if(top.score<.2){const cs={};r.forEach(t=>{const w=NM_L.find(z=>z[0]===t.label);if(w)cs[w[2]]=(cs[w[2]]||0)+t.score});cat=Object.keys(cs).sort((u,v)=>cs[v]-cs[u])[0]||cat;nm=({dresses:'dress',tops:'top',pants:'bottoms',outerwear:'jacket',sweaters:'sweater',shoes:'shoes',sleepwear:'sleepwear',activewear:'activewear',bags:'bag',belts:'accessory',jewelry:'jewelry',hats:'accessory',more:'item'})[cat]||'item'}
+        x.name=(col+nm).slice(0,40);x.cat=cat;x.gen=false;ok++;
+        x.alts=[x.name].concat(r.slice(0,4).map(t=>{const w=NM_L.find(z=>z[0]===t.label);return w?(col+w[1]).slice(0,40):''})).filter((a,i,ar)=>a&&ar.indexOf(a)===i).slice(0,3)}}catch(e){}}
   clProgX();return ok}
 A.clNameLocal=async()=>{const f=UI.clfind;if(!f)return;
   f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked;const ni=document.querySelector('#sheet input[name="n'+i+'"]');if(ni&&ni.value.trim()&&ni.value.trim()!==x.name){x.name=ni.value.trim().slice(0,40);x.gen=false}});
@@ -8692,6 +8719,36 @@ A.clNameLocal=async()=>{const f=UI.clfind;if(!f)return;
 /* button on the review screen, and automatic naming once the model is on the phone */
 {const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const row=document.querySelector('#sheet [data-a=clCircle]');if(row&&c.some(x=>x.gen)&&!document.querySelector('#sheet [data-a=clNameLocal]'))row.parentNode.insertAdjacentHTML('beforeend','<button type="button" class="btn ghost sm" data-a="clNameLocal">Name on phone</button>')}catch(e){}};
  const _d=clDetect;clDetect=async function(d,hi){const r=await _d.apply(this,arguments);try{if(r.some(x=>x.gen)&&nmReady()){await clNameLocal(r)}}catch(e){}return r}}
+
+/* v3.7: name items with a vision model on your Cloudflare worker, then Google, then the on-phone model. Name chips under each item. */
+const CFN={bad:0,err:''};
+async function cfSmall(d){const im=await clLoadImg(d);if(!im)return '';let L=384;for(let t=0;t<5;t++){const k=Math.min(1,L/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(im.width*k));c.height=Math.max(2,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.72);if(u.length<56000)return u;L=Math.round(L*.8)}return ''}
+async function cfTag(d){if(CFN.bad>=2)return null;const img=window.cfStub?'x':await cfSmall(d);if(!img)return null;let r;
+  try{r=window.cfStub?await window.cfStub(d):await ntPost('/vision',{id:ntId(),img})}catch(e){CFN.bad=e&&e.message==='nourl'?9:CFN.bad+1;CFN.err=e&&e.message==='nourl'?'nourl':'net';return null}
+  if(!r||r.err){CFN.err=(r&&r.err)||'net';CFN.bad=(r&&(r.err==='noai'||r.err==='quota'||r.err==='limit'))?9:CFN.bad+1;return null}
+  CFN.bad=0;CFN.err='';return r}
+function cfApply(x,r){if(!r||!r.name)return false;x.name=String(r.name).slice(0,40);if(r.cat&&CL_CATS.some(z=>z[0]===r.cat))x.cat=r.cat;if(r.color)x.color=String(r.color).slice(0,20);x.alts=[x.name].concat((r.alts||[]).map(a=>String(a).slice(0,40))).filter((a,i,ar)=>a&&ar.indexOf(a)===i).slice(0,3);x.gen=false;return true}
+async function clNameCF(cands){const todo=cands.map((x,i)=>i).filter(i=>cands[i]&&cands[i].gen);if(!todo.length||CFN.bad>=2)return 0;let ok=0;UI.clcancel=false;
+  for(let n=0;n<todo.length;n++){if(UI.clcancel||CFN.bad>=2)break;clProg('Naming '+(n+1)+' of '+todo.length,n/todo.length*100);const r=await cfTag(cands[todo[n]].ph);if(cfApply(cands[todo[n]],r))ok++}
+  clProgX();return ok}
+/* the chain used everywhere: Cloudflare, then Google, then the on-phone model if it is already downloaded */
+async function clNameAuto(cands){let ok=0;const left=()=>cands.some(x=>x.gen);
+  try{ok+=await clNameCF(cands)}catch(e){clProgX()}
+  if(left()&&clGemOK()){try{ok+=await clNameCands(cands)||0}catch(e){clProgX()}}
+  if(left()&&nmReady()){try{ok+=await clNameLocal(cands)||0}catch(e){clProgX()}}
+  return ok}
+const cfWhy=()=>CFN.err==='noai'?'Add the Workers AI binding named AI in Cloudflare to name items':CFN.err==='quota'||CFN.err==='limit'?'Cloudflare naming limit reached for today':'';
+A.clNameAll=async()=>{const f=UI.clfind;if(!f)return;CFN.bad=0;f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked;const ni=document.querySelector('#sheet input[name="n'+i+'"]');if(ni&&ni.value.trim()&&ni.value.trim()!==x.name){x.name=ni.value.trim().slice(0,40);x.gen=false}});
+  closeSheet();const ok=await clNameAuto(f.cands);
+  if(!ok&&f.cands.some(x=>x.gen))toast(cfWhy()||(clGemOK()?'Could not name them right now. Try Name on phone':'Could not name them. Try Name on phone'));
+  clFindReview(f.cands,f.replaceId)};
+/* chips with the top guesses under each name */
+{const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{c.forEach((x,i)=>{if(!x.alts||x.alts.length<2)return;const inp=document.querySelector('#sheet input[name="n'+i+'"]');if(!inp||inp.parentNode.querySelector('.alts'))return;
+  inp.insertAdjacentHTML('afterend','<div class="alts">'+x.alts.slice(0,3).map(a=>'<button type="button" class="altc'+(a===x.name?' on':'')+'" data-a="clAlt" data-i="'+i+'" data-v="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div>')})}catch(e){}}}
+A.clAlt=el=>{const i=+el.dataset.i,inp=document.querySelector('#sheet input[name="n'+i+'"]');if(!inp)return;inp.value=el.dataset.v;el.parentNode.querySelectorAll('.altc').forEach(b=>b.classList.toggle('on',b===el))};
+/* one photo added on its own: name it too */
+async function clTagOne(d){let t=null;try{const r=await cfTag(d);if(r&&r.name)t={name:r.name,cat:r.cat,color:r.color,alts:[r.name].concat(r.alts||[])}}catch(e){}
+  if(!t&&clGemOK()){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}}return t}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
