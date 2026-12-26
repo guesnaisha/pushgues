@@ -1060,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.5.1';
+const APP_VER='3.6.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8535,17 +8535,18 @@ A.clLasOk=async()=>{const cl=LS.circles.slice();if(!cl.length){toast('Circle an 
   clProgX();LS.circles=[];UI.clcancel=false;clFindReview(f.cands,f.replaceId)};
 function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;const cs=(LS.f&&LS.f.cands)||[];e.innerHTML=cs.length?'<div class="lsh">Already selected ('+cs.filter(x=>!x.off).length+')</div><div class="lsr">'+cs.map((x,i)=>'<span class="'+(x.off?'off':'')+'"><img src="'+x.ph+'" alt=""><b>'+(i+1)+'</b></span>').join('')+'</div>':''}
 {const _p=clProg,_x=clProgX;let t0=0,iv=0,tx='',pc=null;
- const DEF={scan:30000,bg:2500,name:5000,split:25000,misc:15000};
- const kind=t=>/^Photo \d+ of/.test(t)?'scan':/^Removing background/.test(t)?'bg':/^(Naming|Adding item)/.test(t)?'name':/^Looking for items/.test(t)?'split':/^Stopping/.test(t)?'':'misc';
+ const DEF={scan:30000,bg:2500,name:4000,dl:30000,split:25000,misc:15000};
+ const kind=t=>/^Photo \d+ of/.test(t)?'scan':/^Removing background/.test(t)?'bg':/^(Naming|Adding item)/.test(t)?'name':/^Looking for items/.test(t)?'split':/^Downloading/.test(t)?'dl':/^Stopping/.test(t)?'':'misc';
  const dur=()=>{try{return JSON.parse(localStorage.getItem('pg_dur')||'{}')}catch(e){return {}}};
  const avg=k=>{const a=dur()[k];return a&&a.length?a.reduce((s,v)=>s+v,0)/a.length:DEF[k]};
  const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));if(s<8)return 'a few sec left';if(s<60)return 'about '+Math.round(s/5)*5+' sec left';const m=Math.round(s/60);return 'about '+m+' min left'};
- const eta=()=>{const k=kind(tx),el=Date.now()-t0;if(!k)return '';const m=tx.match(/^Photo (\d+) of (\d+)/);
-  if(m){const idx=+m[1],N=+m[2],done=idx-1,per=done>=1?el/done:avg('scan');return fmt(Math.max(4000,per*N-el))}
+ const eta=()=>{const k=kind(tx),el=Date.now()-t0;if(!k)return '';const m=tx.match(/^(?:Photo|Naming|Adding item) (\d+) of (\d+)/);
+  if(m){const idx=+m[1],N=+m[2],done=idx-1,per=done>=1?el/done:avg(k);return fmt(Math.max(3000,per*N-el))}
+  if(pc!=null&&pc>5)return fmt(el*(100-pc)/pc);
   const rest=avg(k)-el;return rest<2500?'almost done':fmt(rest)};
  const paint=()=>{const e=document.querySelector('#clprog .cpt');if(!e){clearInterval(iv);iv=0;return}const r=eta();e.textContent=tx+(pc!=null?' · '+Math.round(pc)+'%':'')+(r?' · '+r:'')};
  clProg=function(txt,pct){tx=txt;pc=pct;if(!document.getElementById('clprog'))t0=Date.now();_p(txt,pct);paint();if(!iv)iv=setInterval(paint,1000)};
- clProgX=function(){clearInterval(iv);iv=0;try{if(document.getElementById('clprog')&&!UI.clcancel){const k=kind(tx),m=tx.match(/^Photo \d+ of (\d+)/);if(k){const d=dur();let v=Date.now()-t0;if(m)v=v/Math.max(1,+m[1]);if(v>800){d[k]=(d[k]||[]).concat(v).slice(-6);localStorage.setItem('pg_dur',JSON.stringify(d))}}}}catch(e){}_x()}}
+ clProgX=function(){clearInterval(iv);iv=0;try{if(document.getElementById('clprog')&&!UI.clcancel){const k=kind(tx),m=tx.match(/^(?:Photo|Naming|Adding item) \d+ of (\d+)/);if(k){const d=dur();let v=Date.now()-t0;if(m)v=v/Math.max(1,+m[1]);if(v>800){d[k]=(d[k]||[]).concat(v).slice(-6);localStorage.setItem('pg_dur',JSON.stringify(d))}}}}catch(e){}_x()}}
 
 /* --- find items on a plain background without AI --- */
 function clBgMask(im,maxSide){const k=Math.min(1,maxSide/Math.max(im.width,im.height)),W=Math.max(2,Math.round(im.width*k)),H=Math.max(2,Math.round(im.height*k)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);const p=x.getImageData(0,0,W,H).data,N=W*H;
@@ -8664,6 +8665,33 @@ async function scGet(){try{const d=await SCDB();return await new Promise(res=>{c
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
  window.addEventListener('click',e=>{if(window.__dsk&&Date.now()-window.__dsk<450){e.stopPropagation();e.preventDefault()}},true);
 })();
+
+/* ===== v3.6: name pieces on the phone (small model, downloaded once, no key, no limit) ===== */
+const NM_URL='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5',NM_MODEL='Xenova/clip-vit-base-patch32';
+const NM_L=[['a dress','dress','dresses'],['a shirt dress','shirt dress','dresses'],['a maxi dress','maxi dress','dresses'],['a jumpsuit','jumpsuit','dresses'],['a t-shirt','t-shirt','tops'],['a blouse','blouse','tops'],['a tank top','tank top','tops'],['a crop top','crop top','tops'],['a bodysuit','bodysuit','tops'],['a long sleeve top','long sleeve top','tops'],['a sweater','sweater','sweaters'],['a cardigan','cardigan','sweaters'],['a hoodie','hoodie','sweaters'],['a jacket','jacket','outerwear'],['a coat','coat','outerwear'],['a blazer','blazer','outerwear'],['jeans','jeans','pants'],['trousers','pants','pants'],['leggings','leggings','pants'],['shorts','shorts','pants'],['a skirt','skirt','pants'],['a mini skirt','mini skirt','pants'],['a pajama set','pajama set','sleepwear'],['a nightgown','nightgown','sleepwear'],['a slip dress','slip dress','sleepwear'],['lingerie','lingerie','sleepwear'],['a sports bra','sports bra','activewear'],['a swimsuit','swimsuit','activewear'],['sneakers','sneakers','shoes'],['boots','boots','shoes'],['knee-high boots','knee-high boots','shoes'],['ankle boots','ankle boots','shoes'],['sandals','sandals','shoes'],['high heels','heels','shoes'],['flat shoes','flats','shoes'],['slide sandals','slides','shoes'],['loafers','loafers','shoes'],['a handbag','handbag','bags'],['a shoulder bag','shoulder bag','bags'],['a backpack','backpack','bags'],['a clutch','clutch','bags'],['a belt','belt','belts'],['a scarf','scarf','belts'],['a hat','hat','hats'],['sunglasses','sunglasses','hats'],['earrings','earrings','jewelry'],['a necklace','necklace','jewelry'],['a bracelet','bracelet','jewelry'],['a ring','ring','jewelry'],['a watch','watch','more'],['socks','socks','more'],['tights','tights','more'],['a hair accessory','hair accessory','more'],['gloves','gloves','more']];
+let NM_P=null;
+const nmReady=()=>{try{return localStorage.getItem('pg_nmready')==='1'}catch(e){return false}};
+async function nmLoad(){if(window.clClassifyStub)return window.clClassifyStub;if(NM_P)return NM_P;
+  NM_P=(async()=>{const T=await import(NM_URL),files={};try{T.env.useBrowserCache=true}catch(e){}
+    const clf=await T.pipeline('zero-shot-image-classification',NM_MODEL,{dtype:'q8',progress_callback:p=>{if(p&&p.status==='progress'&&p.total){files[p.file]={l:p.loaded,t:p.total};let l=0,t=0;for(const k in files){l+=files[k].l;t+=files[k].t}clProg('Downloading naming model',t?l/t*100:null)}}});
+    try{localStorage.setItem('pg_nmready','1')}catch(e){}
+    return async(img)=>{const r=await clf(img,NM_L.map(x=>x[0]),{hypothesis_template:'a product photo of {}'});return r}})();
+  NM_P.catch(()=>{NM_P=null});return NM_P}
+async function clNameLocal(cands,idx){const todo=(idx||cands.map((x,i)=>i)).filter(i=>cands[i]&&cands[i].gen);if(!todo.length)return 0;
+  UI.clcancel=false;clProg('Downloading naming model',null);let f;try{f=await nmLoad()}catch(e){clProgX();throw e}
+  let ok=0;for(let n=0;n<todo.length;n++){if(UI.clcancel)break;const x=cands[todo[n]];clProg('Naming '+(n+1)+' of '+todo.length,n/todo.length*100);
+    try{const r=await f(x.ph),top=(Array.isArray(r)?r:[])[0];const row=top&&NM_L.find(z=>z[0]===top.label);
+      if(row){const col=x.color?x.color.charAt(0).toUpperCase()+x.color.slice(1)+' ':'';x.name=(col+row[1]).slice(0,40);x.cat=row[2];x.gen=false;ok++}}catch(e){}}
+  clProgX();return ok}
+A.clNameLocal=async()=>{const f=UI.clfind;if(!f)return;
+  f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked;const ni=document.querySelector('#sheet input[name="n'+i+'"]');if(ni&&ni.value.trim()&&ni.value.trim()!==x.name){x.name=ni.value.trim().slice(0,40);x.gen=false}});
+  if(!nmReady()&&!window.clClassifyStub&&!await dlg('Download the naming model? About 40 MB, one time. After that it names pieces on your phone with no internet, no key and no limit.',{ok:'Download'}))return;
+  closeSheet();let ok=0,er='';try{ok=await clNameLocal(f.cands)}catch(e){er=e&&e.message||'error'}
+  if(er)toast('Could not load the naming model: '+er.slice(0,80));else if(!ok&&f.cands.some(x=>x.gen))toast('Could not name them');
+  clFindReview(f.cands,f.replaceId)};
+/* button on the review screen, and automatic naming once the model is on the phone */
+{const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const row=document.querySelector('#sheet [data-a=clCircle]');if(row&&c.some(x=>x.gen)&&!document.querySelector('#sheet [data-a=clNameLocal]'))row.parentNode.insertAdjacentHTML('beforeend','<button type="button" class="btn ghost sm" data-a="clNameLocal">Name on phone</button>')}catch(e){}};
+ const _d=clDetect;clDetect=async function(d,hi){const r=await _d.apply(this,arguments);try{if(r.some(x=>x.gen)&&nmReady()){await clNameLocal(r)}}catch(e){}return r}}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
