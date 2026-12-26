@@ -1060,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.3.1';
+const APP_VER='3.4.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8542,6 +8542,24 @@ async function scGet(){try{const d=await SCDB();return await new Promise(res=>{c
   setTimeout(async()=>{if(!(typeof clGemOK==='function'&&clGemOK())){scDel();return}
     const ok=await dlg('Continue your photo scan?',{ok:'Continue ('+j.files.length+' photo'+(j.files.length===1?'':'s')+')'});
     if(!ok){scDel();return}UI.clresume=j.files;A.clQuick()},2500)},300)})();
+
+/* ===== v3.4: slide a finger across closet pieces to select many (Select mode) ===== */
+(function(){
+ let st=null;
+ const tileAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest('[data-a=clMsT]'):null};
+ const setSel=(t,on)=>{const id=t.dataset.id,a=UI.cldel=UI.cldel||[],i=a.indexOf(id);if(on&&i<0)a.push(id);if(!on&&i>=0)a.splice(i,1);t.classList.toggle('msel',on);UI.clmconf=0;const b=document.querySelector('.cl-bottom b');if(b)b.textContent=a.length+' selected'};
+ const begin=()=>{if(!st||st.on)return;st.on=true;st.mode=!(UI.cldel||[]).includes(st.id);setSel(st.t,st.mode);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+ document.addEventListener('touchstart',e=>{if(!UI.clmulti||e.touches.length!==1){st=null;return}const t=e.target.closest&&e.target.closest('[data-a=clMsT]');if(!t){st=null;return}
+  const p=e.touches[0];st={t,id:t.dataset.id,x:p.clientX,y:p.clientY,on:false,seen:new Set([t.dataset.id])};st.tm=setTimeout(begin,260)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!st)return;const p=e.touches[0];
+  if(!st.on){const dx=p.clientX-st.x,dy=p.clientY-st.y;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){clearTimeout(st.tm);begin()}else if(Math.hypot(dx,dy)>10){clearTimeout(st.tm);st=null;return}else return}
+  if(e.cancelable)e.preventDefault();
+  const t=tileAt(p.clientX,p.clientY);if(t&&!st.seen.has(t.dataset.id)){st.seen.add(t.dataset.id);setSel(t,st.mode)}
+  const h=innerHeight;if(p.clientY>h-140)scrollBy(0,10);else if(p.clientY<160)scrollBy(0,-10)},{passive:false});
+ const end=()=>{if(!st)return;clearTimeout(st.tm);if(st.on){window.__dsk=Date.now();const keep=scrollY;render();scrollTo(0,keep)}st=null};
+ document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+ window.addEventListener('click',e=>{if(window.__dsk&&Date.now()-window.__dsk<450){e.stopPropagation();e.preventDefault()}},true);
+})();
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
