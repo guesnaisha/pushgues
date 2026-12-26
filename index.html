@@ -1009,6 +1009,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 #cllas .lth{display:flex;gap:6px;overflow-x:auto;max-width:100%}#cllas .lth img{height:52px;border-radius:8px;border:2px solid transparent;opacity:.6}#cllas .lth img.on{border-color:var(--acc);opacity:1}
 #cllas .lb{display:flex;gap:8px;width:100%}#cllas .lb .btn{flex:1}
 #cllas .lsel{width:100%}#cllas .lsh{font-size:12px;color:var(--mut);margin-bottom:4px}#cllas .lsr{display:flex;gap:6px;overflow-x:auto}#cllas .lsr span{position:relative;flex:none}#cllas .lsr img{height:44px;width:44px;object-fit:cover;border-radius:8px;border:2px solid var(--acc);display:block}#cllas .lsr .off img{opacity:.35;border-color:transparent}#cllas .lsr b{position:absolute;left:0;top:0;background:var(--acc);color:#0d0d0c;font-size:11px;line-height:14px;padding:0 4px;border-radius:6px 0 6px 0}
+#cllas .lb .btn{padding-left:6px;padding-right:6px;white-space:nowrap}#cllas .lb #clLasB{flex:1.8}
 </style>
 </head>
 <body>
@@ -1059,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.2.0';
+const APP_VER='3.3.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8468,38 +8469,52 @@ async function clRmBg(d){
  const _q=A.clQuick;A.clQuick=function(){UI.clsrcs=[];return _q.apply(this,arguments)};
  const _s=A.clSplit;A.clSplit=function(){UI.clsrcs=[];return _s.apply(this,arguments)};
  const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<button type="button" class="btn ghost sm" style="margin-top:10px" data-a="clCircle">＋ Circle one I missed</button>');c.forEach((x,i)=>{if(x.off){const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)cb.checked=false}})}catch(e){}}}
-const LS={};
-A.clCircle=()=>{if(!(UI.clsrcs||[]).length)return;LS.f=UI.clfind;LS.i=0;LS.f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked});closeSheet();lasOpen()};
+const LS={circles:[]};
+A.clCircle=()=>{if(!(UI.clsrcs||[]).length)return;LS.f=UI.clfind;LS.i=0;LS.circles=[];LS.f.cands.forEach((x,i)=>{const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)x.off=!cb.checked});closeSheet();lasOpen()};
 function lasOpen(){let e=document.getElementById('cllas');if(e)e.remove();e=document.createElement('div');e.id='cllas';
   const n=UI.clsrcs.length;
-  e.innerHTML='<div class="lt">Draw a circle around the item</div>'+(n>1?'<div class="lth">'+UI.clsrcs.map((s,i)=>'<img src="'+s+'" data-a="clLasI" data-i="'+i+'" alt="">').join('')+'</div>':'')+'<div class="lsel"></div><div class="lw"><canvas></canvas></div><div class="lb"><button type="button" class="btn ghost" data-a="clLasX">Cancel</button><button type="button" class="btn ghost" data-a="clLasC">Clear</button><button type="button" class="btn" data-a="clLasOk">Add item</button></div>';
+  e.innerHTML='<div class="lt">Circle each item you want to add</div>'+(n>1?'<div class="lth">'+UI.clsrcs.map((s,i)=>'<img src="'+s+'" data-a="clLasI" data-i="'+i+'" alt="">').join('')+'</div>':'')+'<div class="lsel"></div><div class="lw"><canvas></canvas></div><div class="lb"><button type="button" class="btn ghost" data-a="clLasX">Cancel</button><button type="button" class="btn ghost" data-a="clLasU">Undo</button><button type="button" class="btn ghost" data-a="clLasC">Clear</button><button type="button" class="btn" id="clLasB" data-a="clLasOk">Add item</button></div>';
   document.body.appendChild(e);document.body.classList.add('noscroll');lasLoad(0)}
+function lasBtn(){const b=document.getElementById('clLasB');if(b){const n=LS.circles.length;b.textContent=n?'Add '+n+' item'+(n===1?'':'s'):'Add item'}}
 async function lasLoad(i){LS.i=i;LS.pts=[];const e=document.getElementById('cllas');if(!e)return;e.querySelectorAll('.lth img').forEach((x,j)=>x.classList.toggle('on',j===i));
-  const im=await clLoadImg(UI.clsrcs[i]);if(!im)return;LS.im=im;const cv=e.querySelector('canvas'),aw=innerWidth-24,ah=innerHeight-(UI.clsrcs.length>1?330:270),k=Math.min(aw/im.width,ah/im.height);LS.k=k;lasStrip();cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);lasDraw();
+  const im=await clLoadImg(UI.clsrcs[i]);if(!im)return;LS.im=im;const cv=e.querySelector('canvas'),aw=innerWidth-24,ah=innerHeight-(UI.clsrcs.length>1?330:270),k=Math.min(aw/im.width,ah/im.height);LS.k=k;lasStrip();cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);lasDraw();lasBtn();
   if(!cv._on){cv._on=1;let dn=false;const pt=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
     cv.addEventListener('pointerdown',ev=>{dn=true;LS.pts=[pt(ev)];try{cv.setPointerCapture(ev.pointerId)}catch(x){}ev.preventDefault()});
     cv.addEventListener('pointermove',ev=>{if(!dn)return;LS.pts.push(pt(ev));lasDraw();ev.preventDefault()});
-    const up=()=>{dn=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}}
-function lasDraw(){const cv=document.querySelector('#cllas canvas');if(!cv||!LS.im)return;const x=cv.getContext('2d');x.drawImage(LS.im,0,0,cv.width,cv.height);const cs=(LS.f&&LS.f.cands)||[];cs.forEach((q,j)=>{if(q.box&&q.si===LS.i&&!q.off){x.lineWidth=2;x.strokeStyle='#4cb98c';const bx=q.box[0]*cv.width,by=q.box[1]*cv.height,bw=(q.box[2]-q.box[0])*cv.width,bh=(q.box[3]-q.box[1])*cv.height;x.strokeRect(bx,by,bw,bh);x.fillStyle='#4cb98c';x.fillRect(bx,by,20,18);x.fillStyle='#0d0d0c';x.font='bold 12px sans-serif';x.fillText(String(j+1),bx+5,by+13)}});
-  const p=LS.pts||[];if(p.length>1){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle='rgba(76,185,140,.22)';x.fill();x.lineWidth=3;x.strokeStyle='#4cb98c';x.lineJoin='round';x.stroke()}}
+    const up=()=>{if(!dn)return;dn=false;const p=LS.pts||[];LS.pts=[];if(p.length>=8){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);if(Math.max(...xs)-Math.min(...xs)>12&&Math.max(...ys)-Math.min(...ys)>12)LS.circles.push({si:LS.i,p:p.map(q=>[q[0]/cv.width,q[1]/cv.height])})}lasDraw();lasBtn()};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}}
+function lasPath(x,p,W,H,fill){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0]*W,q[1]*H):x.moveTo(q[0]*W,q[1]*H));x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=3;x.strokeStyle='#4cb98c';x.lineJoin='round';x.stroke()}
+function lasDraw(){const cv=document.querySelector('#cllas canvas');if(!cv||!LS.im)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.drawImage(LS.im,0,0,W,H);const cs=(LS.f&&LS.f.cands)||[];cs.forEach((q,j)=>{if(q.box&&q.si===LS.i&&!q.off){x.lineWidth=2;x.strokeStyle='#4cb98c';const bx=q.box[0]*W,by=q.box[1]*H,bw=(q.box[2]-q.box[0])*W,bh=(q.box[3]-q.box[1])*H;x.strokeRect(bx,by,bw,bh);x.fillStyle='#4cb98c';x.fillRect(bx,by,20,18);x.fillStyle='#0d0d0c';x.font='bold 12px sans-serif';x.fillText(String(j+1),bx+5,by+13)}});
+  const base=cs.length;LS.circles.forEach((c,j)=>{if(c.si!==LS.i)return;lasPath(x,c.p,W,H,'rgba(76,185,140,.22)');const xs=c.p.map(q=>q[0]*W),ys=c.p.map(q=>q[1]*H),bx=Math.min(...xs),by=Math.min(...ys);x.fillStyle='#4cb98c';x.fillRect(bx,by,20,18);x.fillStyle='#0d0d0c';x.font='bold 12px sans-serif';x.fillText(String(base+j+1),bx+5,by+13)});
+  const p=LS.pts||[];if(p.length>1)lasPath(x,p.map(q=>[q[0]/W,q[1]/H]),W,H,'rgba(76,185,140,.22)')}
 A.clLasI=el=>lasLoad(+el.dataset.i);
-A.clLasC=()=>{LS.pts=[];lasDraw()};
+A.clLasC=()=>{LS.circles=[];LS.pts=[];lasDraw();lasBtn()};
+A.clLasU=()=>{LS.circles.pop();LS.pts=[];lasDraw();lasBtn()};
 function lasClose(){const e=document.getElementById('cllas');if(e)e.remove();document.body.classList.remove('noscroll')}
-A.clLasX=()=>{lasClose();if(LS.f)clFindReview(LS.f.cands,LS.f.replaceId)};
-A.clLasOk=async()=>{const p=LS.pts||[];if(p.length<8){toast('Draw a circle around the item first');return}
-  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),k=LS.k,im=LS.im;let x0=Math.min(...xs)/k,x1=Math.max(...xs)/k,y0=Math.min(...ys)/k,y1=Math.max(...ys)/k;
-  if(x1-x0<20||y1-y0<20){toast('Circle a bit bigger');return}
-  const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
-  const sw=x1-x0,sh=y1-y0,s=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);c.getContext('2d').drawImage(im,x0,y0,sw,sh,0,0,c.width,c.height);
-  const bxf=[x0/im.width,y0/im.height,x1/im.width,y1/im.height],d=c.toDataURL('image/jpeg',.86),cat=UI.clcat||'tops';let t=null;lasClose();
-  if(clGemOK()){UI.clcancel=false;clProg('Naming the item…',null);try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}clProgX()}
-  const f=LS.f;f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d,box:bxf,si:LS.i});
-  clFindReview(f.cands,f.replaceId)};
+A.clLasX=()=>{lasClose();LS.circles=[];if(LS.f)clFindReview(LS.f.cands,LS.f.replaceId)};
+A.clLasOk=async()=>{const cl=LS.circles.slice();if(!cl.length){toast('Circle an item first');return}
+  const f=LS.f,cat=UI.clcat||'tops',imgs={};lasClose();UI.clcancel=false;
+  for(let n=0;n<cl.length;n++){if(UI.clcancel)break;const c=cl[n];if(!imgs[c.si])imgs[c.si]=await clLoadImg(UI.clsrcs[c.si]);const im=imgs[c.si];if(!im)continue;
+    clProg('Adding item '+(n+1)+' of '+cl.length,n/cl.length*100);
+    const xs=c.p.map(q=>q[0]*im.width),ys=c.p.map(q=>q[1]*im.height);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
+    const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8)continue;const s=Math.min(1,900/Math.max(sw,sh)),cv=document.createElement('canvas');cv.width=Math.round(sw*s);cv.height=Math.round(sh*s);cv.getContext('2d').drawImage(im,x0,y0,sw,sh,0,0,cv.width,cv.height);
+    const d=cv.toDataURL('image/jpeg',.86);let t=null;if(clGemOK()){try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}}
+    f.cands.push({name:t&&t.name?String(t.name).slice(0,40):'Item '+(C().items.length+f.cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d,box:[x0/im.width,y0/im.height,x1/im.width,y1/im.height],si:c.si})}
+  clProgX();LS.circles=[];UI.clcancel=false;clFindReview(f.cands,f.replaceId)};
 function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;const cs=(LS.f&&LS.f.cands)||[];e.innerHTML=cs.length?'<div class="lsh">Already selected ('+cs.filter(x=>!x.off).length+')</div><div class="lsr">'+cs.map((x,i)=>'<span class="'+(x.off?'off':'')+'"><img src="'+x.ph+'" alt=""><b>'+(i+1)+'</b></span>').join('')+'</div>':''}
 {const _p=clProg,_x=clProgX;let t0=0,iv=0,tx='',pc=null;
- const paint=()=>{const e=document.querySelector('#clprog .cpt');if(!e){clearInterval(iv);iv=0;return}e.textContent=tx+(pc!=null?' · '+Math.round(pc)+'%':'')+' · '+Math.round((Date.now()-t0)/1000)+'s'};
+ const DEF={scan:30000,bg:15000,name:5000,split:25000,misc:15000};
+ const kind=t=>/^Photo \d+ of/.test(t)?'scan':/^Removing background/.test(t)?'bg':/^(Naming|Adding item)/.test(t)?'name':/^Looking for items/.test(t)?'split':/^Stopping/.test(t)?'':'misc';
+ const dur=()=>{try{return JSON.parse(localStorage.getItem('pg_dur')||'{}')}catch(e){return {}}};
+ const avg=k=>{const a=dur()[k];return a&&a.length?a.reduce((s,v)=>s+v,0)/a.length:DEF[k]};
+ const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));if(s<8)return 'a few sec left';if(s<60)return 'about '+Math.round(s/5)*5+' sec left';const m=Math.round(s/60);return 'about '+m+' min left'};
+ const eta=()=>{const k=kind(tx),el=Date.now()-t0;if(!k)return '';const m=tx.match(/^Photo (\d+) of (\d+)/);
+  if(m){const idx=+m[1],N=+m[2],done=idx-1,per=done>=1?el/done:avg('scan');return fmt(Math.max(4000,per*N-el))}
+  const rest=avg(k)-el;return rest<2500?'almost done':fmt(rest)};
+ const paint=()=>{const e=document.querySelector('#clprog .cpt');if(!e){clearInterval(iv);iv=0;return}const r=eta();e.textContent=tx+(pc!=null?' · '+Math.round(pc)+'%':'')+(r?' · '+r:'')};
  clProg=function(txt,pct){tx=txt;pc=pct;if(!document.getElementById('clprog'))t0=Date.now();_p(txt,pct);paint();if(!iv)iv=setInterval(paint,1000)};
- clProgX=function(){clearInterval(iv);iv=0;_x()}}
+ clProgX=function(){clearInterval(iv);iv=0;try{if(document.getElementById('clprog')&&!UI.clcancel){const k=kind(tx),m=tx.match(/^Photo \d+ of (\d+)/);if(k){const d=dur();let v=Date.now()-t0;if(m)v=v/Math.max(1,+m[1]);if(v>800){d[k]=(d[k]||[]).concat(v).slice(-6);localStorage.setItem('pg_dur',JSON.stringify(d))}}}}catch(e){}_x()}}
 
 /* ===== v3.1: stay where you were after iOS drops the app; resume an interrupted photo scan ===== */
 (function(){
