@@ -1021,8 +1021,9 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .verse.vq .qth span{font-size:.72em;letter-spacing:.1em;color:var(--acc);font-weight:600;text-transform:uppercase}
 .verse.vq .qth .rfb{position:static;width:28px;height:28px;font-size:1em}
 .verse.vq .qtf p{font-family:ui-serif,"New York",Georgia,serif;font-size:.95em;line-height:1.45;color:var(--mut);margin:0;padding:0}
-.back:not(.gyh>.back){background:var(--acc)!important;color:var(--acc-t)!important;margin:0 0 14px!important;padding:13px 24px!important;font-size:18px!important;font-weight:700!important}
+.back:not(.gyh>.back){background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;margin:0 0 10px!important;padding:7px 14px!important;font-size:13px!important;font-weight:500!important}
 .verse.vq .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.verse.vq .vh cite{margin:0}.verse.vq .vh .rfb{position:static;width:28px;height:28px;font-size:1em}
+.calc{padding:8px 10px!important}.calc .ch h3{font-size:.8em!important}.calc .ev{font-size:12px!important;padding:2px 0!important}.calc .tm,.calc .tm .cdy{font-size:10.5px!important}.calc .tm{width:66px!important}.calc .tag{font-size:9px!important;padding:1px 6px!important}.calc .lbl{display:none}.calc .more-r{font-size:.76em!important;margin-top:2px!important}.calc>.mut{font-size:.74em!important}.calc .btn{font-size:.76em!important;padding:5px 8px!important}
 </style>
 </head>
 <body>
@@ -1073,7 +1074,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.9.3';
+const APP_VER='3.9.4';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -7841,7 +7842,7 @@ const calDay=ts=>{const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const df
 function calRow(x,full){return `<div class="ev"><span class="tm">${full?"":`<b class="cdy">${calDayL(x)}</b>`}${calTime(x)}</span><div class="eg"><b>${esc(x.n)}</b>${x.l?`<small>${esc(x.l)}</small>`:''}</div><span class="tag ${TAG[x.k][0]}">${TAG[x.k][1]}</span>${x.k==='c'&&x.a===undefined?'':''}${full&&x.k==='c'&&x.l&&S.routines.length?`<button type="button" class="btn ghost sm" data-a="calGet" data-s="${x.s}">Get ready</button>`:''}</div>`}
 function calCardHTML(){const L=calLinks();
  if(!L.length)return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3></div><div class="mut" style="font-size:.9em;margin-bottom:8px">See your iPhone or Android calendar here, along with Ta-Da, Reminders and Week plan. Paste a private calendar link once.</div><div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="calLink">Paste calendar link</button><button type="button" class="btn ghost" style="flex:1" data-a="calHow">How to find it</button></div></section>`;
- const it=calItems(7).filter(x=>!x.done).slice(0,4);
+ const it=calItems(7).filter(x=>!x.done).slice(0,2);
  return `<section class="card calc" id="calcard"><div class="ch"><h3>Calendar</h3><span><button class="ib" data-a="calMgr" aria-label="Calendar settings">⚙</button></span></div>${it.length?`<div class="lbl">Next up</div>`+it.map(x=>calRow(x)).join(''):'<div class="mut">Nothing coming up.</div>'}${ICAL.err?`<small class="mut" style="display:block;margin-top:6px">${esc(ICAL.err)}</small>`:''}<button type="button" class="more-r" data-a="calAgenda" style="margin-top:8px">See all<span class="chv">›</span></button></section>`}
 {const _m=PAGES.more;PAGES.more=function(){const h=_m.apply(this,arguments);setTimeout(()=>calFetch(),50);const i=h.indexOf('</div>');/* after phead */const k=h.indexOf('<section');return k<0?h+calCardHTML():h.slice(0,k)+calCardHTML()+h.slice(k)}}
 let CF='all';
@@ -8461,7 +8462,7 @@ const qtWords=s=>new Set(String(s||'').toLowerCase().replace(/[^a-z\s]/g,' ').sp
 const qtRel=(q,v)=>{if(!v)return false;const a=qtWords(q),b=qtWords(v);for(const w of a)if(b.has(w))return true;return false};
 const qtVerse=()=>{const e=document.querySelector('.verse q');return e?e.textContent:''};
 const qtDay=vt=>{const d=today(),n=Math.abs([...d].reduce((a,ch)=>a*37+ch.charCodeAt(0),11));for(let i=0;i<QT.length;i++){const q=QT[(n+i)%QT.length];if(!QT_BAD.test(q)&&!qtRel(q,vt))return q}return QT[n%QT.length]};
-const qtOn=()=>!(S.set&&S.set.qt===0);
+const qtOn=()=>true;
 function qtCard(){return ''}
 function qtFoot(vt){if(!qtOn())return '';const q=UI.qt||(S.set&&S.set.qtx&&S.set.qtx.d===today()?S.set.qtx.t:'')||qtDay(vt);return `<div class="qtf"><div class="qth"><span>Today’s quote</span><button class="rfb" data-a="freshQuote" aria-label="New quote">${UI.qtbusy?'…':'↻'}</button></div><p>${esc(q)}</p></div>`}
 A.freshQuote=async()=>{if(UI.qtbusy)return;
@@ -8475,8 +8476,7 @@ const qtBlocks=()=>{const q=document.getElementById('qtcard');if(!q||!q.parentEl
 const qtK=b=>{const k=S.set&&S.set.qtk;if(k!=null)return Math.max(0,Math.min(b.length,k));const v=b.findIndex(e=>e.matches('.verse')||e.querySelector('.verse'));return v>=0?v+1:Math.min(1,b.length)};
 function qtPlace(){if(S.ui.tab!=='home')return;const q=document.getElementById('qtcard');if(!q)return;const b=qtBlocks(),k=qtK(b);if(k>=b.length){const last=b[b.length-1];if(last)last.after(q)}else b[k].before(q)}
 const qtName=e=>{if(!e)return 'the top';const h=e.querySelector('h3');if(h)return h.textContent.replace(/\s+/g,' ').trim();if(e.matches('.verse')||e.querySelector('.verse'))return 'Verse';if(e.querySelector('.tile'))return 'Tiles';return 'Section'};
-function qtRowHTML(){const on=qtOn();
-  return `<div class="hph">DAILY QUOTE</div><div class="hpr" id="qtrow"><span class="hpt"><b>${on?'Shows in the verse card':'Off'}</b><small class="mut">Encouraging, not spiritual</small></span><button type="button" class="hpb" style="width:auto;padding:0 10px;font-size:12px" data-a="qtOnOff">${on?'On':'Off'}</button></div>`}
+function qtRowHTML(){return ''}
 function qtRowRefresh(){const r=document.getElementById('qtrow');if(r){r.outerHTML=qtRowHTML().replace(/^<div class="hph">DAILY QUOTE<\/div>/,'')}window.__hpD=1;save();try{qtPlace()}catch(e){}}
 A.qtMv=el=>{const b=qtBlocks(),k=qtK(b);S.set.qtk=Math.max(0,Math.min(b.length,k+ +el.dataset.d));qtRowRefresh()};
 A.qtOnOff=()=>{S.set.qt=qtOn()?0:1;render();qtRowRefresh()};
