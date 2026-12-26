@@ -1060,7 +1060,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.4.1';
+const APP_VER='3.5.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8038,7 +8038,7 @@ const panel=()=>`<div class="pe" hidden><canvas class="pec"></canvas>
 <label class="pel"><span>Brightness</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="br"></label>
 <label class="pel"><span>Contrast</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="co"></label>
 <div class="per"><button type="button" class="btn ghost sm" data-pe="reset">Reset</button><button type="button" class="btn ghost sm" data-pe="cancel">Cancel</button><button type="button" class="btn sm" data-pe="apply">Apply</button></div></div>`;
-function decorate(root){root.querySelectorAll('.imgf:not([data-pe])').forEach(w=>{if(!w.querySelector('.clphv'))return;w.setAttribute('data-pe','1');const b=document.createElement('button');b.type='button';b.className='btn ghost sm pe-btn';b.textContent='Edit photo';b.setAttribute('data-pe','open');w.appendChild(b);const b2=document.createElement('button');b2.type='button';b2.className='btn ghost sm pe-btn';b2.textContent='🪷 Remove background';b2.setAttribute('data-pe','bgq');w.appendChild(b2);const p=document.createElement('div');p.innerHTML=panel();w.parentElement.appendChild(p.firstChild)})}
+function decorate(root){root.querySelectorAll('.imgf:not([data-pe])').forEach(w=>{if(!w.querySelector('.clphv'))return;w.setAttribute('data-pe','1');const b=document.createElement('button');b.type='button';b.className='btn ghost sm pe-btn';b.textContent='Edit photo';b.setAttribute('data-pe','open');w.appendChild(b);const b2=document.createElement('button');b2.type='button';b2.className='btn ghost sm pe-btn';b2.textContent='🪷 Remove background';b2.setAttribute('data-pe','bgq');w.appendChild(b2);const b3=document.createElement('button');b3.type='button';b3.className='btn ghost sm pe-btn';b3.textContent='✎ Outline item';b3.setAttribute('data-pe','outl');w.appendChild(b3);const p=document.createElement('div');p.innerHTML=panel();w.parentElement.appendChild(p.firstChild)})}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-pe]');if(!t||t.tagName==='INPUT')return;const f=t.closest('.f');if(!f)return;const w=f.querySelector('.imgf'),pn=f.querySelector('.pe'),hv=f.querySelector('.clphv'),cv=pn&&pn.querySelector('.pec');const a=t.dataset.pe;let st=pn&&pn._st;
  const up=()=>draw(pn._st,cv,520);
  if(a==='open'){const src=hv.value;if(!src)return;const im=await load(src).catch(()=>null);if(!im){toast('Could not open photo');return}pn._st={im,rot:0,asp:'orig',zoom:1,px:0,py:0,br:0,co:0,src};pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));pn.hidden=false;w.hidden=true;up();return}
@@ -8118,16 +8118,16 @@ function clFindReview(cands,replaceId){UI.clfind={cands,replaceId};
 A.clQuick=async()=>{const fs=UI.clresume||await clFile('image/*',true);UI.clresume=null;if(!fs.length)return;if(UI.clscan)scPut(fs);const cat=UI.clcat||'tops';UI.clcancel=false;clProg('Photo 1 of '+fs.length+' · starting…',2);
   const cands=[];let multi=false;let fi=0;
   try{for(const f of fs){if(UI.clcancel)break;fi++;clProg('Photo '+fi+' of '+fs.length+(clGemOK()?' · looking for items…':' · adding…')+(cands.length?' · '+cands.length+' found':''),(fi-1)/fs.length*100);const d=await imgToData(f,1100,.84);if(!d)continue;
-    if(clGemOK()){const d1=await imgToData(f,1200,.8),dh=await imgToData(f,2600,.9);let found=[];try{found=await clDetect(d1||d,dh)}catch(e){}
+    {const d1=await imgToData(f,1200,.8),dh=await imgToData(f,2600,.9);let found=[];try{found=await clDetect(d1||d,dh)}catch(e){}
       if(found.length>=2){multi=true;found.forEach(x=>cands.push(x));continue}
-      let t=null;try{t=await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d)}catch(e){}
+      let t=null;try{t=clGemOK()?await clGem('Tag this clothing item. Reply ONLY JSON {'+clTagP+'}',d):null}catch(e){}
       cands.push({name:t&&t.name?String(t.name).slice(0,40):clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat:t&&CL_CATS.some(z=>z[0]===t.cat)?t.cat:cat,color:t&&t.color?String(t.color).slice(0,20):'',season:t&&CL_SEAS.includes(t.season)?t.season:'All year',ph:d})}
-    else cands.push({name:clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+cands.length+1),cat,color:'',season:'All year',ph:d})}}finally{clProgX()}
+    }}finally{clProgX()}
   if(UI.clcancel){UI.clcancel=false;if(!cands.length){toast('Stopped');return}}
   if(!cands.length)return;
   if(multi){clFindReview(cands);return}
   const c=C();cands.forEach(x=>c.items.push(clMk(x)));save();render();toast(cands.length+' item'+(cands.length===1?'':'s')+' added'+(clGemOK()?' · sorted for you':' · tap one to name it'))};
-const clSplitBtn=id=>clGemOK()?`<div class="f" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-a="clFill">🪷 Fill in details</button><button type="button" class="btn ghost sm" data-a="clSplit" data-id="${id}">🪷 Split into items</button></div>`:'';
+const clSplitBtn=id=>`<div class="f" style="display:flex;gap:6px;flex-wrap:wrap">${clGemOK()?'<button type="button" class="btn ghost sm" data-a="clFill">🪷 Fill in details</button>':''}<button type="button" class="btn ghost sm" data-a="clSplit" data-id="${id}">🪷 Split into items</button></div>`;
 A.clSplit=async el=>{const it=clIt(el.dataset.id);if(!it||!it.ph)return;closeSheet();UI.clcancel=false;clProg('Looking for items in the photo…',null);let f=[];try{f=await clDetect(it.ph)}catch(e){}clProgX();
   if(UI.clcancel){UI.clcancel=false;toast('Stopped');return}
   if(f.length<2){toast('Only one item found');return}clFindReview(f,it.id)};
@@ -8495,7 +8495,8 @@ async function clRmBg(d){
     o[a]=p[a]*al+255*(1-al);o[a+1]=p[a+1]*al+255*(1-al);o[a+2]=p[a+2]*al+255*(1-al);o[a+3]=255}
   x.putImageData(out,0,0);return cv.toDataURL('image/jpeg',.9)}
 /* --- circle an item the scan missed --- */
-{const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);return _d.apply(this,arguments)};
+{const _d=clDetect;clDetect=async function(d,hi){(UI.clsrcs=UI.clsrcs||[]).push(hi||d);let r=[];if(clGemOK()){try{r=await _d.call(this,d,hi)}catch(e){}}
+  if(r.length<2){try{const l=await clDetectLocal(d,hi);if(l.length>=2)r=l}catch(e){}}return r};
  const _q=A.clQuick;A.clQuick=function(){UI.clsrcs=[];return _q.apply(this,arguments)};
  const _s=A.clSplit;A.clSplit=function(){UI.clsrcs=[];return _s.apply(this,arguments)};
  const _f=clFindReview;clFindReview=function(c,r){_f(c,r);try{const g=document.querySelector('#sheet [style*="grid-template-columns:repeat(3"]');if(g&&UI.clsrcs&&UI.clsrcs.length)g.insertAdjacentHTML('afterend','<button type="button" class="btn ghost sm" style="margin-top:10px" data-a="clCircle">＋ Circle one I missed</button>');c.forEach((x,i)=>{if(x.off){const cb=document.querySelector('#sheet input[name="m'+i+'"]');if(cb)cb.checked=false}})}catch(e){}}}
@@ -8545,6 +8546,60 @@ function lasStrip(){const e=document.querySelector('#cllas .lsel');if(!e)return;
  const paint=()=>{const e=document.querySelector('#clprog .cpt');if(!e){clearInterval(iv);iv=0;return}const r=eta();e.textContent=tx+(pc!=null?' · '+Math.round(pc)+'%':'')+(r?' · '+r:'')};
  clProg=function(txt,pct){tx=txt;pc=pct;if(!document.getElementById('clprog'))t0=Date.now();_p(txt,pct);paint();if(!iv)iv=setInterval(paint,1000)};
  clProgX=function(){clearInterval(iv);iv=0;try{if(document.getElementById('clprog')&&!UI.clcancel){const k=kind(tx),m=tx.match(/^Photo \d+ of (\d+)/);if(k){const d=dur();let v=Date.now()-t0;if(m)v=v/Math.max(1,+m[1]);if(v>800){d[k]=(d[k]||[]).concat(v).slice(-6);localStorage.setItem('pg_dur',JSON.stringify(d))}}}}catch(e){}_x()}}
+
+/* --- find items on a plain background without AI --- */
+function clBgMask(im,maxSide){const k=Math.min(1,maxSide/Math.max(im.width,im.height)),W=Math.max(2,Math.round(im.width*k)),H=Math.max(2,Math.round(im.height*k)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);const p=x.getImageData(0,0,W,H).data,N=W*H;
+  const edge=[];for(let i=0;i<W;i++){edge.push(i,(H-1)*W+i)}for(let j=1;j<H-1;j++){edge.push(j*W,j*W+W-1)}
+  const med=c=>{const a=edge.map(e=>p[e*4+c]).sort((u,v)=>u-v);return a[a.length>>1]},br=med(0),bg=med(1),bb=med(2);
+  const dist=i=>{const o=i*4,r=p[o]-br,g=p[o+1]-bg,b=p[o+2]-bb;return Math.sqrt(r*r+g*g+b*b)};
+  const ds=edge.map(dist).sort((u,v)=>u-v),T=Math.max(30,Math.min(60,ds[Math.floor(ds.length*.9)]*1.6+14));
+  const isbg=new Uint8Array(N),q=new Int32Array(N);let qs=0,qe=0;
+  for(const e of edge){if(!isbg[e]&&dist(e)<T){isbg[e]=1;q[qe++]=e}}
+  while(qs<qe){const c=q[qs++],cx=c%W,cy=(c/W)|0;
+    if(cx>0&&!isbg[c-1]&&dist(c-1)<T){isbg[c-1]=1;q[qe++]=c-1}
+    if(cx<W-1&&!isbg[c+1]&&dist(c+1)<T){isbg[c+1]=1;q[qe++]=c+1}
+    if(cy>0&&!isbg[c-W]&&dist(c-W)<T){isbg[c-W]=1;q[qe++]=c-W}
+    if(cy<H-1&&!isbg[c+W]&&dist(c+W)<T){isbg[c+W]=1;q[qe++]=c+W}}
+  return {W,H,isbg,frac:qe/N}}
+async function clDetectLocal(d,hi){
+  const im=await clLoadImg(d);if(!im)return [];const m=clBgMask(im,640),W=m.W,H=m.H;if(m.frac<.12||m.frac>.97)return [];
+  let fg=new Uint8Array(W*H);for(let i=0;i<fg.length;i++)fg[i]=m.isbg[i]?0:1;
+  const r=Math.max(2,Math.round(Math.max(W,H)*.012));
+  const dil=(a,rad)=>{const t=new Uint8Array(W*H),o=new Uint8Array(W*H);for(let y=0;y<H;y++){let run=0;for(let x=0;x<W;x++){if(a[y*W+x])run=rad+1;else if(run>0)run--;t[y*W+x]=run>0?1:0}run=0;for(let x=W-1;x>=0;x--){if(a[y*W+x])run=rad+1;else if(run>0)run--;if(run>0)t[y*W+x]=1}}
+    for(let x=0;x<W;x++){let run=0;for(let y=0;y<H;y++){if(t[y*W+x])run=rad+1;else if(run>0)run--;o[y*W+x]=run>0?1:0}run=0;for(let y=H-1;y>=0;y--){if(t[y*W+x])run=rad+1;else if(run>0)run--;if(run>0)o[y*W+x]=1}}return o};
+  const g=dil(fg,r),lab=new Int32Array(W*H),st=new Int32Array(W*H),boxes=[];let n=0;
+  for(let s=0;s<W*H;s++){if(!g[s]||lab[s])continue;n++;let a=0,b=0,x0=W,y0=H,x1=0,y1=0,cnt=0;st[b++]=s;lab[s]=n;
+    while(a<b){const c=st[a++],cx=c%W,cy=(c/W)|0;if(fg[c]){cnt++}if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
+      if(cx>0&&g[c-1]&&!lab[c-1]){lab[c-1]=n;st[b++]=c-1}if(cx<W-1&&g[c+1]&&!lab[c+1]){lab[c+1]=n;st[b++]=c+1}if(cy>0&&g[c-W]&&!lab[c-W]){lab[c-W]=n;st[b++]=c-W}if(cy<H-1&&g[c+W]&&!lab[c+W]){lab[c+W]=n;st[b++]=c+W}}
+    if(cnt>W*H*.004&&x1-x0>W*.04&&y1-y0>H*.04)boxes.push([x0,y0,x1+1,y1+1])}
+  if(boxes.length<2)return [];
+  const rowH=H*.12;boxes.sort((u,v)=>Math.abs(u[1]-v[1])<rowH?u[0]-v[0]:u[1]-v[1]);
+  const src=await clLoadImg(hi||d)||im,out=[],cat=UI.clcat||'tops';
+  boxes.slice(0,24).forEach((b,i)=>{let [x0,y0,x1,y1]=[b[0]/W,b[1]/H,b[2]/W,b[3]/H];const pw=(x1-x0)*.04,ph=(y1-y0)*.04;x0=Math.max(0,x0-pw);x1=Math.min(1,x1+pw);y0=Math.max(0,y0-ph);y1=Math.min(1,y1+ph);
+    const sx=x0*src.width,sy=y0*src.height,sw=(x1-x0)*src.width,sh=(y1-y0)*src.height,k=Math.min(1,900/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
+    out.push({name:clCat(cat)[1].replace(/s$/,'')+' '+(C().items.length+i+1),cat,color:'',season:'All year',ph:c.toDataURL('image/jpeg',.86),box:[x0,y0,x1,y1],si:(UI.clsrcs||[]).length-1})});
+  return out}
+
+/* --- outline an item by hand to remove a busy background --- */
+const OL={};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pe=outl]');if(!t)return;const f=t.closest('.f');if(!f)return;const hv=f.querySelector('.clphv'),w=f.querySelector('.imgf');if(!hv||!hv.value){toast('Add a photo first');return}
+  e.stopPropagation();olOpen(hv.value,u=>{hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;toast('Done · tap Save')})},true);
+async function olOpen(src,cb){const im=await clLoadImg(src);if(!im)return;OL.im=im;OL.cb=OL_cb=cb;OL.pts=[];let e=document.getElementById('cllas');if(e)e.remove();e=document.createElement('div');e.id='cllas';
+  e.innerHTML='<div class="lt">Draw around the item. The rest turns white</div><div class="lw"><canvas></canvas></div><div class="lb"><button type="button" class="btn ghost" data-a="clOlX">Cancel</button><button type="button" class="btn ghost" data-a="clOlC">Clear</button><button type="button" class="btn" data-a="clOlOk">Done</button></div>';
+  document.body.appendChild(e);document.body.classList.add('noscroll');const cv=e.querySelector('canvas'),k=Math.min((innerWidth-24)/im.width,(innerHeight-190)/im.height);OL.k=k;cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);olDraw();
+  let dn=false;const pt=ev=>{const r=cv.getBoundingClientRect();return [(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',ev=>{dn=true;OL.pts=[pt(ev)];try{cv.setPointerCapture(ev.pointerId)}catch(x){}ev.preventDefault()});
+  cv.addEventListener('pointermove',ev=>{if(!dn)return;OL.pts.push(pt(ev));olDraw();ev.preventDefault()});
+  const up=()=>{dn=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+let OL_cb=null;
+function olDraw(){const cv=document.querySelector('#cllas canvas');if(!cv||!OL.im)return;const x=cv.getContext('2d');x.drawImage(OL.im,0,0,cv.width,cv.height);const p=OL.pts||[];if(p.length>1){x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle='rgba(76,185,140,.2)';x.fill();x.lineWidth=3;x.strokeStyle='#4cb98c';x.lineJoin='round';x.stroke()}}
+A.clOlC=()=>{OL.pts=[];olDraw()};
+A.clOlX=()=>{const e=document.getElementById('cllas');if(e)e.remove();document.body.classList.remove('noscroll')};
+A.clOlOk=()=>{const p=OL.pts||[];if(p.length<8){toast('Draw around the item first');return}const im=OL.im,k=OL.k;
+  const xs=p.map(q=>q[0]/k),ys=p.map(q=>q[1]/k);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const pw=(x1-x0)*.06,ph=(y1-y0)*.06;x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(im.width,x1+pw);y1=Math.min(im.height,y1+ph);
+  const sw=x1-x0,sh=y1-y0;if(sw<8||sh<8){toast('Draw a bit bigger');return}const s=Math.min(1,1100/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.save();x.beginPath();p.forEach((q,i)=>{const px=(q[0]/k-x0)*s,py=(q[1]/k-y0)*s;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.clip();x.drawImage(im,x0,y0,sw,sh,0,0,c.width,c.height);x.restore();
+  const u=c.toDataURL('image/jpeg',.9),cb=OL_cb;A.clOlX();cb&&cb(u)};
 
 /* ===== v3.1: stay where you were after iOS drops the app; resume an interrupted photo scan ===== */
 (function(){
