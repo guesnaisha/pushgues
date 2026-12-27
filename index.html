@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.18.1';
+const APP_VER='3.18.2';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1463,7 +1463,7 @@ function wayCard(){
   const trP=hd('Treasure')+`<div class="kv"><div><small>Streak</small><b>${vsStreak()} d</b></div><div><small>Best</small><b>${(S.vst&&S.vst.best)||0} d</b></div><div><small>Due</small><b>${vsDue().length}</b></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm" data-a="vsReview">Review</button><button class="btn ghost sm" data-a="vsQuiz">Quiz</button><button class="btn sm" data-a="homeTreasure">Open</button></div>`;
   const L=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',fww],['tithe','Tithe owed',isLk()?'🔒':left>0?money(left):'On track',tith],['fast','Fasting',fsum,fastP]];
   const R=[['prayer','Prayer',op.length+' open',pray],['bible','Study Bible',st?esc(st.passage||'Study'):'Start a study',bible],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),topics]];
-  L.push(['tag','TAG',tgS?(tgL+' '+tagDur(tgS)):'Not yet '+(wd===today()?'today':'that day'),tagP]);R.push(['trs','Treasure',vsStreak()+' day streak',trP]);
+  L.unshift(['tag','TAG',(tgS?tagDur(tgS):'Not yet')+' · '+tagStreak()+' d streak 🪔',tagP]);R.unshift(['trs','Treasure',(vsDue().length?vsDue().length+' due':'All done')+' · '+vsStreak()+' d streak 🧰',trP]);
   const rows=L.map(([k,t,sm,panel],n)=>{const o=!!W[k],[rk,rl,rs,rp]=R[n],ro=!!W[rk],on=!!ck0[rk];
     return `<button class="wt ${o?'open':''}" data-a="wayC" data-k="${k}" aria-expanded="${o}"><span><b>${t}</b><small>${sm}</small></span><i class="wch">${o?'−':'＋'}</i></button>`
      +`<div class="wt wck ${ro?'open':''}"><button class="wtm" data-a="wayC" data-k="${rk}" aria-expanded="${ro}"><span><b>${rl}</b><small>${rs}</small></span><i class="wch">${ro?'−':'＋'}</i></button></div>`
