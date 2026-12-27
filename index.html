@@ -1036,6 +1036,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .vs-item{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}.vs-item b{color:var(--acc)}.vs-item i{font-style:normal;font-size:.75em;margin-left:8px;color:var(--mut)}.vs-item span{display:block;font-size:.9em;color:var(--mut);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .vd-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.vd-t>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.vd-t b{display:block;font-size:1.6em}.vd-t small{color:var(--mut)}.vd-t .on{border-color:var(--acc)}.vd-t .on b{color:var(--acc)}.vd-d{font-size:9px;letter-spacing:2px;color:var(--acc)!important;margin-top:3px}
 .vs-item .vd-d{font-size:8px;letter-spacing:3px;white-space:nowrap;display:block;color:var(--acc);margin-top:4px;-webkit-line-clamp:unset}.vs-item .vd-d span{font-size:8px}
+.vd-t.vd4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vd-t.vd4>div{padding:8px 2px;border-radius:14px}.vd-t.vd4 b{font-size:1.35em}.vd-t.vd4 small{font-size:.68em}
 </style>
 </head>
 <body>
@@ -1086,7 +1087,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.11.1';
+const APP_VER='3.12.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8879,7 +8880,7 @@ A.vmBack=()=>{VM.step--;VM.bl=null;VM.chips=null;VM.k=0;vsMemPaint()};
 A.vmPeek=()=>{VM.peek=VM.peek?0:1;const v=($('#vmIn')||{}).value||'';vsMemPaint();if($('#vmIn'))$('#vmIn').value=v};
 A.vmPick=el=>{const words=VM.bl.map(i=>VM.toks[i]),i=+el.dataset.i;if(vsNorm(words[i])===vsNorm(words[VM.k])){VM.k++;vsMemPaint()}else{el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400);toast('Try another')}};
 A.vmCheck=()=>{const inp=($('#vmIn')||{}).value||'',a=vsToks(VM.x.t).map(vsNorm),b=vsToks(inp).map(vsNorm);let ok=0;a.forEach((w,i)=>{if(b[i]===w)ok++});const r=ok/a.length;
- if(r>=.9){const x=VM.x;x.mem=1;if(!x.box)x.box=1;x.due=vsAddDays(VS_INT[Math.min(x.box-1,VS_INT.length-1)]);x.memAt=Date.now();save();closeSheet();render();toast('Memorized! First review '+(x.box===1?'tomorrow':'soon'))}
+ if(r>=.9){const x=VM.x;x.mem=1;if(!x.box)x.box=1;x.due=vsAddDays(VS_INT[Math.min(x.box-1,VS_INT.length-1)]);x.memAt=Date.now();save();vsAct();closeSheet();render();toast('Memorized! First review '+(x.box===1?'tomorrow':'soon'))}
  else{$('#vmMsg').textContent=Math.round(r*100)+'% right. Try again, or tap Peek.'}};
 /* ---- daily review ---- */
 let VR=null;
@@ -8888,8 +8889,8 @@ function vsRevPaint(){const b=$('#vsb');if(!b||!VR)return;if(VR.i>=VR.q.length){
  const x=VR.q[VR.i],toks=vsToks(x.t),ini=toks.map(w=>{const m=/^(\W*)(\w)(\w*)(\W*)$/.exec(w);return m?m[1]+m[2]+m[4]:w}).join(' ');
  b.innerHTML=`<div class="vs-hd"><span>${esc(x.r)}</span><span class="mut">${VR.i+1} of ${VR.q.length}</span></div><div class="vs-v ${VR.show?'':'vs-i'}">${esc(VR.show?x.t:ini)}</div>`+(VR.show?`<div class="vs-row"><button type="button" class="btn" data-a="vrGot">Got it</button><button type="button" class="btn ghost" data-a="vrAgain">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="vrShow">Show verse</button></div><small class="mut">Say it first, then check.</small>`)}
 A.vrShow=()=>{VR.show=1;vsRevPaint()};
-A.vrGot=()=>{const x=VR.q[VR.i];x.box=Math.min((x.box||1)+1,VS_INT.length);x.due=vsAddDays(VS_INT[x.box-1]);VR.got++;VR.i++;VR.show=0;save();vsRevPaint()};
-A.vrAgain=()=>{const x=VR.q[VR.i];x.box=1;x.due=vsAddDays(1);VR.i++;VR.show=0;save();vsRevPaint()};
+A.vrGot=()=>{const x=VR.q[VR.i];x.box=Math.min((x.box||1)+1,VS_INT.length);x.due=vsAddDays(VS_INT[x.box-1]);VR.got++;VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
+A.vrAgain=()=>{const x=VR.q[VR.i];x.box=1;x.due=vsAddDays(1);VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
 /* ---- quiz ---- */
 let VQ=null;
 function vsPool(){const out=[],seen=new Set();vsShuf(vsAll()).forEach(x=>{if(!seen.has(x.r)){seen.add(x.r);out.push({r:x.r,t:x.t})}});vsShuf(VERSES).forEach(v=>{if(!seen.has(v[0])&&out.length<40){seen.add(v[0]);out.push({r:v[0],t:v[1]})}});return out}
@@ -8900,7 +8901,7 @@ function vsMakeQ(v,pool){const toks=vsToks(v.t),types=['blank','ref'];if(toks.le
  const others=vsShuf(pool.filter(p=>p.r!==v.r).flatMap(p=>vsToks(p.t).map(w=>w.replace(/[^A-Za-z'’-]/g,'')).filter(w=>w.length>=5&&vsNorm(w)!==vsNorm(ans))));const o=[...new Set(others)].slice(0,3);
  return {ty:'blank',v,i,ans,opts:vsShuf([ans,...o])}}
 A.vsQuiz=()=>{const pool=vsPool();if(pool.length<4){toast('Save a few verses first');return}VQ={qs:pool.slice(0,8).map(v=>vsMakeQ(v,pool)),i:0,score:0,done:0};sheet('Verse quiz','<div id="vsb"></div>',{noSave:true});vsQPaint()};
-function vsQPaint(){const b=$('#vsb');if(!b||!VQ)return;if(VQ.i>=VQ.qs.length){b.innerHTML=`<div class="vs-v" style="text-align:center;font-size:22px">${VQ.score} / ${VQ.qs.length}</div><div class="vs-row"><button type="button" class="btn" data-a="vsQuiz">Play again</button><button type="button" class="btn ghost" data-a="closeSheet">Done</button></div>`;return}
+function vsQPaint(){const b=$('#vsb');if(!b||!VQ)return;if(VQ.i>=VQ.qs.length){if(!VQ.logged){VQ.logged=1;vsAct()}b.innerHTML=`<div class="vs-v" style="text-align:center;font-size:22px">${VQ.score} / ${VQ.qs.length}</div><div class="vs-row"><button type="button" class="btn" data-a="vsQuiz">Play again</button><button type="button" class="btn ghost" data-a="closeSheet">Done</button></div>`;return}
  const q=VQ.qs[VQ.i];let h=`<div class="vs-hd"><span>Question ${VQ.i+1} of ${VQ.qs.length}</span><span class="mut">${VQ.score} right</span></div>`;
  if(q.ty==='ref')h+=`<div class="vs-v">${esc(q.v.t)}</div><div class="lbl">Where is this verse?</div><div class="vs-opts">${q.opts.map((o,i)=>`<button type="button" class="chip" data-a="vqPick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
  else if(q.ty==='blank'){const toks=q.toks||vsToks(q.v.t);h+=`<div class="vs-v">${toks.map((w,i)=>i===q.i?'<span class="vw cur">＿＿＿＿</span>':esc(w)).join(' ')}</div><div class="lbl">${esc(q.v.r)} · pick the missing word</div><div class="vs-opts">${q.opts.map((o,i)=>`<button type="button" class="chip" data-a="vqPick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`}
@@ -8921,14 +8922,63 @@ window.pcOpts=vsOpts;
 function vsDash(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),ls=vsLists().map(n=>[n,a.filter(x=>x.lists.includes(n)).length]).filter(x=>x[1]);
  const dots=x=>'●'.repeat(x.box||1)+'<span style="opacity:.3">'+'●'.repeat(Math.max(0,VS_INT.length-(x.box||1)))+'</span>';
  const nxt=x=>!x.due?'':x.due<=today()?'due today':'next '+new Date(x.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
- return `<div class="vd-t"><div><b>${a.length}</b><small>Saved</small></div><div><b>${m.length}</b><small>Memorizing</small></div><div class="${d.length?'on':''}"><b>${d.length}</b><small>Due today</small></div></div>
+ return `<div class="vd-t vd4"><div class="${vsStreak()?'on':''}"><b>${vsStreak()}<small style="display:inline"> d</small></b><small>Streak</small></div><div><b>${m.length}</b><small>Memorized</small></div><div class="${d.length?'on':''}"><b>${d.length}</b><small>Due</small></div><div><b>${a.length}</b><small>Saved</small></div></div>
+ <small class="mut" style="display:block;text-align:center;margin:-4px 0 8px">Best streak ${(S.vst&&S.vst.best)||0} day${((S.vst&&S.vst.best)||0)===1?'':'s'} · counts memorizing, reviews and quizzes</small>
  <div class="vs-row" style="margin:0 0 10px"><button type="button" class="btn" style="flex:1" data-a="vsReview">Review${d.length?' ('+d.length+')':''}</button><button type="button" class="btn" style="flex:1" data-a="vsQuiz">Quiz</button></div>
+ ${cqCard()}
  ${card('Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')}
  ${card('My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([n,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(n)}">${esc(n)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}`}
 A.vsListGo=el=>{UI.vsF=el.dataset.n;A.vsMine()};
 A.vsAddV=()=>{sheet('Add a verse',fields([{k:'r',l:'Reference',req:1,af:1,ph:'John 3:16'},{k:'t',l:'Verse text',t:'area',r:4,req:1}],{}),{req:['r','t'],on:d=>{const r=d.r.trim();if(vsFind(r)){toast('Already saved');return}vsAll().push({id:uid(),r,t:d.t.trim(),lists:[],mem:0,box:0,due:'',ts:Date.now()});save();toast('Saved. Open it to memorize.')}})};
 {const _f=PAGES.faith;PAGES.faith=function(){if(UI.fast||(window.rmMine&&rmMine()))return _f.apply(this,arguments);const o=vsOpts();if(segOf('faith',o)==='verses')return phead('Faith')+seg('faith',o)+`<div class="nbx">${vsDash()}</div>`;return _f.apply(this,arguments)}}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const d=vsDue().length;if(d){const i=h.indexOf('card verse'),j=i<0?-1:h.indexOf('</section>',i);if(j>0){const c=`<section class="card"><div class="ch"><h3>Verse review</h3><button type="button" class="btn sm" data-a="vsReview">Review</button></div><small class="mut">${d} verse${d>1?'s':''} ready to practice</small></section>`;h=h.slice(0,j+10)+c+h.slice(j+10)}}}catch(e){console.error(e)}return h}}
+
+/* v3.12: practice streak + your own quizzes (10 Commandments, Names of God, ...). All on this phone. */
+function vsStreak(){const t=S.vst&&S.vst.days||{};let d=new Date(),n=0;if(!t[ymd(d)])d.setDate(d.getDate()-1);while(t[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function vsAct(){const t=S.vst=S.vst||{days:{},best:0};t.days[today()]=(t.days[today()]||0)+1;const s=vsStreak();if(s>(t.best||0))t.best=s;save()}
+const CQ_BOOKS='Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation'.split(',');
+function cqSeeds(){const mk=(title,ord,rows)=>({id:uid(),title,ord,seed:1,items:rows.map(r=>({q:r[0],a:r[1]}))});
+ return [
+ mk('10 Commandments',1,['You shall have no other gods before Me.','You shall not make idols for yourself.','You shall not take the Lord’s name in vain.','Remember the Sabbath day, to keep it holy.','Honor your father and your mother.','You shall not murder.','You shall not commit adultery.','You shall not steal.','You shall not bear false witness against your neighbor.','You shall not covet.'].map((a,i)=>['Commandment '+(i+1),a])),
+ mk('Names of God',0,[['Elohim','God, the Creator'],['El Shaddai','God Almighty'],['El Elyon','God Most High'],['Adonai','Lord, Master'],['Yahweh','I AM, the Lord'],['Jehovah Jireh','The Lord will provide'],['Jehovah Rapha','The Lord who heals'],['Jehovah Nissi','The Lord my banner'],['Jehovah Shalom','The Lord is peace'],['Jehovah Rohi','The Lord my shepherd'],['Jehovah Tsidkenu','The Lord our righteousness'],['Jehovah Shammah','The Lord is there']]),
+ mk('Books of the Bible',1,CQ_BOOKS.map((b,i)=>['Book '+(i+1),b])),
+ mk('Fruit of the Spirit',1,['Love','Joy','Peace','Longsuffering','Gentleness','Goodness','Faith','Meekness','Temperance'].map((a,i)=>['Fruit '+(i+1),a]))]}
+const cqAll=()=>{if(!S.vq)S.vq=[];if(!S.vqs){S.vqs=1;S.vq.push(...cqSeeds())}return S.vq};
+const cqGet=id=>cqAll().find(z=>z.id===id);
+function cqCard(){const L=cqAll();return card('My quizzes','<button type="button" class="btn sm ghost" data-a="cqNew">＋ New</button>',L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} items${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">Make a quiz for anything you want to learn.</div>')}
+/* ---- create / edit ---- */
+function cqEdit(id){const z=id?cqGet(id):null,v=z?{title:z.title,ord:!!z.ord,lines:z.items.map(i=>i.q+' | '+i.a).join('\n')}:{title:'',ord:false,lines:''};
+ sheet(z?'Edit quiz':'New quiz',fields([{k:'title',l:'Title',req:1,af:!z,ph:'Names of Jesus'},{k:'ord',l:'Ordered list (like the commandments)',t:'check'},{k:'lines',l:'Items: one per line as  question | answer',t:'area',r:10,ph:'Good Shepherd | John 10:11\nBread of Life | John 6:35'}],v)+'<small class="mut">For an ordered list you can type just the answers, one per line.</small>',
+  {req:['title'],del:z?()=>{S.vq=cqAll().filter(x=>x!==z)}:null,on:d=>{const ord=!!d.ord,items=[];String(d.lines||'').split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const k=s.indexOf('|');if(k>0){const q=s.slice(0,k).trim(),a=s.slice(k+1).trim();if(q&&a)items.push({q,a})}else if(ord)items.push({q:'#'+(items.length+1),a:s})});
+   if(items.length<2){toast('Add at least 2 items (question | answer)');return false}
+   if(z){z.title=d.title.trim();z.ord=ord?1:0;z.items=items}else cqAll().push({id:uid(),title:d.title.trim(),ord:ord?1:0,items});save()}})}
+A.cqNew=()=>cqEdit(null);
+A.cqEditB=el=>{closeSheet();setTimeout(()=>cqEdit(el.dataset.id),30)};
+A.cqOpen=el=>{const z=cqGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});$('#vsb').innerHTML=`<small class="mut">${z.items.length} items${z.last?' · last round '+z.last.s+'/'+z.last.n:''}</small><div class="lbl" style="margin:10px 0 5px">Practice with</div><div class="vs-ch"><button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="flip">Flip cards</button><button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="choice">Choices</button><button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="type">Type it</button>${z.ord?`<button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="order">In order</button>`:''}</div><div class="vs-row"><button type="button" class="btn ghost sm" data-a="cqEditB" data-id="${z.id}">Edit quiz</button></div>`};
+/* ---- play ---- */
+let CZ=null;
+const cqSide=(q,s)=>s==='q'?q.it.q:q.it.a;
+A.cqGo=el=>{const z=cqGet(el.dataset.id),m=el.dataset.m;if(!z)return;const items=z.items;let qs;
+ if(m==='order'){const w=Math.min(8,items.length),s=Math.floor(Math.random()*(items.length-w+1)),seq=items.slice(s,s+w);qs=[{ty:'order',seq,chips:vsShuf(seq.map((x,i)=>i)),k:0,bad:0,lab:seq[0].q+' to '+seq[seq.length-1].q}]}
+ else qs=vsShuf(items).slice(0,15).map(it=>({ty:m,it,dir:(!z.ord&&Math.random()<.5)?'a':'q'}));
+ CZ={z,m,qs,i:0,score:0,n:m==='order'?qs[0].seq.length:qs.length};if($('#sheet'))closeSheet();setTimeout(()=>{sheet(z.title,'<div id="vsb"></div>',{noSave:true});cqPaint()},30)};
+function cqFinish(){const b=$('#vsb');CZ.z.last={s:CZ.score,n:CZ.n,d:today()};save();vsAct();b.innerHTML=`<div class="vs-v" style="text-align:center;font-size:22px">${CZ.score} / ${CZ.n}</div><div class="vs-row"><button type="button" class="btn" data-a="cqGo" data-id="${CZ.z.id}" data-m="${CZ.m}">Play again</button><button type="button" class="btn ghost" data-a="closeSheet">Done</button></div>`;render()}
+function cqPaint(){const b=$('#vsb');if(!b||!CZ)return;if(CZ.i>=CZ.qs.length){cqFinish();return}const q=CZ.qs[CZ.i];
+ const hd=`<div class="vs-hd"><span>${esc(CZ.z.title)}</span><span class="mut">${CZ.m==='order'?'':(CZ.i+1)+' of '+CZ.qs.length}</span></div>`;
+ if(q.ty==='order'){b.innerHTML=hd+`<div class="lbl">Tap in order: ${esc(q.lab)}</div><div class="vs-v">${q.seq.slice(0,q.k).map(x=>esc(x.a)).join('<br>')}<span class="vw cur">${q.k<q.seq.length?'＿＿':''}</span></div><div class="vs-opts">${q.chips.filter(i=>i>=q.k).map(i=>`<button type="button" class="chip" data-a="czOrd" data-i="${i}">${esc(q.seq[i].a)}</button>`).join('')}</div>`;return}
+ const front=cqSide(q,q.dir==='q'?'q':'a'),back=cqSide(q,q.dir==='q'?'a':'q');
+ if(q.ty==='flip'){b.innerHTML=hd+`<div class="vs-v" style="font-size:1.25em;text-align:center;padding:14px 0">${esc(front)}</div>`+(q.show?`<div class="vs-v" style="text-align:center;color:var(--acc)">${esc(back)}</div><div class="vs-row"><button type="button" class="btn" data-a="czFlipR" data-g="1">Got it</button><button type="button" class="btn ghost" data-a="czFlipR" data-g="0">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="czShow">Flip</button></div>`);return}
+ if(q.ty==='choice'){if(!q.opts){const pool=[...new Set(CZ.z.items.map(x=>q.dir==='q'?x.a:x.q).filter(x=>x!==back))];q.opts=vsShuf([back,...vsShuf(pool).slice(0,3)])}b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(front)}</div><div class="vs-opts">${q.opts.map((o,i)=>`<button type="button" class="chip" data-a="czPick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;return}
+ b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(front)}</div><input id="czIn" type="text" placeholder="Type the answer" autocomplete="off" style="width:100%"><div class="vs-row"><button type="button" class="btn" data-a="czCheck">Check</button><button type="button" class="btn ghost" data-a="czSkip">Show answer</button></div>`}
+function cqFb(ok,msg){const b=$('#vsb');b.insertAdjacentHTML('beforeend',`<div class="vs-fb ${ok?'ok':'no'}">${ok?'Right!':esc(msg)}</div><div class="vs-row"><button type="button" class="btn" data-a="czNext">Next</button></div>`);b.querySelectorAll('[data-a=czPick],[data-a=czCheck],[data-a=czSkip]').forEach(x=>x.disabled=true);const i=$('#czIn');if(i)i.disabled=true;if(ok)CZ.score++}
+A.czShow=()=>{CZ.qs[CZ.i].show=1;cqPaint()};
+A.czFlipR=el=>{if(el.dataset.g==='1')CZ.score++;CZ.i++;cqPaint()};
+A.czPick=el=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqSide(q,q.dir==='q'?'a':'q'),o=q.opts[+el.dataset.i];cqFb(o===back,'It was: '+back)};
+const czSim=(t,a)=>{const x=vsToks(a).map(vsNorm).filter(Boolean),y=new Set(vsToks(t).map(vsNorm));if(!x.length)return false;if(vsNorm(t)===vsNorm(a))return true;let n=0;x.forEach(w=>{if(y.has(w))n++});return n/x.length>=.7&&y.size<=x.length+2};
+A.czCheck=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqSide(q,q.dir==='q'?'a':'q'),t=($('#czIn')||{}).value||'';cqFb(czSim(t,back),'It was: '+back)};
+A.czSkip=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqSide(q,q.dir==='q'?'a':'q');cqFb(false,'It was: '+back)};
+A.czNext=()=>{CZ.i++;cqPaint()};
+A.czOrd=el=>{const q=CZ.qs[CZ.i],i=+el.dataset.i;if(vsNorm(q.seq[i].a)===vsNorm(q.seq[q.k].a)){q.k++;if(q.k>=q.seq.length){CZ.score=Math.max(0,q.seq.length-q.bad);CZ.i++;cqPaint();return}cqPaint()}else{q.bad++;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
