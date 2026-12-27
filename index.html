@@ -1088,7 +1088,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.15.0';
+const APP_VER='3.16.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8998,7 +8998,7 @@ A.czAi=async()=>{const q=CZ.qs[CZ.i];if(q.busy)return;q.txt=($('#czEx')||{}).val
  q.busy=0;q.show=1;cqPaint()};
 
 /* v3.13: Treasure learning hub on the Faith page: six areas with ready-made, fully editable sets. All on this phone. */
-const TRV=4;const TR_X=[];const TR_XT=[];
+const TRV=5;const TR_X=[];const TR_XT=[];
 const TR_AREAS=['Scripture','Doctrine','History','Apologetics','Prayer','Conduct'];
 const trL=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf('|');return [l.slice(0,k).trim(),l.slice(k+1).trim()]});
 const trO=(pre,arr)=>arr.map((a,i)=>[pre+(i+1),a]);
@@ -9449,6 +9449,76 @@ TR_X.push(()=>[
  What is the role of the Church? | The community of believers who worship, learn Scripture, care for one another, celebrate baptism and communion, and carry the gospel to the world.
  What happens after death according to Christianity? | Believers are with Christ, and when he returns the dead will be raised and judged, and believers will live forever in the new creation. Traditions differ on details such as purgatory and the timing of judgment.
  What is the Christian's responsibility in the world? | To love God and neighbor, make disciples, do justice and mercy, and be salt and light.`)}
+]);
+
+/* v3.16: Church history sets: timeline, key dates, Nicaea, canon, Reformation, traditions. Plain, mainstream wording; where traditions differ, it says so. */
+TR_X.push(()=>[
+ {key:'hi-line',area:'History',title:'Church history timeline',ord:1,nt:1,rows:trO('Event ',['Jesus rises and the Holy Spirit comes at Pentecost','The gospel spreads; Paul’s missionary journeys','The New Testament books are written (about 50 to 100)','Nero persecutes Christians in Rome (64)','Jerusalem’s temple is destroyed (70)','The last great persecution under Diocletian (303)','Constantine and the Edict of Milan (313)','The Council of Nicaea (325)','The Council of Constantinople finishes the Nicene Creed (381)','The 27-book New Testament list is confirmed (367 to 397)','The Council of Chalcedon: Jesus fully God and fully man (451)','The Great Schism between East and West (1054)','Luther’s 95 Theses begin the Reformation (1517)','The Council of Trent (1545 to 1563)','The King James Bible (1611)','The Great Awakenings and modern missions (1700s)'])},
+ {key:'hi-dates',area:'History',title:'Key dates (AD)',rows:trL(`
+ Nero persecutes Christians in Rome | 64
+ Jerusalem's temple destroyed | 70
+ Edict of Milan: Christianity made legal | 313
+ Council of Nicaea | 325
+ Council of Constantinople: Nicene Creed completed | 381
+ Council of Chalcedon: Jesus fully God and fully man | 451
+ The Great Schism: East and West separate | 1054
+ Luther's 95 Theses | 1517
+ The Council of Trent begins | 1545
+ The King James Bible is published | 1611`)},
+ {key:'hi-early',area:'History',title:'The early church and persecution',one:1,nt:1,rows:trL(`
+ The apostles | Eyewitnesses who led the first church: Peter and John in Jerusalem, Paul to the Gentiles
+ Why were Christians persecuted? | They refused to worship the emperor and the Roman gods, so they were seen as dangerous and disloyal
+ Martyr | Someone who dies for their faith; the word means “witness”
+ Nero | The Roman emperor who blamed Christians for the fire of Rome in 64
+ Diocletian | The emperor behind the last and worst Roman persecution, beginning in 303
+ Constantine | The first emperor to support Christianity; the Edict of Milan (313) ended the persecution
+ The church fathers | Early leaders and writers such as Ignatius, Polycarp, Irenaeus and Augustine
+ Why did the church grow? | Care for the poor and the sick, courage in suffering, and a message of hope in Christ`)},
+ {key:'hi-nicene',area:'History',title:'The Nicene Creed (325 and 381)',one:1,nt:1,rows:trL(`
+ Why was the Council of Nicaea called? | Arius taught that the Son was created and not fully God. Emperor Constantine gathered bishops to settle it in 325.
+ What did Nicaea decide? | The Son is “of one substance” with the Father: fully God, not a created being
+ What did the Council of Constantinople add (381)? | A fuller statement about the Holy Spirit as Lord and giver of life, completing the Nicene Creed
+ What was Arianism? | The teaching that there was a time when the Son was not, and that he was created by the Father
+ Why does it matter today? | It protects the central Christian beliefs that Jesus is God and that God is Father, Son and Holy Spirit
+ What is the filioque dispute? | Western churches added “and the Son” to the Spirit's procession; Eastern Orthodox churches did not`)},
+ {key:'hi-canon',area:'History',title:'How we got the Bible (the canon)',one:1,nt:1,rows:trL(`
+ What is the canon? | The list of books Christians recognize as Scripture
+ The Old Testament canon | The Hebrew Scriptures that Jesus and the apostles used. Catholic and Orthodox Bibles also include extra books; Protestant Bibles do not
+ The New Testament canon | The four Gospels and Paul's letters were widely used early. The 27-book list appears in Athanasius' letter of 367 and was affirmed at the Councils of Hippo (393) and Carthage (397)
+ What made a book count? | Apostolic origin, wide use in the churches, and agreement with the faith already taught
+ Who decided? | Most Christians say the church recognized books God had already inspired, not that it created them. Traditions differ on how much weight the church's decision carries
+ How many books? | Protestant 66; Catholic 73; Orthodox a few more than the Catholic list, depending on the church`)},
+ {key:'hi-ref',area:'History',title:'The Reformation',one:1,nt:1,rows:trL(`
+ Martin Luther | A German monk and professor who challenged the sale of indulgences
+ The 95 Theses (1517) | Luther's list of arguments against indulgences, posted in Wittenberg on October 31
+ Indulgences | Payments or good acts said to reduce a person's time in purgatory
+ The five solas | Scripture alone, faith alone, grace alone, Christ alone, to the glory of God alone
+ Other reformers | John Calvin, Ulrich Zwingli, John Knox, and the Anabaptists
+ Bible translation and printing | The printing press (1450s) and Luther's German Bible put Scripture into ordinary people's hands
+ The Catholic response | The Council of Trent (1545 to 1563) restated Catholic teaching and reformed abuses
+ The result | Protestant churches separated from Rome, and Western Christianity divided`)},
+ {key:'hi-trad',area:'History',title:'Catholic, Orthodox and Protestant compared',one:1,nt:1,rows:trL(`
+ Church authority | Catholic: the Pope with the bishops. Orthodox: bishops together in council. Protestant: Scripture is the final authority and churches govern themselves in different ways
+ Scripture and tradition | Catholic: Scripture and Tradition together. Orthodox: Scripture within the Holy Tradition. Protestant: Scripture alone (sola scriptura)
+ Salvation | Catholic: grace received through faith and the sacraments, with faith working through love. Orthodox: a lifelong journey into union with God by grace. Protestant: grace alone through faith alone, with good works as the fruit
+ Sacraments | Catholic: seven. Orthodox: seven “mysteries.” Protestant: usually two (baptism and communion), and a few groups have none
+ Communion | Catholic: the bread and wine become Christ's body and blood. Orthodox: truly his body and blood, without explaining how. Protestant: varies from real presence to a memorial
+ Mary and the saints | Catholic and Orthodox honor Mary and ask the saints to pray for them. Protestants pray to God alone and honor Mary as Jesus' mother
+ Clergy | Catholic: priests are mostly unmarried. Orthodox: priests may be married, bishops are not. Protestant: pastors may marry, and many churches ordain women
+ After death | Catholic: purgatory for final cleansing. Orthodox: no formal doctrine of purgatory. Protestant: no purgatory
+ Where they began | Catholic and Orthodox both trace back to the apostles and split in 1054. Protestant churches began in the Reformation (1517 and after)
+ The Nicene Creed | Catholic and most Protestants: the Spirit proceeds from the Father and the Son. Orthodox: from the Father`)},
+ {key:'hi-names',area:'History',title:'Major Christian traditions',one:1,nt:1,rows:trL(`
+ Eastern Orthodox | Eastern churches (Greek, Russian and others) that separated from Rome in 1054; stress liturgy, icons and tradition
+ Roman Catholic | The church led by the Pope in Rome; seven sacraments and church tradition
+ Lutheran | Follows Martin Luther: salvation by grace through faith, with a strong focus on the word and sacraments
+ Reformed (Presbyterian) | Follows John Calvin: God's sovereignty and Scripture; led by elders
+ Anglican (Episcopal) | The Church of England tradition: Catholic-style worship with Reformation teaching
+ Baptist | Baptizes believers by immersion; each church governs itself
+ Methodist | Follows John and Charles Wesley: holiness, grace for all, and care for the poor
+ Pentecostal | Stresses the Holy Spirit's gifts such as healing and tongues; began in the early 1900s
+ Anabaptist (Mennonite, Amish) | Baptizes adults, practices nonviolence, and stays apart from the state
+ Non-denominational | Independent churches not tied to a historic denomination`)}
 ]);
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
