@@ -1035,7 +1035,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .chip.bad{background:#5a2a26!important;color:#fff}#vmIn{width:100%;margin-top:4px}.vs-fb{margin-top:10px;font-weight:600}.vs-fb.ok{color:var(--acc)}.vs-fb.no{color:#e8604c}
 .vs-item{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}.vs-item b{color:var(--acc)}.vs-item i{font-style:normal;font-size:.75em;margin-left:8px;color:var(--mut)}.vs-item span{display:block;font-size:.9em;color:var(--mut);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .vd-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.vd-t>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.vd-t b{display:block;font-size:1.6em}.vd-t small{color:var(--mut)}.vd-t .on{border-color:var(--acc)}.vd-t .on b{color:var(--acc)}.vd-d{font-size:9px;letter-spacing:2px;color:var(--acc)!important;margin-top:3px}
-.vs-item .vd-d{font-size:8px;letter-spacing:3px;white-space:nowrap;display:block;color:var(--acc);margin-top:4px;-webkit-line-clamp:unset}.vs-item .vd-d span{font-size:8px}
+.vp{display:flex!important;align-items:center;gap:10px;margin-top:6px!important}.vp em{font-style:normal;font-size:.8em;background:color-mix(in srgb,var(--acc) 26%,transparent);color:#fff;padding:3px 10px;border-radius:99px;white-space:nowrap}.vpb{flex:1;height:6px!important;background:rgba(255,255,255,.12);border-radius:3px;display:block;margin:0!important}.vpb span{display:block;height:6px;background:var(--acc);border-radius:3px;margin:0}.vs-item .vd-d{font-size:8px;letter-spacing:3px;white-space:nowrap;display:block;color:var(--acc);margin-top:4px;-webkit-line-clamp:unset}.vs-item .vd-d span{font-size:8px}
 .vd-t.vd4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vd-t.vd4>div{padding:8px 2px;border-radius:14px}.vd-t.vd4 b{font-size:1.35em}.vd-t.vd4 small{font-size:.68em}
 .tr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tr-a{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px;color:var(--txt)}.tr-a b{font-size:1.02em}.tr-a small{color:var(--mut);font-size:.72em}.tr-bar{display:block;height:4px;background:var(--line);border-radius:9px;margin:5px 0 2px}.tr-bar i{display:block;height:4px;background:var(--acc);border-radius:9px}.tr-new{border:1.5px dashed var(--line);background:none;color:var(--acc);align-items:center;justify-content:center;font-size:.95em}
 .prs{margin:-2px 0 8px}.prs .chip{padding:6px 11px;font-size:.8em}.row.fwr .chk-b{width:15px!important;height:15px!important;min-width:15px!important;font-size:9px!important}
@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.19.0';
+const APP_VER='3.20.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8860,8 +8860,13 @@ A.mpZoomX=()=>{const o=$('#mpz');if(o)o.remove()};
 
 /* v3.11: Bible verse tools: save to lists, memorize, daily review, quiz, read aloud (all on this phone, no AI) */
 const VS_LISTS=['Strength','Peace','Gratitude','Anxiety','Love'];
-const VS_INT=[1,3,7,14,30,60];
-const vsAll=()=>S.vs=S.vs||[];
+const VS_INT=[1,2,4,7],VS_W=['Learning','Getting there','Strong','Last review'];
+const vsWord=x=>x.done?'Memorized':VS_W[Math.min(x.box||1,VS_INT.length)-1];
+const vsPct=x=>x.done?100:[10,35,60,85][Math.min(x.box||1,4)-1];
+function vsNxt(x){if(!x.due)return'';const d=Math.round((new Date(x.due+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);return x.done?(d<=0?'Refresher today':'Refresher in '+d+' days'):d<=0?'Review today':d===1?'Review tomorrow':'Review in '+d+' days'}
+const vsProg=x=>`<span class="vp"><em>${vsWord(x)}</em><span class="vpb"><span style="width:${vsPct(x)}%"></span></span></span>`;
+function vsMig(){S.vsm2=1;(S.vs||[]).forEach(x=>{if(!x.mem)return;const b=x.box||1;if(b>=4){x.done=1;x.box=4;x.due=vsAddDays(60)}else if(x.due&&x.due>vsAddDays(VS_INT[b-1]))x.due=vsAddDays(VS_INT[b-1])})}
+const vsAll=()=>{S.vs=S.vs||[];if(!S.vsm2)vsMig();return S.vs};
 const vsLists=()=>[...VS_LISTS,...(S.vsl||[])];
 const vsFind=r=>vsAll().find(x=>x.r===r);
 function vsHas(r){return !!vsFind(r)}
@@ -8875,8 +8880,8 @@ A.vsSpeak=()=>{const v=vsCur();if(!v)return;try{const s=window.speechSynthesis;i
 A.vsSpeakT=el=>{try{const s=window.speechSynthesis;if(s.speaking){s.cancel();return}s.speak(new SpeechSynthesisUtterance(el.dataset.t))}catch(e){}};
 /* ---- save to lists sheet ---- */
 function vsSaveBody(r){const x=vsFind(r),t=x?x.t:(vsCur()||{}).t||'';
-  return `<div class="vs-v">${esc(t)}</div><div class="lbl" style="margin:10px 0 5px">Save to a list</div><div class="vs-ch">${vsLists().map(n=>`<button type="button" class="chip ${x&&x.lists.includes(n)?'acc':''}" data-a="vsList" data-n="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="chip" data-a="vsNewList">＋ New list</button></div>
-  <div class="vs-row"><button type="button" class="btn" data-a="vsMem">${x&&x.mem?'Practice again':'Memorize this verse'}</button>${x?'<button type="button" class="btn ghost bad" data-a="vsRemove">Remove</button>':''}</div>`}
+  return `<div class="vs-v">${esc(t)}</div>${x&&x.kind?'':`<div class="lbl" style="margin:10px 0 5px">Save to a list</div><div class="vs-ch">${vsLists().map(n=>`<button type="button" class="chip ${x&&x.lists.includes(n)?'acc':''}" data-a="vsList" data-n="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="chip" data-a="vsNewList">＋ New list</button></div>`}${x&&x.mem?`<div style="margin:10px 0">${vsProg(x)}<small class="mut">${vsNxt(x)}</small></div>`:''}
+  <div class="vs-row"><button type="button" class="btn" data-a="vsMem">${x&&x.mem?'Practice again':'Memorize this verse'}</button>${x&&x.done?'':'<button type="button" class="btn ghost" data-a="vsKnow">I know it</button>'}${x?'<button type="button" class="btn ghost bad" data-a="vsRemove">Remove</button>':''}</div>`}
 function vsPaintSave(){const b=$('#vsb');if(b)b.innerHTML=vsSaveBody(UI.vsR)}
 A.vsSave=()=>{const v=vsCur();if(!v)return;UI.vsR=v.r;UI.vsT=v.t;sheet(v.r,'<div id="vsb"></div>',{noSave:true});vsPaintSave()};
 A.vsOpen=el=>{const x=vsFind(el.dataset.r);if(!x)return;UI.vsR=x.r;UI.vsT=x.t;closeSheet();setTimeout(()=>{sheet(x.r,'<div id="vsb"></div>',{noSave:true});vsPaintSave()},30)};
@@ -8884,12 +8889,13 @@ const vsEnsure=()=>{let x=vsFind(UI.vsR);if(!x){x={id:uid(),r:UI.vsR,t:UI.vsT||(
 A.vsList=el=>{const x=vsEnsure(),n=el.dataset.n,i=x.lists.indexOf(n);if(i>=0)x.lists.splice(i,1);else x.lists.push(n);save();vsPaintSave();render()};
 A.vsNewList=async()=>{const n=((await askText('Name of the new list','Prayer'))||'').trim();if(!n)return;S.vsl=S.vsl||[];if(!vsLists().includes(n))S.vsl.push(n);const x=vsEnsure();if(!x.lists.includes(n))x.lists.push(n);save();vsPaintSave();render()};
 A.vsRemove=async()=>{if(!await askOk('Remove this verse from My verses?','Remove'))return;S.vs=vsAll().filter(x=>x.r!==UI.vsR);save();closeSheet();render()};
+A.vsKnow=()=>{const x=vsEnsure();x.mem=1;x.done=1;x.box=VS_INT.length;x.doneAt=Date.now();x.due=vsAddDays(60);save();vsAct();closeSheet();render();toast('Memorized')};
 A.vsMem=()=>{const x=vsEnsure();save();vsStart(x)};
 /* ---- memorize flow ---- */
 let VM=null;
 function vsToks(t){return String(t).split(/\s+/).filter(Boolean)}
 function vsPickBlanks(toks,pct){const c=toks.map((w,i)=>vsNorm(w).length>=3?i:-1).filter(i=>i>=0);const n=Math.max(1,Math.round(c.length*pct));return vsShuf(c).slice(0,n).sort((a,b)=>a-b)}
-function vsStart(x){closeSheet();setTimeout(()=>{VM={x,step:1,toks:vsToks(x.t),k:0,peek:0};sheet('Memorize','<div id="vsb"></div>',{noSave:true});vsMemPaint()},30)}
+function vsStart(x){if(!x.mem){x.mem=1;x.box=x.box||1;x.due=vsAddDays(1);save()}closeSheet();setTimeout(()=>{VM={x,step:1,toks:vsToks(x.t),k:0,peek:0};sheet('Memorize','<div id="vsb"></div>',{noSave:true});vsMemPaint()},30)}
 function vsMemPaint(){const b=$('#vsb');if(!b||!VM)return;const {x,step,toks}=VM;let h=`<div class="vs-hd"><span>${esc(x.r)}</span><span class="mut">Step ${step} of 4</span></div>`;
  if(step===1){h+=`<div class="vs-v">${esc(x.t)}</div><div class="vs-row"><button type="button" class="btn ghost" data-a="vsSpeakT" data-t="${esc(x.t)}">🔊 Listen</button><button type="button" class="btn" data-a="vmNext">Next</button></div><small class="mut">Read it out loud two times.</small>`}
  else if(step===2||step===3){if(!VM.bl){VM.bl=vsPickBlanks(toks,step===2?.3:.65);VM.k=0}
@@ -8913,8 +8919,8 @@ function vsRevPaint(){const b=$('#vsb');if(!b||!VR)return;if(VR.i>=VR.q.length){
  const x=VR.q[VR.i],toks=vsToks(x.t),ini=toks.map(w=>{const m=/^(\W*)(\w)(\w*)(\W*)$/.exec(w);return m?m[1]+m[2]+m[4]:w}).join(' ');
  b.innerHTML=`<div class="vs-hd"><span>${esc(x.r)}</span><span class="mut">${VR.i+1} of ${VR.q.length}</span></div><div class="vs-v ${VR.show?'':'vs-i'}">${esc(VR.show?x.t:ini)}</div>`+(VR.show?`<div class="vs-row"><button type="button" class="btn" data-a="vrGot">Got it</button><button type="button" class="btn ghost" data-a="vrAgain">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="vrShow">Show verse</button></div><small class="mut">Say it first, then check.</small>`)}
 A.vrShow=()=>{VR.show=1;vsRevPaint()};
-A.vrGot=()=>{const x=VR.q[VR.i];x.box=Math.min((x.box||1)+1,VS_INT.length);x.due=vsAddDays(VS_INT[x.box-1]);VR.got++;VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
-A.vrAgain=()=>{const x=VR.q[VR.i];x.box=1;x.due=vsAddDays(1);VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
+A.vrGot=()=>{const x=VR.q[VR.i];if(x.done)x.due=vsAddDays(60);else if((x.box||1)>=VS_INT.length){x.done=1;x.doneAt=Date.now();x.due=vsAddDays(60)}else{x.box=(x.box||1)+1;x.due=vsAddDays(VS_INT[x.box-1])}VR.got++;VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
+A.vrAgain=()=>{const x=VR.q[VR.i];x.box=1;x.done=0;x.due=vsAddDays(1);VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
 /* ---- quiz ---- */
 let VQ=null;
 function vsPool(){const out=[],seen=new Set();vsShuf(vsAll().filter(x=>!x.kind)).forEach(x=>{if(!seen.has(x.r)){seen.add(x.r);out.push({r:x.r,t:x.t})}});vsShuf(VERSES).forEach(v=>{if(!seen.has(v[0])&&out.length<40){seen.add(v[0]);out.push({r:v[0],t:v[1]})}});return out}
@@ -8937,8 +8943,8 @@ A.vqOrd=el=>{const q=VQ.qs[VQ.i],i=+el.dataset.i;if(vsNorm(q.toks[i])===vsNorm(q
 A.vqNext=()=>{VQ.i++;vsQPaint()};
 /* ---- my verses ---- */
 A.vsMine=()=>{UI.vsF=UI.vsF||'All';sheet('My verses','<div id="vsb"></div>',{noSave:true});vsMinePaint()};
-function vsMinePaint(){const b=$('#vsb');if(!b)return;const f=UI.vsF||'All',all=vsAll(),ls=['All','Memorizing',...vsLists().filter(n=>all.some(x=>x.lists.includes(n)))],L=all.filter(x=>f==='All'||(f==='Memorizing'?x.mem:x.lists.includes(f)));
- b.innerHTML=`<div class="vs-ch">${ls.map(n=>`<button type="button" class="chip ${n===f?'acc':''}" data-a="vsFilt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`+(L.length?L.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b>${x.mem?'<i>memorizing</i>':''}<span>${esc(x.t)}</span></button>`).join(''):'<div class="mut" style="padding:12px 0">Nothing here yet. Tap ♡ on the Home verse to save one.</div>')}
+function vsMinePaint(){const b=$('#vsb');if(!b)return;const f=UI.vsF||'All',all=vsAll().filter(x=>!x.kind),ls=['All','Memorizing','Memorized',...vsLists().filter(n=>all.some(x=>x.lists.includes(n)))],L=all.filter(x=>f==='All'||(f==='Memorizing'?x.mem&&!x.done:f==='Memorized'?x.done:x.lists.includes(f)));
+ b.innerHTML=`<div class="vs-ch">${ls.map(n=>`<button type="button" class="chip ${n===f?'acc':''}" data-a="vsFilt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`+(L.length?L.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b>${x.done?'<i>memorized</i>':x.mem?'<i>memorizing</i>':''}<span>${esc(x.t)}</span></button>`).join(''):'<div class="mut" style="padding:12px 0">Nothing here yet. Tap ♡ on the Home verse to save one.</div>')}
 A.vsFilt=el=>{UI.vsF=el.dataset.n;vsMinePaint()};
 /* ---- Faith card + Home review card ---- */
 const vsOpts=()=>[...(window.pcOn&&pcOn()?[['closet','Prayer closet']]:[]),['treasure','Treasure'],['study','Study & Prayer'],['give','Giving'],['fast','Fasting'],['sunday','Sunday’s Best']];
@@ -9359,11 +9365,12 @@ function trTop(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),b=(S.vst&&S.vst.
  <div class="vs-row" style="margin:0 0 10px"><button type="button" class="btn" style="flex:1" data-a="vsReview">Review${d.length?' ('+d.length+')':''}</button><button type="button" class="btn" style="flex:1" data-a="vsQuiz">Quiz</button></div>`}
 function trHome(){return trTop()+`<div class="tr-g">${trAreas().map(n=>{const s=trStat(n),pc=s.n?Math.round(s.p/s.n*100):0;return `<button type="button" class="tr-a" data-a="trOpen" data-n="${esc(n)}"><b>${esc(n)}</b><small>${s.n} set${s.n===1?'':'s'} · ${s.c} cards</small><span class="tr-bar"><i style="width:${pc}%"></i></span><small>${s.p} of ${s.n} practiced</small></button>`}).join('')}<button type="button" class="tr-a tr-new" data-a="trNewArea">＋ New area</button></div>`}
 function trAreaPage(n){const L=trSets(n),s=trStat(n),custom=(S.tra||[]).includes(n);let h=`<button type="button" class="back" data-a="trHome">‹ Treasure</button>`+phead(n,s.n+' set'+(s.n===1?'':'s')+' · '+s.c+' cards');
- if(n==='Scripture'){const a=vsAll(),m=a.filter(x=>x.mem),ls=vsLists().map(k=>[k,a.filter(x=>x.lists.includes(k)).length]).filter(x=>x[1]);
+ if(n==='Scripture'){const a=vsAll().filter(x=>!x.kind),m=a.filter(x=>x.mem&&!x.done),dn=a.filter(x=>x.done),ls=vsLists().map(k=>[k,a.filter(x=>x.lists.includes(k)).length]).filter(x=>x[1]);if(a.length)ls.unshift(['All saved',a.length]);
   const dots=x=>'●'.repeat(x.box||1)+'<span style="opacity:.3">'+'●'.repeat(Math.max(0,VS_INT.length-(x.box||1)))+'</span>';
   const nxt=x=>!x.due?'':x.due<=today()?'due today':'next '+new Date(x.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  h+=fcard('tr-mem','Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')
-   +fcard('tr-lists','My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([k,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(k)}">${esc(k)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}
+  h+=fcard('tr-mem','Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${vsNxt(x)}</i>${vsProg(x)}</button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')
+   +(dn.length?fcard('tr-done','Memorized','',dn.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${vsNxt(x)}</i></button>`).join('')):'')
+   +fcard('tr-lists','My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([k,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(k==='All saved'?'All':k)}">${esc(k)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}
  h+=trTextsCard(n);
  h+=fcard('tr-sets-'+n,'Sets',`<button type="button" class="btn sm ghost" data-a="cqNew" data-area="${esc(n)}">＋ New set</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} cards${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">No sets yet. Tap ＋ New set to make your own.</div>');
  if(custom)h+=`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="trRename" data-n="${esc(n)}">Rename area</button><button type="button" class="btn ghost sm bad" data-a="trDelArea" data-n="${esc(n)}">Delete area</button></div>`;
@@ -9379,7 +9386,7 @@ const trTxt=()=>{cqAll();return S.trt=S.trt||[]};
 const trTxtGet=id=>trTxt().find(x=>x.id===id);
 function trChunks(t){const w=String(t).split(/\s+/).filter(Boolean);if(w.length<=90)return [String(t).trim()];const sen=String(t).match(/[^.;]+[.;]?\s*/g)||[t],out=[];let cur='';sen.forEach(x=>{const n=(cur+x).split(/\s+/).filter(Boolean).length;if(cur&&n>60){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
 function trParts(z){const c=trChunks(z.t);return c.map((t,i)=>({r:c.length>1?z.title+' · part '+(i+1)+' of '+c.length:z.title,t}))}
-function trStatus(z){const p=trParts(z),m=p.filter(x=>{const e=vsFind(x.r);return e&&e.mem}).length;return p.length>1?m+' of '+p.length+' parts':(m?'memorized':'')}
+function trStatus(z){const p=trParts(z),E=p.map(x=>vsFind(x.r)),m=E.filter(e=>e&&e.mem).length,d=E.filter(e=>e&&e.done).length;if(p.length>1)return d===p.length?'Memorized':m?m+' of '+p.length+' parts · learning':'';return E[0]&&E[0].mem?vsWord(E[0]):''}
 function trTextsCard(n){const L=trTxt().filter(z=>z.area===n);if(!L.length&&n!=='Doctrine'&&n!=='Prayer')return '';
  const ttl=n==='Doctrine'?'Creeds':n==='Prayer'?'Prayers to memorize':'Word for word';
  return fcard('tr-txt-'+n,ttl,`<button type="button" class="btn sm ghost" data-a="trTxtNew" data-area="${esc(n)}">＋ Add</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="trText" data-id="${z.id}"><b>${esc(z.title)}</b><i>${esc(trStatus(z))}</i><span>${esc(z.t)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ＋ Add to type or paste your own.</div>')}
