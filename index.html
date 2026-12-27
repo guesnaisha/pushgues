@@ -1088,7 +1088,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.13.0';
+const APP_VER='3.14.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8894,7 +8894,7 @@ A.vrGot=()=>{const x=VR.q[VR.i];x.box=Math.min((x.box||1)+1,VS_INT.length);x.due
 A.vrAgain=()=>{const x=VR.q[VR.i];x.box=1;x.due=vsAddDays(1);VR.i++;VR.show=0;save();vsAct();vsRevPaint()};
 /* ---- quiz ---- */
 let VQ=null;
-function vsPool(){const out=[],seen=new Set();vsShuf(vsAll()).forEach(x=>{if(!seen.has(x.r)){seen.add(x.r);out.push({r:x.r,t:x.t})}});vsShuf(VERSES).forEach(v=>{if(!seen.has(v[0])&&out.length<40){seen.add(v[0]);out.push({r:v[0],t:v[1]})}});return out}
+function vsPool(){const out=[],seen=new Set();vsShuf(vsAll().filter(x=>!x.kind)).forEach(x=>{if(!seen.has(x.r)){seen.add(x.r);out.push({r:x.r,t:x.t})}});vsShuf(VERSES).forEach(v=>{if(!seen.has(v[0])&&out.length<40){seen.add(v[0]);out.push({r:v[0],t:v[1]})}});return out}
 function vsMakeQ(v,pool){const toks=vsToks(v.t),types=['blank','ref'];if(toks.length<=12)types.push('order');const ty=types[Math.floor(Math.random()*types.length)];
  if(ty==='ref'){const o=vsShuf(pool.filter(p=>p.r!==v.r)).slice(0,3).map(p=>p.r);return {ty,v,opts:vsShuf([v.r,...o]),ans:v.r}}
  if(ty==='order')return {ty,v,toks,chips:vsShuf(toks.map((w,i)=>i)),k:0,bad:0};
@@ -8992,7 +8992,7 @@ A.czNext=()=>{CZ.i++;cqPaint()};
 A.czOrd=el=>{const q=CZ.qs[CZ.i],i=+el.dataset.i;if(vsNorm(q.seq[i].a)===vsNorm(q.seq[q.k].a)){q.k++;if(q.k>=q.seq.length){CZ.score=Math.max(0,q.seq.length-q.bad);CZ.i++;cqPaint();return}cqPaint()}else{q.bad++;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}};
 
 /* v3.13: Treasure learning hub on the Faith page: six areas with ready-made, fully editable sets. All on this phone. */
-const TRV=2;
+const TRV=3;const TR_X=[];const TR_XT=[];
 const TR_AREAS=['Scripture','Doctrine','History','Apologetics','Prayer','Conduct'];
 const trL=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf('|');return [l.slice(0,k).trim(),l.slice(k+1).trim()]});
 const trO=(pre,arr)=>arr.map((a,i)=>[pre+(i+1),a]);
@@ -9315,7 +9315,8 @@ function trSeed(){if((S.vqs||0)>=TRV)return;S.vq=S.vq||[];
  const M={'10 Commandments':['cmd','Conduct'],'Names of God':['nog','Doctrine'],'Books of the Bible':['b66','Scripture'],'Fruit of the Spirit':['fruit','Conduct']};
  S.vq.forEach(z=>{if(!z.area){const m=z.seed&&M[z.title];if(m){z.key=m[0];z.area=m[1]}else z.area='My own'}});
  const have=new Set(S.vq.map(z=>z.key).filter(Boolean)),gone=new Set(S.vqd||[]);
- TR_SEEDS().forEach(s=>{if(have.has(s.key)||gone.has(s.key))return;S.vq.push({id:uid(),key:s.key,area:s.area,title:s.title,ord:s.ord?1:0,one:s.one?1:0,nt:s.nt?1:0,td:s.td||'',seed:1,items:s.rows.map(r=>({q:r[0],a:r[1]}))})});
+ [...TR_SEEDS(),...TR_X.flatMap(f=>f())].forEach(s=>{if(have.has(s.key)||gone.has(s.key))return;S.vq.push({id:uid(),key:s.key,area:s.area,title:s.title,ord:s.ord?1:0,one:s.one?1:0,nt:s.nt?1:0,td:s.td||'',seed:1,items:s.rows.map(r=>({q:r[0],a:r[1]}))})});
+ S.trt=S.trt||[];const hk=new Set(S.trt.map(t=>t.key).filter(Boolean));TR_XT.flatMap(f=>f()).forEach(t=>{if(hk.has(t.key)||gone.has(t.key))return;S.trt.push({id:uid(),key:t.key,area:t.area,title:t.title,t:t.t,note:t.note||''})});
  S.vqs=TRV;save()}
 /* ---- pages ---- */
 const trSets=a=>cqAll().filter(z=>z.area===a);
@@ -9333,6 +9334,7 @@ function trAreaPage(n){const L=trSets(n),s=trStat(n),custom=(S.tra||[]).includes
   const nxt=x=>!x.due?'':x.due<=today()?'due today':'next '+new Date(x.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
   h+=card('Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')
    +card('My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([k,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(k)}">${esc(k)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}
+ h+=trTextsCard(n);
  h+=card('Sets',`<button type="button" class="btn sm ghost" data-a="cqNew" data-area="${esc(n)}">＋ New set</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} cards${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">No sets yet. Tap ＋ New set to make your own.</div>');
  if(custom)h+=`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="trRename" data-n="${esc(n)}">Rename area</button><button type="button" class="btn ghost sm bad" data-a="trDelArea" data-n="${esc(n)}">Delete area</button></div>`;
  return h}
@@ -9341,6 +9343,71 @@ A.trHome=()=>{UI.trA='';render();try{window.scrollTo(0,0)}catch(e){}};
 A.trNewArea=async()=>{const n=((await askText('Name your new area','Names of Jesus'))||'').trim();if(!n)return;if(trAreas().some(x=>x.toLowerCase()===n.toLowerCase())){toast('You already have that area');return}S.tra=S.tra||[];S.tra.push(n);save();UI.trA=n;render()};
 A.trRename=async el=>{const o=el.dataset.n,n=((await askText('Rename this area',o))||'').trim();if(!n||n===o)return;if(trAreas().some(x=>x.toLowerCase()===n.toLowerCase())){toast('You already have that area');return}S.tra=(S.tra||[]).map(x=>x===o?n:x);cqAll().forEach(z=>{if(z.area===o)z.area=n});UI.trA=n;save();render()};
 A.trDelArea=async el=>{const o=el.dataset.n;if(!await askOk('Delete this area? Its sets move to My own.','Delete'))return;S.tra=(S.tra||[]).filter(x=>x!==o);cqAll().forEach(z=>{if(z.area===o)z.area='My own'});UI.trA='';save();render()};
+
+/* v3.14: Creeds and prayers to memorize word for word (4-step memorize flow), Prayer sets. All on this phone. */
+const trTxt=()=>S.trt=S.trt||[];
+const trTxtGet=id=>trTxt().find(x=>x.id===id);
+function trChunks(t){const w=String(t).split(/\s+/).filter(Boolean);if(w.length<=90)return [String(t).trim()];const sen=String(t).match(/[^.;]+[.;]?\s*/g)||[t],out=[];let cur='';sen.forEach(x=>{const n=(cur+x).split(/\s+/).filter(Boolean).length;if(cur&&n>60){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
+function trParts(z){const c=trChunks(z.t);return c.map((t,i)=>({r:c.length>1?z.title+' · part '+(i+1)+' of '+c.length:z.title,t}))}
+function trStatus(z){const p=trParts(z),m=p.filter(x=>{const e=vsFind(x.r);return e&&e.mem}).length;return p.length>1?m+' of '+p.length+' parts':(m?'memorized':'')}
+function trTextsCard(n){const L=trTxt().filter(z=>z.area===n);if(!L.length&&n!=='Doctrine'&&n!=='Prayer')return '';
+ const ttl=n==='Doctrine'?'Creeds':n==='Prayer'?'Prayers to memorize':'Word for word';
+ return card(ttl,`<button type="button" class="btn sm ghost" data-a="trTxtNew" data-area="${esc(n)}">＋ Add</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="trText" data-id="${z.id}"><b>${esc(z.title)}</b><i>${esc(trStatus(z))}</i><span>${esc(z.t)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ＋ Add to type or paste your own.</div>')}
+/* ---- one text ---- */
+A.trText=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;UI.trTx=z.id;sheet(z.title,'<div id="vsb"></div>',{noSave:true});trTextPaint()};
+function trTextPaint(){const z=trTxtGet(UI.trTx),b=$('#vsb');if(!z||!b)return;const p=trParts(z);
+ b.innerHTML=(z.note?`<small class="mut">${esc(z.note)}</small>`:'')+`<div class="vs-v" style="max-height:34vh;overflow:auto">${esc(z.t)}</div><div class="vs-row"><button type="button" class="btn ghost sm" data-a="vsSpeakT" data-t="${esc(z.t)}">🔊 Listen</button><button type="button" class="btn ghost sm" data-a="trTxtEdit" data-id="${z.id}">Edit</button></div>`
+ +(p.length>1?`<div class="lbl" style="margin:12px 0 4px">Memorize it one part at a time</div>`+p.map((x,i)=>{const e=vsFind(x.r);return `<button type="button" class="vs-item" data-a="trPart" data-id="${z.id}" data-i="${i}"><b>Part ${i+1}</b><i>${e&&e.mem?'memorized':'not yet'}</i><span>${esc(x.t)}</span></button>`}).join(''):`<div class="vs-row"><button type="button" class="btn" data-a="trPart" data-id="${z.id}" data-i="0">${(vsFind(p[0].r)||{}).mem?'Practice again':'Memorize this'}</button></div>`)}
+A.trPart=el=>{const z=trTxtGet(el.dataset.id),p=z&&trParts(z)[+el.dataset.i];if(!p)return;let x=vsFind(p.r);if(!x){x={id:uid(),r:p.r,t:p.t,lists:[z.area],mem:0,box:0,due:'',ts:Date.now(),kind:'text'};vsAll().push(x)}else x.t=p.t;save();vsStart(x)};
+/* ---- add / edit ---- */
+function trTxtForm(z,area){sheet(z?'Edit text':'Add a text',fields([{k:'title',l:'Title',req:1,af:!z,ph:'Apostles’ Creed'},{k:'t',l:'Text',t:'area',r:8,req:1,ph:'Type or paste the words you want to memorize'}],z?{title:z.title,t:z.t}:{}),{req:['title','t'],del:z?()=>{if(z.key){S.vqd=S.vqd||[];S.vqd.push(z.key)}S.trt=trTxt().filter(x=>x!==z);save();render()}:null,on:d=>{const t=d.t.trim().replace(/\s+/g,' ');if(t.split(' ').length<4){toast('Add a few more words');return false}
+ if(z){const old=trParts(z);z.title=d.title.trim();z.t=t;trParts(z).forEach((p,i)=>{const o=old[i],e=o&&vsFind(o.r);if(e){e.r=p.r;e.t=p.t}})}else trTxt().push({id:uid(),area:area||'My own',title:d.title.trim(),t,note:''});save();render()}})}
+A.trTxtNew=el=>trTxtForm(null,el.dataset.area);
+A.trTxtEdit=()=>{const z=trTxtGet(UI.trTx);if(!z)return;closeSheet();setTimeout(()=>trTxtForm(z),30)};
+/* ---- ready-made texts ---- */
+TR_XT.push(()=>[
+ {key:'tx-apostles',area:'Doctrine',title:'Apostles’ Creed',note:'A short summary of the faith used by Christians for many centuries. “Catholic” here means universal, not the Roman church. Some traditions say “he descended to the dead” and some leave it out.',t:'I believe in God, the Father almighty, creator of heaven and earth. I believe in Jesus Christ, his only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried; he descended to the dead. On the third day he rose again; he ascended into heaven, he is seated at the right hand of the Father, and he will come to judge the living and the dead. I believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen.'},
+ {key:'tx-nicene',area:'Doctrine',title:'Nicene Creed',note:'From the councils of Nicaea (325) and Constantinople (381): the Trinity and the full divinity of Jesus. Western churches add “and the Son” after “the Father”. Eastern Orthodox churches do not.',t:'I believe in one God, the Father Almighty, maker of heaven and earth, and of all things visible and invisible. And in one Lord Jesus Christ, the only-begotten Son of God, begotten of his Father before all worlds, God of God, Light of Light, very God of very God, begotten, not made, being of one substance with the Father; by whom all things were made; who for us men and for our salvation came down from heaven, and was incarnate by the Holy Spirit of the Virgin Mary, and was made man; and was crucified also for us under Pontius Pilate; he suffered and was buried; and the third day he rose again according to the Scriptures, and ascended into heaven, and sits on the right hand of the Father; and he shall come again, with glory, to judge both the living and the dead; whose kingdom shall have no end. And I believe in the Holy Spirit, the Lord and giver of life, who proceeds from the Father; who with the Father and the Son together is worshiped and glorified; who spoke by the prophets. And I believe one holy catholic and apostolic Church. I acknowledge one baptism for the forgiveness of sins; and I look for the resurrection of the dead, and the life of the world to come. Amen.'},
+ {key:'tx-athan',area:'Doctrine',title:'Athanasian Creed',note:'The longest creed: a careful statement about the Trinity and about Jesus as fully God and fully man. Learn it a part at a time.',t:'Whoever wants to be saved must, above all, hold the catholic faith. Whoever does not keep it whole and undefiled will without doubt perish forever. Now the catholic faith is this: that we worship one God in Trinity, and Trinity in unity, neither confusing the persons nor dividing the substance. For the Father is one person, the Son another, and the Holy Spirit another. But the Godhead of the Father, of the Son, and of the Holy Spirit is all one: the glory equal, the majesty co-eternal. Such as the Father is, such is the Son, and such is the Holy Spirit. The Father is uncreated, the Son uncreated, and the Holy Spirit uncreated. The Father is limitless, the Son limitless, the Holy Spirit limitless. The Father is eternal, the Son eternal, the Holy Spirit eternal. And yet there are not three eternals but one eternal. In the same way the Father is almighty, the Son almighty, and the Holy Spirit almighty; and yet there are not three almighties but one almighty. So the Father is God, the Son is God, and the Holy Spirit is God; and yet there are not three Gods but one God. So the Father is Lord, the Son is Lord, and the Holy Spirit is Lord; and yet there are not three Lords but one Lord. The Father is made by none, neither created nor begotten. The Son is from the Father alone, not made or created but begotten. The Holy Spirit is from the Father and the Son, not made or created or begotten but proceeding. So there is one Father, not three Fathers; one Son, not three Sons; one Holy Spirit, not three Holy Spirits. And in this Trinity none is before or after another; none is greater or less than another; but all three persons are co-eternal and co-equal with each other. Whoever wants to be saved should think thus of the Trinity. But it is also necessary for eternal salvation that one faithfully believe the incarnation of our Lord Jesus Christ. Now the right faith is that we believe and confess that our Lord Jesus Christ, the Son of God, is both God and man. He is God, begotten from the substance of the Father before all ages; and he is man, born from the substance of his mother in the world. Perfect God and perfect man, with a rational soul and human flesh; equal to the Father in his divinity, less than the Father in his humanity. Although he is God and man, he is not two but one Christ: one, not by turning the divinity into flesh, but by taking humanity into God; one, not by confusion of substance, but by unity of person. He suffered for our salvation, descended to the dead, rose again the third day from the dead. He ascended into heaven, and is seated at the right hand of the Father, God almighty, from where he will come to judge the living and the dead. At his coming all people will rise again with their bodies and will give an account of their own deeds. Those who have done good will go into eternal life, and those who have done evil into eternal fire. This is the catholic faith; whoever does not believe it faithfully and firmly cannot be saved.'},
+ {key:'tx-lords',area:'Prayer',title:'The Lord’s Prayer',note:'Matthew 6:9–13, King James Version. Some Bibles leave out the last line (“For thine is the kingdom…”), and many churches pray it with the ending.',t:'Our Father which art in heaven, Hallowed be thy name. Thy kingdom come, Thy will be done in earth, as it is in heaven. Give us this day our daily bread. And forgive us our debts, as we forgive our debtors. And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen.'},
+ {key:'tx-repent',area:'Prayer',title:'Prayer of repentance',note:'A model prayer in plain words. Change it so it sounds like you.',t:'Lord, I come to you honestly. I have sinned in what I have done and in what I have left undone. I am sorry, and I turn away from it. Wash me clean and make my heart new. Thank you that Jesus paid for my sin. Help me walk in your ways today. Amen.'},
+ {key:'tx-thanks',area:'Prayer',title:'Prayer of thanksgiving',note:'A model prayer in plain words. Change it so it sounds like you.',t:'Father, thank you for this day, for my life, my family and my health. Thank you for your faithfulness, for forgiving my sins, and for loving me before I ever loved you. Everything good in my life comes from you. I give you the glory. Amen.'},
+ {key:'tx-wisdom',area:'Prayer',title:'Prayer for wisdom',note:'Based on James 1:5. Change it so it sounds like you.',t:'Lord, I lack wisdom, and you promised to give it freely to anyone who asks. Show me what to do and what to say. Guard me from my own pride and hurry. Give me understanding to see clearly and courage to obey. Amen.'},
+ {key:'tx-protect',area:'Prayer',title:'Prayer for protection',note:'Based on Psalm 91. Change it so it sounds like you.',t:'Lord, you are my refuge and my fortress. Cover me and my family today. Keep us safe in body and in spirit, and deliver us from evil. When I am afraid, remind me that you are with me. Amen.'},
+ {key:'tx-strength',area:'Prayer',title:'Prayer for spiritual strength',note:'Based on Ephesians 3:16 and 2 Corinthians 12:9. Change it so it sounds like you.',t:'God, I am weak but you are strong. Strengthen me with your Spirit in my inner being. Help me stand when I am tempted and keep going when I am tired. Let your power be seen in my weakness. Amen.'},
+ {key:'tx-forgive',area:'Prayer',title:'Prayer for forgiveness',note:'Asking for it and giving it. Change it so it sounds like you.',t:'Father, forgive me as I forgive those who have wronged me. Help me let go of bitterness. Where I have hurt others, show me how to make it right. Thank you for mercy that is new every morning. Amen.'},
+ {key:'tx-enemies',area:'Prayer',title:'Prayer for enemies',note:'Based on Matthew 5:44. Change it so it sounds like you.',t:'Lord, I pray for those who have hurt me. I ask you to bless them and to work in their hearts. Take the bitterness out of mine. Help me respond with love and not revenge, as Jesus did on the cross. Amen.'},
+ {key:'tx-surrender',area:'Prayer',title:'Prayer of surrender',note:'Based on Luke 22:42. Change it so it sounds like you.',t:'Father, not my will, but yours be done. I give you my plans, my fears and my future. I trust you more than I trust myself. Lead me and I will follow. Amen.'},
+ {key:'tx-inter',area:'Prayer',title:'Prayer for others',note:'Intercession: praying for other people. Put real names in.',t:'Lord, I lift up the people I love to you. You know what they need better than I do. Meet them with your comfort, healing and guidance. Bring them close to you. Amen.'}
+]);
+/* ---- Prayer sets ---- */
+TR_X.push(()=>[
+ {key:'pr-types',area:'Prayer',title:'Types of prayer',one:1,nt:1,rows:trL(`
+ Repentance | Admitting sin and turning back to God
+ Thanksgiving | Thanking God for who he is and what he has done
+ Wisdom | Asking God for understanding and direction
+ Protection | Asking God to keep you and others safe
+ Spiritual strength | Asking for power to stand and to keep going
+ Forgiveness | Asking for mercy, and letting go of what others owe you
+ For enemies | Praying a blessing over people who have hurt you
+ Surrender | Giving God your will, your plans and your fears
+ Intercession | Praying for other people's needs
+ The Lord's Prayer | The model Jesus gave: honor God, ask for daily needs, forgiveness and protection`)},
+ {key:'pr-acts',area:'Prayer',title:'A simple pattern: ACTS',ord:1,nt:1,rows:trO('Step ',['Adoration: praise God for who he is','Confession: tell him honestly where you fell short','Thanksgiving: thank him for what he has done','Supplication: ask for what you and others need'])},
+ {key:'pr-bible',area:'Prayer',title:'Prayers in the Bible',one:1,nt:1,rows:trL(`
+ Jesus: the Lord's Prayer | How to pray: honor the Father, ask for daily bread, forgiveness and protection (Matthew 6)
+ Jesus in Gethsemane | “Not my will, but yours be done” (Luke 22:42)
+ Jesus on the cross | “Father, forgive them” (Luke 23:34)
+ Jesus for his followers | That they would be one, and kept safe in the truth (John 17)
+ David's prayer of repentance | “Create in me a clean heart, O God” (Psalm 51)
+ David's prayer of trust | The Lord is my shepherd (Psalm 23)
+ Solomon's prayer for wisdom | He asked for an understanding heart to lead God's people (1 Kings 3)
+ Solomon at the temple | Dedicating the temple to God (1 Kings 8)
+ Hannah's prayer | She prayed for a son, then thanked God with a song (1 Samuel 1 to 2)
+ Daniel's prayer | Confessing the nation's sin and asking for mercy (Daniel 9)
+ Paul for the Ephesians | That they would be strengthened and know the love of Christ (Ephesians 3:14–21)
+ Paul for the Colossians | That they would be filled with the knowledge of God's will (Colossians 1:9–10)`)}
+]);
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
