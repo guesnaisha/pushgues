@@ -1034,6 +1034,8 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .vw{display:inline-block;min-width:34px;text-align:center;border-bottom:2px solid var(--line);color:var(--mut)}.vw.cur{border-color:var(--acc);color:var(--acc)}.vw.ok{border:0;color:var(--acc);font-weight:600;min-width:0}
 .chip.bad{background:#5a2a26!important;color:#fff}#vmIn{width:100%;margin-top:4px}.vs-fb{margin-top:10px;font-weight:600}.vs-fb.ok{color:var(--acc)}.vs-fb.no{color:#e8604c}
 .vs-item{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}.vs-item b{color:var(--acc)}.vs-item i{font-style:normal;font-size:.75em;margin-left:8px;color:var(--mut)}.vs-item span{display:block;font-size:.9em;color:var(--mut);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vd-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.vd-t>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.vd-t b{display:block;font-size:1.6em}.vd-t small{color:var(--mut)}.vd-t .on{border-color:var(--acc)}.vd-t .on b{color:var(--acc)}.vd-d{font-size:9px;letter-spacing:2px;color:var(--acc)!important;margin-top:3px}
+.vs-item .vd-d{font-size:8px;letter-spacing:3px;white-space:nowrap;display:block;color:var(--acc);margin-top:4px;-webkit-line-clamp:unset}.vs-item .vd-d span{font-size:8px}
 </style>
 </head>
 <body>
@@ -1084,7 +1086,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.11.0';
+const APP_VER='3.11.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8914,9 +8916,18 @@ function vsMinePaint(){const b=$('#vsb');if(!b)return;const f=UI.vsF||'All',all=
  b.innerHTML=`<div class="vs-ch">${ls.map(n=>`<button type="button" class="chip ${n===f?'acc':''}" data-a="vsFilt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`+(L.length?L.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b>${x.mem?'<i>memorizing</i>':''}<span>${esc(x.t)}</span></button>`).join(''):'<div class="mut" style="padding:12px 0">Nothing here yet. Tap ♡ on the Home verse to save one.</div>')}
 A.vsFilt=el=>{UI.vsF=el.dataset.n;vsMinePaint()};
 /* ---- Faith card + Home review card ---- */
-function vsFaithCard(){const a=vsAll(),m=a.filter(x=>x.mem).length,d=vsDue().length;
- return `<section class="card"><div class="ch"><h3>Bible verses</h3></div><small class="mut">${a.length} saved · ${m} memorizing${d?` · <b style="color:var(--acc)">${d} due</b>`:''}</small><div class="vs-row" style="margin-top:8px"><button type="button" class="btn sm" data-a="vsReview">Review${d?' ('+d+')':''}</button><button type="button" class="btn sm" data-a="vsQuiz">Quiz</button><button type="button" class="btn sm" data-a="vsMine">My verses</button></div></section>`}
-{const _f=PAGES.faith;PAGES.faith=function(){const h=_f.apply(this,arguments);if(UI.fast)return h;const i=h.indexOf('</h2>');if(i<0)return h;const j1=h.indexOf('</div>',i),j2=h.indexOf('</div>',j1+1);if(j2<0)return h;const k=j2+6;return h.slice(0,k)+vsFaithCard()+h.slice(k)}}
+const vsOpts=()=>[...(window.pcOn&&pcOn()?[['closet','Prayer closet']]:[]),['verses','Verses'],['study','Study & Prayer'],['give','Giving'],['fast','Fasting'],['sunday','Sunday’s Best']];
+window.pcOpts=vsOpts;
+function vsDash(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),ls=vsLists().map(n=>[n,a.filter(x=>x.lists.includes(n)).length]).filter(x=>x[1]);
+ const dots=x=>'●'.repeat(x.box||1)+'<span style="opacity:.3">'+'●'.repeat(Math.max(0,VS_INT.length-(x.box||1)))+'</span>';
+ const nxt=x=>!x.due?'':x.due<=today()?'due today':'next '+new Date(x.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ return `<div class="vd-t"><div><b>${a.length}</b><small>Saved</small></div><div><b>${m.length}</b><small>Memorizing</small></div><div class="${d.length?'on':''}"><b>${d.length}</b><small>Due today</small></div></div>
+ <div class="vs-row" style="margin:0 0 10px"><button type="button" class="btn" style="flex:1" data-a="vsReview">Review${d.length?' ('+d.length+')':''}</button><button type="button" class="btn" style="flex:1" data-a="vsQuiz">Quiz</button></div>
+ ${card('Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')}
+ ${card('My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([n,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(n)}">${esc(n)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}`}
+A.vsListGo=el=>{UI.vsF=el.dataset.n;A.vsMine()};
+A.vsAddV=()=>{sheet('Add a verse',fields([{k:'r',l:'Reference',req:1,af:1,ph:'John 3:16'},{k:'t',l:'Verse text',t:'area',r:4,req:1}],{}),{req:['r','t'],on:d=>{const r=d.r.trim();if(vsFind(r)){toast('Already saved');return}vsAll().push({id:uid(),r,t:d.t.trim(),lists:[],mem:0,box:0,due:'',ts:Date.now()});save();toast('Saved. Open it to memorize.')}})};
+{const _f=PAGES.faith;PAGES.faith=function(){if(UI.fast||(window.rmMine&&rmMine()))return _f.apply(this,arguments);const o=vsOpts();if(segOf('faith',o)==='verses')return phead('Faith')+seg('faith',o)+`<div class="nbx">${vsDash()}</div>`;return _f.apply(this,arguments)}}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const d=vsDue().length;if(d){const i=h.indexOf('card verse'),j=i<0?-1:h.indexOf('</section>',i);if(j>0){const c=`<section class="card"><div class="ch"><h3>Verse review</h3><button type="button" class="btn sm" data-a="vsReview">Review</button></div><small class="mut">${d} verse${d>1?'s':''} ready to practice</small></section>`;h=h.slice(0,j+10)+c+h.slice(j+10)}}}catch(e){console.error(e)}return h}}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
