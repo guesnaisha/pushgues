@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.20.0';
+const APP_VER='3.20.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8961,7 +8961,7 @@ function vsDash(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),ls=vsLists().ma
 A.vsListGo=el=>{UI.vsF=el.dataset.n;A.vsMine()};
 A.vsAddV=()=>{sheet('Add a verse',fields([{k:'r',l:'Reference',req:1,af:1,ph:'John 3:16'},{k:'t',l:'Verse text',t:'area',r:4,req:1}],{}),{req:['r','t'],on:d=>{const r=d.r.trim();if(vsFind(r)){toast('Already saved');return}vsAll().push({id:uid(),r,t:d.t.trim(),lists:[],mem:0,box:0,due:'',ts:Date.now()});save();toast('Saved. Open it to memorize.')}})};
 {const _f=PAGES.faith;PAGES.faith=function(){if(UI.fast||(window.rmMine&&rmMine()))return _f.apply(this,arguments);const o=vsOpts();if(segOf('faith',o)==='treasure'){if(UI.trA&&trAreaOk(UI.trA))return trAreaPage(UI.trA);return phead('Faith')+seg('faith',o)+`<div class="nbx">${trHome()}</div>`}return _f.apply(this,arguments)}}
-{const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const d=vsDue().length;if(d){const i=h.indexOf('card verse'),j=i<0?-1:h.indexOf('</section>',i);if(j>0){const c=`<section class="card"><div class="ch"><h3>Verse review</h3><button type="button" class="btn sm" data-a="vsReview">Review</button></div><small class="mut">${d} verse${d>1?'s':''} ready to practice</small></section>`;h=h.slice(0,j+10)+c+h.slice(j+10)}}}catch(e){console.error(e)}return h}}
+{const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const d=vsDue().length;if(d&&!(window.rmMine&&rmMine())){const i=h.indexOf('card verse'),j=i<0?-1:h.indexOf('</section>',i);if(j>0){const c=`<section class="card"><div class="ch"><h3>Verse review</h3><button type="button" class="btn sm" data-a="vsReview">Review</button></div><small class="mut">${d} verse${d>1?'s':''} ready to practice</small></section>`;h=h.slice(0,j+10)+c+h.slice(j+10)}}}catch(e){console.error(e)}return h}}
 
 /* v3.12: practice streak + your own quizzes (10 Commandments, Names of God, ...). All on this phone. */
 function vsStreak(){const t=S.vst&&S.vst.days||{};let d=new Date(),n=0;if(!t[ymd(d)])d.setDate(d.getDate()-1);while(t[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
