@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.20.2';
+const APP_VER='3.20.3';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8876,10 +8876,12 @@ const vsCur=()=>{const c=document.querySelector('.verse cite'),q=document.queryS
 const vsDue=()=>vsAll().filter(x=>x.mem&&x.due&&x.due<=today());
 function vsAddDays(n){const d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
 /* ---- read aloud ---- */
-function vsSay(u){let a=null;try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.volume=.01;a.play().catch(()=>{})}catch(e){a=null}
- const done=()=>{try{a&&a.pause()}catch(e){}};u.onend=done;u.onerror=done;window.speechSynthesis.speak(u)}
-A.vsSpeak=()=>{const v=vsCur();if(!v)return;try{const s=window.speechSynthesis;if(!s){toast('Reading aloud is not available here');return}if(s.speaking){s.cancel();return}const u=new SpeechSynthesisUtterance(v.t+'. '+v.r);u.rate=.92;vsSay(u)}catch(e){toast('Reading aloud is not available here')}};
-A.vsSpeakT=el=>{try{const s=window.speechSynthesis;if(s.speaking){s.cancel();return}vsSay(new SpeechSynthesisUtterance(el.dataset.t))}catch(e){}};
+function vsSay(u){const s=window.speechSynthesis;let a=null;try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.play().catch(()=>{})}catch(e){a=null}
+ let vs=[];try{vs=s.getVoices()||[]}catch(e){}const vo=vs.find(x=>/^en[-_]US/i.test(x.lang)&&x.default)||vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(vo){u.voice=vo;u.lang=vo.lang}else u.lang='en-US';u.volume=1;
+ const done=()=>{window._vsSp=0;try{a&&a.pause()}catch(e){}};u.onend=done;u.onerror=e=>{done();if(!e||e.error!=='canceled'&&e.error!=='interrupted')toast('This phone gave no sound')};
+ try{s.cancel()}catch(e){}window._vsSp=1;setTimeout(()=>{try{s.resume&&s.resume()}catch(e){}s.speak(u)},80)}
+A.vsSpeak=()=>{const v=vsCur();if(!v)return;try{const s=window.speechSynthesis;if(!s){toast('Reading aloud is not available here');return}if(window._vsSp){s.cancel();window._vsSp=0;return}const u=new SpeechSynthesisUtterance(v.t+'. '+v.r);u.rate=.92;vsSay(u)}catch(e){toast('Reading aloud is not available here')}};
+A.vsSpeakT=el=>{try{const s=window.speechSynthesis;if(window._vsSp){s.cancel();window._vsSp=0;return}vsSay(new SpeechSynthesisUtterance(el.dataset.t))}catch(e){}};
 /* ---- save to lists sheet ---- */
 function vsSaveBody(r){const x=vsFind(r),t=x?x.t:(vsCur()||{}).t||'';
   return `<div class="vs-v">${esc(t)}</div>${x&&x.kind?'':`<div class="lbl" style="margin:10px 0 5px">Save to a list</div><div class="vs-ch">${vsLists().map(n=>`<button type="button" class="chip ${x&&x.lists.includes(n)?'acc':''}" data-a="vsList" data-n="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="chip" data-a="vsNewList">＋ New list</button></div>`}${x&&x.mem?`<div style="margin:10px 0">${vsProg(x)}<small class="mut">${vsNxt(x)}</small></div>`:''}
