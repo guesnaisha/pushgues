@@ -1038,6 +1038,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .vs-item .vd-d{font-size:8px;letter-spacing:3px;white-space:nowrap;display:block;color:var(--acc);margin-top:4px;-webkit-line-clamp:unset}.vs-item .vd-d span{font-size:8px}
 .vd-t.vd4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vd-t.vd4>div{padding:8px 2px;border-radius:14px}.vd-t.vd4 b{font-size:1.35em}.vd-t.vd4 small{font-size:.68em}
 .tr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tr-a{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px;color:var(--txt)}.tr-a b{font-size:1.02em}.tr-a small{color:var(--mut);font-size:.72em}.tr-bar{display:block;height:4px;background:var(--line);border-radius:9px;margin:5px 0 2px}.tr-bar i{display:block;height:4px;background:var(--acc);border-radius:9px}.tr-new{border:1.5px dashed var(--line);background:none;color:var(--acc);align-items:center;justify-content:center;font-size:.95em}
+.prs{margin:-2px 0 8px}.prs .chip{padding:6px 11px;font-size:.8em}.row.fwr .chk-b{width:15px!important;height:15px!important;min-width:15px!important;font-size:9px!important}
 </style>
 </head>
 <body>
@@ -1088,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.17.0';
+const APP_VER='3.18.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1449,7 +1450,7 @@ function wayCard(){
   const op=S.prayers.filter(p=>!p.answered),st=S.studies.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   const hd=(t,r)=>`<div class="wph"><b>${t}</b>${r||''}</div>`;
   const li=(c,arr,txt,sub)=>arr.length?arr.slice().reverse().slice(0,5).map(x=>`<div class="row tap" data-a="edit" data-c="${c}" data-id="${x.id}" style="padding:7px 0">${th(x)}<div class="g"><b>${esc(txt(x)||'Untitled')}</b><span>${sub(x)}</span></div></div>`).join('')+(arr.length>5?`<small class="mut">+${arr.length-5} older</small>`:''):empty('Nothing yet');
-  const fww=hd('Faith with Works',plus('works'))+(S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="works" data-id="${x.id}"><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'));
+  const fww=hd('Faith with Works',plus('works'))+(S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row fwr" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" data-a="edit" data-c="works" data-id="${x.id}"><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'));
   const pray=hd('Prayers',plus('prayer'))+li('prayer',S.prayers,x=>x.title,x=>(x.answered?'✓ answered · ':'')+fmtDate(x.date));
   const bible=hd('Bible Study Guide',plus('study'))+li('study',S.studies,x=>x.passage,x=>fmtDate(x.date));
   const topics=hd('Study Topics',plus('topics'))+(S.topics.length?S.topics.map(x=>`<div class="row tap" data-a="edit" data-c="topics" data-id="${x.id}" style="padding:7px 0">${th(x)}<div class="g"><b>${esc(x.title)}</b><span>${x.status}</span></div></div>`).join(''):empty('Add topics to study.'));
@@ -1458,8 +1459,11 @@ function wayCard(){
   const pct=num(S.set.tithePct)||10,pay=sum(S.give.filter(g=>g.kind==='paycheck'),g=>num(g.amount)),due=pay*pct/100,tithed=sum(S.give.filter(g=>g.kind==='tithe'),g=>num(g.amount)),left=due-tithed;
   const tith=hd('Tithe owed')+`<div class="kv"><div><small>Owed (${pct}%)</small><b>${PM(due)}</b></div><div><small>Tithed</small><b>${money(tithed)}</b></div><div><small>${left>0?'Still to give':'Ahead by'}</small><b class="${left>0?'dn':'up'}">${PM(Math.abs(left))}</b></div></div>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm" data-a="logPay" data-k="paycheck">Log paycheck</button><button class="btn sm" data-a="logPay" data-k="tithe">Log tithe given</button></div>`;
+  const tg=TG(),tgS=tg.days[wd]||0,tgL=wd===today()?'Today':fmtDate(wd),tagP=hd('Time Alone with God')+`<div class="kv"><div><small>${tgL}</small><b>${tgS?tagDur(tgS):'0 min'}</b></div><div><small>Streak</small><b>${tagStreak()} d</b></div><div><small>Best</small><b>${tagBest()} d</b></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-a="homeTag">Open TAG</button></div>`;
+  const trP=hd('Treasure')+`<div class="kv"><div><small>Streak</small><b>${vsStreak()} d</b></div><div><small>Best</small><b>${(S.vst&&S.vst.best)||0} d</b></div><div><small>Due</small><b>${vsDue().length}</b></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm" data-a="vsReview">Review</button><button class="btn ghost sm" data-a="vsQuiz">Quiz</button><button class="btn sm" data-a="homeTreasure">Open</button></div>`;
   const L=[['fww','FWW',S.works.length?S.works.filter(x=>!x.done).length+' to do':'Faith with works',fww],['tithe','Tithe owed',isLk()?'🔒':left>0?money(left):'On track',tith],['fast','Fasting',fsum,fastP]];
   const R=[['prayer','Prayer',op.length+' open',pray],['bible','Study Bible',st?esc(st.passage||'Study'):'Start a study',bible],['topics','Study Topics',S.topics.length+' topic'+(S.topics.length===1?'':'s'),topics]];
+  L.push(['tag','TAG',tgS?(tgL+' '+tagDur(tgS)):'Not yet '+(wd===today()?'today':'that day'),tagP]);R.push(['trs','Treasure',vsStreak()+' day streak',trP]);
   const rows=L.map(([k,t,sm,panel],n)=>{const o=!!W[k],[rk,rl,rs,rp]=R[n],ro=!!W[rk],on=!!ck0[rk];
     return `<button class="wt ${o?'open':''}" data-a="wayC" data-k="${k}" aria-expanded="${o}"><span><b>${t}</b><small>${sm}</small></span><i class="wch">${o?'−':'＋'}</i></button>`
      +`<div class="wt wck ${ro?'open':''}"><button class="wtm" data-a="wayC" data-k="${rk}" aria-expanded="${ro}"><span><b>${rl}</b><small>${rs}</small></span><i class="wch">${ro?'−':'＋'}</i></button></div>`
@@ -2045,7 +2049,7 @@ function studyDash(){
   const FC=(k,t,act,body)=>{const cl=((S.ui&&S.ui.fold)||{})[k];return `<section class="card"><div class="ch"><h3 class="tap" data-a="fzTog" data-k="${k}" style="flex:1;cursor:pointer">${t}</h3>${act||''}<span class="fa" data-a="fzTog" data-k="${k}" role="button" aria-label="${cl?'Open':'Fold'}">${cl?'⌄':'⌃'}</span></div>${cl?'':body}</section>`};
   return `${FC('study','Bible Study Guide',fp('study'),li('study',S.studies,x=>x.passage||'Untitled study',x=>fmtDate(x.date)))}
    ${FC('prayer','Prayers',fp('prayer'),li('prayer',S.prayers,x=>x.title,x=>(x.answered?'✓ answered · ':'')+fmtDate(x.date)))}
-   ${FC('works','Faith with Works',fp('works'),S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" ${op('works',x)}><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'))}
+   ${FC('works','Faith with Works',fp('works'),S.works.length?S.works.slice().reverse().slice(0,6).map(x=>`<div class="row fwr" style="padding:7px 0">${chk(x.done,`data-a="tog" data-c="works" data-id="${x.id}"`)}<div class="g tap" ${op('works',x)}><b class="${x.done?'done-t':''}">${esc(x.text)}</b></div>${th(x)}</div>`).join(''):empty('Faith without works is dead (James 2:26). What will you do?'))}
    ${FC('topics','Study Topics',fp('topics'),S.topics.length?S.topics.map(x=>`<div class="row tap" ${op('topics',x)} style="padding:7px 0">${th(x)}<div class="g"><b>${esc(x.title)}</b><span>${x.status}</span></div></div>`).join(''):empty('Add topics to study.'))}`}
 A.fzTog=el=>{S.ui=S.ui||{};S.ui.fold=S.ui.fold||{};S.ui.fold[el.dataset.k]=!S.ui.fold[el.dataset.k];save();render()};
 
@@ -9339,10 +9343,10 @@ function trAreaPage(n){const L=trSets(n),s=trStat(n),custom=(S.tra||[]).includes
  if(n==='Scripture'){const a=vsAll(),m=a.filter(x=>x.mem),ls=vsLists().map(k=>[k,a.filter(x=>x.lists.includes(k)).length]).filter(x=>x[1]);
   const dots=x=>'●'.repeat(x.box||1)+'<span style="opacity:.3">'+'●'.repeat(Math.max(0,VS_INT.length-(x.box||1)))+'</span>';
   const nxt=x=>!x.due?'':x.due<=today()?'due today':'next '+new Date(x.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  h+=card('Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')
-   +card('My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([k,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(k)}">${esc(k)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}
+  h+=fcard('tr-mem','Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')
+   +fcard('tr-lists','My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([k,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(k)}">${esc(k)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}
  h+=trTextsCard(n);
- h+=card('Sets',`<button type="button" class="btn sm ghost" data-a="cqNew" data-area="${esc(n)}">＋ New set</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} cards${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">No sets yet. Tap ＋ New set to make your own.</div>');
+ h+=fcard('tr-sets-'+n,'Sets',`<button type="button" class="btn sm ghost" data-a="cqNew" data-area="${esc(n)}">＋ New set</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} cards${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">No sets yet. Tap ＋ New set to make your own.</div>');
  if(custom)h+=`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="trRename" data-n="${esc(n)}">Rename area</button><button type="button" class="btn ghost sm bad" data-a="trDelArea" data-n="${esc(n)}">Delete area</button></div>`;
  return h}
 A.trOpen=el=>{UI.trA=el.dataset.n;render();try{window.scrollTo(0,0)}catch(e){}};
@@ -9359,7 +9363,7 @@ function trParts(z){const c=trChunks(z.t);return c.map((t,i)=>({r:c.length>1?z.t
 function trStatus(z){const p=trParts(z),m=p.filter(x=>{const e=vsFind(x.r);return e&&e.mem}).length;return p.length>1?m+' of '+p.length+' parts':(m?'memorized':'')}
 function trTextsCard(n){const L=trTxt().filter(z=>z.area===n);if(!L.length&&n!=='Doctrine'&&n!=='Prayer')return '';
  const ttl=n==='Doctrine'?'Creeds':n==='Prayer'?'Prayers to memorize':'Word for word';
- return card(ttl,`<button type="button" class="btn sm ghost" data-a="trTxtNew" data-area="${esc(n)}">＋ Add</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="trText" data-id="${z.id}"><b>${esc(z.title)}</b><i>${esc(trStatus(z))}</i><span>${esc(z.t)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ＋ Add to type or paste your own.</div>')}
+ return fcard('tr-txt-'+n,ttl,`<button type="button" class="btn sm ghost" data-a="trTxtNew" data-area="${esc(n)}">＋ Add</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="trText" data-id="${z.id}"><b>${esc(z.title)}</b><i>${esc(trStatus(z))}</i><span>${esc(z.t)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ＋ Add to type or paste your own.</div>')}
 /* ---- one text ---- */
 A.trText=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;UI.trTx=z.id;sheet(z.title,'<div id="vsb"></div>',{noSave:true});trTextPaint()};
 function trTextPaint(){const z=trTxtGet(UI.trTx),b=$('#vsb');if(!z||!b)return;const p=trParts(z);
@@ -9525,10 +9529,14 @@ TR_X.push(()=>[
 /* v3.17: Treasure links to the rest of the app: Pray this (in Study & Prayer), Giving, Study Topics, What I believe notebook, Ta-Da habits, and a "How will I live this?" note. */
 const trPrayTx=()=>trTxt().filter(t=>t.area==='Prayer');
 const trShort=t=>t.title.replace(/^(The |Prayer (of|for) )/i,'').replace(/^./,c=>c.toUpperCase());
-/* ---- Pray this: in Study & Prayer, after the Prayers card ---- */
-{const _sd=studyDash;studyDash=function(){let h=_sd.apply(this,arguments);try{const L=trPrayTx();if(L.length){const c=`<section class="card"><div class="ch"><h3>Pray this</h3></div><div class="vs-ch">${L.map(t=>`<button type="button" class="chip" data-a="trPray" data-id="${t.id}">${esc(trShort(t))}</button>`).join('')}</div><small class="mut">Tap one to read it, listen, or add it to your prayers.</small>`;const parts=h.split('</section>'),i=parts.findIndex(p=>p.includes('data-k="prayer"'));if(i>=0){parts.splice(i+1,0,c);return parts.join('</section>')}}}catch(e){console.error(e)}return h}}
-A.trPray=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});$('#vsb').innerHTML=(z.note?`<small class="mut">${esc(z.note)}</small>`:'')+`<div class="vs-v">${esc(z.t)}</div><div class="vs-row"><button type="button" class="btn ghost sm" data-a="vsSpeakT" data-t="${esc(z.t)}">🔊 Listen</button><button type="button" class="btn sm" data-a="trAddPrayer" data-id="${z.id}">Add to my prayers</button></div>`};
-A.trAddPrayer=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;S.prayers=S.prayers||[];S.prayers.push({id:uid(),ts:Date.now(),title:z.title,date:today(),scripture:'',hearing:'',learning:'',respond:'',update:'',answered:false});save();render();toast('Added to Prayers in Study & Prayer')};
+/* ---- Pray this: suggestions inside the Prayers card, under its title ---- */
+{const _sd=studyDash;studyDash=function(){let h=_sd.apply(this,arguments);try{const fold=(S.ui&&S.ui.fold)||{};if(!fold.prayer){const L=trPrayTx();if(L.length){const used=t=>(S.prayers||[]).some(p=>p.title===t.title),left=L.filter(t=>!used(t)),show=UI.prAll?L:left;
+ const row=`<div class="prs"><small class="mut">Pray this</small>${show.length?`<div class="vs-ch">${show.map(t=>`<button type="button" class="chip ${used(t)?'':'acc'}" data-a="trPray" data-id="${t.id}">${esc(trShort(t))}</button>`).join('')}</div>`:''}${!left.length&&!UI.prAll?'<div><small class="mut">All suggestions added. </small><button type="button" class="btn sm ghost" data-a="trPrShow">Show again</button></div>':''}${UI.prAll?'<button type="button" class="btn sm ghost" data-a="trPrShow">Hide added</button>':''}</div>`;
+ const i=h.indexOf('data-k="prayer"'),m='</span></div>',j=i<0?-1:h.indexOf(m,i);if(j>0)h=h.slice(0,j+m.length)+row+h.slice(j+m.length)}}}catch(e){console.error(e)}return h}}
+A.trPrShow=()=>{UI.prAll=!UI.prAll;render()};
+A.trPray=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});$('#vsb').innerHTML=(z.note?`<small class="mut">${esc(z.note)}</small>`:'')+`<div class="vs-v">${esc(z.t)}</div><div class="vs-row"><button type="button" class="btn ghost sm" data-a="vsSpeakT" data-t="${esc(z.t)}">🔊 Listen</button><button type="button" class="btn ghost sm" data-a="trPart" data-id="${z.id}" data-i="0">Memorize</button><button type="button" class="btn sm" data-a="trAddPrayer" data-id="${z.id}">Add to my prayers</button></div>`};
+/* adding to your prayers opens a board with the prayer already on it; tap Save there */
+A.trAddPrayer=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;closeSheet();setTimeout(async()=>{try{const t=Object.assign({},ftTpl('prayer'),{boxes:[]});await openJournal(null,z.t,t);const ti=$('.bdtt');if(ti)ti.value=z.title;BD.dirty=1}catch(e){console.error(e);S.prayers=S.prayers||[];S.prayers.push({id:uid(),ts:Date.now(),title:z.title,date:today(),scripture:'',hearing:'',learning:'',respond:'',update:'',answered:false});save();render();toast('Added to Prayers')}},60)};
 /* ---- links on a set ---- */
 function trLinks(z){const b=(a,t)=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${z.id}">${t}</button>`;let h='';
  if(z.key==='steward')h+=b('trGoGive','Open Giving');
@@ -9544,6 +9552,12 @@ A.trHabit1=el=>{const z=cqGet(el.dataset.id),it=z&&z.items[+el.dataset.i];if(!it
 /* ---- save an explain-it answer to the What I believe notebook ---- */
 function trNbBook(){const B=NB().books;let b=B.find(x=>x.id==='nb_believe');if(!b){b={id:'nb_believe',name:'What I believe',ic:'📖',col:'#4cb98c',pin:false,tpls:[{id:'w1',n:'My answer',boxes:[''],stars:0,author:0}]};B.push(b)}return b}
 A.czSaveNb=()=>{const q=CZ&&CZ.qs[CZ.i];if(!q||q.saved)return;const txt=(q.txt||'').trim();if(!txt)return;const b=trNbBook();S.nbe.push({id:uid(),ts:Date.now(),nb:b.id,tp:'w1',title:cqFB(q)[0],date:today(),body:txt,blocks:[{t:'t',v:txt}],board:[{t:'t',x:4,y:3,w:92,fs:4.4,bg:'',v:txt,z:1,h:'',ff:'',ta:''}],bh:+(6+Math.max(1,Math.ceil(txt.length/32))*7.2).toFixed(1)});q.saved=1;save();toast('Saved to your What I believe notebook');cqPaint()};
+
+/* ---- Home: The Way card gets Time Alone with God and the Treasure streak ---- */
+A.homeTag=()=>{S.ui.tab='faith';S.ui.seg.faith='closet';UI.tag=1;scrollTo(0,0);render()};
+A.homeTreasure=()=>{S.ui.tab='faith';S.ui.seg.faith='treasure';UI.trA='';scrollTo(0,0);render()};
+/* ---- collapsible card used on the Treasure pages ---- */
+function fcard(k,t,act,body){const cl=((S.ui&&S.ui.fold)||{})[k];return `<section class="card"><div class="ch"><h3 class="tap" data-a="fzTog" data-k="${k}" style="flex:1;cursor:pointer">${t}</h3>${act||''}<span class="fa" data-a="fzTog" data-k="${k}" role="button" aria-label="${cl?'Open':'Fold'}">${cl?'⌄':'⌃'}</span></div>${cl?'':body}</section>`}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
