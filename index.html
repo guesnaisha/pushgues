@@ -1088,7 +1088,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.14.0';
+const APP_VER='3.15.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8956,7 +8956,7 @@ function cqEdit(id,area){const z=id?cqGet(id):null,v=z?{title:z.title,ord:!!z.or
 A.cqNew=el=>cqEdit(null,el&&el.dataset?el.dataset.area:'');
 A.cqEditB=el=>{closeSheet();setTimeout(()=>cqEdit(el.dataset.id),30)};
 A.cqOpen=el=>{const z=cqGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});const n=z.items.length,id=z.id,ch=(m,t,x)=>`<button type="button" class="chip" data-a="cqGo" data-id="${id}" data-m="${m}" ${x||''}>${t}</button>`;
- let h=`<small class="mut">${n} cards${z.last?' · last round '+z.last.s+'/'+z.last.n:''}</small><div class="lbl" style="margin:10px 0 5px">Practice with</div><div class="vs-ch">${ch('flip','Flip cards')}${ch('choice','Choices')}${z.nt?'':ch('type','Type it')}</div>`;
+ let h=`<small class="mut">${n} cards${z.last?' · last round '+z.last.s+'/'+z.last.n:''}</small><div class="lbl" style="margin:10px 0 5px">Practice with</div><div class="vs-ch">${z.ex?ch('explain','Explain it'):''}${ch('flip','Flip cards')}${ch('choice','Choices')}${z.nt?'':ch('type','Type it')}</div>`;
  if(z.ord&&n>2){const sz=[8,12,33].filter(x=>x<n);h+=`<div class="lbl" style="margin:10px 0 5px">In order</div><div class="vs-ch">${sz.map(x=>ch('order',x+' at a time','data-n="'+x+'"')).join('')}${ch('order','All '+n,'data-n="'+n+'"')}</div><div class="lbl" style="margin:10px 0 5px">What comes next?</div><div class="vs-ch">${ch('nx','Choose')}${ch('nt','Type it')}</div>`}
  h+=`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="cqAddCard" data-id="${id}">Add card</button><button type="button" class="btn ghost sm" data-a="cqCards" data-id="${id}">All cards</button><button type="button" class="btn ghost sm" data-a="cqEditB" data-id="${id}">Edit set</button></div>`;
  $('#vsb').innerHTML=h};
@@ -8978,6 +8978,7 @@ function cqPaint(){const b=$('#vsb');if(!b||!CZ)return;if(CZ.i>=CZ.qs.length){cq
  const hd=`<div class="vs-hd"><span>${esc(CZ.z.title)}</span><span class="mut">${CZ.m==='order'?'':(CZ.i+1)+' of '+CZ.qs.length}</span></div>`;
  if(q.ty==='order'){b.innerHTML=hd+`<div class="lbl">Tap in order: ${esc(q.lab)} · ${q.k} of ${q.seq.length}</div><div class="vs-v">${q.k>4?'…<br>':''}${q.seq.slice(Math.max(0,q.k-4),q.k).map(x=>esc(x.a)).join('<br>')}<span class="vw cur">${q.k<q.seq.length?'＿＿':''}</span></div><div class="vs-opts">${q.chips.filter(i=>i>=q.k).map(i=>`<button type="button" class="chip" data-a="czOrd" data-i="${i}">${esc(q.seq[i].a)}</button>`).join('')}</div>`;return}
  const [front,back]=cqFB(q),shown=q.prompt||front;
+ if(q.ty==='explain'){b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(shown)}</div><textarea id="czEx" rows="4" placeholder="Say it out loud, or type it in your own words…" style="width:100%">${esc(q.txt||'')}</textarea>`+(q.show?`<div class="lbl" style="margin:10px 0 2px">Model answer</div><div class="vs-v">${esc(back)}</div>${q.ai?`<div class="lbl" style="margin:8px 0 2px">🪷 Feedback</div><div class="vs-v" style="font-size:.95em">${esc(q.ai)}</div>`:''}<div class="vs-row"><button type="button" class="btn" data-a="czFlipR" data-g="1">Got it</button><button type="button" class="btn ghost" data-a="czFlipR" data-g="0">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="czExShow">Show model answer</button>${aiLive()?'<button type="button" class="btn ghost" data-a="czAi">🪷 Check my answer</button>':''}</div>`);return}
  if(q.ty==='flip'){b.innerHTML=hd+`<div class="vs-v" style="font-size:1.25em;text-align:center;padding:14px 0">${esc(shown)}</div>`+(q.show?`<div class="vs-v" style="text-align:center;color:var(--acc)">${esc(back)}</div><div class="vs-row"><button type="button" class="btn" data-a="czFlipR" data-g="1">Got it</button><button type="button" class="btn ghost" data-a="czFlipR" data-g="0">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="czShow">Flip</button></div>`);return}
  if(q.ty==='choice'){if(!q.opts){const pool=[...new Set((q.pool||CZ.z.items.map(x=>q.dir==='q'?x.a:x.q)).filter(x=>x!==back&&x!==front))];q.opts=vsShuf([back,...vsShuf(pool).slice(0,3)])}b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(shown)}</div><div class="vs-opts">${q.opts.map((o,i)=>`<button type="button" class="chip" data-a="czPick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;return}
  b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(shown)}</div><input id="czIn" type="text" placeholder="Type the answer" autocomplete="off" style="width:100%"><div class="vs-row"><button type="button" class="btn" data-a="czCheck">Check</button><button type="button" class="btn ghost" data-a="czSkip">Show answer</button></div>`}
@@ -8991,8 +8992,13 @@ A.czSkip=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqFB(q)[1
 A.czNext=()=>{CZ.i++;cqPaint()};
 A.czOrd=el=>{const q=CZ.qs[CZ.i],i=+el.dataset.i;if(vsNorm(q.seq[i].a)===vsNorm(q.seq[q.k].a)){q.k++;if(q.k>=q.seq.length){CZ.score=Math.max(0,q.seq.length-q.bad);CZ.i++;cqPaint();return}cqPaint()}else{q.bad++;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}};
 
+A.czExShow=()=>{const q=CZ.qs[CZ.i];q.txt=($('#czEx')||{}).value||'';q.show=1;cqPaint()};
+A.czAi=async()=>{const q=CZ.qs[CZ.i];if(q.busy)return;q.txt=($('#czEx')||{}).value||'';if(q.txt.trim().length<8){toast('Type a few words first');return}q.busy=1;toast('Checking…');
+ try{const [f,bk]=cqFB(q);const o=await aiJSON('You are a kind Bible teacher using mainstream Christian teaching. Question: "'+f+'". Model answer: "'+bk+'". Student answer: "'+q.txt.replace(/"/g,"'")+'". In one or two plain sentences, say what the student got right and what is missing. Add no new teachings. Reply only as JSON: {"note":"..."}');q.ai=String(o.note||'').slice(0,400)}catch(e){q.ai='Could not check this one right now. Compare with the model answer.'}
+ q.busy=0;q.show=1;cqPaint()};
+
 /* v3.13: Treasure learning hub on the Faith page: six areas with ready-made, fully editable sets. All on this phone. */
-const TRV=3;const TR_X=[];const TR_XT=[];
+const TRV=4;const TR_X=[];const TR_XT=[];
 const TR_AREAS=['Scripture','Doctrine','History','Apologetics','Prayer','Conduct'];
 const trL=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf('|');return [l.slice(0,k).trim(),l.slice(k+1).trim()]});
 const trO=(pre,arr)=>arr.map((a,i)=>[pre+(i+1),a]);
@@ -9315,7 +9321,7 @@ function trSeed(){if((S.vqs||0)>=TRV)return;S.vq=S.vq||[];
  const M={'10 Commandments':['cmd','Conduct'],'Names of God':['nog','Doctrine'],'Books of the Bible':['b66','Scripture'],'Fruit of the Spirit':['fruit','Conduct']};
  S.vq.forEach(z=>{if(!z.area){const m=z.seed&&M[z.title];if(m){z.key=m[0];z.area=m[1]}else z.area='My own'}});
  const have=new Set(S.vq.map(z=>z.key).filter(Boolean)),gone=new Set(S.vqd||[]);
- [...TR_SEEDS(),...TR_X.flatMap(f=>f())].forEach(s=>{if(have.has(s.key)||gone.has(s.key))return;S.vq.push({id:uid(),key:s.key,area:s.area,title:s.title,ord:s.ord?1:0,one:s.one?1:0,nt:s.nt?1:0,td:s.td||'',seed:1,items:s.rows.map(r=>({q:r[0],a:r[1]}))})});
+ [...TR_SEEDS(),...TR_X.flatMap(f=>f())].forEach(s=>{if(have.has(s.key)||gone.has(s.key))return;S.vq.push({id:uid(),key:s.key,area:s.area,title:s.title,ord:s.ord?1:0,one:s.one?1:0,nt:s.nt?1:0,ex:s.ex?1:0,td:s.td||'',seed:1,items:s.rows.map(r=>({q:r[0],a:r[1]}))})});
  S.trt=S.trt||[];const hk=new Set(S.trt.map(t=>t.key).filter(Boolean));TR_XT.flatMap(f=>f()).forEach(t=>{if(hk.has(t.key)||gone.has(t.key))return;S.trt.push({id:uid(),key:t.key,area:t.area,title:t.title,t:t.t,note:t.note||''})});
  S.vqs=TRV;save()}
 /* ---- pages ---- */
@@ -9407,6 +9413,42 @@ TR_X.push(()=>[
  Daniel's prayer | Confessing the nation's sin and asking for mercy (Daniel 9)
  Paul for the Ephesians | That they would be strengthened and know the love of Christ (Ephesians 3:14–21)
  Paul for the Colossians | That they would be filled with the knowledge of God's will (Colossians 1:9–10)`)}
+]);
+
+/* v3.15: Apologetics "explain it" cards and the 15 things to explain. Model answers are plain, mainstream wording: edit them to match what you believe. */
+TR_X.push(()=>[
+ {key:'ap-big',area:'Apologetics',title:'Big questions (explain it)',one:1,nt:1,ex:1,rows:trL(`
+ Why believe God exists? | Several lines of reasoning point the same way: the universe had a beginning and needs a cause, its order suggests design, and our sense of right and wrong points to a moral lawgiver. Together they make belief reasonable, though faith still takes trust.
+ Why is Jesus the Messiah? | He fulfilled many Old Testament promises: born in Bethlehem, from David's line, suffering and then rising, bringing a new covenant. He also claimed to be the Messiah and the Son of God, and his resurrection backs up that claim.
+ What evidence supports the resurrection? | The empty tomb, many people who said they saw him alive (including doubters like Paul and James), and the rapid growth of the church in the city where he was killed. The first disciples were willing to suffer for what they said they saw.
+ How do we know the Bible is trustworthy? | The New Testament has far more early manuscripts than any other ancient writing, and they agree closely. Its writers were eyewitnesses or close to them, and archaeology keeps confirming its details.
+ Why does God allow suffering? | Scripture does not give one simple answer. It says God is good, that suffering comes from a broken world and human sin, that God can use pain for good, and that in Jesus he entered our suffering and will one day end it.
+ Is Christianity contradictory to science? | No. Science asks how the natural world works; Christianity asks why there is a world and what it is for. Many founders of modern science were Christians. Christians do differ on how to read Genesis 1 and 2 (young earth, old earth, evolution).
+ Why is Jesus the only way? | Jesus said, “I am the way, the truth and the life” (John 14:6). Christians believe sin is a problem we cannot fix ourselves, and that Jesus' death and resurrection deal with it. Christians differ on how God's grace reaches people who have never heard.
+ How do we respond to religious pluralism? | With respect and truth together. Listen well, honor people made in God's image, be honest that religions make different claims that cannot all be true, and explain why Jesus is worth trusting, without pressure or contempt.
+ What makes Christianity different from other religions? | Most religions say “do this to reach God.” Christianity says God came to us in Jesus and did what we could not. Grace is a gift, not a wage, and a risen person, not only a teacher, is at the center.`)},
+ {key:'ap-args',area:'Apologetics',title:'Arguments and terms',one:1,nt:1,ex:1,rows:trL(`
+ The cosmological argument | Everything that begins has a cause. The universe began, so it has a cause beyond itself, which Christians identify as God.
+ The moral argument | If objective right and wrong exist, they need a source beyond us. God is the best explanation for a moral law.
+ The historical argument for the resurrection | Using facts most historians accept (the empty tomb, the appearances, the disciples' change), the best explanation is that Jesus really rose.
+ The problem of evil | The challenge: how can a good, all-powerful God allow evil? Christians answer with free will, the fall, God's purposes, and Christ's suffering and victory.
+ The reliability of the New Testament manuscripts | Thousands of early copies with small, well-known differences mean we can recover the original text with high confidence.`)},
+ {key:'ex-15',area:'Doctrine',title:'Explain it: 15 questions',one:1,nt:1,ex:1,rows:trL(`
+ Who is God? | The one eternal Creator of everything, holy, loving and just; one God in three persons: Father, Son and Holy Spirit.
+ Who is Jesus? | The eternal Son of God who became human: fully God and fully man. He lived without sin, died for our sins, rose again, and is Lord.
+ Who is the Holy Spirit? | The third person of the Trinity, God himself, who convicts of sin, gives new life, lives in believers, and helps them grow and understand.
+ What is the Gospel? | The good news that Jesus died for our sins, was buried and rose again, so that anyone who trusts him is forgiven and made right with God.
+ What does it mean to be saved? | Being rescued from sin and its penalty and brought into a right relationship with God, by grace, through faith in Jesus.
+ What is the New Covenant? | God's promise through Christ's blood: sins forgiven, his law written on our hearts, and everyone who trusts him can know him personally.
+ What does it mean to be born again? | God's Spirit gives a person new spiritual life, so they begin a new life with God (John 3).
+ What is the difference between temptation and sin? | Temptation is the pull toward wrong; Jesus was tempted and did not sin. Sin is giving in, in thought, word or deed.
+ What is the difference between faith and feelings? | Faith is trusting what God has said and done, whether or not I feel it. Feelings come and go; faith holds on to his promises.
+ What does it mean to walk in the Spirit? | To live each day led and strengthened by the Holy Spirit, saying no to selfish desires and growing the fruit of the Spirit (Galatians 5).
+ What does it mean to surrender to God? | To give him control of my will, plans and life, trusting him more than myself and obeying him.
+ What is the purpose of prayer? | To know God and talk with him: to praise, confess, thank, ask, and be shaped by him.
+ What is the role of the Church? | The community of believers who worship, learn Scripture, care for one another, celebrate baptism and communion, and carry the gospel to the world.
+ What happens after death according to Christianity? | Believers are with Christ, and when he returns the dead will be raised and judged, and believers will live forever in the new creation. Traditions differ on details such as purgatory and the timing of judgment.
+ What is the Christian's responsibility in the world? | To love God and neighbor, make disciples, do justice and mercy, and be salt and light.`)}
 ]);
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
