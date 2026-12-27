@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.18.0';
+const APP_VER='3.18.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -9530,8 +9530,8 @@ TR_X.push(()=>[
 const trPrayTx=()=>trTxt().filter(t=>t.area==='Prayer');
 const trShort=t=>t.title.replace(/^(The |Prayer (of|for) )/i,'').replace(/^./,c=>c.toUpperCase());
 /* ---- Pray this: suggestions inside the Prayers card, under its title ---- */
-{const _sd=studyDash;studyDash=function(){let h=_sd.apply(this,arguments);try{const fold=(S.ui&&S.ui.fold)||{};if(!fold.prayer){const L=trPrayTx();if(L.length){const used=t=>(S.prayers||[]).some(p=>p.title===t.title),left=L.filter(t=>!used(t)),show=UI.prAll?L:left;
- const row=`<div class="prs"><small class="mut">Pray this</small>${show.length?`<div class="vs-ch">${show.map(t=>`<button type="button" class="chip ${used(t)?'':'acc'}" data-a="trPray" data-id="${t.id}">${esc(trShort(t))}</button>`).join('')}</div>`:''}${!left.length&&!UI.prAll?'<div><small class="mut">All suggestions added. </small><button type="button" class="btn sm ghost" data-a="trPrShow">Show again</button></div>':''}${UI.prAll?'<button type="button" class="btn sm ghost" data-a="trPrShow">Hide added</button>':''}</div>`;
+{const _sd=studyDash;studyDash=function(){let h=_sd.apply(this,arguments);try{const fold=(S.ui&&S.ui.fold)||{};if(!fold.prayer){const L=trPrayTx();if(L.length){const used=t=>(S.prayers||[]).some(p=>p.title===t.title),left=L.filter(t=>!used(t)),show=left;
+ const row=`<div class="prs"><small class="mut">Pray this</small>${show.length?`<div class="vs-ch">${show.map(t=>`<button type="button" class="chip ${used(t)?'':'acc'}" data-a="trPray" data-id="${t.id}">${esc(trShort(t))}</button>`).join('')}</div>`:''}${!left.length?'<div><small class="mut">All suggestions added.</small></div>':''}</div>`;
  const i=h.indexOf('data-k="prayer"'),m='</span></div>',j=i<0?-1:h.indexOf(m,i);if(j>0)h=h.slice(0,j+m.length)+row+h.slice(j+m.length)}}}catch(e){console.error(e)}return h}}
 A.trPrShow=()=>{UI.prAll=!UI.prAll;render()};
 A.trPray=el=>{const z=trTxtGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});$('#vsb').innerHTML=(z.note?`<small class="mut">${esc(z.note)}</small>`:'')+`<div class="vs-v">${esc(z.t)}</div><div class="vs-row"><button type="button" class="btn ghost sm" data-a="vsSpeakT" data-t="${esc(z.t)}">🔊 Listen</button><button type="button" class="btn ghost sm" data-a="trPart" data-id="${z.id}" data-i="0">Memorize</button><button type="button" class="btn sm" data-a="trAddPrayer" data-id="${z.id}">Add to my prayers</button></div>`};
