@@ -1037,6 +1037,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .vd-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.vd-t>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.vd-t b{display:block;font-size:1.6em}.vd-t small{color:var(--mut)}.vd-t .on{border-color:var(--acc)}.vd-t .on b{color:var(--acc)}.vd-d{font-size:9px;letter-spacing:2px;color:var(--acc)!important;margin-top:3px}
 .vs-item .vd-d{font-size:8px;letter-spacing:3px;white-space:nowrap;display:block;color:var(--acc);margin-top:4px;-webkit-line-clamp:unset}.vs-item .vd-d span{font-size:8px}
 .vd-t.vd4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vd-t.vd4>div{padding:8px 2px;border-radius:14px}.vd-t.vd4 b{font-size:1.35em}.vd-t.vd4 small{font-size:.68em}
+.tr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tr-a{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px;color:var(--txt)}.tr-a b{font-size:1.02em}.tr-a small{color:var(--mut);font-size:.72em}.tr-bar{display:block;height:4px;background:var(--line);border-radius:9px;margin:5px 0 2px}.tr-bar i{display:block;height:4px;background:var(--acc);border-radius:9px}.tr-new{border:1.5px dashed var(--line);background:none;color:var(--acc);align-items:center;justify-content:center;font-size:.95em}
 </style>
 </head>
 <body>
@@ -1087,7 +1088,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.12.0';
+const APP_VER='3.13.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8917,7 +8918,7 @@ function vsMinePaint(){const b=$('#vsb');if(!b)return;const f=UI.vsF||'All',all=
  b.innerHTML=`<div class="vs-ch">${ls.map(n=>`<button type="button" class="chip ${n===f?'acc':''}" data-a="vsFilt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`+(L.length?L.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b>${x.mem?'<i>memorizing</i>':''}<span>${esc(x.t)}</span></button>`).join(''):'<div class="mut" style="padding:12px 0">Nothing here yet. Tap ♡ on the Home verse to save one.</div>')}
 A.vsFilt=el=>{UI.vsF=el.dataset.n;vsMinePaint()};
 /* ---- Faith card + Home review card ---- */
-const vsOpts=()=>[...(window.pcOn&&pcOn()?[['closet','Prayer closet']]:[]),['verses','Verses'],['study','Study & Prayer'],['give','Giving'],['fast','Fasting'],['sunday','Sunday’s Best']];
+const vsOpts=()=>[...(window.pcOn&&pcOn()?[['closet','Prayer closet']]:[]),['treasure','Treasure'],['study','Study & Prayer'],['give','Giving'],['fast','Fasting'],['sunday','Sunday’s Best']];
 window.pcOpts=vsOpts;
 function vsDash(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),ls=vsLists().map(n=>[n,a.filter(x=>x.lists.includes(n)).length]).filter(x=>x[1]);
  const dots=x=>'●'.repeat(x.box||1)+'<span style="opacity:.3">'+'●'.repeat(Math.max(0,VS_INT.length-(x.box||1)))+'</span>';
@@ -8930,7 +8931,7 @@ function vsDash(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),ls=vsLists().ma
  ${card('My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([n,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(n)}">${esc(n)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}`}
 A.vsListGo=el=>{UI.vsF=el.dataset.n;A.vsMine()};
 A.vsAddV=()=>{sheet('Add a verse',fields([{k:'r',l:'Reference',req:1,af:1,ph:'John 3:16'},{k:'t',l:'Verse text',t:'area',r:4,req:1}],{}),{req:['r','t'],on:d=>{const r=d.r.trim();if(vsFind(r)){toast('Already saved');return}vsAll().push({id:uid(),r,t:d.t.trim(),lists:[],mem:0,box:0,due:'',ts:Date.now()});save();toast('Saved. Open it to memorize.')}})};
-{const _f=PAGES.faith;PAGES.faith=function(){if(UI.fast||(window.rmMine&&rmMine()))return _f.apply(this,arguments);const o=vsOpts();if(segOf('faith',o)==='verses')return phead('Faith')+seg('faith',o)+`<div class="nbx">${vsDash()}</div>`;return _f.apply(this,arguments)}}
+{const _f=PAGES.faith;PAGES.faith=function(){if(UI.fast||(window.rmMine&&rmMine()))return _f.apply(this,arguments);const o=vsOpts();if(segOf('faith',o)==='treasure'){if(UI.trA&&trAreaOk(UI.trA))return trAreaPage(UI.trA);return phead('Faith')+seg('faith',o)+`<div class="nbx">${trHome()}</div>`}return _f.apply(this,arguments)}}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const d=vsDue().length;if(d){const i=h.indexOf('card verse'),j=i<0?-1:h.indexOf('</section>',i);if(j>0){const c=`<section class="card"><div class="ch"><h3>Verse review</h3><button type="button" class="btn sm" data-a="vsReview">Review</button></div><small class="mut">${d} verse${d>1?'s':''} ready to practice</small></section>`;h=h.slice(0,j+10)+c+h.slice(j+10)}}}catch(e){console.error(e)}return h}}
 
 /* v3.12: practice streak + your own quizzes (10 Commandments, Names of God, ...). All on this phone. */
@@ -8943,42 +8944,403 @@ function cqSeeds(){const mk=(title,ord,rows)=>({id:uid(),title,ord,seed:1,items:
  mk('Names of God',0,[['Elohim','God, the Creator'],['El Shaddai','God Almighty'],['El Elyon','God Most High'],['Adonai','Lord, Master'],['Yahweh','I AM, the Lord'],['Jehovah Jireh','The Lord will provide'],['Jehovah Rapha','The Lord who heals'],['Jehovah Nissi','The Lord my banner'],['Jehovah Shalom','The Lord is peace'],['Jehovah Rohi','The Lord my shepherd'],['Jehovah Tsidkenu','The Lord our righteousness'],['Jehovah Shammah','The Lord is there']]),
  mk('Books of the Bible',1,CQ_BOOKS.map((b,i)=>['Book '+(i+1),b])),
  mk('Fruit of the Spirit',1,['Love','Joy','Peace','Longsuffering','Gentleness','Goodness','Faith','Meekness','Temperance'].map((a,i)=>['Fruit '+(i+1),a]))]}
-const cqAll=()=>{if(!S.vq)S.vq=[];if(!S.vqs){S.vqs=1;S.vq.push(...cqSeeds())}return S.vq};
+const cqAll=()=>{if(!S.vq)S.vq=[];if(!S.vqs){S.vqs=1;S.vq.push(...cqSeeds())}try{trSeed()}catch(e){console.error(e)}return S.vq};
 const cqGet=id=>cqAll().find(z=>z.id===id);
 function cqCard(){const L=cqAll();return card('My quizzes','<button type="button" class="btn sm ghost" data-a="cqNew">＋ New</button>',L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} items${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">Make a quiz for anything you want to learn.</div>')}
 /* ---- create / edit ---- */
-function cqEdit(id){const z=id?cqGet(id):null,v=z?{title:z.title,ord:!!z.ord,lines:z.items.map(i=>i.q+' | '+i.a).join('\n')}:{title:'',ord:false,lines:''};
- sheet(z?'Edit quiz':'New quiz',fields([{k:'title',l:'Title',req:1,af:!z,ph:'Names of Jesus'},{k:'ord',l:'Ordered list (like the commandments)',t:'check'},{k:'lines',l:'Items: one per line as  question | answer',t:'area',r:10,ph:'Good Shepherd | John 10:11\nBread of Life | John 6:35'}],v)+'<small class="mut">For an ordered list you can type just the answers, one per line.</small>',
-  {req:['title'],del:z?()=>{S.vq=cqAll().filter(x=>x!==z)}:null,on:d=>{const ord=!!d.ord,items=[];String(d.lines||'').split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const k=s.indexOf('|');if(k>0){const q=s.slice(0,k).trim(),a=s.slice(k+1).trim();if(q&&a)items.push({q,a})}else if(ord)items.push({q:'#'+(items.length+1),a:s})});
+function cqEdit(id,area){const z=id?cqGet(id):null,v=z?{title:z.title,ord:!!z.ord,lines:z.items.map(i=>i.q+' | '+i.a).join('\n')}:{title:'',ord:false,lines:''};
+ sheet(z?'Edit set':'New set',fields([{k:'title',l:'Title',req:1,af:!z,ph:'Names of Jesus'},{k:'ord',l:'Ordered list (like the commandments)',t:'check'},{k:'lines',l:'Items: one per line as  question | answer',t:'area',r:10,ph:'Good Shepherd | John 10:11\nBread of Life | John 6:35'}],v)+'<small class="mut">For an ordered list you can type just the answers, one per line.</small>',
+  {req:['title'],del:z?()=>{if(z.key){S.vqd=S.vqd||[];S.vqd.push(z.key)}S.vq=cqAll().filter(x=>x!==z);save()}:null,on:d=>{const ord=!!d.ord,items=[];String(d.lines||'').split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>{const k=s.indexOf('|');if(k>0){const q=s.slice(0,k).trim(),a=s.slice(k+1).trim();if(q&&a)items.push({q,a})}else if(ord)items.push({q:'#'+(items.length+1),a:s})});
    if(items.length<2){toast('Add at least 2 items (question | answer)');return false}
-   if(z){z.title=d.title.trim();z.ord=ord?1:0;z.items=items}else cqAll().push({id:uid(),title:d.title.trim(),ord:ord?1:0,items});save()}})}
-A.cqNew=()=>cqEdit(null);
+   if(z){z.title=d.title.trim();z.ord=ord?1:0;z.items=items}else cqAll().push({id:uid(),title:d.title.trim(),ord:ord?1:0,items,area:area||'My own'});save();render()}})}
+A.cqNew=el=>cqEdit(null,el&&el.dataset?el.dataset.area:'');
 A.cqEditB=el=>{closeSheet();setTimeout(()=>cqEdit(el.dataset.id),30)};
-A.cqOpen=el=>{const z=cqGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});$('#vsb').innerHTML=`<small class="mut">${z.items.length} items${z.last?' · last round '+z.last.s+'/'+z.last.n:''}</small><div class="lbl" style="margin:10px 0 5px">Practice with</div><div class="vs-ch"><button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="flip">Flip cards</button><button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="choice">Choices</button><button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="type">Type it</button>${z.ord?`<button type="button" class="chip" data-a="cqGo" data-id="${z.id}" data-m="order">In order</button>`:''}</div><div class="vs-row"><button type="button" class="btn ghost sm" data-a="cqEditB" data-id="${z.id}">Edit quiz</button></div>`};
+A.cqOpen=el=>{const z=cqGet(el.dataset.id);if(!z)return;sheet(z.title,'<div id="vsb"></div>',{noSave:true});const n=z.items.length,id=z.id,ch=(m,t,x)=>`<button type="button" class="chip" data-a="cqGo" data-id="${id}" data-m="${m}" ${x||''}>${t}</button>`;
+ let h=`<small class="mut">${n} cards${z.last?' · last round '+z.last.s+'/'+z.last.n:''}</small><div class="lbl" style="margin:10px 0 5px">Practice with</div><div class="vs-ch">${ch('flip','Flip cards')}${ch('choice','Choices')}${z.nt?'':ch('type','Type it')}</div>`;
+ if(z.ord&&n>2){const sz=[8,12,33].filter(x=>x<n);h+=`<div class="lbl" style="margin:10px 0 5px">In order</div><div class="vs-ch">${sz.map(x=>ch('order',x+' at a time','data-n="'+x+'"')).join('')}${ch('order','All '+n,'data-n="'+n+'"')}</div><div class="lbl" style="margin:10px 0 5px">What comes next?</div><div class="vs-ch">${ch('nx','Choose')}${ch('nt','Type it')}</div>`}
+ h+=`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="cqAddCard" data-id="${id}">Add card</button><button type="button" class="btn ghost sm" data-a="cqCards" data-id="${id}">All cards</button><button type="button" class="btn ghost sm" data-a="cqEditB" data-id="${id}">Edit set</button></div>`;
+ $('#vsb').innerHTML=h};
+A.cqAddCard=el=>{const z=cqGet(el.dataset.id);if(!z)return;closeSheet();setTimeout(()=>{sheet('Add card',fields([{k:'q',l:'Front',req:1,af:1,ph:'Question or term'},{k:'a',l:'Back',req:1,t:'area',r:3,ph:'Answer'}],{}),{req:['q','a'],on:d=>{z.items.push({q:d.q.trim(),a:d.a.trim()});save();render();setTimeout(()=>A.cqOpen({dataset:{id:z.id}}),150)}})},30)};
+A.cqCards=el=>{const z=cqGet(el.dataset.id);if(!z)return;closeSheet();setTimeout(()=>{sheet(z.title,'<div id="vsb"></div>',{noSave:true});$('#vsb').innerHTML=`<small class="mut">Tap a card to change or delete it.</small>`+z.items.map((x,i)=>`<button type="button" class="vs-item" data-a="cqCardEdit" data-id="${z.id}" data-i="${i}"><b>${esc(x.q)}</b><span>${esc(x.a)}</span></button>`).join('')+`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="cqOpenB" data-id="${z.id}">‹ Back</button></div>`},30)};
+A.cqOpenB=el=>{closeSheet();setTimeout(()=>A.cqOpen(el),30)};
+A.cqCardEdit=el=>{const z=cqGet(el.dataset.id),i=+el.dataset.i,it=z&&z.items[i];if(!it)return;closeSheet();setTimeout(()=>{sheet('Edit card',fields([{k:'q',l:'Front',req:1},{k:'a',l:'Back',req:1,t:'area',r:3}],{q:it.q,a:it.a}),{req:['q','a'],del:()=>{z.items.splice(i,1);save();render();setTimeout(()=>A.cqCards({dataset:{id:z.id}}),150)},on:d=>{it.q=d.q.trim();it.a=d.a.trim();save();render();setTimeout(()=>A.cqCards({dataset:{id:z.id}}),150)}})},30)};
 /* ---- play ---- */
 let CZ=null;
 const cqSide=(q,s)=>s==='q'?q.it.q:q.it.a;
+const cqFB=q=>q.front!==undefined?[q.front,q.back]:[cqSide(q,q.dir==='q'?'q':'a'),cqSide(q,q.dir==='q'?'a':'q')];
 A.cqGo=el=>{const z=cqGet(el.dataset.id),m=el.dataset.m;if(!z)return;const items=z.items;let qs;
- if(m==='order'){const w=Math.min(8,items.length),s=Math.floor(Math.random()*(items.length-w+1)),seq=items.slice(s,s+w);qs=[{ty:'order',seq,chips:vsShuf(seq.map((x,i)=>i)),k:0,bad:0,lab:seq[0].q+' to '+seq[seq.length-1].q}]}
- else qs=vsShuf(items).slice(0,15).map(it=>({ty:m,it,dir:(!z.ord&&Math.random()<.5)?'a':'q'}));
- CZ={z,m,qs,i:0,score:0,n:m==='order'?qs[0].seq.length:qs.length};if($('#sheet'))closeSheet();setTimeout(()=>{sheet(z.title,'<div id="vsb"></div>',{noSave:true});cqPaint()},30)};
-function cqFinish(){const b=$('#vsb');CZ.z.last={s:CZ.score,n:CZ.n,d:today()};save();vsAct();b.innerHTML=`<div class="vs-v" style="text-align:center;font-size:22px">${CZ.score} / ${CZ.n}</div><div class="vs-row"><button type="button" class="btn" data-a="cqGo" data-id="${CZ.z.id}" data-m="${CZ.m}">Play again</button><button type="button" class="btn ghost" data-a="closeSheet">Done</button></div>`;render()}
+ if(m==='order'){const w=Math.min(+el.dataset.n||8,items.length),s0=w>=items.length?0:Math.floor(Math.random()*(items.length-w+1)),seq=items.slice(s0,s0+w);qs=[{ty:'order',seq,chips:vsShuf(seq.map((x,i)=>i)),k:0,bad:0,lab:seq[0].q+' to '+seq[seq.length-1].q}]}
+ else if(m==='nx'||m==='nt'){const last=items.length-1;qs=vsShuf(items.map((x,i)=>i)).slice(0,10).map(i=>{const af=i===0?true:i===last?false:Math.random()<.65,j=af?i+1:i-1;return {ty:m==='nx'?'choice':'type',front:items[i].a,back:items[j].a,prompt:'What comes '+(af?'after ':'before ')+items[i].a+'?',pool:items.map(x=>x.a)}})}
+ else qs=vsShuf(items).slice(0,15).map(it=>({ty:m,it,dir:z.ord?'q':(m==='type'&&z.td)?z.td:z.one?'q':(Math.random()<.5?'a':'q')}));
+ CZ={z,m,qs,i:0,score:0,size:el.dataset.n||'',n:m==='order'?qs[0].seq.length:qs.length};if($('#sheet'))closeSheet();setTimeout(()=>{sheet(z.title,'<div id="vsb"></div>',{noSave:true});cqPaint()},30)};
+function cqFinish(){const b=$('#vsb');CZ.z.last={s:CZ.score,n:CZ.n,d:today()};save();vsAct();b.innerHTML=`<div class="vs-v" style="text-align:center;font-size:22px">${CZ.score} / ${CZ.n}</div><div class="vs-row"><button type="button" class="btn" data-a="cqGo" data-id="${CZ.z.id}" data-m="${CZ.m}" data-n="${CZ.size}">Play again</button><button type="button" class="btn ghost" data-a="closeSheet">Done</button></div>`;render()}
 function cqPaint(){const b=$('#vsb');if(!b||!CZ)return;if(CZ.i>=CZ.qs.length){cqFinish();return}const q=CZ.qs[CZ.i];
  const hd=`<div class="vs-hd"><span>${esc(CZ.z.title)}</span><span class="mut">${CZ.m==='order'?'':(CZ.i+1)+' of '+CZ.qs.length}</span></div>`;
- if(q.ty==='order'){b.innerHTML=hd+`<div class="lbl">Tap in order: ${esc(q.lab)}</div><div class="vs-v">${q.seq.slice(0,q.k).map(x=>esc(x.a)).join('<br>')}<span class="vw cur">${q.k<q.seq.length?'＿＿':''}</span></div><div class="vs-opts">${q.chips.filter(i=>i>=q.k).map(i=>`<button type="button" class="chip" data-a="czOrd" data-i="${i}">${esc(q.seq[i].a)}</button>`).join('')}</div>`;return}
- const front=cqSide(q,q.dir==='q'?'q':'a'),back=cqSide(q,q.dir==='q'?'a':'q');
- if(q.ty==='flip'){b.innerHTML=hd+`<div class="vs-v" style="font-size:1.25em;text-align:center;padding:14px 0">${esc(front)}</div>`+(q.show?`<div class="vs-v" style="text-align:center;color:var(--acc)">${esc(back)}</div><div class="vs-row"><button type="button" class="btn" data-a="czFlipR" data-g="1">Got it</button><button type="button" class="btn ghost" data-a="czFlipR" data-g="0">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="czShow">Flip</button></div>`);return}
- if(q.ty==='choice'){if(!q.opts){const pool=[...new Set(CZ.z.items.map(x=>q.dir==='q'?x.a:x.q).filter(x=>x!==back))];q.opts=vsShuf([back,...vsShuf(pool).slice(0,3)])}b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(front)}</div><div class="vs-opts">${q.opts.map((o,i)=>`<button type="button" class="chip" data-a="czPick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;return}
- b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(front)}</div><input id="czIn" type="text" placeholder="Type the answer" autocomplete="off" style="width:100%"><div class="vs-row"><button type="button" class="btn" data-a="czCheck">Check</button><button type="button" class="btn ghost" data-a="czSkip">Show answer</button></div>`}
+ if(q.ty==='order'){b.innerHTML=hd+`<div class="lbl">Tap in order: ${esc(q.lab)} · ${q.k} of ${q.seq.length}</div><div class="vs-v">${q.k>4?'…<br>':''}${q.seq.slice(Math.max(0,q.k-4),q.k).map(x=>esc(x.a)).join('<br>')}<span class="vw cur">${q.k<q.seq.length?'＿＿':''}</span></div><div class="vs-opts">${q.chips.filter(i=>i>=q.k).map(i=>`<button type="button" class="chip" data-a="czOrd" data-i="${i}">${esc(q.seq[i].a)}</button>`).join('')}</div>`;return}
+ const [front,back]=cqFB(q),shown=q.prompt||front;
+ if(q.ty==='flip'){b.innerHTML=hd+`<div class="vs-v" style="font-size:1.25em;text-align:center;padding:14px 0">${esc(shown)}</div>`+(q.show?`<div class="vs-v" style="text-align:center;color:var(--acc)">${esc(back)}</div><div class="vs-row"><button type="button" class="btn" data-a="czFlipR" data-g="1">Got it</button><button type="button" class="btn ghost" data-a="czFlipR" data-g="0">Again</button></div>`:`<div class="vs-row"><button type="button" class="btn" data-a="czShow">Flip</button></div>`);return}
+ if(q.ty==='choice'){if(!q.opts){const pool=[...new Set((q.pool||CZ.z.items.map(x=>q.dir==='q'?x.a:x.q)).filter(x=>x!==back&&x!==front))];q.opts=vsShuf([back,...vsShuf(pool).slice(0,3)])}b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(shown)}</div><div class="vs-opts">${q.opts.map((o,i)=>`<button type="button" class="chip" data-a="czPick" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;return}
+ b.innerHTML=hd+`<div class="vs-v" style="font-size:1.15em">${esc(shown)}</div><input id="czIn" type="text" placeholder="Type the answer" autocomplete="off" style="width:100%"><div class="vs-row"><button type="button" class="btn" data-a="czCheck">Check</button><button type="button" class="btn ghost" data-a="czSkip">Show answer</button></div>`}
 function cqFb(ok,msg){const b=$('#vsb');b.insertAdjacentHTML('beforeend',`<div class="vs-fb ${ok?'ok':'no'}">${ok?'Right!':esc(msg)}</div><div class="vs-row"><button type="button" class="btn" data-a="czNext">Next</button></div>`);b.querySelectorAll('[data-a=czPick],[data-a=czCheck],[data-a=czSkip]').forEach(x=>x.disabled=true);const i=$('#czIn');if(i)i.disabled=true;if(ok)CZ.score++}
 A.czShow=()=>{CZ.qs[CZ.i].show=1;cqPaint()};
 A.czFlipR=el=>{if(el.dataset.g==='1')CZ.score++;CZ.i++;cqPaint()};
-A.czPick=el=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqSide(q,q.dir==='q'?'a':'q'),o=q.opts[+el.dataset.i];cqFb(o===back,'It was: '+back)};
+A.czPick=el=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqFB(q)[1],o=q.opts[+el.dataset.i];cqFb(o===back,'It was: '+back)};
 const czSim=(t,a)=>{const x=vsToks(a).map(vsNorm).filter(Boolean),y=new Set(vsToks(t).map(vsNorm));if(!x.length)return false;if(vsNorm(t)===vsNorm(a))return true;let n=0;x.forEach(w=>{if(y.has(w))n++});return n/x.length>=.7&&y.size<=x.length+2};
-A.czCheck=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqSide(q,q.dir==='q'?'a':'q'),t=($('#czIn')||{}).value||'';cqFb(czSim(t,back),'It was: '+back)};
-A.czSkip=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqSide(q,q.dir==='q'?'a':'q');cqFb(false,'It was: '+back)};
+A.czCheck=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqFB(q)[1],t=($('#czIn')||{}).value||'';cqFb(czSim(t,back),'It was: '+back)};
+A.czSkip=()=>{const q=CZ.qs[CZ.i];if(q.done)return;q.done=1;const back=cqFB(q)[1];cqFb(false,'It was: '+back)};
 A.czNext=()=>{CZ.i++;cqPaint()};
 A.czOrd=el=>{const q=CZ.qs[CZ.i],i=+el.dataset.i;if(vsNorm(q.seq[i].a)===vsNorm(q.seq[q.k].a)){q.k++;if(q.k>=q.seq.length){CZ.score=Math.max(0,q.seq.length-q.bad);CZ.i++;cqPaint();return}cqPaint()}else{q.bad++;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}};
+
+/* v3.13: Treasure learning hub on the Faith page: six areas with ready-made, fully editable sets. All on this phone. */
+const TRV=2;
+const TR_AREAS=['Scripture','Doctrine','History','Apologetics','Prayer','Conduct'];
+const trL=s=>s.trim().split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf('|');return [l.slice(0,k).trim(),l.slice(k+1).trim()]});
+const trO=(pre,arr)=>arr.map((a,i)=>[pre+(i+1),a]);
+const trBk=(a,b)=>CQ_BOOKS.slice(a,b).map((x,i)=>['Book '+(a+i+1),x]);
+const TR_OTS=trL(`
+Genesis | Creation, the fall, the flood, and the family of Abraham, Isaac, Jacob and Joseph
+Exodus | God rescues Israel from Egypt and gives the law at Sinai
+Leviticus | Laws for worship, sacrifice and holy living
+Numbers | Israel's forty years in the wilderness
+Deuteronomy | Moses' final sermons before Israel enters the land
+Joshua | Israel enters and settles the promised land
+Judges | Cycles of sin and rescue through judges like Gideon and Samson
+Ruth | A faithful outsider joins God's people and becomes David's great-grandmother
+1 Samuel | Samuel, Saul becomes king, and David rises
+2 Samuel | David's reign as king
+1 Kings | Solomon builds the temple, then the kingdom divides
+2 Kings | Both kingdoms decline; Israel and then Judah go into exile
+1 Chronicles | Genealogies and David's reign, retold for the returned exiles
+2 Chronicles | Solomon to the exile, focused on the temple and Judah's kings
+Ezra | The exiles return and rebuild the temple
+Nehemiah | Rebuilding Jerusalem's walls and renewing the covenant
+Esther | God protects his people in Persia
+Job | A righteous man suffers; God's wisdom is beyond our understanding
+Psalms | Songs and prayers of praise, lament and trust
+Proverbs | Practical wisdom for daily life
+Ecclesiastes | Life under the sun is empty without God
+Song of Solomon | A celebration of married love
+Isaiah | Judgment, comfort, and the coming Servant and King
+Jeremiah | A weeping prophet warns Judah and promises a new covenant
+Lamentations | Grief over Jerusalem's fall, with hope in God's faithfulness
+Ezekiel | A prophet in exile: God's glory, judgment and renewal
+Daniel | Faithful in Babylon; God rules over kingdoms
+Hosea | God's faithful love for unfaithful Israel
+Joel | The day of the Lord and God's Spirit poured out
+Amos | A call for justice and righteousness
+Obadiah | Judgment on Edom
+Jonah | A reluctant prophet and God's mercy to Nineveh
+Micah | Justice and mercy; a ruler to come from Bethlehem
+Nahum | The fall of Nineveh
+Habakkuk | A prophet's questions; the righteous live by faith
+Zephaniah | The day of the Lord and a promised restoration
+Haggai | A call to rebuild the temple
+Zechariah | Visions of restoration and the coming King
+Malachi | A last call to return to God before the silent years`);
+const TR_NTS=trL(`
+Matthew | Jesus the promised Messiah and King, written with a Jewish audience in mind
+Mark | Jesus the servant: a fast-moving account of his work and cross
+Luke | A careful account of Jesus' life, with attention to the poor and outsiders
+John | Jesus the Son of God, so that we believe and have life
+Acts | The Holy Spirit and the early church carry the gospel from Jerusalem to Rome
+Romans | The gospel: all need grace, and we are made right by faith
+1 Corinthians | Fixing problems in the church: unity, love, the resurrection
+2 Corinthians | Paul defends his ministry; strength in weakness
+Galatians | We are saved by faith, not by the law
+Ephesians | The church in Christ; the armor of God
+Philippians | Joy in Christ even in prison
+Colossians | Christ is supreme over everything
+1 Thessalonians | Encouragement to live for Christ and wait for his return
+2 Thessalonians | Stay steady and keep working until Christ returns
+1 Timothy | Instructions for leading a church
+2 Timothy | Paul's last letter: stay faithful and preach the word
+Titus | Good works and sound teaching in the church
+Philemon | A plea to receive a runaway slave as a brother
+Hebrews | Jesus is greater than angels, Moses and the priests
+James | Faith that works; practical living
+1 Peter | Hope and holiness while suffering
+2 Peter | A warning against false teachers; grow in knowledge
+1 John | Walk in the light; God is love
+2 John | Walk in truth and love; beware of deceivers
+3 John | Support those who teach the truth
+Jude | Contend for the faith against false teachers
+Revelation | Jesus wins; God makes all things new`);
+const TR_AUT=trL(`
+Genesis | Moses
+Exodus | Moses
+Leviticus | Moses
+Numbers | Moses
+Deuteronomy | Moses
+Joshua | Joshua
+Judges | Samuel
+Ruth | Samuel
+1 Samuel | Samuel
+2 Samuel | Samuel
+1 Kings | Jeremiah
+2 Kings | Jeremiah
+1 Chronicles | Ezra
+2 Chronicles | Ezra
+Ezra | Ezra
+Nehemiah | Nehemiah
+Esther | Unknown
+Job | Unknown
+Psalms | David
+Proverbs | Solomon
+Ecclesiastes | Solomon
+Song of Solomon | Solomon
+Isaiah | Isaiah
+Jeremiah | Jeremiah
+Lamentations | Jeremiah
+Ezekiel | Ezekiel
+Daniel | Daniel
+Hosea | Hosea
+Joel | Joel
+Amos | Amos
+Obadiah | Obadiah
+Jonah | Jonah
+Micah | Micah
+Nahum | Nahum
+Habakkuk | Habakkuk
+Zephaniah | Zephaniah
+Haggai | Haggai
+Zechariah | Zechariah
+Malachi | Malachi
+Matthew | Matthew
+Mark | Mark
+Luke | Luke
+John | John
+Acts | Luke
+Romans | Paul
+1 Corinthians | Paul
+2 Corinthians | Paul
+Galatians | Paul
+Ephesians | Paul
+Philippians | Paul
+Colossians | Paul
+1 Thessalonians | Paul
+2 Thessalonians | Paul
+1 Timothy | Paul
+2 Timothy | Paul
+Titus | Paul
+Philemon | Paul
+Hebrews | Unknown
+James | James
+1 Peter | Peter
+2 Peter | Peter
+1 John | John
+2 John | John
+3 John | John
+Jude | Jude
+Revelation | John`);
+function TR_SEEDS(){const S1=(key,area,title,rows,o)=>Object.assign({key,area,title,rows},o||{});
+ return [
+ /* ---- Scripture ---- */
+ S1('bk-law','Scripture','Law (books 1–5)',trBk(0,5),{ord:1}),
+ S1('bk-hist','Scripture','History (books 6–17)',trBk(5,17),{ord:1}),
+ S1('bk-poet','Scripture','Poetry and wisdom (books 18–22)',trBk(17,22),{ord:1}),
+ S1('bk-maj','Scripture','Major prophets (books 23–27)',trBk(22,27),{ord:1}),
+ S1('bk-min','Scripture','Minor prophets (books 28–39)',trBk(27,39),{ord:1}),
+ S1('bk-gos','Scripture','Gospels and Acts (books 40–44)',trBk(39,44),{ord:1}),
+ S1('bk-paul','Scripture','Paul’s letters (books 45–57)',trBk(44,57),{ord:1}),
+ S1('bk-gen','Scripture','Other letters and Revelation (books 58–66)',trBk(57,66),{ord:1}),
+ S1('au-ot','Scripture','Who wrote it? Old Testament (traditional)',TR_AUT.slice(0,39),{one:1}),
+ S1('au-nt','Scripture','Who wrote it? New Testament (traditional)',TR_AUT.slice(39),{one:1}),
+ S1('sn-ot','Scripture','What each Old Testament book is about',TR_OTS,{one:1,nt:1}),
+ S1('sn-nt','Scripture','What each New Testament book is about',TR_NTS,{one:1,nt:1}),
+ S1('apostles','Scripture','The twelve apostles',trL(`
+ Fisherman who walked on water and denied Jesus three times | Peter
+ Peter's brother, who first followed Jesus after John the Baptist | Andrew
+ Zebedee's son, brother of John, the first apostle to be martyred | James
+ The disciple Jesus loved; wrote a Gospel, three letters and Revelation | John
+ From Bethsaida; brought Nathanael to Jesus | Philip
+ Also called Nathanael in many traditions | Bartholomew
+ Tax collector who wrote a Gospel | Matthew
+ Doubted until he saw Jesus' wounds | Thomas
+ The other apostle named James | James the son of Alphaeus
+ Also called Judas son of James (not Iscariot) | Thaddaeus
+ Once part of the Zealot movement | Simon the Zealot
+ Betrayed Jesus for thirty pieces of silver | Judas Iscariot
+ Chosen to take Judas' place (Acts 1) | Matthias`),{one:1}),
+ S1('maj-pr','Scripture','Major prophets and their messages',TR_OTS.slice(22,27),{one:1,nt:1}),
+ S1('min-pr','Scripture','Minor prophets and their messages',TR_OTS.slice(27,39),{one:1,nt:1}),
+ S1('covs','Scripture','The major covenants',trL(`
+ Noah | God promised never to flood the whole earth again; the sign is the rainbow (Genesis 9)
+ Abraham | God promised land, many descendants, and blessing for all nations (Genesis 12, 15, 17)
+ Moses | God gave Israel the law at Sinai and made them his people (Exodus 19 to 24)
+ David | God promised an everlasting kingdom through David's line (2 Samuel 7)
+ The New Covenant | Forgiveness of sins and God's law written on hearts, through Christ (Jeremiah 31, Luke 22)
+ Adam (some traditions) | God's relationship with the first people in Eden: trust and obey (Genesis 1 to 3)`),{one:1,nt:1}),
+ S1('timeline','Scripture','Bible timeline',trO('Event ',['Creation and the fall','Noah and the flood','Abraham is called','Isaac, Jacob and Joseph','Moses and the exodus from Egypt','The law given at Sinai','Joshua and the promised land','The judges','Kings Saul, David and Solomon','The kingdom divides','Israel falls to Assyria','Judah goes into exile in Babylon','The exiles return and rebuild','Four hundred silent years','The birth of Jesus','Jesus’ death and resurrection','Pentecost and the early church','Paul’s missionary journeys','John’s vision on Patmos']),{ord:1,nt:1}),
+ S1('gen-key','Scripture','Jesus’ line: key names',trO('Name ',['Abraham','Isaac','Jacob','Judah','Perez','Boaz','Obed','Jesse','David','Solomon','Hezekiah','Josiah','Zerubbabel','Joseph','Jesus']),{ord:1}),
+ S1('gen-mt','Scripture','Jesus’ line: Matthew 1 in full',trO('Name ',['Abraham','Isaac','Jacob','Judah','Perez','Hezron','Ram','Amminadab','Nahshon','Salmon','Boaz','Obed','Jesse','David','Solomon','Rehoboam','Abijah','Asa','Jehoshaphat','Jehoram','Uzziah','Jotham','Ahaz','Hezekiah','Manasseh','Amon','Josiah','Jeconiah','Shealtiel','Zerubbabel','Abihud','Eliakim','Azor','Zadok','Achim','Eliud','Eleazar','Matthan','Jacob','Joseph','Jesus']),{ord:1}),
+ S1('chars','Scripture','Major biblical characters',trL(`
+ The first man, made from the dust | Adam
+ The first woman | Eve
+ Built an ark to survive the flood | Noah
+ Called to leave home for a promised land; father of faith | Abraham
+ Wife of Abraham; mother of Isaac in her old age | Sarah
+ The promised son of Abraham and Sarah | Isaac
+ Wrestled with God and was renamed Israel | Jacob
+ Sold by his brothers, became ruler in Egypt | Joseph
+ Led Israel out of Egypt and received the law | Moses
+ Led Israel into the promised land | Joshua
+ A woman of Jericho who hid the spies | Rahab
+ Judge and prophetess who led Israel with Barak | Deborah
+ Judge who defeated Midian with 300 men | Gideon
+ Judge with great strength, betrayed by Delilah | Samson
+ Loyal Moabite widow, great-grandmother of David | Ruth
+ Prayed for a son and gave him to the Lord | Hannah
+ Prophet who anointed Saul and David | Samuel
+ Shepherd who defeated Goliath and became king | David
+ David's son, known for wisdom and building the temple | Solomon
+ Prophet who faced the prophets of Baal on Mount Carmel | Elijah
+ Queen who risked her life to save her people | Esther
+ Thrown into the lions' den for praying | Daniel
+ Rebuilt Jerusalem's walls | Nehemiah
+ Swallowed by a great fish | Jonah
+ A man of great suffering and great faith | Job
+ Mother of Jesus | Mary
+ The prophet who prepared the way for Jesus | John the Baptist
+ Former persecutor who became the apostle to the Gentiles | Paul`),{one:1}),
+ /* ---- Doctrine ---- */
+ S1('found','Doctrine','Foundations of the faith',trL(`
+ The Gospel | The good news: Jesus Christ died for our sins, was buried, and rose again on the third day (1 Corinthians 15:3–4)
+ The Trinity | One God in three persons: Father, Son and Holy Spirit, equal and eternal
+ The nature of Jesus | Fully God and fully man, in one person
+ Salvation | A gift of God's grace, received through faith and repentance, not earned by works (Ephesians 2:8–9)
+ The resurrection | Jesus rose bodily from the dead. It proves who he is and gives believers hope; if Christ is not raised, our faith is empty (1 Corinthians 15:17)
+ Sin | Falling short of God's holiness in what we do and fail to do. It separates us from God (Romans 3:23)
+ The New Covenant | Through Christ's blood sins are forgiven, God's law is written on our hearts, and we have direct access to God (Jeremiah 31, Hebrews 8)
+ The Great Commission | Go and make disciples of all nations, baptizing and teaching them (Matthew 28:19–20)`),{one:1,nt:1}),
+ S1('concepts','Doctrine','Key theology concepts',trL(`
+ Justification | Being declared righteous through faith in Christ
+ Sanctification | The process of becoming more Christlike
+ Redemption | Being bought back from the bondage of sin
+ Reconciliation | Being restored to a relationship with God
+ Atonement | Christ's work in dealing with sin
+ Grace | God's undeserved favor
+ Mercy | God withholding the judgment we deserve
+ Providence | God's sovereign care and governance
+ Discernment | Recognizing truth from error
+ Repentance | Turning away from sin and toward God`),{td:'a'}),
+ S1('vocab','Doctrine','Christian vocabulary',trL(`
+ Covenant | A binding promise-agreement between God and his people
+ Righteousness | Being right with God and living in line with his character
+ Holiness | Being set apart for God; God's perfect purity
+ Sovereignty | God's rule over everything
+ Omnipotence | God is all-powerful
+ Omniscience | God knows everything
+ Omnipresence | God is present everywhere
+ Aseity | God depends on nothing; he exists in himself
+ Eternality | God has no beginning or end and is above time
+ Propitiation | Christ's sacrifice that satisfies God's justice and turns away his wrath against sin
+ Exegesis | Drawing out the meaning of a passage from the text itself
+ Hermeneutics | The principles for interpreting Scripture
+ Eschatology | The study of the last things: Christ's return, judgment, the new creation
+ Ecclesiology | The study of the church
+ Pneumatology | The study of the Holy Spirit
+ Soteriology | The study of salvation
+ Theodicy | Defending God's goodness and justice in the face of evil and suffering`),{td:'a'}),
+ /* ---- Conduct ---- */
+ S1('beat','Conduct','The Beatitudes (Matthew 5)',trO('Beatitude ',['Blessed are the poor in spirit: for theirs is the kingdom of heaven.','Blessed are they that mourn: for they shall be comforted.','Blessed are the meek: for they shall inherit the earth.','Blessed are they which do hunger and thirst after righteousness: for they shall be filled.','Blessed are the merciful: for they shall obtain mercy.','Blessed are the pure in heart: for they shall see God.','Blessed are the peacemakers: for they shall be called the children of God.','Blessed are they which are persecuted for righteousness’ sake: for theirs is the kingdom of heaven.']),{ord:1,nt:1}),
+ S1('love','Conduct','Love in 1 Corinthians 13',trO('Quality ',['Love is patient','Love is kind','Love does not envy','Love does not boast','Love is not proud','Love does not dishonor others','Love is not self-seeking','Love is not easily angered','Love keeps no record of wrongs','Love does not delight in evil','Love rejoices with the truth','Love always protects','Love always trusts','Love always hopes','Love always perseveres']),{ord:1,nt:1}),
+ S1('armor','Conduct','The armor of God (Ephesians 6)',trL(`
+ Belt | Truth
+ Breastplate | Righteousness
+ Shoes | The readiness that comes from the gospel of peace
+ Shield | Faith
+ Helmet | Salvation
+ Sword | The Spirit, which is the word of God`)),
+ S1('leader','Conduct','Qualities of a spiritual leader',trL(`
+ Above reproach | A life with no fair charge against it
+ Faithful in marriage | Committed to one spouse
+ Self-controlled | Disciplined with appetite, temper and time
+ Respectable | Lives in a way that earns trust
+ Hospitable | Opens home and life to others
+ Able to teach | Can explain and defend sound teaching
+ Gentle, not violent | Patient, not quarrelsome or quick to anger
+ Not a lover of money | Free from greed
+ Manages the home well | Leads the family with care and order
+ Not a new believer | Mature enough not to fall into pride
+ Good reputation | Respected by people outside the church (1 Timothy 3, Titus 1)`),{one:1,nt:1}),
+ S1('forgive','Conduct','Forgiveness',trL(`
+ Forgive as you were forgiven | God forgave you in Christ, so forgive others (Ephesians 4:32)
+ Forgive again and again | Not just seven times but seventy-seven (Matthew 18:21–22)
+ Do not pay back evil | Leave justice to God (Romans 12:17–21)
+ Pray for those who hurt you | Jesus said to love your enemies and pray for them (Matthew 5:44)
+ Forgiving and being forgiven go together | Jesus links our forgiving others with being forgiven (Matthew 6:14–15)
+ Forgiving is not the same as trusting | You can release the debt and still set wise boundaries; rebuilding trust takes repentance and time`),{one:1,nt:1}),
+ S1('mt18','Conduct','Resolving conflict (Matthew 18)',trO('Step ',['Go to them privately, just between the two of you','If they will not listen, take one or two others along','If they still refuse, tell it to the church','If they refuse even that, treat them as an outsider, still hoping to win them back']),{ord:1,nt:1}),
+ S1('conflict','Conduct','Wisdom for conflict',trL(`
+ Go first, and go privately | Speak to the person alone before involving others (Matthew 18:15)
+ Gentle answers | A gentle answer turns away anger (Proverbs 15:1)
+ Listen first | Be quick to listen, slow to speak, slow to anger (James 1:19)
+ Do not hold on to anger | Do not let the sun go down on your anger (Ephesians 4:26)
+ Pursue peace | As far as it depends on you, live at peace with everyone (Romans 12:18)`),{one:1,nt:1}),
+ S1('convict','Conduct','Conviction and condemnation',trL(`
+ Conviction | God shows you a specific sin so you will turn back to him (John 16:8)
+ Condemnation | A vague, shaming voice that says you are hopeless
+ Where conviction leads | To repentance, relief and a fresh start (2 Corinthians 7:10)
+ Where condemnation leads | To guilt, hiding and despair
+ For those in Christ | There is now no condemnation (Romans 8:1)
+ Who accuses and who convicts? | The enemy accuses; the Holy Spirit convicts and comforts`),{one:1,nt:1}),
+ S1('humble','Conduct','Humility',trL(`
+ What it is | Seeing yourself truthfully before God and thinking of yourself less, not hating yourself
+ Jesus' example | He gave up his privileges and became a servant (Philippians 2:5–8)
+ Put others first | Do nothing out of selfish ambition; count others more significant (Philippians 2:3)
+ God's response | God opposes the proud but gives grace to the humble (James 4:6)
+ What God requires | To act justly, love mercy and walk humbly with your God (Micah 6:8)
+ In practice | Serve quietly, admit mistakes, welcome correction`),{one:1,nt:1}),
+ S1('steward','Conduct','Stewardship',trL(`
+ Whose is it? | Everything belongs to God (Psalm 24:1)
+ Faithful in small things | Whoever is faithful with little will be faithful with much (Luke 16:10)
+ Time, talents, treasure | The three things God entrusts to us to use for him
+ The parable of the talents | Servants are held responsible for what they were given (Matthew 25:14–30)
+ Giving | Give cheerfully, not reluctantly (2 Corinthians 9:7)
+ Your body | It is a temple of the Holy Spirit; honor God with it (1 Corinthians 6:19–20)
+ Creation | People were put in the garden to work it and take care of it (Genesis 2:15)`),{one:1,nt:1}),
+ S1('disc','Conduct','Spiritual disciplines',trL(`
+ Prayer | Talking and listening to God
+ Bible reading | Letting God's word shape your thinking
+ Fasting | Going without food, or something else, to focus on God
+ Worship | Honoring God with praise, alone and with others
+ Fellowship | Gathering with other believers
+ Service | Using your gifts to help others
+ Giving | Sharing your money and time
+ Confession | Honestly naming sin to God and to trusted people
+ Rest | Stopping to rest and trust God
+ Silence and solitude | Quiet time alone with God`),{one:1,nt:1})
+ ]}
+function trSeed(){if((S.vqs||0)>=TRV)return;S.vq=S.vq||[];
+ const M={'10 Commandments':['cmd','Conduct'],'Names of God':['nog','Doctrine'],'Books of the Bible':['b66','Scripture'],'Fruit of the Spirit':['fruit','Conduct']};
+ S.vq.forEach(z=>{if(!z.area){const m=z.seed&&M[z.title];if(m){z.key=m[0];z.area=m[1]}else z.area='My own'}});
+ const have=new Set(S.vq.map(z=>z.key).filter(Boolean)),gone=new Set(S.vqd||[]);
+ TR_SEEDS().forEach(s=>{if(have.has(s.key)||gone.has(s.key))return;S.vq.push({id:uid(),key:s.key,area:s.area,title:s.title,ord:s.ord?1:0,one:s.one?1:0,nt:s.nt?1:0,td:s.td||'',seed:1,items:s.rows.map(r=>({q:r[0],a:r[1]}))})});
+ S.vqs=TRV;save()}
+/* ---- pages ---- */
+const trSets=a=>cqAll().filter(z=>z.area===a);
+const trAreas=()=>{const l=[...TR_AREAS,...(S.tra||[])];if(cqAll().some(z=>z.area==='My own')&&!l.includes('My own'))l.push('My own');return l};
+const trAreaOk=n=>trAreas().includes(n);
+function trStat(n){const s=trSets(n);return {n:s.length,c:s.reduce((t,z)=>t+z.items.length,0),p:s.filter(z=>z.last).length}}
+function trTop(){const a=vsAll(),m=a.filter(x=>x.mem),d=vsDue(),b=(S.vst&&S.vst.best)||0;
+ return `<div class="vd-t vd4"><div class="${vsStreak()?'on':''}"><b>${vsStreak()}<small style="display:inline"> d</small></b><small>Streak</small></div><div><b>${m.length}</b><small>Memorized</small></div><div class="${d.length?'on':''}"><b>${d.length}</b><small>Due</small></div><div><b>${a.length}</b><small>Saved</small></div></div>
+ <small class="mut" style="display:block;text-align:center;margin:-4px 0 8px">Best streak ${b} day${b===1?'':'s'} · counts memorizing, reviews and quizzes</small>
+ <div class="vs-row" style="margin:0 0 10px"><button type="button" class="btn" style="flex:1" data-a="vsReview">Review${d.length?' ('+d.length+')':''}</button><button type="button" class="btn" style="flex:1" data-a="vsQuiz">Quiz</button></div>`}
+function trHome(){return trTop()+`<div class="tr-g">${trAreas().map(n=>{const s=trStat(n),pc=s.n?Math.round(s.p/s.n*100):0;return `<button type="button" class="tr-a" data-a="trOpen" data-n="${esc(n)}"><b>${esc(n)}</b><small>${s.n} set${s.n===1?'':'s'} · ${s.c} cards</small><span class="tr-bar"><i style="width:${pc}%"></i></span><small>${s.p} of ${s.n} practiced</small></button>`}).join('')}<button type="button" class="tr-a tr-new" data-a="trNewArea">＋ New area</button></div>`}
+function trAreaPage(n){const L=trSets(n),s=trStat(n),custom=(S.tra||[]).includes(n);let h=`<button type="button" class="back" data-a="trHome">‹ Treasure</button>`+phead(n,s.n+' set'+(s.n===1?'':'s')+' · '+s.c+' cards');
+ if(n==='Scripture'){const a=vsAll(),m=a.filter(x=>x.mem),ls=vsLists().map(k=>[k,a.filter(x=>x.lists.includes(k)).length]).filter(x=>x[1]);
+  const dots=x=>'●'.repeat(x.box||1)+'<span style="opacity:.3">'+'●'.repeat(Math.max(0,VS_INT.length-(x.box||1)))+'</span>';
+  const nxt=x=>!x.due?'':x.due<=today()?'due today':'next '+new Date(x.due+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  h+=card('Memorizing',`<button type="button" class="btn sm ghost" data-a="vsAddV">＋ Add verse</button>`,m.length?m.map(x=>`<button type="button" class="vs-item" data-a="vsOpen" data-r="${esc(x.r)}"><b>${esc(x.r)}</b><i>${nxt(x)}</i><span class="vd-d">${dots(x)}</span></button>`).join(''):'<div class="mut">Nothing yet. Tap ♡ on the Home verse, then Memorize. Or add a verse here.</div>')
+   +card('My lists','<button type="button" class="btn sm ghost" data-a="vsMine">All verses</button>',ls.length?`<div class="vs-ch">${ls.map(([k,c])=>`<button type="button" class="chip" data-a="vsListGo" data-n="${esc(k)}">${esc(k)} · ${c}</button>`).join('')}</div>`:'<div class="mut">Save a verse to a list with ♡ on Home.</div>')}
+ h+=card('Sets',`<button type="button" class="btn sm ghost" data-a="cqNew" data-area="${esc(n)}">＋ New set</button>`,L.length?L.map(z=>`<button type="button" class="vs-item" data-a="cqOpen" data-id="${z.id}"><b>${esc(z.title)}</b><i>${z.items.length} cards${z.last?' · last '+z.last.s+'/'+z.last.n:''}</i></button>`).join(''):'<div class="mut">No sets yet. Tap ＋ New set to make your own.</div>');
+ if(custom)h+=`<div class="vs-row"><button type="button" class="btn ghost sm" data-a="trRename" data-n="${esc(n)}">Rename area</button><button type="button" class="btn ghost sm bad" data-a="trDelArea" data-n="${esc(n)}">Delete area</button></div>`;
+ return h}
+A.trOpen=el=>{UI.trA=el.dataset.n;render();try{window.scrollTo(0,0)}catch(e){}};
+A.trHome=()=>{UI.trA='';render();try{window.scrollTo(0,0)}catch(e){}};
+A.trNewArea=async()=>{const n=((await askText('Name your new area','Names of Jesus'))||'').trim();if(!n)return;if(trAreas().some(x=>x.toLowerCase()===n.toLowerCase())){toast('You already have that area');return}S.tra=S.tra||[];S.tra.push(n);save();UI.trA=n;render()};
+A.trRename=async el=>{const o=el.dataset.n,n=((await askText('Rename this area',o))||'').trim();if(!n||n===o)return;if(trAreas().some(x=>x.toLowerCase()===n.toLowerCase())){toast('You already have that area');return}S.tra=(S.tra||[]).map(x=>x===o?n:x);cqAll().forEach(z=>{if(z.area===o)z.area=n});UI.trA=n;save();render()};
+A.trDelArea=async el=>{const o=el.dataset.n;if(!await askOk('Delete this area? Its sets move to My own.','Delete'))return;S.tra=(S.tra||[]).filter(x=>x!==o);cqAll().forEach(z=>{if(z.area===o)z.area='My own'});UI.trA='';save();render()};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
