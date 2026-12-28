@@ -1090,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.24.0';
+const APP_VER='3.24.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8138,7 +8138,7 @@ new MutationObserver(()=>decorate(document)).observe(document.body,{childList:tr
  const frac=(e,cv)=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
  document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.pew');if(!w)return;const pn=w.closest('.pe'),st=pn&&pn._st;if(!st)return;const cv=w.querySelector('.pec');e.preventDefault();try{w.setPointerCapture(e.pointerId)}catch(x){}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=st.cr;
-  if(P.size===2){const v=[...P.values()];M={m:'pz',d0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,r0:Object.assign({},r)};return}
+  if(P.size===2){const v=[...P.values()];M={m:'pz',d0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,r0:Object.assign({},r),pn,st,cv};return}
   const h=e.target.dataset&&e.target.dataset.h;const [fx,fy]=frac(e,cv);
   if(h){const ax=h[1]==='w'?r.x+r.w:r.x,ay=h[0]==='n'?r.y+r.h:r.y;M={m:'rs',ax,ay}}
   else if(fx>=r.x&&fx<=r.x+r.w&&fy>=r.y&&fy<=r.y+r.h){M={m:'mv',lx:e.clientX,ly:e.clientY}}
