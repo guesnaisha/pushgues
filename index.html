@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.22.1';
+const APP_VER='3.23.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5331,7 +5331,7 @@ function akPrompt(q,need,data){
   (need===false?'The user declined to share data. Answer generally without it.\n':'')+
   'USER QUESTION: '+q}
 async function akCall(prompt){const key=aiKey();if(aiProv()==='gemini'){let last;
-    for(const m of ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest']){
+    for(const m of ['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest','gemini-flash-latest']){
       const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
       const j=await r.json().catch(()=>({}));if(r.ok)return(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');
       last={status:r.status,msg:(j.error&&j.error.message)||''};if(r.status===404||r.status===429||r.status===503||/no longer available|not found|not supported/i.test(last.msg))continue;break}
@@ -5427,6 +5427,8 @@ function askCard(){const s=S.set;return `<p class="mut" style="font-size:.85em;m
 A.egTog=()=>{S.set.egOpen2=S.set.egOpen2===1?0:1;save();render()};
 A.egAdd=el=>{const m=S.meals.find(x=>x.id===el.dataset.id);if(!m)return;S.meals.push(Object.assign({},m,{id:uid(),ts:Date.now(),date:dateOf('meals'),type:mealGuess(),serv:1}));save();render();toast('Added '+(m.name||'meal'))};
 A.egWater=()=>{const d=dateOf('meals'),o=S.day[d]=S.day[d]||{};o.water=Math.min(20,num(o.water)+1);save();render()};
+const EG_IDEAS=[['Greek yogurt cup',100,17,0,6],['2 boiled eggs',140,12,0,1],['Cottage cheese ½ cup',110,12,0,5],['Chicken breast 4 oz',140,26,0,0],['Tuna pouch',70,16,0,0],['Protein shake',160,25,2,3],['Edamame 1 cup',190,17,8,3],['Lentil soup 1 cup',180,12,8,3],['Turkey and cheese roll-ups',150,16,0,1],['Hummus and veggies',150,6,6,3],['Oatmeal with berries',200,7,6,8],['Apple with peanut butter',250,7,6,18]];
+A.egIdea=el=>{const x=EG_IDEAS[+el.dataset.i];if(!x)return;S.meals.push({id:uid(),ts:Date.now(),date:dateOf('meals'),type:mealGuess(),name:x[0],cal:x[1],protein:x[2],fiber:x[3],sugar:x[4],serv:1});save();render();toast('Added '+x[0])};
 function egHTML(){const s=S.set;if(s.egOn===0)return '';
   const d=dateOf('meals'),t=today(),isT=d===t,ms=S.meals.filter(m=>m.date===d),mul=m=>num(m.serv)||1,cal=sum(ms,mealCal),pr=sum(ms,m=>num(m.protein)*mul(m)),fb=sum(ms,m=>num(m.fiber)*mul(m)),sg=sum(ms,m=>num(m.sugar)*mul(m)),goal=num(s.calGoal)||0,left=goal-cal,water=num((S.day[d]||{}).water),PG=num(s.protGoal)||110,FG=num(s.fibGoal)||25,open=s.egOpen2===1;
   let head;if(!ms.length)head=isT?'Nothing logged yet today. Start with something that has protein.':'Nothing was logged this day.';
@@ -5442,6 +5444,10 @@ function egHTML(){const s=S.set;if(s.egOn===0)return '';
     if(fit.length&&(left>40||!goal))pts.push(['🥜','Ideas from your own meals',fit.map(m=>`<button type="button" class="egc" data-a="egAdd" data-id="${m.id}">＋ ${esc(String(m.name).slice(0,22))} · ${Math.round(mealCal(m))}</button>`).join('')]);
     if(sg>=50){const top=ms.filter(m=>num(m.sugar)).sort((a,b)=>num(b.sugar)*mul(b)-num(a.sugar)*mul(a)).slice(0,2).map(m=>m.name);pts.push(['🍬',`Sugar is at ${Math.round(sg)} g today`,'Higher side'+(top.length?'. Most came from '+esc(top.join(' and ')):'')+'. Water or tea next could help.'])}
     if(water<4&&nowD().getHours()>=11)pts.push(['💧',water?`${water} of 8 glasses so far`:'No water logged yet','<button type="button" class="egc" data-a="egWater">＋ 1 glass</button>'])}
+  {const have=new Set(ms.map(m=>String(m.name||'').toLowerCase())),lowF=fb<FG*.6,lowP=pr<PG*.75;
+   const id=EG_IDEAS.filter(x=>!have.has(x[0].toLowerCase())).sort((a,b)=>((lowP?b[2]/b[1]:0)+(lowF?b[3]/5:0))-((lowP?a[2]/a[1]:0)+(lowF?a[3]/5:0))||0);
+   const off=Math.floor(Date.parse(d)/864e5)%Math.max(1,id.length-3),pick=id.slice(0,6).slice(off%3,off%3+3).concat(id.slice(6,7)).slice(0,3);
+   if(pick.length)pts.push(['🍽️','Other ideas',pick.map(x=>`<button type="button" class="egc" data-a="egIdea" data-i="${EG_IDEAS.indexOf(x)}">＋ ${esc(x[0])} · ${x[1]}</button>`).join('')])}
   const wk=[...Array(7)].map((_,i)=>addDays(d,-i)).filter(x=>S.meals.some(m=>m.date===x));
   if(wk.length>1){const avg=sum(wk,x=>calOf(x))/wk.length,ap=sum(wk,x=>sum(S.meals.filter(m=>m.date===x),m=>num(m.protein)*mul(m)))/wk.length;pts.push(['📅','Last 7 days',`Logged ${wk.length} of 7 days · average ${Math.round(avg)} cal${ap?' · '+Math.round(ap)+' g protein':''}`])}
   const sug=['What should I eat next?','How can I get more protein?',sg>=50?'Why is my sugar high?':'Ideas for a high-fiber snack'];
@@ -9615,6 +9621,10 @@ A.wkTog=el=>{const w=WK.items[+el.dataset.i];if(w){w.on=el.checked;wkPaint()}};
 A.wkSave=()=>{const sel=WK.items.filter(w=>w.on);if(!sel.length){toast('Nothing selected');return}
  sel.forEach(w=>S.work.push({id:uid(),ts:Date.now(),kind:'c',name:w.name,date:w.date,min:w.minutes||'',dist:w.miles||'',cal:w.calories||'',part:'Cardio',notes:'From screenshot'}));
  save();closeSheet();render();toast('Saved '+sel.length+' workout'+(sel.length>1?'s':''))};
+
+/* ---- faster Gemini: no extra "thinking" time; retry plain if the model refuses the setting ---- */
+(()=>{const f0=window.fetch.bind(window);window.fetch=function(u,o){try{if(typeof u==='string'&&/generativelanguage\.googleapis\.com\/v1beta\/models\/[^:]+:generateContent/.test(u)&&!/image/i.test(u)&&o&&typeof o.body==='string'){const b=JSON.parse(o.body);if(b&&b.contents&&!(b.generationConfig&&b.generationConfig.thinkingConfig)){const b2=JSON.parse(o.body);b2.generationConfig=Object.assign({},b2.generationConfig,{thinkingConfig:{thinkingBudget:0}});
+ return f0(u,Object.assign({},o,{body:JSON.stringify(b2)})).then(r=>r.status===400?f0(u,o):r)}}}catch(e){}return f0(u,o)}})();
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
