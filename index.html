@@ -995,7 +995,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .rpp{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}.spill.rp.on .rpp{background:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--txt)}
 .gocont{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}
 #goov .gotp{display:block;text-align:center;margin:8px 0 10px}#goov .gobg{font-size:44px;font-weight:600;line-height:1.1}#goov .gotr{text-align:center;font-size:12.5px;margin-top:6px;white-space:nowrap;color:var(--mut)}
-#goov .gorg .grc:first-child{display:none}#goov .gorg .gring{width:min(58vw,210px);height:min(58vw,210px)}#goov .gorg .gring .grt div{font-size:26px}
+#goov .gorg .grc:nth-child(2){display:none}#goov .gorg .gring{width:min(40vw,160px);height:min(40vw,160px)}.wkcam{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--acc) 26%,transparent);color:#fff;display:grid;place-items:center;padding:0}.gsd{display:none}#goov .gsd{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:0 0 86px;min-width:0;font-size:12px;line-height:1.25}#goov .gsl{text-align:right;align-items:flex-end}#goov .gsr{text-align:left;align-items:flex-start}#goov .gsd b{font-size:17px;font-weight:600}#goov .gsd .gpl{white-space:normal}#goov .gorg .gring .grt div{font-size:26px}
 #goov .gobt .btn,#goov .gomain,#goov .gwb .btn{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}#goov .gobt .btn.bad{color:var(--bad)}
 
 /* v2.99 */
@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.21.0';
+const APP_VER='3.22.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2291,7 +2291,7 @@ function pickCard(){const k=PK(),by={};S.wroutines.forEach(r=>{(by[r.day||'Other
   const pill=(key,label,cls)=>`<button class="spill ${cls||''} ${sel===key?'on':''}" data-a="pkPick" data-k="${esc(key)}">${label}</button>`;
   const rp=dys.filter(x=>by[x]).map(dy=>by[dy].map(r=>`<span class="spill rp ${sel==='r:'+r.id?'on':''}"><button class="rpn" data-a="pkPick" data-k="r:${r.id}">${esc(r.name)}</button><button class="rpp" data-a="gyStart" data-r="${r.id}" aria-label="Start ${esc(r.name)}">▶</button></span>`).join('')).join('');
   const names=k.list.map(e=>e.n.toLowerCase()),sug=k.day?exLib(k.day).filter(n=>!names.includes(n.toLowerCase())):[];
-  return `<section class="card tight pick"><div class="sct">Start a routine <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:400">· ▶ to play · tap a name to edit its list</span></div>
+  return `<section class="card tight pick"><div class="sct" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Start a routine <span class="mut" style="text-transform:none;letter-spacing:0;font-weight:400">· ▶ to play · tap a name to edit its list</span></span><button type="button" class="wkcam" data-a="wkShot" aria-label="Import workouts from screenshots"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
    <div class="pkslide">${rp}<button class="spill tpl" data-a="add" data-c="wroutine">＋ New routine</button></div>
    ${k.key?`<div class="pkl">${k.list.length?k.list.map((e,i)=>`<span class="pkc ${k.ed===i?'on':''}"><button class="pkn" data-a="pkEd" data-i="${i}"><b>${e.p?(PEMO[e.p]||'')+' ':''}${esc(e.n)}</b>${e.s?(exSets(e)?`<small>${exSets(e).map(x=>(x.r||'–')+(x.w?' at '+x.w:'')).join(' · ')}</small>`:`<small>${e.s}×${e.r||'–'}${e.w?' @'+e.w:''}</small>`):'<small>edit</small>'}</button><button data-a="pkRm" data-i="${i}" aria-label="Remove">✕</button></span>`).join(''):'<span class="mut" style="font-size:.85em">No exercises yet — add some below.</span>'}</div>
    ${k.ed!=null&&k.list[k.ed]?pkEditor(k.list[k.ed]):''}
@@ -7757,7 +7757,7 @@ function goShow(){let o=$('#goov');if(o)return;o=document.createElement('div');o
  o.innerHTML=`<div class="goh"><button type="button" class="btn ghost sm" data-a="goMin">‹ Back</button><b id="gonm"></b><span id="gopill" class="gpl"></span></div>
  <div class="gotp"><div class="gobg" id="gobg"></div><div class="gotr" id="gotr"></div></div>
  <div class="goblk" id="goblk"></div>
- <div class="gorg">${ring(1,'var(--acc)')}${ring(2,isDark()?'#5aa9ff':'#1d6fd1')}</div>
+ <div class="gorg"><div class="gsd gsl" id="gsl"></div>${ring(1,'var(--acc)')}${ring(2,isDark()?'#5aa9ff':'#1d6fd1')}<div class="gsd gsr" id="gsr"></div></div>
  <div id="gowarn"></div>
  <button type="button" class="btn gomain" id="gostep" data-a="goStep"></button>
  <div class="gobt"><button type="button" class="btn ghost" id="goskip" data-a="goSkip">Skip step</button><button type="button" class="btn ghost" id="goadd" data-a="goAdd">Add step</button><button type="button" class="btn ghost bad" data-a="goEnd">Stop</button></div>
@@ -7806,6 +7806,9 @@ function goPaint(c){c=c||goCalc();if(!c)return;const G=c.G,now=c.now,ph=c.phase,
  const e=G.eta;let el='';if(e){const slow=e.typ&&e.dur-e.typ>=300?'Heavy traffic':e.typ&&e.dur-e.typ>=120?'Some traffic':'Light traffic',cl=slow==='Heavy traffic'?'mid':'ok';el=`<b>ETA ${Math.round(e.dur/60)} min</b> <span class="gpl ${cl}">${c.t.mode==='driving'||!c.t.mode?slow:'Live time'}</span> <small class="mut">updated ${Math.max(0,Math.round((now-e.t)/60000))} min ago${e.typ?' · usually '+Math.round(e.typ/60)+' min':''}</small>`}
  else if(G.err==='loc')el='<small class="mut">Allow location, or pick a start place in the trip, to see traffic.</small>';else if(G.err==='nokey'||G.err==='nourl')el='<small class="mut">Live traffic isn’t set up yet. Using your estimate. “Open in Maps” still works.</small>';else if(G.err)el=`<small class="mut">Couldn’t get traffic (${esc(G.err)}). Using your estimate.</small>`;else el='<small class="mut">Getting traffic…</small>';
  const lg=(c.t.legs||[]);if(lg.length)el+=`<br><small class="mut">${lg.map(x=>'Then '+esc(x.n)+' about '+Math.round(x.dur/60)+' min').join(' · ')}</small>`;
+ {const dn=ph==='drive'||ph==='done',L=$('#gsl'),R=$('#gsr');if(L)L.innerHTML=dn?'':`<small class="mut">Leave at</small><b>${fT(c.leaveBy)}</b>`;
+  if(R){const lv=e?(e.typ&&e.dur-e.typ>=300?'Heavy traffic':e.typ&&e.dur-e.typ>=120?'Some traffic':'Light traffic'):'';R.innerHTML=`<small class="mut">ETA</small><b>${e?Math.round(e.dur/60):mins} min</b><small>arrive ${fT(c.arrive)}</small>${e?`<small class="gpl ${lv==='Heavy traffic'?'mid':'ok'}">${c.t.mode==='driving'||!c.t.mode?lv:'Live'}</small><small class="mut">updated ${Math.max(0,Math.round((now-e.t)/60000))} min ago</small>`:'<small class="mut">estimate</small>'}`}}
+ if(e)el=`<small class="mut">${e.typ?'Usually '+Math.round(e.typ/60)+' min':''}</small>`+(lg.length?`<br><small class="mut">${lg.map(x=>'Then '+esc(x.n)+' about '+Math.round(x.dur/60)+' min').join(' · ')}</small>`:'');
  $('#goeta').innerHTML=el;$('#gomap').style.display=goURL?'block':'none';
  const sb=$('#gostep');sb.style.display=(ph==='wait'||ph==='steps'||ph==='slack')?'':'none';sb.textContent=ph==='wait'?'Start now':ph==='slack'?'Leaving now':(cur?'Step done · '+(sleft<0?'+':'')+goFmt(Math.abs(sleft))+(sleft<0?' over':' left'):'Step done');
  $('#goskip').style.display=ph==='steps'?'':'none';$('#goadd').style.display=(ph==='steps'||ph==='slack'||ph==='wait')?'':'none';$('#goleave').style.display=(ph==='drive'||ph==='done'||ph==='slack')?'none':''}
@@ -9590,6 +9593,28 @@ A.homeTag=()=>{S.ui.tab='faith';S.ui.seg.faith='closet';UI.tag=1;scrollTo(0,0);r
 A.homeTreasure=()=>{S.ui.tab='faith';S.ui.seg.faith='treasure';UI.trA='';scrollTo(0,0);render()};
 /* ---- collapsible card used on the Treasure pages ---- */
 function fcard(k,t,act,body){const cl=((S.ui&&S.ui.fold)||{})[k];return `<section class="card"><div class="ch"><h3 class="tap" data-a="fzTog" data-k="${k}" style="flex:1;cursor:pointer">${t}</h3>${act||''}<span class="fa" data-a="fzTog" data-k="${k}" role="button" aria-label="${cl?'Open':'Fold'}">${cl?'⌄':'⌃'}</span></div>${cl?'':body}</section>`}
+
+/* ---- Import workouts from screenshots (Fitness app lists / workout pages) ---- */
+let WK={items:[],busy:0};
+const wkPrompt=()=>{const d=new Date(),iso=today();return 'These are screenshots from the iPhone Fitness or Health app showing workouts. Today is '+iso+' ('+d.toLocaleDateString('en-US',{weekday:'long'})+'). Reply with ONLY compact JSON: {"workouts":[{"name":"workout name exactly as shown","date":"YYYY-MM-DD","minutes":number or 0,"miles":number or 0,"calories":number or 0}]}. Rules: one entry per workout shown. If a full date is shown use it. If only a weekday like "Sunday" is shown, use the most recent such day on or before today (the list is newest first). Minutes come from Workout Time when shown, otherwise 0. Convert kilometers to miles. If both active and total calories are shown use active calories; if only calories are shown use them. If no workouts are visible, reply {"workouts":[]}.'};
+const wkFmt=w=>[w.miles?w.miles+' mi':'',w.minutes?(w.minutes>=60?Math.floor(w.minutes/60)+'h '+(w.minutes%60)+'m':w.minutes+' min'):'',w.calories?w.calories+' cal':''].filter(Boolean).join(' · ')||'no details';
+function wkPaint(msg){const el=$('#wkres');if(!el)return;const it=WK.items;
+ el.innerHTML=(msg?`<div class="mut" style="font-size:.85em;margin:6px 0">${esc(msg)}</div>`:'')+(it.length?`<div class="mut" style="font-size:.82em;margin:6px 0">Found ${it.length} · check before saving</div>`+it.map((w,i)=>`<label class="row" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:.5px solid var(--line)"><input type="checkbox" ${w.on?'checked':''} data-a="wkTog" data-i="${i}"><span style="flex:1;min-width:0"><b>${esc(w.name)}</b><br><small class="mut">${esc(wkFmt(w))}</small></span><small class="mut">${esc(w.date.slice(5))}</small></label>`).join('')+`<button type="button" class="btn" data-a="wkSave" style="width:100%;margin-top:10px">Save ${it.filter(w=>w.on).length} workout${it.filter(w=>w.on).length===1?'':'s'}</button>`:'')}
+A.wkShot=()=>{if(!aiLive()){toast('Add your Gemini key in Settings first');return}WK={items:[],busy:0};
+ sheet('🪷 Import workouts',`<p class="mut" style="font-size:.85em;margin:0 0 8px">Pick up to 5 screenshots of your Fitness sessions or workout pages.</p><label class="btn" style="display:block;text-align:center;cursor:pointer">Choose screenshots<input id="wkf" type="file" accept="image/*" multiple style="display:none"></label><div id="wkres"></div>`,{noSave:1,on(){}});
+ const f=$('#wkf');if(f)f.onchange=async()=>{const files=[...f.files].slice(0,5);if(!files.length||WK.busy)return;WK.busy=1;const seen=new Set(),all=[];let err='';
+  for(let i=0;i<files.length;i++){wkPaint('Reading '+(i+1)+' of '+files.length+'…');
+   try{const d=await imgToData(files[i],1600,.85);const m=/^data:([^;]+);base64,(.*)$/.exec(d||'');if(!m)throw{msg:'unreadable'};
+    const t=await aiAsk(aiKey(),m[1],m[2],wkPrompt(),1200),j=/\{[\s\S]*\}/.exec(t);const o=j?JSON.parse(j[0]):{workouts:[]};
+    (o.workouts||[]).forEach(w=>{const name=String(w.name||'').trim().slice(0,40);if(!name)return;let date=/^\d{4}-\d{2}-\d{2}$/.test(w.date||'')?w.date:today();if(date>today())date=today();
+     const x={name,date,minutes:Math.round(+w.minutes||0),miles:+(+w.miles||0).toFixed(2),calories:Math.round(+w.calories||0)},k=[x.name,x.date,x.miles,x.calories].join('|');if(seen.has(k))return;seen.add(k);
+     x.on=!S.work.some(e=>e.date===x.date&&e.name===x.name&&(+e.dist||0)===x.miles);all.push(x)})}
+   catch(e){err=e&&e.status===429?'Your Gemini limit is used up for now. Try again later.':'Couldn’t read one of the screenshots.'}}
+  WK.items=all;WK.busy=0;wkPaint(err||(all.length?'':'No workouts found in those screenshots.'))}};
+A.wkTog=el=>{const w=WK.items[+el.dataset.i];if(w){w.on=el.checked;wkPaint()}};
+A.wkSave=()=>{const sel=WK.items.filter(w=>w.on);if(!sel.length){toast('Nothing selected');return}
+ sel.forEach(w=>S.work.push({id:uid(),ts:Date.now(),kind:'c',name:w.name,date:w.date,min:w.minutes||'',dist:w.miles||'',cal:w.calories||'',part:'Cardio',notes:'From screenshot'}));
+ save();closeSheet();render();toast('Saved '+sel.length+' workout'+(sel.length>1?'s':''))};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
