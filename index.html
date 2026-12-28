@@ -609,7 +609,7 @@ input,textarea,select,[contenteditable="true"]:not(.bte),[contenteditable=""]:no
 .cl-wd{border:2px solid #8a6c48;border-radius:14px;padding:6px 8px 8px;background:linear-gradient(var(--bg),color-mix(in srgb,#8a6c48 10%,var(--bg)))}
 .cl-sh{display:flex;gap:6px;align-items:flex-end;border-bottom:5px solid #9a7b55;padding:0 4px;height:52px;font-size:32px}
 
-.cl-im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px}.cl-t small{background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px;border-radius:5px}.cl-t.sel small{background:none}
+.cl-im{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:11px}.clpf img{object-fit:contain!important;background:color-mix(in srgb,var(--txt) 4%,transparent)}.cl-t small{background:color-mix(in srgb,var(--bg) 80%,transparent);padding:0 4px;border-radius:5px}.cl-t.sel small{background:none}
 .cl-t{cursor:pointer}.cl-r[data-a]{cursor:pointer}.cl-pk.on{outline:2px solid var(--acc);outline-offset:-2px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .cl-cv{border-radius:14px;overflow:hidden;background:#e4ddd0;position:relative}.cl-cv canvas{width:100%;display:block;touch-action:pan-y;cursor:pointer}
 .cl-sw{display:inline-block;width:38px;height:22px;border-radius:99px;position:relative;vertical-align:middle;flex:none}.cl-sw i{position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff}
@@ -1089,7 +1089,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.20.3';
+const APP_VER='3.21.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -5500,7 +5500,7 @@ const clMini=(ids,sz=34)=>`<span style="display:inline-flex;gap:3px;vertical-ali
 const clEmo=ids=>(ids||[]).map(id=>{const it=clIt(id);return it?clCat(it.cat)[2]:''}).join('');
 const clRw=(a,b)=>`<div class="cl-r"><span class="mut">${a}</span><b style="text-align:right">${b}</b></div>`;
 const clCrd=(h,r,b,x='')=>`<section class="card tight" ${x}><div class="ch"><h3>${h}</h3>${r?`<small class="mut">${r}</small>`:''}</div>${b}</section>`;
-const clPh=(k,val,l='Photo')=>`<div class="f"><span>${l}</span><div class="imgf">${val?`<img src="${val}" alt="">`:''}<input type="hidden" name="${k}" value="${esc(val||'')}" class="clphv"><input type="file" accept="image/*" data-clph><button type="button" class="btn ghost sm" data-a="clPhX">Remove</button></div></div>`;
+const clPh=(k,val,l='Photo')=>`<div class="f"><span>${l}</span><div class="imgf clpf">${val?`<img src="${val}" alt="">`:''}<input type="hidden" name="${k}" value="${esc(val||'')}" class="clphv"><input type="file" accept="image/*" data-clph><button type="button" class="btn ghost sm" data-a="clPhX">Remove</button></div></div>`;
 document.addEventListener('change',async e=>{const el=e.target;if(el.matches&&el.matches('input[type=file][data-clph]')&&el.files[0]){const d=await imgToData(el.files[0],1100,.84);if(!d)return;const w=el.closest('.imgf');$('.clphv',w).value=d;let im=$('img',w);if(!im){im=document.createElement('img');w.prepend(im)}im.src=d}});
 A.clPhX=el=>{const w=el.closest('.imgf');$('.clphv',w).value='';const im=$('img',w);if(im)im.remove()};
 const clFile=(accept='image/*',multi=false)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept;if(multi)i.multiple=true;i.style.display='none';i.onchange=()=>{res([...i.files]);i.remove()};document.body.appendChild(i);i.click()});
@@ -7182,7 +7182,7 @@ A.rmGen=()=>{if(!aiKey()){sheet('Add your key first',`<p class="mut">Making item
 window.rmSetRow=()=>`<div class="setr"><span>Faith page<br><small class="mut">My room builds your own room and hides Faith</small></span></div><div class="rmchips" style="margin:2px 0 6px">${rmc(!rmMine(),'rmMode','data-v="faith"','Faith')}${rmc(rmMine(),'rmMode','data-v="mine"','My room')}</div>`;
 /* tab label + icon follow the page; mount the 3D room after each render */
 const RM_ICF=IC.faith;
-const _rmRender=render;render=function(){try{const mi=rmMine();IC.faith=mi?'<path d="M4 20V9l8-5 8 5v11zM9 20v-6h6v6"/>':RM_ICF;PG_LBL.faith=mi?(RM().name||'My room'):'Faith'}catch(e){}const r=_rmRender.apply(this,arguments);try{if(S.ui.tab==='faith'&&rmMine()&&!UI.rmdb)rm3Mount();else RM3.run=0}catch(e){console.error(e)}return r};
+const _rmRender=render;render=function(){try{const mi=rmMine();IC.faith=mi?'<path d="M4 20V9l8-5 8 5v11zM9 20v-6h6v6"/>':RM_ICF;PG_LBL.faith=mi?(RM().name||'My room'):'Faith';const fe=PG_ALL.find(x=>x[0]==='faith');if(fe){fe[1]=PG_LBL.faith;fe[2]=mi?'Your own room':'Prayer closet · fasting · study · giving'}PAGE_NAME.faith=PG_LBL.faith}catch(e){}const r=_rmRender.apply(this,arguments);try{if(S.ui.tab==='faith'&&rmMine()&&!UI.rmdb)rm3Mount();else RM3.run=0}catch(e){console.error(e)}return r};
 const _rmPF=PAGES.faith;PAGES.faith=()=>rmMine()?rmPage():_rmPF();
 
 /* ---- dashboards of cards ---- */
@@ -7245,6 +7245,8 @@ A.rmPhAdd=el=>{RM_PHT={b:el.dataset.b,c:el.dataset.c};rmPhPick()};A.rmPhOne=el=>
 function rmPhPick(){let i=document.getElementById('rmcph');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='rmcph';i.hidden=true;document.body.appendChild(i)}i.value='';i.click()}
 document.addEventListener('change',async e=>{const el=e.target;if(el&&el.id==='rmcph'&&el.files&&el.files[0]&&RM_PHT){const b=rmB(RM_PHT.b),c=rmC(b,RM_PHT.c);if(!c)return;const d=await imgToData(el.files[0],700,.72);if(d){if(c.t==='photo')c.img=d;else(c.items=c.items||[]).push({id:uid(),img:d,t:''});save();render()}}});
 A.rmPhView=el=>{const b=rmB(el.dataset.b),c=rmC(b,el.dataset.c),i=c&&(c.items||[]).find(x=>x.id===el.dataset.i);if(!i)return;sheet('Photo',`<img src="${i.img}" alt="" style="width:100%;border-radius:12px;display:block"><label class="f" style="margin-top:8px"><span>Caption</span><input name="t" value="${esc(i.t||'')}"></label>`,{del:()=>{c.items=c.items.filter(x=>x!==i)},on:d=>{i.t=(d.t||'').trim();save()}})};
+
+{const _m=PAGES.more;PAGES.more=function(){let h=_m.apply(this,arguments);try{if(rmMine()){const n=esc(RM().name||'My room');h=h.replace(/(data-t="faith"[^>]*>(?:(?!<\/button>)[\s\S])*?<b>)[^<]*(<\/b>)(<small>)[^<]*(<\/small>)/,'$1'+n+'$2$3Your own room$4')}}catch(e){console.error(e)}return h}}
 
 /* ===== Notifications (push through your own small Worker; see the Worker setup guide) ===== */
 const NT=()=>{const n=S.nt=S.nt||{};n.quiet=n.quiet||[1320,420];if(n.cap==null)n.cap=4;n.st=n.st||{};n.adj=n.adj||{};n.custom=n.custom||[];n.gen=n.gen||0;return n};
