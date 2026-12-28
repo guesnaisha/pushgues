@@ -957,7 +957,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .cl-bottom b{color:#fff}
 .imgf:not(:has(img)) .pe-btn{display:none}
 .pe{margin-top:8px;display:flex;flex-direction:column;gap:6px}.pe[hidden]{display:none}
-.pec{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--sub)}
+.pe{align-items:stretch}.pei{position:relative;line-height:0}.pew{padding:16px;align-self:center;max-width:100%;box-sizing:border-box;line-height:0;touch-action:none;overflow:hidden;border-radius:8px;background:var(--sub);user-select:none;-webkit-user-select:none}.pec{display:block}.pef{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.52);background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.35)),linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.35));background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 33.3%,0 66.6%,33.3% 0,66.6% 0;background-repeat:no-repeat}.pef i{position:absolute;width:44px;height:44px;margin:-22px;display:block}.pef i::after{content:'';position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-sizing:border-box}.pef i[data-h=nw]{left:0;top:0}.pef i[data-h=ne]{left:100%;top:0}.pef i[data-h=sw]{left:0;top:100%}.pef i[data-h=se]{left:100%;top:100%}.pehint{font-size:.78em;text-align:center}
 .per{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.per .btn.on{background:color-mix(in srgb,var(--acc) 26%,transparent);color:var(--txt)}
 .pel{display:flex;align-items:center;gap:8px;font-size:.85em}.pel span{width:84px;color:var(--mut);flex:none}.pel input{flex:1;min-width:0}
 .cl-ed{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-style:normal;font-weight:400;background:rgba(0,0,0,.6);color:#fff;z-index:2}
@@ -1090,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.23.1';
+const APP_VER='3.24.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8086,53 +8086,72 @@ let lt=0,lk='';document.addEventListener('click',e=>{const b=e.target.closest&&e
 (function(){
 const E={};
 function load(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+function rcOf(st){if(st.rc&&st.rk===st.rot&&st.rci===st.im)return st.rc;const im=st.im,q=st.rot%2,sw=q?im.height:im.width,sh=q?im.width:im.height;const rc=document.createElement('canvas');rc.width=sw;rc.height=sh;const rx=rc.getContext('2d');rx.translate(sw/2,sh/2);rx.rotate(st.rot*Math.PI/2);rx.drawImage(im,-im.width/2,-im.height/2);st.rc=rc;st.rk=st.rot;st.rci=st.im;return rc}
 function draw(st,cv,max){
- const im=st.im;if(!im)return;const q=st.rot%2;const sw=q?im.height:im.width,sh=q?im.width:im.height;
- // rotated source canvas
- const rc=document.createElement('canvas');rc.width=sw;rc.height=sh;const rx=rc.getContext('2d');rx.translate(sw/2,sh/2);rx.rotate(st.rot*Math.PI/2);rx.drawImage(im,-im.width/2,-im.height/2);
- let ar=st.asp==='sq'?1:st.asp==='45'?4/5:sw/sh;
- let cw=sw,ch=sw/ar;if(ch>sh){ch=sh;cw=sh*ar}
- cw/=st.zoom;ch/=st.zoom;const mx=sw-cw,my=sh-ch;const cx=mx/2+st.px*mx/2,cy=my/2+st.py*my/2;
- const sc=Math.min(1,max/Math.max(cw,ch));const ow=Math.round(cw*sc),oh=Math.round(ch*sc);
- cv.width=ow;cv.height=oh;const x=cv.getContext('2d');x.drawImage(rc,cx,cy,cw,ch,0,0,ow,oh);
+ const im=st.im;if(!im)return;const rc=rcOf(st),sw=rc.width,sh=rc.height,r=st.cr||{x:0,y:0,w:1,h:1};
+ const cw=Math.max(1,r.w*sw),ch=Math.max(1,r.h*sh),sc=Math.min(1,max/Math.max(cw,ch)),ow=Math.max(1,Math.round(cw*sc)),oh=Math.max(1,Math.round(ch*sc));
+ cv.width=ow;cv.height=oh;const x=cv.getContext('2d');x.drawImage(rc,r.x*sw,r.y*sh,cw,ch,0,0,ow,oh);
  if(st.br||st.co){const d=x.getImageData(0,0,ow,oh),p=d.data,c=1+st.co/100,b=st.br*2.55;for(let i=0;i<p.length;i+=4){p[i]=(p[i]-128)*c+128+b;p[i+1]=(p[i+1]-128)*c+128+b;p[i+2]=(p[i+2]-128)*c+128+b}x.putImageData(d,0,0)}
 }
-const panel=()=>`<div class="pe" hidden><canvas class="pec"></canvas>
-<div class="per"><button type="button" class="btn ghost sm" data-pe="rl">⟲</button><button type="button" class="btn ghost sm" data-pe="rr">⟳</button><span class="mut" style="margin-left:6px">Crop</span><button type="button" class="btn ghost sm on" data-pe="a" data-v="orig">Original</button><button type="button" class="btn ghost sm" data-pe="a" data-v="sq">Square</button><button type="button" class="btn ghost sm" data-pe="a" data-v="45">4:5</button></div>
+const AR={sq:1,'45':.8};
+const clampR=r=>{r.w=Math.min(1,Math.max(.08,r.w));r.h=Math.min(1,Math.max(.08,r.h));r.x=Math.min(1-r.w,Math.max(0,r.x));r.y=Math.min(1-r.h,Math.max(0,r.y))};
+function pv(st,pn){if(!st||!pn)return;const cv=pn.querySelector('.pec'),fr=pn.querySelector('.pef'),rc=rcOf(st),k=Math.min(1,Math.min((pn.clientWidth||372)-32,520)/rc.width,340/rc.height);
+ const W=Math.max(40,Math.round(rc.width*k)),H=Math.max(40,Math.round(rc.height*k));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}cv.style.width=W+'px';cv.style.height=H+'px';cv.getContext('2d').drawImage(rc,0,0,W,H);
+ cv.style.filter=(st.br||st.co)?`brightness(${1+st.br/100}) contrast(${1+st.co/100})`:'none';
+ const r=st.cr;fr.style.left=r.x*100+'%';fr.style.top=r.y*100+'%';fr.style.width=r.w*100+'%';fr.style.height=r.h*100+'%'}
+function setAsp(st,a){st.asp=a;st.dirty=1;if(a==='free'){return}const ar=AR[a],rc=rcOf(st),sw=rc.width,sh=rc.height,r=st.cr,cx=r.x+r.w/2,cy=r.y+r.h/2;let wp=Math.min(r.w*sw,r.h*sh*ar),hp=wp/ar;if(wp<sw*.2){wp=Math.min(sw,sh*ar);hp=wp/ar}r.w=wp/sw;r.h=hp/sh;r.x=cx-r.w/2;r.y=cy-r.h/2;clampR(r)}
+const panel=()=>`<div class="pe" hidden><div class="pew"><div class="pei"><canvas class="pec"></canvas><div class="pef"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+<div class="mut pehint">Drag the corners · drag inside to move · pinch to zoom</div>
+<div class="per"><button type="button" class="btn ghost sm on" data-pe="a" data-v="free">Free</button><button type="button" class="btn ghost sm" data-pe="a" data-v="sq">Square</button><button type="button" class="btn ghost sm" data-pe="a" data-v="45">4:5</button><button type="button" class="btn ghost sm" data-pe="rl">⟲</button><button type="button" class="btn ghost sm" data-pe="rr">⟳</button></div>
 <div class="per"><button type="button" class="btn ghost sm" data-pe="bg">🪷 Remove background</button></div>
-<label class="pel"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="1" data-pe="zoom"><b class="pev">0</b></label>
-<label class="pel"><span>Move ↔</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="px"><b class="pev">0</b></label>
-<label class="pel"><span>Move ↕</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="py"><b class="pev">0</b></label>
 <label class="pel"><span>Brightness</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="br"><b class="pev">0</b></label>
 <label class="pel"><span>Contrast</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="co"><b class="pev">0</b></label>
-<div class="per"><button type="button" class="btn ghost sm" data-pe="reset">Reset</button><button type="button" class="btn ghost sm" data-pe="cancel">Cancel</button><button type="button" class="btn sm" data-pe="apply">Apply</button></div></div>`;
+<div class="per"><button type="button" class="btn ghost sm" data-pe="reset">Reset</button><button type="button" class="btn ghost sm" data-pe="cancel">Cancel</button><button type="button" class="btn sm" data-pe="apply">Done</button></div></div>`;
 function decorate(root){root.querySelectorAll('.imgf:not([data-pe])').forEach(w=>{if(!w.querySelector('.clphv'))return;w.setAttribute('data-pe','1');const b=document.createElement('button');b.type='button';b.className='btn ghost sm pe-btn';b.textContent='Edit photo';b.setAttribute('data-pe','open');w.appendChild(b);const b2=document.createElement('button');b2.type='button';b2.className='btn ghost sm pe-btn';b2.textContent='🪷 Remove background';b2.setAttribute('data-pe','bgq');w.appendChild(b2);const b3=document.createElement('button');b3.type='button';b3.className='btn ghost sm pe-btn';b3.textContent='✎ Outline item';b3.setAttribute('data-pe','outl');w.appendChild(b3);const p=document.createElement('div');p.innerHTML=panel();w.parentElement.appendChild(p.firstChild)})}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-pe]');if(!t||t.tagName==='INPUT')return;const f=t.closest('.f');if(!f)return;const w=f.querySelector('.imgf'),pn=f.querySelector('.pe'),hv=f.querySelector('.clphv'),cv=pn&&pn.querySelector('.pec');const a=t.dataset.pe;let st=pn&&pn._st;if(pn&&(a==='open'||a==='reset'))setTimeout(()=>pn.querySelectorAll('input[type=range]').forEach(r=>{const v=r.parentNode.querySelector('.pev');if(v)v.textContent=pevTxt(r.dataset.pe,r.value)}),0);
- const up=()=>draw(pn._st,cv,520);
- if(a==='open'){const src=hv.value;if(!src)return;const im=await load(src).catch(()=>null);if(!im){toast('Could not open photo');return}pn._st={im,rot:0,asp:'orig',zoom:1,px:0,py:0,br:0,co:0,src};pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));pn.hidden=false;w.hidden=true;up();return}
+ const up=()=>pv(pn&&pn._st,pn);
+ if(a==='open'){const src=hv.value;if(!src)return;const im=await load(src).catch(()=>null);if(!im){toast('Could not open photo');return}pn._st={im,rot:0,asp:'free',br:0,co:0,src,cr:{x:0,y:0,w:1,h:1}};pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='free'));pn.hidden=false;w.hidden=true;setTimeout(up,30);up();return}
  if(a==='bgq'){const src=hv.value;if(!src){toast('Add a photo first');return}UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(src)}catch(x){er=x.message}clProgX();if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;toast('Background removed · tap Save');return}
  if(!st)return;
- if(a==='rl'){st.rot=(st.rot+3)%4;up()}else if(a==='rr'){st.rot=(st.rot+1)%4;up()}
- else if(a==='a'){st.asp=t.dataset.v;pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x===t));up()}
- else if(a==='reset'){st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;st.br=0;st.co=0;pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up()}
+ if(a==='rl'||a==='rr'){st.rot=(st.rot+(a==='rl'?3:1))%4;st.cr={x:0,y:0,w:1,h:1};st.dirty=1;if(AR[st.asp])setAsp(st,st.asp);up()}
+ else if(a==='a'){setAsp(st,t.dataset.v);pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x===t));up()}
+ else if(a==='reset'){st.rot=0;st.asp='free';st.br=0;st.co=0;st.cr={x:0,y:0,w:1,h:1};st.dirty=0;pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='free'));up()}
  else if(a==='bg'){
   const o=document.createElement('canvas');draw(st,o,1100);UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(o.toDataURL('image/jpeg',.88))}catch(x){er=x.message}clProgX();
   if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}
-  const ni=await load(u).catch(()=>null);if(!ni){toast('Could not open the result');return}st.dirty=1;st.im=ni;st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;
-  pn.querySelectorAll('input[type=range]').forEach(r=>{if(r.dataset.pe==='zoom'||r.dataset.pe==='px'||r.dataset.pe==='py')r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up();toast('Background removed · tap Apply, then Save')}
+  const ni=await load(u).catch(()=>null);if(!ni){toast('Could not open the result');return}st.dirty=1;st.im=ni;st.rot=0;st.cr={x:0,y:0,w:1,h:1};st.asp='free';pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='free'));up();toast('Background removed · tap Done, then Save')}
  else if(a==='cancel'){pn.hidden=true;w.hidden=false;pn._st=null}
  else if(a==='apply'){const o=document.createElement('canvas');draw(st,o,1000);const u=o.toDataURL('image/jpeg',.85);hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;pn.hidden=true;w.hidden=false;pn._st=null;toast('Photo updated · tap Save')}
 },true);
 function peApply(pn){const st=pn&&pn._st;if(!st)return false;const f=pn.closest('.f'),w=f.querySelector('.imgf'),hv=f.querySelector('.clphv');
  const o=document.createElement('canvas');draw(st,o,1000);const u=o.toDataURL('image/jpeg',.85);hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;pn.hidden=true;w.hidden=false;pn._st=null;return true}
 // Save while the editor is still open: apply the edits first so they are not lost
-document.addEventListener('submit',e=>{try{e.target.querySelectorAll('.pe').forEach(pn=>{const st=pn._st;if(!st||pn.hidden)return;if(st.dirty||st.rot||st.asp!=='orig'||st.zoom!==1||st.px||st.py||st.br||st.co)peApply(pn);else{pn.hidden=true;pn._st=null;const w=pn.closest('.f').querySelector('.imgf');if(w)w.hidden=false}})}catch(x){}},true);
+document.addEventListener('submit',e=>{try{e.target.querySelectorAll('.pe').forEach(pn=>{const st=pn._st;if(!st||pn.hidden)return;if(st.dirty||st.rot||st.br||st.co||st.cr.w<1||st.cr.h<1)peApply(pn);else{pn.hidden=true;pn._st=null;const w=pn.closest('.f').querySelector('.imgf');if(w)w.hidden=false}})}catch(x){}},true);
 const pevTxt=(k,v)=>k==='zoom'?'×'+(+v).toFixed(1):k==='px'||k==='py'?Math.round(v*100)+'%':(v>0?'+':'')+v;
 document.addEventListener('input',e=>{const t0=e.target;if(t0&&t0.dataset&&t0.dataset.pe&&t0.type==='range'){const v=t0.parentNode.querySelector('.pev');if(v)v.textContent=pevTxt(t0.dataset.pe,t0.value)}});
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.pe||t.type!=='range')return;const pn=t.closest('.pe');if(!pn||!pn._st)return;pn._st[t.dataset.pe]=+t.value;cancelAnimationFrame(pn._raf);pn._raf=requestAnimationFrame(()=>draw(pn._st,pn.querySelector('.pec'),520))},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.pe||t.type!=='range')return;const pn=t.closest('.pe');if(!pn||!pn._st)return;pn._st[t.dataset.pe]=+t.value;pn._st.dirty=1;pv(pn._st,pn)},true);
 const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{const s=document.querySelector('#sheet,.sheet,dialog[open]')||document.body;decorate(document)}catch(e){}return r}};
 ['clItemSheet','clOutfitSheet'].forEach(wrap);
 new MutationObserver(()=>decorate(document)).observe(document.body,{childList:true,subtree:true});
+
+(()=>{let P=new Map(),M=null;
+ const frac=(e,cv)=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
+ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.pew');if(!w)return;const pn=w.closest('.pe'),st=pn&&pn._st;if(!st)return;const cv=w.querySelector('.pec');e.preventDefault();try{w.setPointerCapture(e.pointerId)}catch(x){}
+  P.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=st.cr;
+  if(P.size===2){const v=[...P.values()];M={m:'pz',d0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,r0:Object.assign({},r)};return}
+  const h=e.target.dataset&&e.target.dataset.h;const [fx,fy]=frac(e,cv);
+  if(h){const ax=h[1]==='w'?r.x+r.w:r.x,ay=h[0]==='n'?r.y+r.h:r.y;M={m:'rs',ax,ay}}
+  else if(fx>=r.x&&fx<=r.x+r.w&&fy>=r.y&&fy<=r.y+r.h){M={m:'mv',lx:e.clientX,ly:e.clientY}}
+  else M=null;M&&(M.pn=pn,M.st=st,M.cv=cv)},true);
+ document.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!M||!M.st)return;const st=M.st,r=st.cr,cv=M.cv,b=cv.getBoundingClientRect();e.preventDefault();
+  if(M.m==='pz'&&P.size>=2){const v=[...P.values()],d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1,sc=d/M.d0,r0=M.r0,cx=r0.x+r0.w/2,cy=r0.y+r0.h/2;let w=r0.w/sc,h=r0.h/sc;const k=Math.min(1/w,1/h,1);w*=k>1?1:k;h*=k>1?1:k;w=Math.max(.08,w);h=Math.max(.08,h);r.w=w;r.h=h;r.x=cx-w/2;r.y=cy-h/2;clampR(r)}
+  else if(M.m==='mv'){r.x+=(e.clientX-M.lx)/b.width;r.y+=(e.clientY-M.ly)/b.height;M.lx=e.clientX;M.ly=e.clientY;clampR(r)}
+  else if(M.m==='rs'){const[fx0,fy0]=frac(e,cv),fx=Math.min(1,Math.max(0,fx0)),fy=Math.min(1,Math.max(0,fy0)),rc=rcOf(st),sw=rc.width,sh=rc.height,sx=fx>=M.ax?1:-1,sy=fy>=M.ay?1:-1;let w=Math.abs(fx-M.ax),h=Math.abs(fy-M.ay);
+   const ar=AR[st.asp];if(ar){h=w*sw/ar/sh;const mh=sy>0?1-M.ay:M.ay,mw=sx>0?1-M.ax:M.ax;if(h>mh){h=mh;w=h*sh*ar/sw}if(w>mw){w=mw;h=w*sw/ar/sh}}
+   w=Math.max(.08,w);h=Math.max(.08,h);r.w=w;r.h=h;r.x=sx>0?M.ax:M.ax-w;r.y=sy>0?M.ay:M.ay-h;clampR(r)}
+  st.dirty=1;pv(st,M.pn)},true);
+ const up=e=>{P.delete(e.pointerId);if(P.size===0)M=null;else if(M&&M.m==='pz'){M=null}};
+ document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)})();
 })();
 
 /* Closet plan: Day | Week views (v2.92) */
