@@ -962,6 +962,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .pel{display:flex;align-items:center;gap:8px;font-size:.85em}.pel span{width:84px;color:var(--mut);flex:none}.pel input{flex:1;min-width:0}
 .cl-ed{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-style:normal;font-weight:400;background:rgba(0,0,0,.6);color:#fff;z-index:2}
 .cl-ed{background:color-mix(in srgb,var(--acc) 26%,#171716)!important;color:var(--txt)!important}
+.pel .pev{flex:none;width:44px;text-align:right;font-weight:600;font-size:.9em}.pe input[type=range]{-webkit-appearance:none;appearance:none;height:30px;background:transparent;padding:0;border:0}.pe input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:rgba(255,255,255,.18)}.pe input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;background:var(--acc);border:2px solid #fff}.pe input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:rgba(255,255,255,.18)}.pe input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid #fff}.per .btn.on{background:var(--acc)!important;color:#fff!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,#fff)}
 .pe .btn,.pe-btn{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;border:0!important}
 .cl-ch button.on{background:color-mix(in srgb,var(--acc) 26%,transparent)!important;color:var(--txt)!important;border-color:transparent!important}
 .cl-bottom{background:#171716!important;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--txt)!important}
@@ -1089,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.23.0';
+const APP_VER='3.23.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8099,14 +8100,14 @@ function draw(st,cv,max){
 const panel=()=>`<div class="pe" hidden><canvas class="pec"></canvas>
 <div class="per"><button type="button" class="btn ghost sm" data-pe="rl">⟲</button><button type="button" class="btn ghost sm" data-pe="rr">⟳</button><span class="mut" style="margin-left:6px">Crop</span><button type="button" class="btn ghost sm on" data-pe="a" data-v="orig">Original</button><button type="button" class="btn ghost sm" data-pe="a" data-v="sq">Square</button><button type="button" class="btn ghost sm" data-pe="a" data-v="45">4:5</button></div>
 <div class="per"><button type="button" class="btn ghost sm" data-pe="bg">🪷 Remove background</button></div>
-<label class="pel"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="1" data-pe="zoom"></label>
-<label class="pel"><span>Move ↔</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="px"></label>
-<label class="pel"><span>Move ↕</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="py"></label>
-<label class="pel"><span>Brightness</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="br"></label>
-<label class="pel"><span>Contrast</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="co"></label>
+<label class="pel"><span>Zoom</span><input type="range" min="1" max="3" step="0.05" value="1" data-pe="zoom"><b class="pev">0</b></label>
+<label class="pel"><span>Move ↔</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="px"><b class="pev">0</b></label>
+<label class="pel"><span>Move ↕</span><input type="range" min="-1" max="1" step="0.05" value="0" data-pe="py"><b class="pev">0</b></label>
+<label class="pel"><span>Brightness</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="br"><b class="pev">0</b></label>
+<label class="pel"><span>Contrast</span><input type="range" min="-50" max="50" step="1" value="0" data-pe="co"><b class="pev">0</b></label>
 <div class="per"><button type="button" class="btn ghost sm" data-pe="reset">Reset</button><button type="button" class="btn ghost sm" data-pe="cancel">Cancel</button><button type="button" class="btn sm" data-pe="apply">Apply</button></div></div>`;
 function decorate(root){root.querySelectorAll('.imgf:not([data-pe])').forEach(w=>{if(!w.querySelector('.clphv'))return;w.setAttribute('data-pe','1');const b=document.createElement('button');b.type='button';b.className='btn ghost sm pe-btn';b.textContent='Edit photo';b.setAttribute('data-pe','open');w.appendChild(b);const b2=document.createElement('button');b2.type='button';b2.className='btn ghost sm pe-btn';b2.textContent='🪷 Remove background';b2.setAttribute('data-pe','bgq');w.appendChild(b2);const b3=document.createElement('button');b3.type='button';b3.className='btn ghost sm pe-btn';b3.textContent='✎ Outline item';b3.setAttribute('data-pe','outl');w.appendChild(b3);const p=document.createElement('div');p.innerHTML=panel();w.parentElement.appendChild(p.firstChild)})}
-document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-pe]');if(!t||t.tagName==='INPUT')return;const f=t.closest('.f');if(!f)return;const w=f.querySelector('.imgf'),pn=f.querySelector('.pe'),hv=f.querySelector('.clphv'),cv=pn&&pn.querySelector('.pec');const a=t.dataset.pe;let st=pn&&pn._st;
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-pe]');if(!t||t.tagName==='INPUT')return;const f=t.closest('.f');if(!f)return;const w=f.querySelector('.imgf'),pn=f.querySelector('.pe'),hv=f.querySelector('.clphv'),cv=pn&&pn.querySelector('.pec');const a=t.dataset.pe;let st=pn&&pn._st;if(pn&&(a==='open'||a==='reset'))setTimeout(()=>pn.querySelectorAll('input[type=range]').forEach(r=>{const v=r.parentNode.querySelector('.pev');if(v)v.textContent=pevTxt(r.dataset.pe,r.value)}),0);
  const up=()=>draw(pn._st,cv,520);
  if(a==='open'){const src=hv.value;if(!src)return;const im=await load(src).catch(()=>null);if(!im){toast('Could not open photo');return}pn._st={im,rot:0,asp:'orig',zoom:1,px:0,py:0,br:0,co:0,src};pn.querySelectorAll('input[type=range]').forEach(r=>{r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));pn.hidden=false;w.hidden=true;up();return}
  if(a==='bgq'){const src=hv.value;if(!src){toast('Add a photo first');return}UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(src)}catch(x){er=x.message}clProgX();if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;toast('Background removed · tap Save');return}
@@ -8117,11 +8118,17 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
  else if(a==='bg'){
   const o=document.createElement('canvas');draw(st,o,1100);UI.clcancel=false;clProg('Removing background…',null);let u=null,er='';try{u=await clRmBg(o.toDataURL('image/jpeg',.88))}catch(x){er=x.message}clProgX();
   if(UI.clcancel){UI.clcancel=false;return}if(!u){toast('Could not remove it: '+er);return}
-  const ni=await load(u).catch(()=>null);if(!ni){toast('Could not open the result');return}st.im=ni;st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;
+  const ni=await load(u).catch(()=>null);if(!ni){toast('Could not open the result');return}st.dirty=1;st.im=ni;st.rot=0;st.asp='orig';st.zoom=1;st.px=0;st.py=0;
   pn.querySelectorAll('input[type=range]').forEach(r=>{if(r.dataset.pe==='zoom'||r.dataset.pe==='px'||r.dataset.pe==='py')r.value=r.dataset.pe==='zoom'?1:0});pn.querySelectorAll('[data-pe=a]').forEach(x=>x.classList.toggle('on',x.dataset.v==='orig'));up();toast('Background removed · tap Apply, then Save')}
  else if(a==='cancel'){pn.hidden=true;w.hidden=false;pn._st=null}
  else if(a==='apply'){const o=document.createElement('canvas');draw(st,o,1000);const u=o.toDataURL('image/jpeg',.85);hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;pn.hidden=true;w.hidden=false;pn._st=null;toast('Photo updated · tap Save')}
 },true);
+function peApply(pn){const st=pn&&pn._st;if(!st)return false;const f=pn.closest('.f'),w=f.querySelector('.imgf'),hv=f.querySelector('.clphv');
+ const o=document.createElement('canvas');draw(st,o,1000);const u=o.toDataURL('image/jpeg',.85);hv.value=u;let im=w.querySelector('img');if(!im){im=document.createElement('img');im.alt='';w.insertBefore(im,w.firstChild)}im.src=u;pn.hidden=true;w.hidden=false;pn._st=null;return true}
+// Save while the editor is still open: apply the edits first so they are not lost
+document.addEventListener('submit',e=>{try{e.target.querySelectorAll('.pe').forEach(pn=>{const st=pn._st;if(!st||pn.hidden)return;if(st.dirty||st.rot||st.asp!=='orig'||st.zoom!==1||st.px||st.py||st.br||st.co)peApply(pn);else{pn.hidden=true;pn._st=null;const w=pn.closest('.f').querySelector('.imgf');if(w)w.hidden=false}})}catch(x){}},true);
+const pevTxt=(k,v)=>k==='zoom'?'×'+(+v).toFixed(1):k==='px'||k==='py'?Math.round(v*100)+'%':(v>0?'+':'')+v;
+document.addEventListener('input',e=>{const t0=e.target;if(t0&&t0.dataset&&t0.dataset.pe&&t0.type==='range'){const v=t0.parentNode.querySelector('.pev');if(v)v.textContent=pevTxt(t0.dataset.pe,t0.value)}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.pe||t.type!=='range')return;const pn=t.closest('.pe');if(!pn||!pn._st)return;pn._st[t.dataset.pe]=+t.value;cancelAnimationFrame(pn._raf);pn._raf=requestAnimationFrame(()=>draw(pn._st,pn.querySelector('.pec'),520))},true);
 const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{const s=document.querySelector('#sheet,.sheet,dialog[open]')||document.body;decorate(document)}catch(e){}return r}};
 ['clItemSheet','clOutfitSheet'].forEach(wrap);
