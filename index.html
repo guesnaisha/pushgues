@@ -1090,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.29.0';
+const APP_VER='3.29.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1639,7 +1639,7 @@ function bdStyle(d,it){if(it.t==='d'&&it.paths)$$('.bdhit',d).forEach((h,i)=>{co
   if(it.t==='s'){d.style.fontSize=(it.w*.72)+'px'}
   if(it.t==='v')d.style.height=Math.round(it.w*(it.ar||.5625))+'px';
   if(it.t==='a'||(it.t==='e'&&/\.(mp3|m4a|wav|aac|ogg|oga)(\?|#|$)/i.test(it.v)))d.style.height=Math.max(44,Math.round(it.w*.15))+'px';
-  if(it.t==='t'){const e=$('.bte',d);e.style.fontSize=it.fs+'px';d.style.background=it.bg||'transparent';e.style.color=it.bg?'#222':'';e.style.fontFamily=it.ff||'';e.style.textAlign=it.ta||'';if(it.hd){e.style.fontWeight='800';e.style.color='var(--acc)'}d.classList.toggle('tint',!!it.bg)}}
+  if(it.t==='t'){const e=$('.bte',d);if(it.fs<16.1){e.style.fontSize='16.1px';e.style.zoom=(it.fs/16.1).toFixed(3)}else{e.style.fontSize=it.fs+'px';e.style.zoom=''}d.style.background=it.bg||'transparent';e.style.color=it.bg?'#222':'';e.style.fontFamily=it.ff||'';e.style.textAlign=it.ta||'';if(it.hd){e.style.fontWeight='800';e.style.color='var(--acc)'}d.classList.toggle('tint',!!it.bg)}}
 function bdFit(){const b=bdB();if(!b)return;let m=0;$$('.bi',b).forEach(d=>{m=Math.max(m,d.offsetTop+d.offsetHeight)});b.style.height=Math.max(b.parentElement.clientHeight-16,m+180,bdW()*1.2)+'px'}
 function bdSel(id){BD.sel=id||null;$$('.bi',bdB()).forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
   if(id){const o=BD.items.find(x=>x.id===id);if(o.t!=='d')o.z=++BD.z;const d=$(`.bi[data-id="${id}"]`,bdB());if(d)d.style.zIndex=o.z}
@@ -1715,7 +1715,7 @@ document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest
 A.bdFiles=async el=>{let files=[...el.files];if(!files.length||!BD)return;const vids=files.filter(f=>/^video\//i.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name||''));if(vids.length){files=files.filter(f=>!vids.includes(f));for(const f of vids)await vidAdd(f);el.value='';if(!files.length)return}const ds=(await cropMany(files,1000,.75)).filter(Boolean);el.value='';const sc=$('#bdsc'),W=bdW();let last=null;
   for(let k=0;k<ds.length;k++){const ar=await bdLoadImg(ds[k]);last=bdAddImg(ds[k],ar,Math.round(W*.06)+k*16,sc.scrollTop+24+k*16,Math.round(W*.5))}
   if(last)bdSel(last.id);BD.dirty=1;toast(ds.length+' photo'+(ds.length>1?'s':'')+' added — drag it anywhere, ⤡ to resize')};
-A.bdFs=el=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='t')return;const W=bdW();o.fs=Math.max(16.1,Math.min(Math.max(16.1,W*.14),o.fs*(el.dataset.d>0?1.14:.88)));const d=$(`.bi[data-id="${o.id}"]`,bdB());bdStyle(d,o);bdFit();BD.dirty=1};
+A.bdFs=el=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='t')return;const W=bdW();o.fs=Math.max(6,Math.min(Math.max(16.1,W*.14),o.fs*(el.dataset.d>0?1.14:.88)));const d=$(`.bi[data-id="${o.id}"]`,bdB());bdStyle(d,o);bdFit();BD.dirty=1};
 A.bdBg=()=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='t')return;o.bg=BD_BG[(BD_BG.indexOf(o.bg||'')+1)%BD_BG.length];bdStyle($(`.bi[data-id="${o.id}"]`,bdB()),o);BD.dirty=1};
 A.bdCrop=async()=>{const o=BD&&BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='i')return;const d=await cropExisting(o.v,1000);if(!d)return;const ar=await bdLoadImg(d);o.v=d;o.ar=ar;const el=$(`.bi[data-id="${o.id}"]`,bdB()),im=el&&$('img',el);if(im)im.src=d;bdStyle(el,o);bdFit();BD.dirty=1;toast('Cropped')};
 A.bdSz=el=>{const o=BD.items.find(x=>x.id===BD.sel);if(!o||o.t==='t')return;const W=bdW();o.w=Math.max(28,Math.min(W-o.x,o.w*(el.dataset.d>0?1.18:.85)));bdStyle($(`.bi[data-id="${o.id}"]`,bdB()),o);bdFit();BD.dirty=1};
@@ -4532,7 +4532,7 @@ const html=()=>`<div id="fbody"><div class="row"><button type="button" class="t"
 <button type="button" class="t" data-c="insertUnorderedList">•≡</button><button type="button" class="t" data-c="insertOrderedList">1.</button><button type="button" class="t" data-c="chk">☑</button></div>
 <div class="sub" id="s-more">${ch('Size','data-s="size"')}${ch('Font','data-s="font"')}${ch('Align','data-s="align"')}<button type="button" class="ch" data-s="item" id="fItem" style="display:none">Photo options</button>${ch('Clear format','data-c="removeFormat"')}</div>
 <div class="sub" id="s-col">${GRID.map(c=>`<button type="button" class="cs" data-col="${c}" style="background:${c}"></button>`).join('')}<button type="button" class="cs" data-col="none" style="background:var(--surf)">✕</button><span class="cc"><input type="color" id="cc" value="#1e88e5" aria-label="Custom color"></span></div>
-<div class="sub" id="s-size">${[16,18,20,24,28,32,40,56].map(n=>ch(n,`data-sz="${n}"`)).join('')}</div>
+<div class="sub" id="s-size">${[6,8,10,12,14,16,18,20,24,28,32,40,56].map(n=>ch(n,`data-sz="${n}"`)).join('')}</div>
 <div class="sub" id="s-font">${FONTS.map(([l,f])=>`<button type="button" class="ch" data-f="${f}" style="font-family:${f}">${l}</button>`).join('')}</div>
 <div class="sub" id="s-align">${ch('⬅ Left','data-c="justifyLeft"')}${ch('↔ Center','data-c="justifyCenter"')}${ch('➡ Right','data-c="justifyRight"')}</div>
 <div class="sub" id="s-item">${FR.map(([l],i)=>ch(l,`data-fr="${i}"`)).join('')}</div></div>
@@ -4583,7 +4583,7 @@ function mineApply(f){const sp=mineSpec();paperSpec(f,sp,'mine');f.querySelector
 async function mineSave(f){const n=((await askText('Name your paper:','e.g. Sunday blue'))||'').trim();if(!n)return;const sp=mineSpec();customs().push({id:'c'+Date.now(),n,bg:sp.bg,txt:sp.txt,dot:sp.dot});save();renderPaper(f);showSub(f,'paper');toast('Saved to your papers')}
 function setSize(px){const o=selItem(),e=selEl();if(!o){try{toast('Tap a text box first')}catch(_){}return}
  if(partial()){document.execCommand('styleWithCSS',false,true);document.execCommand('fontSize',false,'7');e.querySelectorAll('[style*="xxx-large"],font[size="7"]').forEach(n=>{n.style.fontSize=px+'px';n.removeAttribute('size')});dirty();return}
- o.fs=Math.max(16.1,px);bdStyle(e.closest('.bi'),o);dirty()}
+ o.fs=Math.max(6,px);bdStyle(e.closest('.bi'),o);dirty()}
 const H=window.__H={a:[],i:-1,t:0};let PD=0;
 const cl=it=>{const c={};for(const k in it){const v=it[k];c[k]=(v&&typeof v==='object')?JSON.parse(JSON.stringify(v)):v}return c};
 const bigK=v=>typeof v==='string'&&v.length>200?v.length+':'+v.slice(0,30)+v.slice(-30):v;
