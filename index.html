@@ -1090,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.26.0';
+const APP_VER='3.27.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -9688,6 +9688,40 @@ A.mqCheck=()=>{const q=MQ.qs[MQ.i];if(q.sc)return;
  if(q.ty==='blank'){const ok=q.pick.every((ti,j)=>vsNorm((($('#mqi'+j)||{}).value)||'')===vsNorm(q.toks[ti]));mqEnd(ok,'It was: '+q.pick.map(i=>q.toks[i].replace(/[^\w'’-]/g,'')).join(', '))}
  else{const g=vsToks((($('#mqi0')||{}).value)||'').map(vsNorm),a=q.tail.map(vsNorm);let hit=0;a.forEach((w,i)=>{if(g[i]===w)hit++});const r=hit/a.length;mqEnd(r>=.85,'It was: '+q.tail.join(' '))}};
 A.mqNext=()=>{MQ.i++;mqPaint()};
+
+const MV={rec:null,key:null,play:null,memo:new Map(),t0:0,tick:0};
+function mvKey(t){t=String(t||'').replace(/\s+/g,' ').trim();let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'v'+(h>>>0).toString(36)+t.length}
+const mvDB=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej('noidb');const r=indexedDB.open('pgvoice',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function mvIdb(mode,fn){const db=await mvDB();return new Promise((res,rej)=>{const tx=db.transaction('a',mode),st=tx.objectStore('a'),rq=fn(st);tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error)})}
+async function mvLoad(k){if(MV.memo.has(k))return MV.memo.get(k);let b=null;try{b=await mvIdb('readonly',s=>s.get(k))}catch(e){}const o=b?{b,u:URL.createObjectURL(b)}:null;MV.memo.set(k,o);return o}
+function mvStopPlay(){try{MV.play&&MV.play.pause()}catch(e){}MV.play=null;window._vsSp=0}
+function mvPlay(k){const o=MV.memo.get(k);if(!o)return false;try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
+ if(MV.play){const same=MV.play._k===k;mvStopPlay();if(same)return true}
+ const a=new Audio(o.u);a._k=k;a.onended=()=>{MV.play=null};a.onerror=()=>{MV.play=null;toast('Could not play that recording')};MV.play=a;a.play().catch(()=>{MV.play=null;toast('Could not play that recording')});return true}
+const mvOldT=A.vsSpeakT,mvOldH=A.vsSpeak;
+A.vsSpeakT=el=>{const k=mvKey(el.dataset.t);if(MV.memo.get(k)&&mvPlay(k))return;mvStopPlay();mvOldT(el)};
+A.vsSpeak=()=>{const v=vsCur();if(v){const k=mvKey(v.t);if(MV.memo.get(k)){mvPlay(k);return}else mvLoad(k)}mvStopPlay();mvOldH()};
+function mvMime(){const L=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];try{for(const m of L)if(MediaRecorder.isTypeSupported(m))return m}catch(e){}return ''}
+async function mvFinish(k,chunks,mime){MV.rec=null;MV.key=null;clearInterval(MV.tick);const b=new Blob(chunks,{type:mime||'audio/mp4'});
+ if(b.size<800){toast('Nothing was recorded');mvRefresh();return}
+ try{await mvIdb('readwrite',s=>s.put(b,k))}catch(e){toast('Could not save the recording');mvRefresh();return}
+ const old=MV.memo.get(k);if(old)try{URL.revokeObjectURL(old.u)}catch(e){}MV.memo.set(k,{b,u:URL.createObjectURL(b)});toast('Saved. Listen now plays your voice');mvRefresh()}
+A.mvRec=async el=>{const k=mvKey(el.dataset.t);
+ if(MV.rec){if(MV.key===k){try{MV.rec.stop()}catch(e){}}else toast('Stop the other recording first');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not available on this device');return}
+ mvStopPlay();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Microphone is off. Allow it in your phone settings');return}
+ const mime=mvMime(),chunks=[];let r;try{r=mime?new MediaRecorder(st,{mimeType:mime}):new MediaRecorder(st)}catch(e){st.getTracks().forEach(t=>t.stop());toast('Recording is not available on this device');return}
+ r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ r.onstop=()=>{st.getTracks().forEach(t=>t.stop());mvFinish(k,chunks,r.mimeType||mime)};
+ MV.rec=r;MV.key=k;MV.t0=Date.now();r.start();
+ MV.tick=setInterval(()=>{const s=Math.round((Date.now()-MV.t0)/1000);if(s>=180){try{r.stop()}catch(e){}return}mvRefresh()},1000);mvRefresh()};
+A.mvDel=async el=>{const k=mvKey(el.dataset.t);if(MV.rec)return;mvStopPlay();try{await mvIdb('readwrite',s=>s.delete(k))}catch(e){}const o=MV.memo.get(k);if(o)try{URL.revokeObjectURL(o.u)}catch(e){}MV.memo.set(k,null);toast('Your recording was deleted');mvRefresh()};
+function mvRefresh(){document.querySelectorAll('button[data-a="vsSpeakT"]').forEach(l=>{const t=l.dataset.t,k=mvKey(t),p=l.parentNode;if(!p)return;let r=p.querySelector('.mvr[data-k="'+k+'"]'),d=p.querySelector('.mvd[data-k="'+k+'"]');
+ if(!r){p.querySelectorAll('.mvr,.mvd').forEach(x=>x.remove());r=document.createElement('button');r.type='button';r.className=l.className+' mvr';r.dataset.a='mvRec';r.dataset.t=t;r.dataset.k=k;l.after(r);d=document.createElement('button');d.type='button';d.className=l.className+' mvd';d.dataset.a='mvDel';d.dataset.t=t;d.dataset.k=k;d.textContent='Delete mine';r.after(d);mvLoad(k).then(mvRefresh)}
+ const has=!!MV.memo.get(k),on=MV.rec&&MV.key===k;
+ const tx=on?'Stop '+Math.round((Date.now()-MV.t0)/1000)+'s':(has?'Re-record':'Record');if(r.textContent!==tx)r.textContent=tx;const bg=on?'var(--red,#c0392b)':'';if(r.style.background!==bg)r.style.background=bg;const dd=has&&!on?'':'none';if(d.style.display!==dd)d.style.display=dd})}
+let mvT=0;new MutationObserver(()=>{if(mvT)return;mvT=setTimeout(()=>{mvT=0;mvRefresh()},60)}).observe(document.body,{childList:true,subtree:true});
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
