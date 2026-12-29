@@ -113,7 +113,7 @@ small{font-size:.8em}
 .tile{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;text-align:left;display:flex;flex-direction:column;gap:1px;min-width:0}
 .tile small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
 .tile b{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
-.tile i{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}
+.tile i{font-style:normal;font-size:11px;color:var(--mut);white-space:nowrap}.tile .tog{font-size:10px;letter-spacing:0;text-transform:none;font-weight:500}.tgb{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--mut) 40%,transparent);overflow:hidden;margin:4px 0 3px;flex:1}.tgb>span{display:block;height:100%;border-radius:3px}.sgl{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
 .up{color:var(--ok)!important}.dn{color:var(--bad)!important}
 .comp{font-size:.85em;color:var(--mut);margin:0 2px var(--gap);display:flex;gap:6px}
 .banner{display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--acc) 11%,var(--surf));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));padding:9px 12px;border-radius:var(--r);margin-bottom:var(--gap);font-size:.88em}
@@ -1090,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.28.0';
+const APP_VER='3.29.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1479,9 +1479,10 @@ A.fastDay=el=>{const f=S.fasts.find(x=>x.id===el.dataset.f);f.chk=f.chk||{};cons
 
 PAGES.home=()=>{
   const t=today(),sd=dateOf('way'),sy=addDays(sd,-1),a=stats(sd),b=stats(sy),v=dailyVerse(),st=streak(),[ce,ct]=companion(a,b);
-  const tile=(k,l,val,cur,prev,fmt,mode)=>{const d=cur-prev;let cls='',txt='';
-    if(cur||prev){txt=d===0?(sd===t?'= yday':'= prev'):`${d>0?'▲':'▼'} ${fmt(Math.abs(d))}`;if(mode!=='n'&&d!==0)cls=d>0?'up':'dn'}else txt=(sd===t?'yday':'prev')+' —';
-    return `<button class="tile" data-a="tile" data-k="${k}"><small class="mut">${l}</small><b>${val}</b><i class="${cls}">${txt}</i></button>`};
+  const tile=(k,l,val,cur,prev,fmt,mode,goal,gc)=>{const d=cur-prev;let cls='',txt='';
+    if(cur||prev){txt=d===0?(sd===t?'= yday':'= prev'):`${d>0?'+':'−'}${fmt(Math.abs(d))} ${sd===t?'yday':'prev'}`;if(mode!=='n'&&d!==0)cls=d>0?'up':'dn'}else txt=(sd===t?'yday':'prev')+' —';
+    const gb=goal?`<span class="tgb"><span style="width:${Math.min(100,Math.round(cur/goal*100))}%;background:${gc}"></span></span><small class="mut tog">of ${goal>=10000&&goal%1000===0?goal/1000+"k":fmt(goal)}</small>`:'';
+    return `<button class="tile" data-a="tile" data-k="${k}"><small class="mut">${l}</small><b>${val}</b>${gb}<i class="${cls}">${txt}</i></button>`};
   const tadas=S.tada.filter(x=>x.date===t).slice().reverse(),tasks=S.tasks.filter(x=>!x.done&&x.due&&x.due>=t).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9')||(p.pri==='High'?-1:0)-(q.pri==='High'?-1:0));
   const bdAll=S.tasks.filter(x=>!x.done).slice().sort((p,q)=>(p.due?0:1)-(q.due?0:1)||(p.due||'').localeCompare(q.due||'')||(p.pri==='High'?-1:0)-(q.pri==='High'?-1:0));
   const due=S.remind.filter(r=>remDue(r));
@@ -1498,9 +1499,9 @@ PAGES.home=()=>{
     <button class="tile" data-a="tile" data-k="streak"><small class="mut">Streak</small><b>${st}<span style="font-size:13px;font-weight:600"> d</span></b><i>${st?'🔥 going':'start today'}</i></button>
     ${tile('mood','Mood',a.mood?MOODS[a.mood]:'–',a.mood,b.mood,x=>x,'')}
     ${tile('sleep','Sleep',a.sleep?a.sleep.toFixed(1)+'h':'–',a.sleep,b.sleep,x=>x.toFixed(1)+'h','')}
-    ${tile('steps','Steps',a.steps?k1(a.steps):'–',a.steps,b.steps,k1,'')}
+    ${tile('steps','Steps',a.steps?k1(a.steps):'–',a.steps,b.steps,k1,'',stepGoal(),'#d93a3a')}
     ${tile('workouts','Workouts',a.workouts||'–',a.workouts,b.workouts,x=>x,'')}
-    ${tile('cal','Calories',a.cal?k1(a.cal):'–',a.cal,b.cal,k1,'n')}
+    ${tile('cal','Calories',a.cal?k1(a.cal):'–',a.cal,b.cal,k1,'n',num(S.set.calGoal)||0,'#3f8f2f')}
   </div>
   <div class="comp"><span>${ce}</span><span>${ct}</span></div>
   ${wayCard()}
@@ -1527,7 +1528,7 @@ A.tile=el=>{const k=el.dataset.k,t=dateOf('way');
   if(k==='workouts'){S.ui.tab='push';S.ui.seg.push='work';UI.dates.push=t;save();scrollTo(0,0);render();return}
   if(k==='mood')return openCol('mood',null,{date:t});
   if(k==='sleep')return sheet('Sleep',fields([{k:'h',l:'Hours slept',t:'number',af:1},{k:'q',l:'Quality',t:'pills',o:[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],d:3}]),{on:d=>{S.sleep=S.sleep.filter(x=>!(x.date===t&&!x.bed&&!x.wake));S.sleep.push({id:uid(),ts:Date.now(),date:t,h:num(d.h),q:+d.q,bed:'',wake:'',notes:''});save()}});
-  if(k==='steps')return sheet(t===today()?'Steps today':'Steps · '+fmtDate(t,{month:'short',day:'numeric'}),fields([{k:'steps',l:'Total steps so far',t:'number',af:1}],S.day[t]||{}),{on:d=>{(S.day[t]=S.day[t]||{}).steps=num(d.steps);save()}});
+  if(k==='steps')return sheet(t===today()?'Steps today':'Steps · '+fmtDate(t,{month:'short',day:'numeric'}),fields([{k:'steps',l:'Total steps so far',t:'number',af:1},{k:'goal',l:'Daily goal',t:'number'}],Object.assign({},S.day[t]||{},{goal:stepGoal()})),{on:d=>{(S.day[t]=S.day[t]||{}).steps=num(d.steps);const g=num(d.goal);if(g>0)S.set.stepGoal=g;save()}});
   if(k==='cal'){UI.dates.meals=t;S.ui.tab='push';S.ui.seg.push='meals';S.ui.seg.hf='track';save();scrollTo(0,0);render()}};
 COLS.tada={p:'tada',t:'Ta-Da',f:[{k:'text',l:'What did you do?',req:1,af:1},{k:'date',l:'Date',t:'date'}],d:()=>({date:today()})};
 COLS.mood={p:'moods',t:'Mood',f:[{k:'v',l:'How are you feeling?',t:'pills',o:[[1,'😞'],[2,'😕'],[3,'😐'],[4,'🙂'],[5,'😄']],d:4},{k:'date',l:'Date',t:'date'},{k:'note',l:'Note',t:'area',r:2}],d:()=>({date:today()}),pre:d=>{d.v=+d.v}};
@@ -2129,7 +2130,7 @@ function suggestNext(ss){const l=ss[ss.length-1],inc=S.set.units==='kg'?(l.w>=45
 function overloadDash(){const data=overloadData();
   return card('Progressive overload','',`<p class="mut" style="font-size:.88em;margin-bottom:6px">Tracks your best set per session (estimated 1-rep max) and tells you what to beat next. Double progression: reach 12 reps, then add weight and drop to 8.</p>`)
    +(data.length?data.map(e=>{const l=e.ss[e.ss.length-1],p=e.ss[e.ss.length-2],trend=p?(l.e1>p.e1?'up':l.e1<p.e1?'dn':''):'';
-     return card(esc(e.name),`<span class="chip ${trend==='up'?'ok':trend==='dn'?'bad':''}">${trend==='up'?'▲ trending up':trend==='dn'?'▼ down':e.ss.length+' session'+(e.ss.length>1?'s':'')}</span>`,
+     return card(esc(e.name),`<span class="chip ${trend==='up'?'ok':trend==='dn'?'bad':''}">${trend==='up'?'Trending up':trend==='dn'?'Trending down':e.ss.length+' session'+(e.ss.length>1?'s':'')}</span>`,
      `<div class="kv"><div><small>Last</small><b>${l.w}${S.set.units} × ${l.reps}</b></div><div><small>Est. 1RM</small><b>${Math.round(l.e1)}</b></div><div><small>Best</small><b>${Math.round(Math.max(...e.ss.map(s=>s.e1)))}</b></div></div>${spark(e.ss.map(s=>s.e1))}<div class="callout" style="margin:8px 0 0"><b>Next:</b> ${suggestNext(e.ss)}</div>`)}).join(''):empty('Log strength sets with a weight and this fills itself in.'))}
 
 /* ---- meals (fast calorie counting) ---- */
@@ -2400,6 +2401,7 @@ function stepsCard(d,t){
   const hist=Object.keys(S.day).filter(x=>num(S.day[x].steps)>0&&x<=t).sort().reverse().slice(0,UI.stepsAll?60:7);
   const tot=Object.keys(S.day).filter(x=>num(S.day[x].steps)>0).length;
   return `<section class="card tight"><div class="ch"><h3>👟 Steps · ${n?n.toLocaleString():'no data'}</h3><span style="display:flex;gap:8px;align-items:center"><button class="mxc" data-a="pSteps" aria-label="Edit steps">✎</button><button class="chip" data-a="stepsTog">${open?'Hide':'Open'}</button></span></div>
+  <div class="sgl"><span class="tgb"><span style="width:${Math.min(100,Math.round(n/stepGoal()*100))}%;background:#d93a3a"></span></span><button type="button" class="chip" data-a="stepGoal">Goal ${stepGoal().toLocaleString()}</button></div>
   ${open?`<div class="mut" style="font-size:.8em;margin-bottom:2px">${d===t?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'})}</div>${bars(wk,k1)}
   ${hist.length?`<div class="mdl" style="margin-top:14px">History</div>${hist.map(x=>`<div class="row tap" data-a="wkDay" data-d="${x}"><div class="g"><b>${fmtDate(x,{weekday:'short',month:'short',day:'numeric'})}</b></div><div class="r">${num(S.day[x].steps).toLocaleString()}</div></div>`).join('')}${tot>7?`<button type="button" class="btn ghost block" style="margin-top:8px" data-a="stepsAll">${UI.stepsAll?'Show less':'Show all ('+tot+')'}</button>`:''}`:''}`:''}</section>`}
 A.stepsTog=()=>{S.ui.stepsOpen=!S.ui.stepsOpen;save();render()};
@@ -3942,13 +3944,13 @@ hkCard=function(){return `<p class="mut" style="font-size:.85em;margin:0 0 8px">
 const WD_DEF={
  way:{plus:1,photo:1,t0:1,t1:1,t2:1,t3:1,t4:1,t5:1,tith:0},
  journal:{streak:1,entry:1,latest:1,photo:1,plus:1,compact:0},
- meals:{cal:1,latest:1,protein:1,fiber:1,sugar:1,photo:1,plus:1,compact:0},
+ meals:{cal:1,latest:1,protein:1,fiber:1,sugar:1,steps:1,meds:1,photo:1,plus:1,compact:0},
  pushing:{tada:1,tasks:1,remind:1,week:1,photo:1,plus:1,compact:0},
  body:{sleep:1,meds:1,period:1,mood:1,plus:1,compact:0},
  nb:{latest:1,d3:1,plant:1}};
 const WD_LAB={way:['The Way',[['t0','FWW'],['t1','Prayer'],['t2','Stewardship'],['t3','Study Bible'],['t4','Fasting'],['t5','Study Topics'],['photo','Photos'],['plus','＋ buttons'],['tith','Show tithe numbers (when privacy lock is on)']]],
  journal:['Journal',[['streak','Streak (top right)'],['entry','Entry box'],['latest','Latest entry preview'],['photo','Photos'],['plus','＋ button']]],
- meals:['Meals',[['cal','Calories today'],['latest','Latest logged'],['protein','Protein'],['fiber','Fiber'],['sugar','Sugar'],['photo','Photos'],['plus','＋ button']]],
+ meals:['Healthful',[['cal','Calories today'],['steps','Steps'],['meds','Meds'],['latest','Meal photos'],['protein','Protein'],['fiber','Fiber'],['sugar','Sugar'],['photo','Photos'],['plus','＋ button']]],
  pushing:['Pushing',[['tada','Ta-Da'],['tasks','BrainDirt'],['remind','Reminders'],['week','Week plan'],['photo','Photos'],['plus','＋ button']]],
  body:['Body',[['sleep','Sleep'],['meds','Meds'],['period','Period'],['mood','Mood'],['plus','＋ button']]],
  nb:['Notebooks bookshelf',[['latest','Latest entries (large)'],['d3','3-D angled shelf'],['plant','Little plant']]]};
@@ -3972,8 +3974,8 @@ async function wdBuild(){
   out.journal={streak:typeof streak==='function'?streak():0,latest:j?{date:j.date,ts:j.ts||0,title:j.title||'',text:String(j.body||'').trim(),imgs:await T(j,2,300)}:null}}
  /* Meals */
  {const tm=S.meals.filter(m=>m.date===t),last=(tm.length?tm:S.meals).slice().sort((a,b)=>wdTs(a).localeCompare(wdTs(b))).pop(),prot=sum(tm,m=>num(m.protein)*(num(m.serv)||1)),fibr=sum(tm,m=>num(m.fiber)*(num(m.serv)||1)),sugr=sum(tm,m=>num(m.sugar)*(num(m.serv)||1));
-  const L=[];for(const m of tm.slice().sort((a,b)=>wdTs(a).localeCompare(wdTs(b)))){L.push({n:m.name||m.type||'Meal',cal:Math.round(mealCal(m)),type:m.type||'',img:(await T(m,1,120))[0]||''})}
-  out.meals={cal:Math.round(calOf(t)),goal:num(S.set.calGoal)||0,protein:Math.round(prot),fiber:Math.round(fibr),sugar:Math.round(sugr),today:L.slice(-6),
+  const L=[];for(const m of tm.slice().sort((a,b)=>wdTs(a).localeCompare(wdTs(b)))){L.push({n:m.name||m.type||'Meal',cal:Math.round(mealCal(m)),type:m.type||'',img:(await T(m,1,220))[0]||''})}
+  out.meals={cal:Math.round(calOf(t)),goal:num(S.set.calGoal)||0,steps:Math.round(num((S.day[t]||{}).steps)),stepGoal:stepGoal(),stepsY:Math.round(num((S.day[addDays(t,-1)]||{}).steps)),calY:Math.round(calOf(addDays(t,-1))),protein:Math.round(prot),fiber:Math.round(fibr),sugar:Math.round(sugr),today:L.slice(-6),
    latest:last?{n:last.name||last.type||'Meal',cal:Math.round(mealCal(last)),type:last.type||'',today:last.date===t,protein:Math.round(num(last.protein)*(num(last.serv)||1)),img:(await T(last,1,220))[0]||''}:null}}
  /* Pushing */
  {const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dow=parse(t).getDay();
@@ -4019,7 +4021,7 @@ A.wdMode=el=>{const w=el.dataset.w;S.set.wd=S.set.wd||{};S.set.wd[w]=Object.assi
 A.wdCode=async()=>{const k=lsg('pg_dcid'),r=lsg('pg_dref');if(!k||!r){toast('Connect Dropbox first (Sync card).');return}
  const code='PGW1:'+btoa(JSON.stringify({k,r}));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
  if(ok)toast('Setup code copied. Paste it when the widget script asks.');else sheet('Widget setup code',`<p class="mut" style="font-size:.85em">Select all and copy this, then run the widget script. Keep it private.</p><textarea readonly style="width:100%;height:110px;font-size:.75em" onfocus="this.select()">${esc(code)}</textarea>`)};
-A.wdHelp=()=>sheet('Set up the widgets',`<div class="callout" style="font-size:.9em;line-height:1.5"><ol style="padding-left:18px;margin:6px 0"><li>Turn on <b>Dropbox sync</b> (Settings → Sync).</li><li>Install the free <b>Scriptable</b> app from the App Store.</li><li>Add the <b>PushGues Widgets</b> script in Scriptable (from the guide).</li><li>Here, tap <b>Copy widget setup code</b>, then run the script once and allow the paste.</li><li>Long-press your Home Screen → ＋ → Scriptable → pick a size → Edit Widget → Script: PushGues Widgets, Parameter: <b>journal</b>, <b>meals</b>, <b>way</b>, <b>pushing</b>, <b>body</b> or <b>notebooks</b>.</li></ol></div>`);
+A.wdHelp=()=>sheet('Set up the widgets',`<div class="callout" style="font-size:.9em;line-height:1.5"><ol style="padding-left:18px;margin:6px 0"><li>Turn on <b>Dropbox sync</b> (Settings → Sync).</li><li>Install the free <b>Scriptable</b> app from the App Store.</li><li>Add the <b>PushGues Widgets</b> script in Scriptable (from the guide).</li><li>Here, tap <b>Copy widget setup code</b>, then run the script once and allow the paste.</li><li>Long-press your Home Screen → ＋ → Scriptable → pick a size → Edit Widget → Script: PushGues Widgets, Parameter: <b>journal</b>, <b>healthful</b>, <b>way</b>, <b>pushing</b>, <b>body</b> or <b>notebooks</b>.</li></ol></div>`);
 function wdCard(){const c=wdCfg(),last=+lsg('pg_wdlast')||0;
  const head=`<p class="mut" style="font-size:.85em;margin:0 0 8px">Choose what each Home Screen widget shows. Widgets read a small summary kept in your Dropbox. Needs Dropbox sync and the Scriptable app.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a="wdNow">Update widgets now</button><button class="btn sm ghost" data-a="wdCode">Copy widget setup code</button><button class="btn sm ghost" data-a="wdHelp">How to set up</button></div><small class="mut">${esc(UI.wdMsg||(last?'Last update '+new Date(last).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not updated yet.'))}</small>`;
  const blocks=Object.keys(WD_LAB).map((w,i)=>{const [name,items]=WD_LAB[w],cf=c[w],hasM='compact' in cf;
@@ -7496,7 +7498,7 @@ const RC_M=[
 const RC_DEF=['steps','workouts','meals','mood','streak'];
 const rcS=()=>{S.set=S.set||{};const r=S.set.rc=S.set.rc||{};if(r.on===undefined)r.on=1;if(!Array.isArray(r.m))r.m=RC_DEF.slice();return r};
 function rcHTML(){const r=rcS();if(!r.on)return '';const t=today(),A7=[...Array(7)].map((_,i)=>addDays(t,-i)),B7=[...Array(7)].map((_,i)=>addDays(t,-7-i));
- const rows=r.m.map(k=>{const m=RC_M.find(x=>x[0]===k);if(!m)return '';try{const [a,b,f]=m[2](A7,B7),dl=b==null?'':a>b?`<span class="up" style="color:var(--acc)">▲ ${f(Math.abs(a-b))}</span>`:a<b?`<span class="mut">▼ ${f(Math.abs(a-b))}</span>`:'<span class="mut">same</span>';return `<div class="rcr"><span>${m[1]}</span><span><b>${a?f(a):'–'}</b> ${dl}</span></div>`}catch(e){return ''}}).join('');
+ const rows=r.m.map(k=>{const m=RC_M.find(x=>x[0]===k);if(!m)return '';try{const [a,b,f]=m[2](A7,B7),dl=b==null?'':a>b?`<span class="up" style="color:var(--acc)">+${f(Math.abs(a-b))}</span>`:a<b?`<span class="mut">−${f(Math.abs(a-b))}</span>`:'<span class="mut">same</span>';return `<div class="rcr"><span>${m[1]}</span><span><b>${a?f(a):'–'}</b> ${dl}</span></div>`}catch(e){return ''}}).join('');
  return `<section class="card"><div class="ch"><h3>Weekly recap</h3><button type="button" class="more-r" data-a="rcEdit">Edit</button></div><small class="mut" style="display:block;margin:-4px 0 4px">Last 7 days, compared with the 7 before</small>${rows||'<small class="mut">Tap Edit to choose what to show.</small>'}</section>`}
 {const _h=PAGES.home;PAGES.home=function(){let h=_h.apply(this,arguments);try{const c=rcHTML();if(c){const at=h.lastIndexOf('<div style="text-align:center;margin:4px 0 10px">');h=at>=0?h.slice(0,at)+c+h.slice(at):h+c}}catch(e){console.error(e)}return h}}
 A.rcEdit=()=>{const r=rcS();sheet('Weekly recap',`<small class="mut" style="display:block;margin-bottom:8px">Choose what the recap shows.</small>${RC_M.map(([k,l])=>`<label class="hpk"><input type="checkbox" data-ch="rcTg" data-k="${k}" ${r.m.includes(k)?'checked':''}><span>${l}</span></label>`).join('')}<button type="button" class="btn" data-a="closeSheet" style="width:100%;margin-top:14px">Done</button>`,{noSave:true})};
@@ -9795,6 +9797,9 @@ function bgtOpen(im,res,rej,src){
    x.putImageData(id,0,0);const u=clFin(oc,upk);close();res(u)}});
  paint()}
 async function clRmBg(d){clProgX();const im=await clLoadImg(d);if(!im)throw new Error('Could not open the photo');return new Promise((res,rej)=>bgtOpen(im,res,rej,d))}
+
+const stepGoal=()=>num(S.set&&S.set.stepGoal)||10000;
+A.stepGoal=()=>sheet('Daily steps goal',fields([{k:'g',l:'Steps per day',t:'number',d:stepGoal(),af:1}]),{on:d=>{const n=num(d.g);S.set.stepGoal=n>0?n:10000;save();render()}});
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
