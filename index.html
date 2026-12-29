@@ -1090,7 +1090,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.27.1';
+const APP_VER='3.28.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -8603,7 +8603,7 @@ async function clRmBgAI(d){
 
 
 /* --- remove a plain background on the phone (no key, works offline) --- */
-async function clRmBg(d){
+async function clRmBgPlain(d){
   const im=await clLoadImg(d);if(!im)throw new Error('Could not open the photo');
   const [W,H,up]=clOutSize(im.width,im.height,760,1400),cv=clUpTo(im,0,0,im.width,im.height,W,H),x=cv.getContext('2d',{willReadFrequently:true});
   const id=x.getImageData(0,0,W,H),p=id.data,N=W*H;
@@ -9729,6 +9729,72 @@ A.vtile=el=>{const k=el.dataset.k,a=vsAll(),m=a.filter(x=>x.mem&&!x.kind);
  const L={mem:['Memorizing',m.filter(x=>!x.done)],done:['Memorized',m.filter(x=>x.done)],due:['Due',vsDue()],all:['Saved',a]}[k];if(!L)return;
  sheet(L[0]+' ('+L[1].length+')',(k==='due'&&L[1].length?`<div class="vs-row" style="margin:0 0 8px"><button type="button" class="btn" style="flex:1" data-a="vtRev">Start review</button></div>`:'')+(L[1].length?L[1].map(row).join(''):'<small class="mut">Nothing here yet.</small>'),{noSave:true})};
 A.vtRev=()=>{closeSheet();setTimeout(()=>A.vsReview(),60)};
+
+const BGT_NB=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function bgtGeo(W,H,cost,seeds){const N=W*H,d=new Float64Array(N).fill(1e9),cap=N*6+16,hv=new Float64Array(cap),hi=new Int32Array(cap);let n=0,pv=0,pi=0;
+ const push=(v,i)=>{let k=n++;while(k>0){const pr=(k-1)>>1;if(hv[pr]<=v)break;hv[k]=hv[pr];hi[k]=hi[pr];k=pr}hv[k]=v;hi[k]=i};
+ const pop=()=>{pv=hv[0];pi=hi[0];n--;if(n>0){const v=hv[n],i=hi[n];let k=0;for(;;){let c=2*k+1;if(c>=n)break;if(c+1<n&&hv[c+1]<hv[c])c++;if(hv[c]>=v)break;hv[k]=hv[c];hi[k]=hi[c];k=c}hv[k]=v;hi[k]=i}};
+ for(const s of seeds){d[s]=0;push(0,s)}
+ while(n>0){pop();const v=pv,i=pi;if(v>d[i])continue;const x=i%W;
+  if(x>0){const j=i-1,nd=v+cost[j];if(nd<d[j]){d[j]=nd;push(nd,j)}}
+  if(x<W-1){const j=i+1,nd=v+cost[j];if(nd<d[j]){d[j]=nd;push(nd,j)}}
+  if(i>=W){const j=i-W,nd=v+cost[j];if(nd<d[j]){d[j]=nd;push(nd,j)}}
+  if(i<N-W){const j=i+W,nd=v+cost[j];if(nd<d[j]){d[j]=nd;push(nd,j)}}}
+ return d}
+function bgtHist(p,idx){const h=new Float32Array(4096);let s=0;for(const i of idx){const o=i*4,r=p[o]>>4,g=p[o+1]>>4,b=p[o+2]>>4;h[(r<<8)|(g<<4)|b]+=1;s+=1;
+  for(const q of BGT_NB){const rr=r+q[0],gg=g+q[1],bb=b+q[2];if(rr<0||rr>15||gg<0||gg>15||bb<0||bb>15)continue;h[(rr<<8)|(gg<<4)|bb]+=.5;s+=.5}}
+ if(s>0)for(let i=0;i<4096;i++)h[i]/=s;return h}
+function bgtSolve(p,W,H,keep,erase){const N=W*H,hk=bgtHist(p,keep),he=bgtHist(p,erase),ck=new Float32Array(N),ce=new Float32Array(N);
+ for(let i=0;i<N;i++){const o=i*4,b=((p[o]>>4)<<8)|((p[o+1]>>4)<<4)|(p[o+2]>>4),a=hk[b],e=he[b],P=a+e<1e-6?.5:a/(a+e);ck[i]=.05+20*(1-P);ce[i]=.05+20*P}
+ const dk=bgtGeo(W,H,ck,keep),de=bgtGeo(W,H,ce,erase),m=new Uint8Array(N);
+ for(let i=0;i<N;i++)m[i]=dk[i]<=de[i]?1:0;
+ const ks=new Uint8Array(N),q=new Int32Array(N);let qs=0,qe=0;for(const s of keep){if(m[s]&&!ks[s]){ks[s]=1;q[qe++]=s}}
+ while(qs<qe){const c=q[qs++],x=c%W;let j;
+  if(x>0&&m[j=c-1]&&!ks[j]){ks[j]=1;q[qe++]=j}if(x<W-1&&m[j=c+1]&&!ks[j]){ks[j]=1;q[qe++]=j}
+  if(c>=W&&m[j=c-W]&&!ks[j]){ks[j]=1;q[qe++]=j}if(c<N-W&&m[j=c+W]&&!ks[j]){ks[j]=1;q[qe++]=j}}
+ const es=new Uint8Array(N);for(const s of erase)es[s]=1;const seen=new Uint8Array(N),lim=N*.015;
+ for(let s=0;s<N;s++){if(ks[s]||seen[s])continue;let a=0,b=0,hasE=false;const st=[s];seen[s]=1;const comp=[];
+  while(st.length){const c=st.pop();comp.push(c);if(es[c])hasE=true;const x=c%W;let j;
+   if(x>0&&!ks[j=c-1]&&!seen[j]){seen[j]=1;st.push(j)}if(x<W-1&&!ks[j=c+1]&&!seen[j]){seen[j]=1;st.push(j)}
+   if(c>=W&&!ks[j=c-W]&&!seen[j]){seen[j]=1;st.push(j)}if(c<N-W&&!ks[j=c+W]&&!seen[j]){seen[j]=1;st.push(j)}}
+  if(!hasE&&comp.length<lim)for(const c of comp)ks[c]=1}
+ return ks}
+function bgtOpen(im,res,rej,src){
+ if(!document.getElementById('bgtcss')){const st=document.createElement('style');st.id='bgtcss';st.textContent='#bgt{position:fixed;inset:0;z-index:99999;background:var(--bg,#0b0b0b);display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow:hidden}#bgt .bgh{width:100%;font-weight:600}#bgt small{color:var(--mut,#999);width:100%}#bgt canvas{touch-action:none;border-radius:10px;background:repeating-conic-gradient(#2a2a2a 0 25%,#1c1c1c 0 50%) 0 0/16px 16px}#bgt .bgr{display:flex;gap:8px;width:100%;flex-wrap:wrap}#bgt .bgr .btn{flex:1;min-width:0}#bgt .btn.on{background:var(--acc)!important;color:#fff!important}';document.head.appendChild(st)}
+ const ws=320/Math.max(im.width,im.height),ww=Math.max(2,Math.round(im.width*ws)),hh=Math.max(2,Math.round(im.height*ws));
+ const wc=document.createElement('canvas');wc.width=ww;wc.height=hh;const wx=wc.getContext('2d',{willReadFrequently:true});wx.drawImage(im,0,0,ww,hh);const p=wx.getImageData(0,0,ww,hh).data;
+ const mw=Math.max(120,innerWidth-24),mh=Math.max(160,innerHeight-250),k=Math.min(mw/im.width,mh/im.height),dw=Math.round(im.width*k),dh=Math.round(im.height*k),br=16;
+ const el=document.createElement('div');el.id='bgt';el.innerHTML='<div class="bgh">Remove background</div><small>Paint over the item with your finger. Then switch to Erase and paint any background left behind.</small><canvas width="'+dw+'" height="'+dh+'" style="width:'+dw+'px;height:'+dh+'px"></canvas><div class="bgr"><button type="button" class="btn ghost sm on" data-m="1">Item</button><button type="button" class="btn ghost sm" data-m="2">Erase</button><button type="button" class="btn ghost sm" data-u="1">Undo</button><button type="button" class="btn ghost sm" data-c="1">Clear</button></div><div class="bgr"><button type="button" class="btn ghost" data-x="1">Cancel</button><button type="button" class="btn ghost" data-au="1">Auto</button><button type="button" class="btn" data-d="1">Done</button></div>';
+ document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
+ let mode=1,strokes=[],cur=null,mask=null;const ov=document.createElement('canvas');ov.width=ww;ov.height=hh;const ox=ov.getContext('2d');
+ const border=[];for(let i=0;i<ww;i++){border.push(i,(hh-1)*ww+i)}for(let j=1;j<hh-1;j++){border.push(j*ww,j*ww+ww-1)}
+ const lab=()=>{const L=new Uint8Array(ww*hh);for(const b of border)L[b]=2;const r=Math.max(2,Math.round(br*ww/dw));
+  for(const s of strokes){const pts=s.p;for(let a=0;a<pts.length;a++){const x0=pts[a][0]*ww/dw,y0=pts[a][1]*hh/dh,x1=a?pts[a-1][0]*ww/dw:x0,y1=a?pts[a-1][1]*hh/dh:y0,n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/(r/2)));
+    for(let t=0;t<=n;t++){const cx0=x1+(x0-x1)*t/n,cy0=y1+(y0-y1)*t/n;for(let yy=Math.max(0,Math.floor(cy0-r));yy<=Math.min(hh-1,Math.ceil(cy0+r));yy++)for(let xx=Math.max(0,Math.floor(cx0-r));xx<=Math.min(ww-1,Math.ceil(cx0+r));xx++)if((xx-cx0)*(xx-cx0)+(yy-cy0)*(yy-cy0)<=r*r)L[yy*ww+xx]=s.m}}}return L};
+ const paint=()=>{cx.clearRect(0,0,dw,dh);cx.imageSmoothingEnabled=true;cx.drawImage(im,0,0,dw,dh);
+  if(mask){const id=ox.createImageData(ww,hh),o=id.data;for(let i=0;i<mask.length;i++){if(!mask[i]){const a=i*4;o[a]=o[a+1]=o[a+2]=255;o[a+3]=235}}ox.putImageData(id,0,0);cx.drawImage(ov,0,0,dw,dh)}
+  cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=br*2;for(const s of strokes.concat(cur?[cur]:[])){cx.strokeStyle=s.m===1?'rgba(46,204,113,.28)':'rgba(231,76,60,.28)';cx.beginPath();s.p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));if(s.p.length===1)cx.lineTo(s.p[0][0]+.1,s.p[0][1]);cx.stroke()}};
+ const solve=()=>{const L=lab(),keep=[],erase=[];for(let i=0;i<L.length;i++){if(L[i]===1)keep.push(i);else if(L[i]===2)erase.push(i)}
+  if(!keep.length){mask=null;paint();return}mask=bgtSolve(p,ww,hh,keep,erase);paint()};
+ const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*dw/r.width,(e.clientY-r.top)*dh/r.height]};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}cur={m:mode,p:[pos(e)]};paint()});
+ cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();cur.p.push(pos(e));paint()});
+ const up=e=>{if(!cur)return;strokes.push(cur);cur=null;setTimeout(solve,10)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ const close=()=>{el.remove()};
+ el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m){mode=+b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(b.dataset.u){strokes.pop();solve();return}
+  if(b.dataset.c){strokes=[];mask=null;paint();return}
+  if(b.dataset.x){UI.clcancel=true;close();rej(new Error('cancelled'));return}
+  if(b.dataset.au){b.disabled=true;try{const u=await clRmBgPlain(src);close();res(u)}catch(x){toast('Auto could not find a plain background. Paint the item instead');b.disabled=false}return}
+  if(b.dataset.d){if(!mask){toast('Paint over the item first');return}
+   const [W,H,upk]=clOutSize(im.width,im.height,760,1400),oc=clUpTo(im,0,0,im.width,im.height,W,H),x=oc.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,W,H),o=id.data;
+   const mc=document.createElement('canvas');mc.width=ww;mc.height=hh;const mx=mc.getContext('2d'),md=mx.createImageData(ww,hh);for(let i=0;i<mask.length;i++){const a=i*4;md.data[a]=md.data[a+1]=md.data[a+2]=mask[i]?255:0;md.data[a+3]=255}mx.putImageData(md,0,0);
+   const fc=document.createElement('canvas');fc.width=W;fc.height=H;const fx=fc.getContext('2d',{willReadFrequently:true});fx.imageSmoothingEnabled=true;fx.imageSmoothingQuality='high';fx.drawImage(mc,0,0,W,H);const m2=fx.getImageData(0,0,W,H).data;
+   for(let i=0;i<W*H;i++){const a=i*4;let al=(m2[a]/255-.5)*3+.5;al=al<0?0:al>1?1:al;o[a]=o[a]*al+255*(1-al);o[a+1]=o[a+1]*al+255*(1-al);o[a+2]=o[a+2]*al+255*(1-al);o[a+3]=255}
+   x.putImageData(id,0,0);const u=clFin(oc,upk);close();res(u)}});
+ paint()}
+async function clRmBg(d){clProgX();const im=await clLoadImg(d);if(!im)throw new Error('Could not open the photo');return new Promise((res,rej)=>bgtOpen(im,res,rej,d))}
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
