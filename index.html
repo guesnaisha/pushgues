@@ -1040,6 +1040,13 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .vd-t.vd5{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.vd-t.vd5>div{padding:8px 1px;border-radius:13px}.vd-t.vd5 b{font-size:1.25em}.vd-t.vd5 small{font-size:.6em;letter-spacing:0}.vd-t.vd4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vd-t.vd4>div{padding:8px 2px;border-radius:14px}.vd-t.vd4 b{font-size:1.35em}.vd-t.vd4 small{font-size:.68em}
 .tr-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tr-a{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px;color:var(--txt)}.tr-a b{font-size:1.02em}.tr-a small{color:var(--mut);font-size:.72em}.tr-bar{display:block;height:4px;background:var(--line);border-radius:9px;margin:5px 0 2px}.tr-bar i{display:block;height:4px;background:var(--acc);border-radius:9px}.tr-new{border:1.5px dashed var(--line);background:none;color:var(--acc);align-items:center;justify-content:center;font-size:.95em}
 .prs{margin:-2px 0 8px}.prs .chip{padding:6px 11px;font-size:.8em}.row.fwr .chk-b{width:15px!important;height:15px!important;min-width:15px!important;font-size:9px!important}
+
+.jvs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.jcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.post.jc{background:#171716;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;margin:0;display:flex;flex-direction:column}
+.jc .jcm img{width:100%;height:110px;object-fit:cover;display:block}.jc .jcm .bvp{margin:0;border-radius:0}.jc .jcb{padding:9px 10px 10px}.jc .meta{font-size:11px;margin:0 0 3px}.jc h4{margin:0 0 3px;font-size:.92em}.jc p{margin:0;font-size:.82em;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.jcp{margin-bottom:10px;border-top:1px solid var(--line)}.jcr{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.88em}.jcr b{flex:none;width:52px;font-weight:600}.jcr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.jcr i{flex:none;font-style:normal;font-size:.8em;color:var(--acc)}
+.jtl{position:relative;margin:0 0 10px 6px;padding-left:16px;border-left:2px solid var(--line)}.jtr{position:relative;padding:0 0 16px}.jtd{position:absolute;left:-23px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--acc)}.jtc .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.jtc .meta b{color:var(--txt);font-weight:600}.jtc h4{margin:3px 0 2px;font-size:.95em}.jtx{display:flex;gap:10px;align-items:flex-start;margin-top:3px}.jtm{flex:none;width:72px}.jtm img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}.jtm .bvp{margin:0}.jtx p{margin:0;font-size:.86em;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1090,7 +1097,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.29.1';
+const APP_VER='3.30.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -1541,7 +1548,7 @@ const jBlocks=j=>j.blocks&&j.blocks.length?j.blocks:legacyBlocks(j);
 function entryHTML(j){if(j.board&&j.board.length){const bh=j.bh||100,ph=bh>36?Math.max(24,bh/3):bh,cut=ph<bh;return `<div class="bvp${cut?' cut':''}" style="padding-top:${ph}%"><div class="bvi2">${bvHTML(j)}</div></div>`}return '<div class="jbody jpv">'+jBlocks(j).map(b=>b.t==='i'?`<img src="${b.v}" alt="" class="${b.a==='l'?'fl':b.a==='r'?'fr':''}" style="width:${b.w||100}%">`:md(b.v)).join('')+'</div>'}
 function jList(){const q=(UI.jq||'').toLowerCase();let l=S.journal.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.date.localeCompare(a.date)||b.ts-a.ts);
   if(UI.jdate)l=l.filter(j=>j.date===UI.jdate);if(q)l=l.filter(j=>((j.title||'')+' '+(j.body||'')+' '+(j.tag||'')).toLowerCase().includes(q));return l}
-function feedHTML(){const all=jList(),lim=(UI.jdate||UI.jq)?all.length:(UI.jlim||10),l=all.slice(0,lim);let last='',out='';
+function feedHTMLList(){const all=jList(),lim=(UI.jdate||UI.jq)?all.length:(UI.jlim||10),l=all.slice(0,lim);let last='',out='';
   l.forEach(j=>{const h=j.pin?'📌 Pinned':fmtDate(j.date,{weekday:'long',month:'long',day:'numeric'});if(h!==last){out+=`<div class="dayh">${h}</div>`;last=h}
     out+=`<article class="post" data-a="jedit" data-id="${j.id}"><div class="meta"><span>${new Date(j.ts).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'})}</span>${j.tag?`<span class="chip acc">${esc(j.tag)}</span>`:''}</div>${j.title?`<h4>${esc(j.title)}</h4>`:''}${entryHTML(j)}</article>`});
   if(all.length>lim)out+=`<div style="display:flex;gap:8px"><button class="btn ghost block" data-a="jmore">＋ More (${all.length-lim} older)</button><button class="btn ghost block" data-a="jcal">📅 Past dates</button></div>`;
@@ -1934,8 +1941,8 @@ A.bdEditDr=()=>{const o=BD&&BD.items.find(x=>x.id===BD.sel);if(!o||o.t!=='d'||BD
 
 A.bdVerse=async()=>{if(!BD)return;let q=((await askText('Which verse? For example John 3:16 or Psalm 23','')||'')).trim();if(!q)return;
  toast('Looking it up…');
- try{const r=await fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation=kjv');if(!r.ok)throw 0;const j=await r.json();const t=(j.text||'').replace(/\s+/g,' ').trim();if(!t)throw 0;
-  const sc=$('#bdsc'),W=bdW(),{d}=bdAddText(Math.round(W*.08)+(BD.items.length%4)*14,sc.scrollTop+24+(BD.items.length%4)*14,t+'\n— '+(j.reference||q)+' KJV',Math.round(W*.84));BD.dirty=1;bdSel(d.dataset.id);bdFit&&bdFit()}
+ try{const r=await fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation='+bibVer());if(!r.ok)throw 0;const j=await r.json();const t=(j.text||'').replace(/\s+/g,' ').trim();if(!t)throw 0;
+  const sc=$('#bdsc'),W=bdW(),{d}=bdAddText(Math.round(W*.08)+(BD.items.length%4)*14,sc.scrollTop+24+(BD.items.length%4)*14,t+'\n— '+(j.reference||q)+' '+bibVer().toUpperCase(),Math.round(W*.84));BD.dirty=1;bdSel(d.dataset.id);bdFit&&bdFit()}
  catch(e){toast('Couldn’t find that verse. Check the spelling, or you may be offline.')}};
 
 /* ================= FAITH ================= */
@@ -8915,7 +8922,7 @@ const vsFind=r=>vsAll().find(x=>x.r===r);
 function vsHas(r){return !!vsFind(r)}
 const vsNorm=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,'');
 const vsShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const vsCur=()=>{const c=document.querySelector('.verse cite'),q=document.querySelector('.verse q');if(!c||!q)return null;return {r:c.textContent.replace(/\s*·\s*KJV\s*$/i,'').trim(),t:q.textContent.trim()}};
+const vsCur=()=>{const c=document.querySelector('.verse cite'),q=document.querySelector('.verse q');if(!c||!q)return null;return {r:c.textContent.replace(/\s*·\s*(KJV|WEB)\s*$/i,'').trim(),t:q.textContent.trim()}};
 const vsDue=()=>vsAll().filter(x=>x.mem&&x.due&&x.due<=today());
 function vsAddDays(n){const d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
 /* ---- read aloud ---- */
@@ -9801,6 +9808,39 @@ async function clRmBg(d){clProgX();const im=await clLoadImg(d);if(!im)throw new 
 const stepGoal=()=>num(S.set&&S.set.stepGoal)||10000;
 A.stepGoal=()=>sheet('Daily steps goal',fields([{k:'g',l:'Steps per day',t:'number',d:stepGoal(),af:1}]),{on:d=>{const n=num(d.g);S.set.stepGoal=n>0?n:10000;save();render()}});
 
+/* Journal views: List (original), Card (2 columns), Compact, Timeline */
+const JV=['list','card','compact','timeline'],JVN={list:'List',card:'Card',compact:'Compact',timeline:'Timeline'};
+const jvCur=()=>{const v=S.set&&S.set.jview;return JV.includes(v)?v:'list'};
+const jvText=j=>String(j.body||jBlocks(j).filter(b=>b.t==='t').map(b=>b.v).join(' ')||'').replace(/[#*_>`~\[\]]/g,'').replace(/\s+/g,' ').trim();
+const jvImg=j=>{const b=jBlocks(j).find(x=>x.t==='i');return b?b.v:''};
+const jvTime=j=>new Date(j.ts).toLocaleTimeString([],{hour12:true,hour:'numeric',minute:'2-digit'});
+const jvMedia=(j,cls)=>{if(j.board&&j.board.length)return `<div class="${cls}">${entryHTML(j)}</div>`;const s=jvImg(j);return s?`<div class="${cls}"><img src="${s}" alt=""></div>`:''};
+
+function feedHTML(){const v=jvCur();if(v==="list")return feedHTMLList();
+  const all=jList(),lim=(UI.jdate||UI.jq)?all.length:(UI.jlim||(v==='compact'?20:10)),l=all.slice(0,lim);let out='';
+  const fd=(j,o)=>fmtDate(j.date,o||{month:'short',day:'numeric'});
+  if(v==='card'){out+='<div class="jcg">'+l.map(j=>`<article class="post jc" data-a="jedit" data-id="${j.id}">${jvMedia(j,'jcm')}<div class="jcb"><div class="meta"><span>${j.pin?'📌 ':''}${fd(j)}</span>${j.tag?`<span class="chip acc">${esc(j.tag)}</span>`:''}</div>${j.title?`<h4>${esc(j.title)}</h4>`:''}<p>${esc(jvText(j))}</p></div></article>`).join('')+'</div>'}
+  else if(v==='compact'){out+='<div class="jcp">'+l.map(j=>`<div class="jcr" data-a="jedit" data-id="${j.id}"><b>${j.pin?'📌 ':''}${fd(j)}</b><span>${esc(j.title||jvText(j)||'(photo)')}</span>${j.tag?`<i>${esc(j.tag)}</i>`:''}</div>`).join('')+'</div>'}
+  else{out+='<div class="jtl">'+l.map(j=>`<div class="jtr" data-a="jedit" data-id="${j.id}"><div class="jtd"></div><div class="jtc"><div class="meta"><b>${j.pin?'📌 ':''}${fd(j,{weekday:'short',month:'short',day:'numeric'})}</b><span>${jvTime(j)}</span>${j.tag?`<span class="chip acc">${esc(j.tag)}</span>`:''}</div>${j.title?`<h4>${esc(j.title)}</h4>`:''}<div class="jtx">${jvMedia(j,'jtm')}<p>${esc(jvText(j))}</p></div></div></div>`).join('')+'</div>'}
+  if(all.length>lim)out+=`<div style="display:flex;gap:8px"><button class="btn ghost block" data-a="jmore">＋ More (${all.length-lim} older)</button><button class="btn ghost block" data-a="jcal">📅 Past dates</button></div>`;
+  return l.length?out:empty(UI.jdate||UI.jq?'No entries match.':'Your feed is empty. Write your first entry above.')}
+const _jvPage=PAGES.journal;
+PAGES.journal=()=>_jvPage().replace('<div id="jfeed">',`<div class="jvs">${JV.map(k=>`<button type="button" class="chip ${jvCur()===k?'acc':''}" data-a="jview" data-v="${k}">${JVN[k]}</button>`).join('')}</div><div id="jfeed">`);
+A.jview=el=>{S.set.jview=el.dataset.v;UI.jlim=0;save();render()};
+
+/* Bible version: KJV (built in) or WEB (public domain, fetched once per verse and cached on this phone) */
+const bibVer=()=>S.set&&S.set.bible==='web'?'web':'kjv';
+const BIBC={get(){try{return JSON.parse(localStorage.getItem('pg_webv')||'{}')}catch(e){return{}}},put(r,t){try{const c=BIBC.get();c[r]=t;localStorage.setItem('pg_webv',JSON.stringify(c))}catch(e){}}};
+const BIBP=new Set();
+function bibApply(){if(bibVer()!=='web')return;const c=document.querySelector('.verse.vq cite'),q=document.querySelector('.verse.vq q');if(!c||!q)return;const m=/^(.*?)\s*·\s*KJV\s*$/.exec(c.textContent);if(!m)return;const ref=m[1],t=BIBC.get()[ref];
+  if(t){q.textContent=t;c.textContent=ref+' · WEB';return}
+  if(BIBP.has(ref))return;BIBP.add(ref);
+  fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation=web').then(r=>r.ok?r.json():Promise.reject()).then(j=>{const x=String(j.text||'').replace(/\s+/g,' ').trim();if(x){BIBC.put(ref,x);bibApply()}}).catch(()=>{}).finally(()=>BIBP.delete(ref))}
+{let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{bibApply()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}
+const _bibSet=PAGES.settings;
+PAGES.settings=()=>_bibSet()+`<section class="card"><div class="ch"><h3>Bible version</h3></div><div class="jvs">${['kjv','web'].map(k=>`<button type="button" class="chip ${bibVer()===k?'acc':''}" data-a="bibSet" data-v="${k}">${k.toUpperCase()}</button>`).join('')}</div><p class="mut" style="font-size:.82em;margin:6px 0 0">KJV: King James. WEB: World English Bible, modern English. Used for the Home verse and verse lookups.</p></section>`;
+A.bibSet=el=>{S.set.bible=el.dataset.v;save();render();toast(el.dataset.v.toUpperCase()+' selected')};
+
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
 const ptCatOpts=all=>[...(all?[['-1','All cats']]:[]),...[0,1,2,3].map(c=>[String(c),ptName(c)])];
@@ -9839,7 +9879,7 @@ A.ptTrSes=async el=>{const p=PT(),s=(p.ses||[]).find(x=>x.id===el.dataset.id);if
 
 /* ===== Settings: group the cards into collapsible sections (cards themselves unchanged) ===== */
 const SG_ICO={look:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',pages:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',notify:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',sync:'<path d="M21 12a9 9 0 0 1-15 6.7M3 12a9 9 0 0 1 15-6.7"/><path d="M18 2v4h-4M6 22v-4h4"/>',ai:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',data:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
-const SG_MAP={'About this version':'look','Time zone':'look','Profile':'look','Design':'look','Health sync':'sync','Sync (Dropbox)':'sync','Widgets':'sync','Meal photo AI':'ai','Ask & Eating guide':'ai','Period countdown':'media','Videos':'media','Data safety':'data','Danger zone':'data'};
+const SG_MAP={'About this version':'look','Bible version':'look','Time zone':'look','Profile':'look','Design':'look','Health sync':'sync','Sync (Dropbox)':'sync','Widgets':'sync','Meal photo AI':'ai','Ask & Eating guide':'ai','Period countdown':'media','Videos':'media','Data safety':'data','Danger zone':'data'};
 const _sgPrev=PAGES.settings;
 PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),head=parts[0],cards=parts.slice(1);
  const ttl=c=>{const m=c.match(/<h3>([\s\S]*?)<\/h3>/);return m?m[1].replace(/<[^>]*>/g,'').trim():''};
@@ -9847,7 +9887,7 @@ PAGES.settings=()=>{const h=_sgPrev(),parts=h.split(/(?=<section class="card)/),
   return `${m[1]}<div class="ch" style="cursor:pointer;${o?'':'margin:0'}" data-a="setFold" data-t="${esc(t)}">${m[2]}${m[3]}<span class="fa">${o?'⌃':'⌄'}</span></div>${o?m[4]:''}</section>`};
  const G={look:[],sync:[],notify:[],pages:[],ai:[],media:[],data:[]};if(window.ntCard)G.notify.push(FZ(ntCard()));if(window.keysCard)G.data.push(FZ(keysCard()));if(window.hpCard)G.look.push(FZ(hpCard()));if(window.qaCard)G.look.push(FZ(qaCard()));if(window.plCard)G.pages.push(FZ(plCard()));if(window.sndCard)G.media.push(FZ(sndCard()));if(window.rcCard)G.look.push(FZ(rcCard()));
  cards.forEach(c=>{const t=ttl(c);G[SG_MAP[t.replace(/&amp;/g,'&')]||'pages'].push(c)});
- {const R=['About this version','Profile','Time zone','Design','Home cards','Quick add','Weekly recap'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
+ {const R=['About this version','Profile','Time zone','Design','Bible version','Home cards','Quick add','Weekly recap'],rk=c=>{const i=R.indexOf(ttl(c).replace(/&amp;/g,'&'));return i<0?9:i};G.look.sort((x,y)=>rk(x)-rk(y))}
  const ago=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null,gl=+lsg('pg_glast')||0,op=(S.ui&&S.ui.sg)||'';
  const D={
   look:['You and the look','v'+APP_VER+' · '+(S.set.theme||'auto'),0],
