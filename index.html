@@ -1047,6 +1047,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .jc .jcm img{width:100%;height:110px;object-fit:cover;display:block}.jc .jcm .bvp{margin:0;border-radius:0}.jc .jcb{padding:9px 10px 10px}.jc .meta{font-size:11px;margin:0 0 3px}.jc h4{margin:0 0 3px;font-size:.92em}.jc p{margin:0;font-size:.82em;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .jcp{margin-bottom:10px;border-top:1px solid var(--line)}.jcr{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.88em}.jcr b{flex:none;width:52px;font-weight:600}.jcr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.jcr i{flex:none;font-style:normal;font-size:.8em;color:var(--acc)}
 .jtl{position:relative;margin:0 0 10px 6px;padding-left:16px;border-left:2px solid var(--line)}.jtr{position:relative;padding:0 0 16px}.jtd{position:absolute;left:-23px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--acc)}.jtc .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.jtc .meta b{color:var(--txt);font-weight:600}.jtc h4{margin:3px 0 2px;font-size:.95em}.jtx{display:flex;gap:10px;align-items:flex-start;margin-top:3px}.jtm{flex:none;width:72px}.jtm img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}.jtm .bvp{margin:0}.jtx p{margin:0;font-size:.86em;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;flex:1;min-width:0}
+.pbar{display:flex}.pbar .nb{display:block;height:100%;background:#d0553f;flex:none}.nk small{color:#d0553f!important}.nk.on .hkc{background:#d0553f;border-color:#d0553f}
 </style>
 </head>
 <body>
@@ -1097,7 +1098,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.30.2';
+const APP_VER='3.31.0';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
@@ -2991,8 +2992,9 @@ setInterval(fastTick,250);setInterval(()=>{if(S)tick()},1000);
 const DOP_SEED=['Pray','Read a verse','Bible app — Bible study','Make bed','Brush teeth','Feed cats','Skincare AM','Skincare PM','Shower','Pack lunch (day before)','80% sleep score','30 minutes active','Take medication','A few pages / audiobook / podcast','Clean litter box','Wash bed sheets','Hair maintenance','Hair wash','Laundry','Organize laundry','Meal prep'];
 const DOP_RW=['Coffee treat','New book','Movie night','Nice dinner','Self-care day','Shopping trip'];
 const dop=()=>{if(!S.dop)S.dop={h:DOP_SEED.map((t,i)=>({id:'h'+i,ts:i,text:t,pts:2})),rw:DOP_RW.map((t,i)=>({id:'r'+i,ts:i,text:t})),claims:[]};return S.dop};
-const dopPts=()=>S.tada.reduce((a,x)=>a+(+x.pts||0),0);
-const dopInfo=()=>{const p=dopPts(),e=Math.floor(p/100),c=dop().claims.length;return{p,e,avail:Math.max(0,e-c),into:p%100,left:100-(p%100)}};
+const nahLost=d=>((S.nah&&S.nah.log)||[]).filter(x=>!d||x.date===d).reduce((a,x)=>a+Math.abs(+x.pts||0),0);
+const dopPts=()=>S.tada.reduce((a,x)=>a+(+x.pts||0),0)-nahLost();
+const dopInfo=()=>{const p=dopPts(),q=Math.max(0,p),e=Math.floor(q/100),c=dop().claims.length;return{p,e,avail:Math.max(0,e-c),into:q%100,left:100-(q%100)}};
 COLS.dhab={p:'dop.h',t:'Habit',f:[{k:'text',l:'Habit',req:1,af:1,ph:'Drink water'},{k:'pts',l:'Points each time',t:'number'}],d:()=>({pts:2})};
 COLS.dreward={p:'dop.rw',t:'Reward idea',f:[{k:'text',l:'Reward',req:1,af:1,ph:'Coffee date'}]};
 function confetti(){const b=document.body,E=['🎉','✨','⭐','🎊','💛'];for(let i=0;i<26;i++){const s=document.createElement('span');s.className='cf';s.textContent=E[i%E.length];s.style.left=(5+Math.random()*90)+'%';s.style.animationDelay=(Math.random()*.4)+'s';s.style.fontSize=(16+Math.random()*16)+'px';b.appendChild(s);setTimeout(()=>s.remove(),2400)}try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
@@ -3005,9 +3007,9 @@ A.claimRw=()=>{const I=dopInfo();if(!I.avail){toast(I.left+' pts to your next re
 const claimGo=t=>{t=(t||'').trim();if(!t)return;dop().claims.push({id:uid(),ts:Date.now(),date:today(),text:t});save();closeSheet();confetti();toast('Enjoy: '+t);render()};
 A.claimDo=el=>claimGo(el.dataset.t);A.claimOwn=(f,d)=>claimGo(d.text);
 A.rwUndo=el=>{const c=dop().claims,i=c.findIndex(x=>x.id===el.dataset.id);if(i>=0){c.splice(i,1);save();render()}};
-const dopBar=(I,big)=>`<div class="pbar${big?' big':''}"><i style="width:${I.into}%"></i></div>`;
-function tadaDash(){dop();const d=dateOf('things'),I=dopInfo(),H=S.dop.h,cnt=h=>S.tada.filter(x=>x.h===h.id&&x.date===d).length,done=H.filter(h=>cnt(h)),gained=H.reduce((a,h)=>a+cnt(h)*(+h.pts||0),0),isT=d===today();
-  const hero=`<section class="card dop"><div class="dopn"><b>${I.p}</b><span>points</span></div>${dopBar(I,1)}<div class="mut" style="font-size:.85em;margin-top:6px;display:flex;justify-content:space-between"><span>${I.into} / 100</span><span>${I.left} to next reward</span></div>
+const dopBar=(I,big)=>{const l=Math.min(nahLost(today()),100-I.into);return `<div class="pbar${big?' big':''}"><i style="width:${I.into}%"></i>${l>0?`<b class="nb" style="width:${l}%"></b>`:''}</div>`};
+function tadaDashBase(){dop();const d=dateOf('things'),I=dopInfo(),H=S.dop.h,cnt=h=>S.tada.filter(x=>x.h===h.id&&x.date===d).length,done=H.filter(h=>cnt(h)),gained=H.reduce((a,h)=>a+cnt(h)*(+h.pts||0),0),isT=d===today();
+  const hero=`<section class="card dop"><div class="dopn"><b>${I.p}</b><span>points</span></div>${dopBar(I,1)}<div class="mut" style="font-size:.85em;margin-top:6px;display:flex;justify-content:space-between"><span>${I.into} / 100</span>${nahLost(today())?`<span style="color:#d0553f">−${nahLost(today())} today</span>`:''}<span>${I.left} to next reward</span></div>
    ${I.avail?`<button class="btn block rwgo" data-a="claimRw">🎁 Claim a reward (${I.avail} ready)</button>`:''}</section>`;
   const habs=card((isT?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'}))+` <span class="mut" style="font-weight:400;font-size:.8em">· ${done.length}/${H.length} · +${gained} pts</span>`,plus('dhab'),
    H.length?`<div class="hl">${H.map(h=>{const n=cnt(h),on=n>0;return `<div class="row hk ${on?'on':''}" data-a="habT" data-id="${h.id}"><span class="hkc">${n>1?n:on?'✓':''}</span><div class="g"><b>${esc(h.text)}</b></div><small data-a="habPts" data-id="${h.id}" aria-label="Change points">+${+h.pts||0}</small>${on?`<button type="button" class="hkm" data-a="habM" data-id="${h.id}" aria-label="Remove one">−</button>`:''}</div>`}).join('')}</div><p class="mut" style="font-size:.78em;margin-top:8px">Tap a habit each time you do it — it can count more than once a day. Tap − to take one off. Hold or swipe to edit or delete.</p>`:empty('Add your first habit with ＋'));
@@ -9840,6 +9842,23 @@ function bibApply(){if(bibVer()!=='web')return;const c=document.querySelector('.
 const _bibSet=PAGES.settings;
 PAGES.settings=()=>_bibSet()+`<section class="card"><div class="ch"><h3>Bible version</h3></div><div class="jvs">${['kjv','web'].map(k=>`<button type="button" class="chip ${bibVer()===k?'acc':''}" data-a="bibSet" data-v="${k}">${k.toUpperCase()}</button>`).join('')}</div><p class="mut" style="font-size:.82em;margin:6px 0 0">KJV: King James. WEB: World English Bible, modern English. Used for the Home verse and verse lookups.</p></section>`;
 A.bibSet=el=>{S.set.bible=el.dataset.v;save();render();toast(el.dataset.v.toUpperCase()+' selected')};
+
+/* Nah-Ah: things you didn't do. Each one takes points off the Ta-Da total. */
+const NAH_SEED=[['Skipped workout',2],['Late-night snack',2],['Missed meds',3],['Scrolled too long',1]];
+const nah=()=>{if(!S.nah)S.nah={h:NAH_SEED.map((x,i)=>({id:'n'+i,ts:i,text:x[0],pts:x[1]})),log:[]};return S.nah};
+COLS.nhab={p:'nah.h',t:'Nah-Ah',f:[{k:'text',l:'What did you skip?',req:1,af:1,ph:'Skipped workout'},{k:'pts',l:'Points lost each time',t:'number'}],d:()=>({pts:2})};
+function tadaDash(){nah();const d=dateOf('things'),isT=d===today(),html=tadaDashBase(),i=html.indexOf('</section>')+10,hero=html.slice(0,i),rest=html.slice(i);
+  const gain=S.tada.filter(x=>x.date===d).reduce((a,x)=>a+(+x.pts||0),0),lost=nahLost(d),v=segOf('tdn',[['ta',''],['nah','']]);
+  const sw=`<div class="seg">${[['ta','Ta-Da +'+gain],['nah','Nah-Ah −'+lost]].map(([k,l])=>`<button class="${v===k?'on':''}" data-a="seg" data-k="tdn" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if(v!=='nah')return hero+sw+rest;
+  const H=nah().h,cnt=h=>nah().log.filter(x=>x.h===h.id&&x.date===d).length,done=H.filter(h=>cnt(h)).length;
+  const list=card((isT?'Today':fmtDate(d,{weekday:'short',month:'short',day:'numeric'}))+` <span class="mut" style="font-weight:400;font-size:.8em">· ${done} skipped · −${lost} pts</span>`,plus('nhab'),
+   H.length?`<div class="hl">${H.map(h=>{const n=cnt(h),on=n>0;return `<div class="row hk nk ${on?'on':''}" data-a="nahT" data-id="${h.id}"><span class="hkc">${n>1?n:on?'✓':''}</span><div class="g"><b>${esc(h.text)}</b></div><small data-a="nahEdit" data-id="${h.id}" aria-label="Edit">−${+h.pts||0}</small>${on?`<button type="button" class="hkm" data-a="nahM" data-id="${h.id}" aria-label="Remove one">−</button>`:''}</div>`}).join('')}</div><p class="mut" style="font-size:.78em;margin-top:8px">Tap one when it happens. It takes points off your total. Tap − to take one off. Tap the number to edit or delete.</p>`:empty('Add one with ＋'));
+  return hero+sw+list}
+A.nahT=el=>{const h=nah().h.find(x=>x.id===el.dataset.id);if(!h)return;nah().log.push({id:uid(),ts:Date.now(),date:dateOf('things'),h:h.id,text:h.text,pts:+h.pts||0});save();render();toast('−'+(+h.pts||0)+' pts · total '+dopPts())};
+A.nahM=el=>{const l=nah().log,d=dateOf('things');for(let i=l.length-1;i>=0;i--)if(l[i].h===el.dataset.id&&l[i].date===d){l.splice(i,1);break}save();render()};
+A.nahEdit=el=>{const h=nah().h.find(x=>x.id===el.dataset.id);if(!h)return;
+  sheet('Nah-Ah',fields([{k:'text',l:'What did you skip?',req:1,af:1},{k:'pts',l:'Points lost each time',t:'number'}],{text:h.text,pts:+h.pts||0}),{req:['text'],on:d=>{h.text=String(d.text).trim()||h.text;h.pts=Math.max(0,Math.round(+d.pts||0));save()},del:()=>{const a=nah().h;a.splice(a.indexOf(h),1);nah().log=nah().log.filter(x=>x.h!==h.id);save()}})};
 
 /* ===== Pets: Events (with reminders) and Training (trick checklists) ===== */
 const PT_RM=[['0','At the time'],['1','1 day before'],['7','1 week before'],['x','No reminder']];
