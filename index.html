@@ -1047,7 +1047,7 @@ button .chv,.btn .chv,.lnk .chv{color:inherit}
 .jc .jcm img{width:100%;height:110px;object-fit:cover;display:block}.jc .jcm .bvp{margin:0;border-radius:0}.jc .jcb{padding:9px 10px 10px}.jc .meta{font-size:11px;margin:0 0 3px}.jc h4{margin:0 0 3px;font-size:.92em}.jc p{margin:0;font-size:.82em;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .jcp{margin-bottom:10px;border-top:1px solid var(--line)}.jcr{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.88em}.jcr b{flex:none;width:52px;font-weight:600}.jcr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}.jcr i{flex:none;font-style:normal;font-size:.8em;color:var(--acc)}
 .jtl{position:relative;margin:0 0 10px 6px;padding-left:16px;border-left:2px solid var(--line)}.jtr{position:relative;padding:0 0 16px}.jtd{position:absolute;left:-23px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--acc)}.jtc .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.jtc .meta b{color:var(--txt);font-weight:600}.jtc h4{margin:3px 0 2px;font-size:.95em}.jtx{display:flex;gap:10px;align-items:flex-start;margin-top:3px}.jtm{flex:none;width:72px}.jtm img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}.jtm .bvp{margin:0}.jtx p{margin:0;font-size:.86em;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;flex:1;min-width:0}
-.pbar{display:flex}.pbar .nb{display:block;height:100%;background:#d0553f;flex:none}.nk small{color:#d0553f!important}.nk.on .hkc{background:#d0553f;border-color:#d0553f}
+.pbar{display:flex}.pbar .nb{display:block;height:100%;background:#d0553f;flex:none;border-radius:99px;margin-left:3px;box-sizing:border-box}.nk small{color:#d0553f!important}.nk.on .hkc{background:#d0553f;border-color:#d0553f}
 </style>
 </head>
 <body>
@@ -1098,7 +1098,7 @@ const DEFAULTS=()=>({v:2,savedAt:0,lastBackup:0,
   cats:[{id:'c1',name:'Housing',limit:0,grp:'Needs'},{id:'c2',name:'Groceries',limit:0,grp:'Needs'},{id:'c3',name:'Transport',limit:0,grp:'Needs'},{id:'c4',name:'Utilities',limit:0,grp:'Needs'},{id:'c5',name:'Eating out',limit:0,grp:'Wants'},{id:'c6',name:'Fun',limit:0,grp:'Wants'},{id:'c7',name:'Other',limit:0,grp:'Wants'}],
   exp:[],recx:[],goals:[],contrib:[],debts:[],debtX:0,debtStrat:'snow',rm:[],sm:{}}
 });
-const APP_VER='3.31.0';
+const APP_VER='3.31.1';
 let S, STORE_OK=true, LS_OK=true, PERSISTED=null;
 const UI={}; // volatile ui state
 function merge(d,s){for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))merge(d[k],s[k]);else d[k]=s[k]}return d}
